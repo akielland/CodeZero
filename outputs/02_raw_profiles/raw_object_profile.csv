@@ -1,0 +1,8 @@
+"object","class","rows","columns"
+"ccny_orders","tbl_df/tbl/data.frame",2851,28
+"home_delivery","tbl_df/tbl/data.frame",35209,50
+"route_orders","tbl_df/tbl/data.frame",13977,50
+"survey","tbl_df/tbl/data.frame",141,106
+"survey_order_match","tbl_df/tbl/data.frame",157,93
+"pickup_context","spec_tbl_df/tbl_df/tbl/data.frame",10,13
+"driver_observations","spec_tbl_df/tbl_df/tbl/data.frame",133,10

@@ -1,0 +1,8 @@
+"source","role","immediate_use"
+"Code Zero Ordre data (Okt 2025-April 2026).xlsx","CCNY customer-order and shipment detail by week","Volume, weight, order counts, route slug matching"
+"Hjemmelevering Okt 2025-April 2026/*.xlsx","Home-delivery stop and route detail by month","Home delivery route km per completed delivery"
+"RouteOrders_okt 2025-Jan 2026.xlsx","Oct-Jan route-distance comparison source, with Home Delivery / CCNY route labels","Route km comparison and CCNY route distances"
+"survey.sav","Survey response data with value labels","Customer counterfactuals, modes, satisfaction, NPS"
+"Rådatafil_270326_TME.xlsx","Survey response data joined to OrderId and logistics variables","Order matching between survey and logistics"
+"Pick up point context.csv","Pickup point local context and public transport proximity","Later spatial/accessibility analysis"
+"Sjåfør registrering av kunder Code Zero (Oct-Dec 2025)(Aggregert).csv","Manual customer pickup observations by location/date","Later validation of customer pickup mode / no-show patterns"

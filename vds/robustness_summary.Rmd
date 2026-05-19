@@ -1,0 +1,30 @@
+---
+title: "CodeZero Robustness Summary"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Purpose
+
+This document will summarize Veridical Data Science / PCS checks for the CCNY evaluation.
+
+# Predictability
+
+To be added when predictive or model-based analyses are introduced.
+
+# Computability
+
+To be added after the reproducible pipeline is implemented.
+
+# Stability
+
+Planned checks:
+
+- Alternative date windows.
+- Alternative CCNY/home-delivery matching definitions.
+- Alternative treatment of failed, canceled, and not-visited stops.
+- Alternative emissions assumptions.
+- Alternative customer trip allocation assumptions.

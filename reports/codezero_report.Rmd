@@ -1,0 +1,31 @@
+---
+title: "CodeZero CCNY Evaluation"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+# Executive Summary
+
+This report will evaluate whether CCNY improves on home delivery and customer trips to IKEA stores.
+
+# Research Questions
+
+1. Does CCNY improve operational efficiency?
+2. Does CCNY reduce emissions or traffic under plausible assumptions?
+3. How do customers use and experience CCNY?
+4. What should be improved in future city implementations?
+
+# Evidence Areas
+
+- Operational efficiency
+- Customer behavior
+- Emissions scenarios
+- Implementation improvements
+- Statistical modeling, if useful after descriptive results are stable
+
+# Current Status
+
+The current first-pass exploration is available in `outputs/initial_exploration/`.

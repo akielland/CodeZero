@@ -1,0 +1,26 @@
+# macOS and editor files
+.DS_Store
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Excel lock/temp files
+~$*
+*.tmp
+
+# Local raw data
+data/raw/**
+!data/raw/.gitkeep
+
+# R pipeline/cache artifacts
+_targets/
+.targets/
+renv/library/
+renv/staging/
+
+# Generated ad hoc plots
+Rplots.pdf
+
+# Node workspace link used only for the exploratory workbook builder
+analysis/js_work/node_modules

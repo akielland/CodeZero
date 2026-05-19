@@ -1,0 +1,43 @@
+if (!requireNamespace("targets", quietly = TRUE)) {
+  stop(
+    "Package 'targets' is required to run the pipeline. ",
+    "Install it with install.packages('targets') before calling targets::tar_make().",
+    call. = FALSE
+  )
+}
+
+library(targets)
+
+source("R/00_config.R")
+source("R/01_load_raw_data.R")
+source("R/02_inspect_raw_data.R")
+source("R/03_clean_orders.R")
+source("R/04_clean_survey.R")
+source("R/05_build_analysis_tables.R")
+source("R/06_operational_efficiency.R")
+source("R/07_customer_behavior.R")
+source("R/08_emissions_scenarios.R")
+source("R/09_implementation_improvements.R")
+source("R/10_modeling.R")
+source("R/11_visualizations.R")
+source("R/12_report_helpers.R")
+
+tar_option_set(
+  packages = c("dplyr", "ggplot2", "haven", "readr", "readxl", "stringr", "tidyr")
+)
+
+list(
+  tar_target(config, codezero_config()),
+  tar_target(raw_data, load_raw_data(config)),
+  tar_target(raw_profiles, inspect_raw_data(raw_data, config)),
+  tar_target(clean_orders_data, clean_orders(raw_data, config)),
+  tar_target(clean_survey_data, clean_survey(raw_data, config)),
+  tar_target(analysis_tables, build_analysis_tables(clean_orders_data, clean_survey_data, config)),
+  tar_target(operational_efficiency, operational_efficiency_metrics(analysis_tables, config)),
+  tar_target(customer_behavior, customer_behavior_metrics(analysis_tables, config)),
+  tar_target(emissions_scenarios, emissions_scenarios(analysis_tables, config)),
+  tar_target(implementation_improvements, implementation_improvements(analysis_tables, config)),
+  tar_target(modeling_results, run_modeling(analysis_tables, config)),
+  tar_target(figures, build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)),
+  tar_target(report_inputs, build_report_inputs(analysis_tables, operational_efficiency, customer_behavior, emissions_scenarios, config))
+)

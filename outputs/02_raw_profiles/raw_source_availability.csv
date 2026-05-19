@@ -1,0 +1,8 @@
+"source","path","exists"
+"ccny_orders_path","./data/raw/Code Zero Ordre data (Okt 2025-April 2026).xlsx",TRUE
+"home_delivery_dir","./data/raw/Hjemmelevering Okt 2025-April 2026",TRUE
+"route_orders_path","./data/raw/RouteOrders_okt 2025-Jan 2026.xlsx",TRUE
+"survey_path","./data/raw/survey.sav",TRUE
+"survey_order_match_path","./data/raw/Rådatafil_270326_TME.xlsx",TRUE
+"pickup_context_path","./data/raw/Pick up point context.csv",TRUE
+"driver_observations_path","./data/raw/Sjåfør registrering av kunder Code Zero (Oct-Dec 2025)(Aggregert).csv",TRUE

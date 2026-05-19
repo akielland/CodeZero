@@ -1,0 +1,3 @@
+"delivery_type","period","routes","completed_customer_orders","route_km","km_per_customer_order","kg_per_customer_order","m3_per_customer_order","note"
+"CCNY","2025-10-01 to 2026-01-31",159,1188,6960.58,5.859,26.105,0.126,"CCNY route km matched to customer orders by RouteSlug."
+"Home delivery","2025-10-01 to 2026-01-31",1816,13181,194237.29,14.736,106.145,0.501,"Home route km divided by completed delivery stops."

@@ -1,0 +1,27 @@
+project:
+  main_question: "Is CCNY an improvement over home delivery and/or customer trips to IKEA stores?"
+  raw_data_policy: "Raw data is local-only and ignored by Git."
+
+distance:
+  route_actual_distance_grain: "Route-level distance; must not be summed at stop/order row grain."
+  ccny_current_distance_match: "CCNY route distance can currently be matched to customer orders by RouteSlug for Oct-Jan."
+  store_trip_model_status: "Not yet implemented; requires customer origin and relevant IKEA store distance assumptions."
+
+survey:
+  checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."
+  counterfactual_use: "Survey responses describe what customers say they would have done without CCNY."
+
+emissions:
+  status: "Not yet implemented."
+  required_assumptions:
+    - diesel_van_emission_factor
+    - electric_van_energy_or_emission_factor
+    - fossil_car_emission_factor
+    - electric_car_emission_factor
+    - public_transport_allocation
+    - combined_trip_marginal_distance_allocation
+
+vds_pcs:
+  predictability: "To be assessed when predictive or model-based analyses are introduced."
+  computability: "Pipeline should be rerunnable from raw inputs."
+  stability: "Key conclusions should be checked across alternative definitions, date windows, exclusions, and model families."

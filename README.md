@@ -1,0 +1,100 @@
+# CodeZero CCNY Evaluation
+
+This repository evaluates whether IKEA's **Click and Collect Nearby You (CCNY)** experiment improves delivery outcomes compared with home delivery and customer trips to an IKEA store.
+
+The analysis is designed to answer four linked questions:
+
+1. Does CCNY improve operational efficiency?
+2. Does CCNY plausibly reduce emissions and traffic?
+3. How do customers actually use and experience the service?
+4. What should be improved in future city implementations?
+
+## Project Structure
+
+The project uses a readable numbered R pipeline. The numbered files are the human learning path; `_targets.R` is the reproducible execution map.
+
+```text
+R/
+├── 00_config.R
+├── 01_load_raw_data.R
+├── 02_inspect_raw_data.R
+├── 03_clean_orders.R
+├── 04_clean_survey.R
+├── 05_build_analysis_tables.R
+├── 06_operational_efficiency.R
+├── 07_customer_behavior.R
+├── 08_emissions_scenarios.R
+├── 09_implementation_improvements.R
+├── 10_modeling.R
+├── 11_visualizations.R
+└── 12_report_helpers.R
+```
+
+Outputs are organized by analysis purpose rather than by file type:
+
+```text
+outputs/
+├── 00_run_logs/
+├── 01_data_inventory/
+├── 02_raw_profiles/
+├── 03_cleaning_checks/
+├── 04_canonical_tables/
+├── 05_operational_efficiency/
+├── 06_customer_behavior/
+├── 07_emissions_scenarios/
+├── 08_implementation_improvements/
+├── 09_statistical_models/
+├── 10_vds_pcs_checks/
+├── 11_review_workbooks/
+└── 12_reports/
+```
+
+## Raw Data
+
+Raw data is local-only and ignored by Git. Current and future raw inputs live in `data/raw/`, with filenames documented in `data/metadata/README.md`.
+
+Do not commit raw Excel, CSV, SAV, or temporary Excel lock files.
+
+## Running the Current Exploration
+
+For a familiar step-by-step script, run:
+
+```sh
+Rscript run_analysis.R
+```
+
+That loads the raw data and writes raw-profile checks to `outputs/02_raw_profiles/`.
+
+The first exploratory analysis can be run from the repo root:
+
+```sh
+Rscript analysis/exploratory/initial_exploration.R
+```
+
+It writes the current first-pass outputs to:
+
+```text
+outputs/initial_exploration/
+```
+
+## Pipeline Orchestration
+
+`_targets.R` is included from the start, but it is intentionally thin. It sources the numbered R files and defines high-level pipeline targets. The `targets` package is not currently installed in this environment; install it before running `targets::tar_make()`.
+
+## Veridical Data Science / PCS
+
+The `vds/` folder records assumptions, decision points, and robustness checks. The project will use a lightweight PCS framing:
+
+- **Predictability:** do results hold when evaluated out of sample or against alternative outcomes?
+- **Computability:** are results reproducible and computationally stable?
+- **Stability:** do conclusions survive reasonable alternative definitions, date windows, exclusions, and model families?
+
+## Reports
+
+The main report source starts at:
+
+```text
+reports/codezero_report.Rmd
+```
+
+R Markdown is used first because it is available in the current environment.
