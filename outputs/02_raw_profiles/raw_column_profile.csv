@@ -1,0 +1,351 @@
+"object","column","class","missing","missing_pct","distinct_values"
+"ccny_orders","ShipmentId","character",287,10.1,2193
+"ccny_orders","OrderId","character",276,9.7,2213
+"ccny_orders","CustomerName","character",549,19.3,2049
+"ccny_orders","Address","character",545,19.1,24
+"ccny_orders","PostCode","character",545,19.1,13
+"ccny_orders","Phone","character",2837,99.5,14
+"ccny_orders","RouteName","character",545,19.1,18
+"ccny_orders","RouteSlug","character",283,9.9,275
+"ccny_orders","Carrier","character",545,19.1,1
+"ccny_orders","DeliveryMethod","logical",2851,100,0
+"ccny_orders","StopNumber","numeric",545,19.1,4
+"ccny_orders","StopType","character",545,19.1,2
+"ccny_orders","Gate","character",545,19.1,2
+"ccny_orders","RouteStart","POSIXct/POSIXt",545,19.1,268
+"ccny_orders","RouteEnd","POSIXct/POSIXt",545,19.1,274
+"ccny_orders","Pickup","POSIXct/POSIXt",545,19.1,268
+"ccny_orders","Status","character",545,19.1,4
+"ccny_orders","Est_kg","numeric",519,18.2,1622
+"ccny_orders","Act_kg","numeric",286,10,1875
+"ccny_orders","Est_m3","numeric",519,18.2,2048
+"ccny_orders","Act_m3","numeric",289,10.1,2293
+"ccny_orders","routeOptStatus","character",807,28.3,1
+"ccny_orders","StartAddress","character",807,28.3,3
+"ccny_orders","TimeZone","character",807,28.3,1
+"ccny_orders","EstStart","POSIXct/POSIXt",807,28.3,328
+"ccny_orders","EstEnd","POSIXct/POSIXt",807,28.3,328
+"ccny_orders","OrderTags","character",811,28.4,1947
+"ccny_orders","source_sheet","character",0,0,29
+"home_delivery","OrderId","character",6821,19.4,24005
+"home_delivery","ShipmentId","character",6599,18.7,25518
+"home_delivery","CustomerName","character",7284,20.7,19148
+"home_delivery","Address","character",0,0,18850
+"home_delivery","PostCode","character",0,0,487
+"home_delivery","City","character",30,0.1,234
+"home_delivery","Volume","numeric",9030,25.6,13798
+"home_delivery","Weight","numeric",9015,25.6,13876
+"home_delivery","DeliveryMethod","character",22263,63.2,1
+"home_delivery","BusinessUnit","logical",35209,100,0
+"home_delivery","OrderTags","character",6821,19.4,25381
+"home_delivery","RouteID","numeric",0,0,3981
+"home_delivery","StopNumber","numeric",0,0,29
+"home_delivery","StopType","character",0,0,5
+"home_delivery","EstimatedArrival","POSIXct/POSIXt",48,0.1,33589
+"home_delivery","ActualArrival","POSIXct/POSIXt",986,2.8,34140
+"home_delivery","Status","character",0,0,5
+"home_delivery","Fulfiller","character",0,0,1
+"home_delivery","Driver","numeric",0,0,86
+"home_delivery","VehicleType","character",0,0,2
+"home_delivery","ProblemReason","character",34238,97.2,9
+"home_delivery","ProblemDescription","character",34204,97.1,926
+"home_delivery","VehicleName","character",19,0.1,56
+"home_delivery","EstimatedArrivalDate","POSIXct/POSIXt",6821,19.4,181
+"home_delivery","EstimatedPickupDate","POSIXct/POSIXt",7,0,173
+"home_delivery","TimeframeStart","POSIXct/POSIXt",51,0.1,14072
+"home_delivery","TimeframeEnd","POSIXct/POSIXt",51,0.1,15267
+"home_delivery","EstimatedPickupStart","POSIXct/POSIXt",7,0,1651
+"home_delivery","EstimatedPickupEnd","POSIXct/POSIXt",7,0,1649
+"home_delivery","ActualPickupStart","POSIXct/POSIXt",54,0.2,3965
+"home_delivery","ActualPickupEnd","POSIXct/POSIXt",54,0.2,3972
+"home_delivery","RouteTag","character",0,0,245
+"home_delivery","ScanToLoad","POSIXct/POSIXt",7520,21.4,24900
+"home_delivery","EstimatedColliCount","numeric",1543,4.4,37
+"home_delivery","ActualColliCount","numeric",0,0,19
+"home_delivery","RouteSlug","character",0,0,3981
+"home_delivery","ServiceCode","character",8536,24.2,9
+"home_delivery","Date","POSIXct/POSIXt",48,0.1,173
+"home_delivery","EstimatedDistance (km)","numeric",48,0.1,12911
+"home_delivery","EstimatedDrivingTime (min)","numeric",48,0.1,2513
+"home_delivery","EstimatedTaskTime (min)","numeric",43,0.1,166
+"home_delivery","EstimatedWaitingTime (min)","numeric",48,0.1,381
+"home_delivery","EstimatedTotalTime (min)","numeric",0,0,5264
+"home_delivery","ActualDrivingTime (min)","numeric",1696,4.8,3693
+"home_delivery","ActualTaskTime (min)","numeric",1000,2.8,3720
+"home_delivery","ActualTotalTime (min)","numeric",0,0,6108
+"home_delivery","DeviationToTimeFrame (min)","numeric",0,0,3002
+"home_delivery","TimeFrameStatus","character",0,0,3
+"home_delivery","RouteActualDistance (km)","numeric",0,0,3445
+"home_delivery","source_file","character",0,0,7
+"route_orders","OrderId","character",256,1.8,12889
+"route_orders","ShipmentId","character",217,1.6,13358
+"route_orders","CustomerName","character",257,1.8,11098
+"route_orders","Address","character",0,0,10704
+"route_orders","PostCode","character",0,0,468
+"route_orders","City","character",0,0,132
+"route_orders","Volume","numeric",471,3.4,8932
+"route_orders","Weight","numeric",466,3.3,8925
+"route_orders","DeliveryMethod","character",6783,48.5,1
+"route_orders","BusinessUnit","logical",13977,100,0
+"route_orders","OrderTags","character",256,1.8,13328
+"route_orders","RouteID","numeric",0,0,1987
+"route_orders","StopNumber","numeric",0,0,26
+"route_orders","StopType","character",0,0,2
+"route_orders","EstimatedArrival","POSIXct/POSIXt",1,0,13845
+"route_orders","ActualArrival","POSIXct/POSIXt",265,1.9,13684
+"route_orders","Status","character",0,0,3
+"route_orders","Fulfiller","character",0,0,1
+"route_orders","Driver","numeric",0,0,74
+"route_orders","VehicleType","character",0,0,2
+"route_orders","ProblemReason","character",13628,97.5,8
+"route_orders","ProblemDescription","character",13627,97.5,327
+"route_orders","VehicleName","character",0,0,51
+"route_orders","EstimatedArrivalDate","POSIXct/POSIXt",256,1.8,107
+"route_orders","EstimatedPickupDate","POSIXct/POSIXt",0,0,101
+"route_orders","TimeframeStart","POSIXct/POSIXt",0,0,7538
+"route_orders","TimeframeEnd","POSIXct/POSIXt",0,0,8118
+"route_orders","EstimatedPickupStart","POSIXct/POSIXt",0,0,866
+"route_orders","EstimatedPickupEnd","POSIXct/POSIXt",0,0,863
+"route_orders","ActualPickupStart","POSIXct/POSIXt",0,0,1983
+"route_orders","ActualPickupEnd","POSIXct/POSIXt",0,0,1986
+"route_orders","RouteTag","character",0,0,140
+"route_orders","Route tag (simple","character",0,0,2
+"route_orders","ScanToLoad","POSIXct/POSIXt",355,2.5,13178
+"route_orders","EstimatedColliCount","numeric",84,0.6,21
+"route_orders","ActualColliCount","numeric",0,0,17
+"route_orders","RouteSlug","character",0,0,1987
+"route_orders","ServiceCode","character",607,4.3,9
+"route_orders","Date","POSIXct/POSIXt",1,0,101
+"route_orders","EstimatedDistance (km)","numeric",1,0,7945
+"route_orders","EstimatedDrivingTime (min)","numeric",1,0,1996
+"route_orders","EstimatedTaskTime (min)","numeric",0,0,111
+"route_orders","EstimatedWaitingTime (min)","numeric",1,0,254
+"route_orders","EstimatedTotalTime (min)","numeric",0,0,3843
+"route_orders","ActualDrivingTime (min)","numeric",463,3.3,2676
+"route_orders","ActualTaskTime (min)","numeric",265,1.9,1812
+"route_orders","ActualTotalTime (min)","numeric",0,0,3754
+"route_orders","DeviationToTimeFrame (min)","numeric",0,0,1453
+"route_orders","TimeFrameStatus","character",0,0,3
+"route_orders","RouteActualDistance (km)","numeric",0,0,1802
+"survey","Vrid","character",0,0,141
+"survey","Vdatesub","Date",0,0,51
+"survey","Vstatus","character",0,0,1
+"survey","Vcid","character",0,0,141
+"survey","Vcomment","character",0,0,1
+"survey","Vlanguage","character",0,0,1
+"survey","Vreferer","character",0,0,5
+"survey","Vsessionid","character",0,0,141
+"survey","Vuseragent","character",0,0,43
+"survey","Vip","character",0,0,139
+"survey","Vlong","character",0,0,47
+"survey","Vlat","character",0,0,47
+"survey","VGeoCountry","character",0,0,8
+"survey","VGeoCity","character",0,0,39
+"survey","VGeoRegion","character",0,0,19
+"survey","Vpostal","character",0,0,59
+"survey","var108","haven_labelled/vctrs_vctr/double",1,0.7,3
+"survey","var106","haven_labelled/vctrs_vctr/double",2,1.4,6
+"survey","var107","character",0,0,133
+"survey","var97O280","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O376","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var97O281","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O282","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O283","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O336","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O350","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O284","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O285","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var97O286","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var97O378","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var97O376Othr","character",0,0,16
+"survey","var97O350Othr","character",0,0,1
+"survey","var71","haven_labelled/vctrs_vctr/double",0,0,3
+"survey","var72","haven_labelled/vctrs_vctr/double",0,0,3
+"survey","var18","haven_labelled/vctrs_vctr/double",0,0,4
+"survey","var98O289","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var98O290","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var98O355","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var98O291","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var98O351","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var98O352","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var98O293","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var98O351Othr","character",0,0,1
+"survey","var99O296","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var99O297","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var99O356","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var99O298","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var99O353","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var99O354","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var99O302","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var99O354Othr","character",0,0,1
+"survey","var61","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var60","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var64","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var65","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var66","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var67","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var104","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var112","haven_labelled/vctrs_vctr/double",1,0.7,3
+"survey","var76","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var91","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var74","haven_labelled/vctrs_vctr/double",1,0.7,6
+"survey","var75","haven_labelled/vctrs_vctr/double",2,1.4,6
+"survey","var78","haven_labelled/vctrs_vctr/double",0,0,6
+"survey","var101O322","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O323","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O324","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O325","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O326","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O327","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O328","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O329","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O330","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var101O331","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var101O332","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O333","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O334","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var101O335","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O306","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O307","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O308","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O309","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O310","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O311","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O312","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O313","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O314","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var100O315","haven_labelled/vctrs_vctr/double",0,0,1
+"survey","var100O316","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O317","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O318","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var100O319","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var109","haven_labelled/vctrs_vctr/double",1,0.7,6
+"survey","var86","haven_labelled/vctrs_vctr/double",1,0.7,3
+"survey","var88","haven_labelled/vctrs_vctr/double",103,73,4
+"survey","var103O341","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var103O342","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var103O343","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var103O344","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var103O377","haven_labelled/vctrs_vctr/double",0,0,2
+"survey","var103O377Othr","character",0,0,6
+"survey","var90","haven_labelled/vctrs_vctr/double",1,0.7,11
+"survey","var4","haven_labelled/vctrs_vctr/double",1,0.7,6
+"survey","var5","haven_labelled/vctrs_vctr/double",0,0,3
+"survey","var77","character",0,0,86
+"survey","var43","character",0,0,141
+"survey_order_match","Response ID","numeric",0,0,157
+"survey_order_match","Status","character",0,0,2
+"survey_order_match","Leveringspunkt","character",1,0.6,32
+"survey_order_match","OrderId","numeric",1,0.6,156
+"survey_order_match","Dato bestilt","character",1,0.6,75
+"survey_order_match","Dato levert","character",1,0.6,62
+"survey_order_match","Postnummer","character",7,4.5,105
+"survey_order_match","Hjemmeadresse","character",4,2.5,152
+"survey_order_match","Antall items","numeric",4,2.5,29
+"survey_order_match","Vekt i kg","numeric",4,2.5,149
+"survey_order_match","Volum i CUMETER","numeric",4,2.5,40
+"survey_order_match","Utsendelse","character",0,0,18
+"survey_order_match","Hvem hentet ordren på hentestedet?   ","numeric",4,2.5,3
+"survey_order_match","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","numeric",5,3.2,6
+"survey_order_match","Kan du fortelle oss hva det var som gjorde at du valgte' Klikk og hent nær deg' da du bestilte varene dine?   ","character",12,7.6,143
+"survey_order_match","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ...16","numeric",141,89.8,1
+"survey_order_match","Nei:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","numeric",35,22.3,1
+"survey_order_match","Husker ikke:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","numeric",140,89.2,1
+"survey_order_match","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ...19","character",141,89.8,16
+"survey_order_match","Ja, annet, skriv inn hvor:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","logical",157,100,0
+"survey_order_match","... utslipp som påvirker miljøet:Hva tror du er effekten av å velge ""Klikk og hent nær deg"" fremfor hjemlevering i forhold til...  ","numeric",5,3.2,3
+"survey_order_match","... kø i trafikken:Hva tror du er effekten av å velge ""Klikk og hent nær deg"" fremfor hjemlevering i forhold til...  ","numeric",5,3.2,3
+"survey_order_match","Kan du huske å ha lest dette budskapet:""Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig. Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig.""  ","numeric",5,3.2,4
+"survey_order_match","Ja, sett i nyhetsbrev fra IKEA:Kan du huske å ha sett dette bildet/teksten noe sted?  ...24","numeric",152,96.8,1
+"survey_order_match","Ja, på IKEA.no:Kan du huske å ha sett dette bildet/teksten noe sted?  ...25","numeric",140,89.2,1
+"survey_order_match","Ja, på IKEA varehuset:Kan du huske å ha sett dette bildet/teksten noe sted?  ...26","numeric",156,99.4,1
+"survey_order_match","Ja, i sosiale medier:Kan du huske å ha sett dette bildet/teksten noe sted?  ...27","numeric",156,99.4,1
+"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...28","logical",157,100,0
+"survey_order_match","Ja, men husker ikke hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...29","numeric",146,93,1
+"survey_order_match","Nei:Kan du huske å ha sett dette bildet/teksten noe sted?  ...30","numeric",39,24.8,1
+"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...31","logical",157,100,0
+"survey_order_match","Ja, sett i nyhetsbrev fra IKEA:Kan du huske å ha sett dette bildet/teksten noe sted?  ...32","numeric",153,97.5,1
+"survey_order_match","Ja, på IKEA.no:Kan du huske å ha sett dette bildet/teksten noe sted?  ...33","numeric",141,89.8,1
+"survey_order_match","Ja, på IKEA varehuset:Kan du huske å ha sett dette bildet/teksten noe sted?  ...34","logical",157,100,0
+"survey_order_match","Ja, i sosiale medier:Kan du huske å ha sett dette bildet/teksten noe sted?  ...35","logical",157,100,0
+"survey_order_match","Ja, men husker ikke hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...36","numeric",146,93,1
+"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...37","logical",157,100,0
+"survey_order_match","Nei:Kan du huske å ha sett dette bildet/teksten noe sted?  ...38","numeric",36,22.9,1
+"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...39","logical",157,100,0
+"survey_order_match","... synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad ......","numeric",7,4.5,6
+"survey_order_match","....har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad ......","numeric",7,4.5,6
+"survey_order_match","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",12,7.6,6
+"survey_order_match","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
+"survey_order_match","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
+"survey_order_match","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
+"survey_order_match","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
+"survey_order_match","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? ""Med denne tjenesten kjører vi færre kilometer og sparer miljøet.""  ","numeric",14,8.9,3
+"survey_order_match","....informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",15,9.6,6
+"survey_order_match","....informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",15,9.6,6
+"survey_order_match","....informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",16,10.2,6
+"survey_order_match","....hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",17,10.8,6
+"survey_order_match","Har du tilgang til bil?  ","numeric",15,9.6,6
+"survey_order_match","Bil (bensin eller diesel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",140,89.2,1
+"survey_order_match","Elbil:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",134,85.4,1
+"survey_order_match","Buss:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",147,93.6,1
+"survey_order_match","Trikk:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",146,93,1
+"survey_order_match","T-bane:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",149,94.9,1
+"survey_order_match","Tog:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
+"survey_order_match","Sykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
+"survey_order_match","Elsykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
+"survey_order_match","Lastesykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
+"survey_order_match","Moped:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
+"survey_order_match","Sparkesykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",156,99.4,1
+"survey_order_match","Til fots:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",80,51,1
+"survey_order_match","Annet:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
+"survey_order_match","Ikke relevant:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
+"survey_order_match","Bil (bensin eller diesel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",142,90.4,1
+"survey_order_match","Elbil: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",134,85.4,1
+"survey_order_match","Buss: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",146,93,1
+"survey_order_match","Trikk: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",145,92.4,1
+"survey_order_match","T-bane: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",151,96.2,1
+"survey_order_match","Tog: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",156,99.4,1
+"survey_order_match","Sykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
+"survey_order_match","Elsykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
+"survey_order_match","Lastesykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
+"survey_order_match","Moped: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
+"survey_order_match","Sparkesykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
+"survey_order_match","Til fots: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",85,54.1,1
+"survey_order_match","Annet: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
+"survey_order_match","Ikke relevant: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
+"survey_order_match","Kan du anslå omtrent reisetid til hentestedet?   ","numeric",16,10.2,6
+"survey_order_match","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","numeric",17,10.8,3
+"survey_order_match","Du svarte at du kombinerte turen med andre ærend. Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","numeric",119,75.8,4
+"survey_order_match","Jeg ville reist til en IKEA-butikk for å handle der:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",85,54.1,1
+"survey_order_match","Jeg ville valgt hjemlevering:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",109,69.4,1
+"survey_order_match","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",126,80.3,1
+"survey_order_match","Jeg ville ikke ha handlet produktet/produktene fra Ikea:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",125,79.6,1
+"survey_order_match","Annet alternativ, skriv inn:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ...88","numeric",150,95.5,1
+"survey_order_match","Annet alternativ, skriv inn:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ...89","character",152,96.8,5
+"survey_order_match","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","numeric",17,10.8,11
+"survey_order_match","Hva er din alder?  ","numeric",17,10.8,6
+"survey_order_match","Er du....","numeric",16,10.2,3
+"survey_order_match","Helt til slutt: Har du noen kommentarer til selve hentingen og din opplevelse på hentepunktet? Vi hører gjerne ris og ros og leser alle kommentarene som vil hjelpe oss til å gjøre tjenesten bedre.   ","character",72,45.9,85
+"pickup_context","site_id","numeric",0,0,10
+"pickup_context","name","character",0,0,10
+"pickup_context","coordinates","character",0,0,10
+"pickup_context","population_within_250m","numeric",0,0,10
+"pickup_context","population_within_1km","numeric",0,0,10
+"pickup_context","dist_to_metro_m","character",0,0,4
+"pickup_context","dist_to_bus_m","numeric",0,0,9
+"pickup_context","dist_to_train","character",0,0,4
+"pickup_context","dist_to_tram_m","character",0,0,7
+"pickup_context","dist_to_closest_PT","numeric",0,0,10
+"pickup_context","parking_availability","character",0,0,2
+"pickup_context","notes","character",8,80,2
+"pickup_context","data_source","character",9,90,1
+"driver_observations","Loaksjon","character",1,0.8,14
+"driver_observations","Dato","character",25,18.8,48
+"driver_observations","Antall ordrer","numeric",26,19.5,15
+"driver_observations","Gikk","numeric",35,26.3,12
+"driver_observations","Syklet","numeric",103,77.4,8
+"driver_observations","Fikk ikke ordren med seg","numeric",132,99.2,1
+"driver_observations","KjÃ¸rte Bil","numeric",90,67.7,6
+"driver_observations","Vet ikke","numeric",118,88.7,5
+"driver_observations","Hentet ikke","numeric",125,94,3
+"driver_observations","Kansellert","numeric",132,99.2,1

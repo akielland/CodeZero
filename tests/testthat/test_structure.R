@@ -69,3 +69,19 @@ test_that("first-pass outputs are still present", {
 
   expect_true(all(file.exists(file.path(project_root, expected_outputs))))
 })
+
+test_that("extended raw inspection outputs are present", {
+  expected_outputs <- c(
+    "outputs/02_raw_profiles/raw_source_availability.csv",
+    "outputs/02_raw_profiles/raw_object_profile.csv",
+    "outputs/02_raw_profiles/raw_column_profile.csv",
+    "outputs/02_raw_profiles/row_grain_profile.csv",
+    "outputs/02_raw_profiles/join_key_overlap.csv",
+    "outputs/02_raw_profiles/date_coverage.csv",
+    "outputs/02_raw_profiles/route_distance_profile.csv",
+    "outputs/02_raw_profiles/key_category_profile.csv",
+    "outputs/02_raw_profiles/master_dataset_readiness.md"
+  )
+
+  expect_true(all(file.exists(file.path(project_root, expected_outputs))))
+})

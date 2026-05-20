@@ -12,6 +12,7 @@ config <- codezero_config()
 
 raw_data <- load_raw_data(config)
 raw_profiles <- inspect_raw_data(raw_data, config)
+raw_profiles$source_profile
 
 cat("\nLoaded raw data objects:\n")
 print(raw_profiles$object_profile)

@@ -1,0 +1,6 @@
+"object","column","non_missing","parsed","parse_failures","min","max"
+"ccny_orders","Pickup",2306,2306,0,"2025-10-13 14:45:00","2026-05-02 13:30:00"
+"home_delivery","Date",35161,35161,0,"2025-10-01","2026-04-30"
+"route_orders","Date",13976,13976,0,"2025-10-01","2026-01-31"
+"survey_order_match","Dato bestilt",156,156,0,"2025-09-29","2026-03-10"
+"survey_order_match","Dato levert",156,156,0,"2025-10-15","2026-03-14"

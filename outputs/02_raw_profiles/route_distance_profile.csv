@@ -1,0 +1,5 @@
+"profile","route_key","routes","rows","routes_with_distance","routes_with_multiple_distance_values","note"
+"home_delivery_by_RouteID","RouteID",3981,35209,3981,0,"RouteActualDistance is route-level; use after collapsing to one row per route key."
+"home_delivery_by_RouteSlug","RouteSlug",3981,35209,3981,0,"RouteActualDistance is route-level; use after collapsing to one row per route key."
+"route_orders_by_RouteID","RouteID",1987,13977,1987,0,"RouteActualDistance is route-level; use after collapsing to one row per route key."
+"route_orders_by_RouteSlug","RouteSlug",1987,13977,1987,0,"RouteActualDistance is route-level; use after collapsing to one row per route key."

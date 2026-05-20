@@ -57,6 +57,8 @@ Do not commit raw Excel, CSV, SAV, or temporary Excel lock files.
 
 ## Running the Current Exploration
 
+In RStudio, open `CodeZero_Codex.Rproj` first. That sets the working directory to the project root, so relative paths like `R/00_config.R` work.
+
 For a familiar step-by-step script, run:
 
 ```sh

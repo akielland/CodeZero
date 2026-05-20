@@ -1,0 +1,26 @@
+# Master Dataset Readiness
+
+## Main Inspection Result
+
+- Do not build one flat master table immediately. Start with `master_orders` and `master_routes` so route-level distance is not duplicated across order/stop rows.
+- CCNY links weakly to `route_orders` by `OrderId` (3 matches) but much better by `RouteSlug` (159 matches).
+- Home delivery links strongly to `route_orders` by `RouteID` (1987 matched route IDs).
+- `RouteActualDistance (km)` should be treated as route-level information. Collapse to one row per route before joining into order-level data.
+
+## Recommended Cleaning Direction
+
+1. Create route-level tables from `home_delivery` and `route_orders` before using route distance.
+2. Create order-level CCNY and home-delivery tables separately, preserving source-specific fields.
+3. Join CCNY route distance from `route_orders` by `RouteSlug`, not by `OrderId`.
+4. Join survey/order-match data to CCNY orders by `OrderId` only after checking duplicate order rows.
+
+## Files Written
+
+- `raw_source_availability.csv`
+- `raw_object_profile.csv`
+- `raw_column_profile.csv`
+- `row_grain_profile.csv`
+- `join_key_overlap.csv`
+- `date_coverage.csv`
+- `route_distance_profile.csv`
+- `key_category_profile.csv`
