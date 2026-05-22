@@ -27,6 +27,7 @@
 "ccny_orders","EstEnd","POSIXct/POSIXt",807,28.3,328
 "ccny_orders","OrderTags","character",811,28.4,1947
 "ccny_orders","source_sheet","character",0,0,29
+"ccny_orders",".source_row","integer",0,0,151
 "home_delivery","OrderId","character",6821,19.4,24005
 "home_delivery","ShipmentId","character",6599,18.7,25518
 "home_delivery","CustomerName","character",7284,20.7,19148
@@ -233,99 +234,6 @@
 "survey","var5","haven_labelled/vctrs_vctr/double",0,0,3
 "survey","var77","character",0,0,86
 "survey","var43","character",0,0,141
-"survey_order_match","Response ID","numeric",0,0,157
-"survey_order_match","Status","character",0,0,2
-"survey_order_match","Leveringspunkt","character",1,0.6,32
-"survey_order_match","OrderId","numeric",1,0.6,156
-"survey_order_match","Dato bestilt","character",1,0.6,75
-"survey_order_match","Dato levert","character",1,0.6,62
-"survey_order_match","Postnummer","character",7,4.5,105
-"survey_order_match","Hjemmeadresse","character",4,2.5,152
-"survey_order_match","Antall items","numeric",4,2.5,29
-"survey_order_match","Vekt i kg","numeric",4,2.5,149
-"survey_order_match","Volum i CUMETER","numeric",4,2.5,40
-"survey_order_match","Utsendelse","character",0,0,18
-"survey_order_match","Hvem hentet ordren på hentestedet?   ","numeric",4,2.5,3
-"survey_order_match","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","numeric",5,3.2,6
-"survey_order_match","Kan du fortelle oss hva det var som gjorde at du valgte' Klikk og hent nær deg' da du bestilte varene dine?   ","character",12,7.6,143
-"survey_order_match","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ...16","numeric",141,89.8,1
-"survey_order_match","Nei:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","numeric",35,22.3,1
-"survey_order_match","Husker ikke:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","numeric",140,89.2,1
-"survey_order_match","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ...19","character",141,89.8,16
-"survey_order_match","Ja, annet, skriv inn hvor:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","logical",157,100,0
-"survey_order_match","... utslipp som påvirker miljøet:Hva tror du er effekten av å velge ""Klikk og hent nær deg"" fremfor hjemlevering i forhold til...  ","numeric",5,3.2,3
-"survey_order_match","... kø i trafikken:Hva tror du er effekten av å velge ""Klikk og hent nær deg"" fremfor hjemlevering i forhold til...  ","numeric",5,3.2,3
-"survey_order_match","Kan du huske å ha lest dette budskapet:""Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig. Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig.""  ","numeric",5,3.2,4
-"survey_order_match","Ja, sett i nyhetsbrev fra IKEA:Kan du huske å ha sett dette bildet/teksten noe sted?  ...24","numeric",152,96.8,1
-"survey_order_match","Ja, på IKEA.no:Kan du huske å ha sett dette bildet/teksten noe sted?  ...25","numeric",140,89.2,1
-"survey_order_match","Ja, på IKEA varehuset:Kan du huske å ha sett dette bildet/teksten noe sted?  ...26","numeric",156,99.4,1
-"survey_order_match","Ja, i sosiale medier:Kan du huske å ha sett dette bildet/teksten noe sted?  ...27","numeric",156,99.4,1
-"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...28","logical",157,100,0
-"survey_order_match","Ja, men husker ikke hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...29","numeric",146,93,1
-"survey_order_match","Nei:Kan du huske å ha sett dette bildet/teksten noe sted?  ...30","numeric",39,24.8,1
-"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...31","logical",157,100,0
-"survey_order_match","Ja, sett i nyhetsbrev fra IKEA:Kan du huske å ha sett dette bildet/teksten noe sted?  ...32","numeric",153,97.5,1
-"survey_order_match","Ja, på IKEA.no:Kan du huske å ha sett dette bildet/teksten noe sted?  ...33","numeric",141,89.8,1
-"survey_order_match","Ja, på IKEA varehuset:Kan du huske å ha sett dette bildet/teksten noe sted?  ...34","logical",157,100,0
-"survey_order_match","Ja, i sosiale medier:Kan du huske å ha sett dette bildet/teksten noe sted?  ...35","logical",157,100,0
-"survey_order_match","Ja, men husker ikke hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...36","numeric",146,93,1
-"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...37","logical",157,100,0
-"survey_order_match","Nei:Kan du huske å ha sett dette bildet/teksten noe sted?  ...38","numeric",36,22.9,1
-"survey_order_match","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ...39","logical",157,100,0
-"survey_order_match","... synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad ......","numeric",7,4.5,6
-"survey_order_match","....har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad ......","numeric",7,4.5,6
-"survey_order_match","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",12,7.6,6
-"survey_order_match","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
-"survey_order_match","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
-"survey_order_match","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
-"survey_order_match","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte ""Klikk og hent nær deg""?  ","numeric",11,7,6
-"survey_order_match","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? ""Med denne tjenesten kjører vi færre kilometer og sparer miljøet.""  ","numeric",14,8.9,3
-"survey_order_match","....informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",15,9.6,6
-"survey_order_match","....informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",15,9.6,6
-"survey_order_match","....informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",16,10.2,6
-"survey_order_match","....hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","numeric",17,10.8,6
-"survey_order_match","Har du tilgang til bil?  ","numeric",15,9.6,6
-"survey_order_match","Bil (bensin eller diesel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",140,89.2,1
-"survey_order_match","Elbil:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",134,85.4,1
-"survey_order_match","Buss:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",147,93.6,1
-"survey_order_match","Trikk:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",146,93,1
-"survey_order_match","T-bane:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",149,94.9,1
-"survey_order_match","Tog:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
-"survey_order_match","Sykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
-"survey_order_match","Elsykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
-"survey_order_match","Lastesykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
-"survey_order_match","Moped:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
-"survey_order_match","Sparkesykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",156,99.4,1
-"survey_order_match","Til fots:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",80,51,1
-"survey_order_match","Annet:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
-"survey_order_match","Ikke relevant:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
-"survey_order_match","Bil (bensin eller diesel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",142,90.4,1
-"survey_order_match","Elbil: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",134,85.4,1
-"survey_order_match","Buss: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",146,93,1
-"survey_order_match","Trikk: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",145,92.4,1
-"survey_order_match","T-bane: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",151,96.2,1
-"survey_order_match","Tog: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",156,99.4,1
-"survey_order_match","Sykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
-"survey_order_match","Elsykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
-"survey_order_match","Lastesykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
-"survey_order_match","Moped: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","logical",157,100,0
-"survey_order_match","Sparkesykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",155,98.7,1
-"survey_order_match","Til fots: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",85,54.1,1
-"survey_order_match","Annet: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
-"survey_order_match","Ikke relevant: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel.   ","numeric",154,98.1,1
-"survey_order_match","Kan du anslå omtrent reisetid til hentestedet?   ","numeric",16,10.2,6
-"survey_order_match","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","numeric",17,10.8,3
-"survey_order_match","Du svarte at du kombinerte turen med andre ærend. Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","numeric",119,75.8,4
-"survey_order_match","Jeg ville reist til en IKEA-butikk for å handle der:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",85,54.1,1
-"survey_order_match","Jeg ville valgt hjemlevering:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",109,69.4,1
-"survey_order_match","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",126,80.3,1
-"survey_order_match","Jeg ville ikke ha handlet produktet/produktene fra Ikea:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","numeric",125,79.6,1
-"survey_order_match","Annet alternativ, skriv inn:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ...88","numeric",150,95.5,1
-"survey_order_match","Annet alternativ, skriv inn:Dersom ""Klikk og hent nær deg"" ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ...89","character",152,96.8,5
-"survey_order_match","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","numeric",17,10.8,11
-"survey_order_match","Hva er din alder?  ","numeric",17,10.8,6
-"survey_order_match","Er du....","numeric",16,10.2,3
-"survey_order_match","Helt til slutt: Har du noen kommentarer til selve hentingen og din opplevelse på hentepunktet? Vi hører gjerne ris og ros og leser alle kommentarene som vil hjelpe oss til å gjøre tjenesten bedre.   ","character",72,45.9,85
 "pickup_context","site_id","numeric",0,0,10
 "pickup_context","name","character",0,0,10
 "pickup_context","coordinates","character",0,0,10

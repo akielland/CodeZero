@@ -1,0 +1,26 @@
+"object","column","value","n"
+"ccny_orders","Status","Completed",2288
+"ccny_orders","Status",NA,545
+"ccny_orders","Status","Not visited",13
+"ccny_orders","Status","Canceled",4
+"ccny_orders","Status","Failed",1
+"ccny_orders","StopType","Delivery",2302
+"ccny_orders","StopType",NA,545
+"ccny_orders","StopType","Return",4
+"home_delivery","Status","Completed",33442
+"home_delivery","Status","Canceled",914
+"home_delivery","Status","Failed",796
+"home_delivery","Status","Not visited",43
+"home_delivery","Status","Arrived - not completed",14
+"home_delivery","StopType","Delivery",26541
+"home_delivery","StopType","Pickup",4163
+"home_delivery","StopType","Return",2868
+"home_delivery","StopType","Break",1629
+"home_delivery","StopType","Charging",8
+"route_orders","Status","Completed",13390
+"route_orders","Status","Failed",320
+"route_orders","Status","Canceled",267
+"route_orders","StopType","Delivery",13971
+"route_orders","StopType","Charging",6
+"route_orders","Route tag (simple","Home Delivery",13769
+"route_orders","Route tag (simple","CCNY",208

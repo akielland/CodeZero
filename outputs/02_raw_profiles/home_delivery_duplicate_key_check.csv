@@ -1,0 +1,3 @@
+"row_type","exact_duplicate_key_groups","exact_duplicate_key_rows","note","OrderId","ShipmentId","RouteID","StopNumber","StopType","Status","Date"
+"summary",1,2,"Conservative duplicate key: OrderId + ShipmentId + RouteID + StopNumber + StopType + Status + Date.",NA,NA,NA,NA,NA,NA,NA
+"duplicate_key",NA,2,"Rows sharing the conservative duplicate key.","1583943991","510071475",2401468,17,"Return","Not visited",NA

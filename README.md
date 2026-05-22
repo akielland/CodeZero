@@ -55,6 +55,8 @@ Raw data is local-only and ignored by Git. Current and future raw inputs live in
 
 Do not commit raw Excel, CSV, SAV, or temporary Excel lock files.
 
+`Rådatafil_270326_TME.xlsx` is stored in `data/raw/` but excluded from the active loader until its provenance and relevance are confirmed.
+
 ## Running the Current Exploration
 
 In RStudio, open `CodeZero_Codex.Rproj` first. That sets the working directory to the project root, so relative paths like `R/00_config.R` work.

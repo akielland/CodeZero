@@ -21,10 +21,6 @@
 "route_orders","unique_OrderId_ShipmentId",13328
 "survey","rows",141
 "survey","unique_Vrid",141
-"survey_order_match","rows",157
-"survey_order_match","unique_Response ID",157
-"survey_order_match","unique_OrderId",156
-"survey_order_match","unique_Response ID_OrderId",156
 "pickup_context","rows",10
 "pickup_context","unique_site_id",10
 "pickup_context","unique_name",10

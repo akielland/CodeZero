@@ -1,0 +1,6 @@
+"source_dataset","delivery_mode","included_in_primary_shipment_comparison","rows","unique_shipments","unique_orders","unique_routes","route_distance_values_present","route_distance_marked_route_level"
+"ccny_orders","ccny",TRUE,2284,2187,2182,272,0,TRUE
+"ccny_orders","ccny",FALSE,29,18,26,4,0,TRUE
+"home_delivery","ccny_like_home_source",FALSE,1108,247,215,408,1108,TRUE
+"home_delivery","home_delivery",TRUE,24752,24703,23353,3405,24752,TRUE
+"home_delivery","home_delivery",FALSE,9349,2450,2326,2787,9349,TRUE

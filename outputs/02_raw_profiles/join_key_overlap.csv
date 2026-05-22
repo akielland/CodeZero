@@ -3,5 +3,3 @@
 "ccny RouteSlug in route_orders RouteSlug",275,159
 "home_delivery OrderId in route_orders OrderId",24005,12888
 "home_delivery RouteID in route_orders RouteID",3981,1987
-"survey_order_match OrderId in ccny OrderId",156,156
-"survey_order_match OrderId in home_delivery OrderId",156,3

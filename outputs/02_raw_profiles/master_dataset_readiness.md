@@ -10,9 +10,10 @@
 ## Recommended Cleaning Direction
 
 1. Create route-level tables from `home_delivery` and `route_orders` before using route distance.
-2. Create order-level CCNY and home-delivery tables separately, preserving source-specific fields.
+2. Create shipment-level CCNY and home-delivery comparison tables using non-missing `ShipmentId` as the primary identifier.
 3. Join CCNY route distance from `route_orders` by `RouteSlug`, not by `OrderId`.
-4. Join survey/order-match data to CCNY orders by `OrderId` only after checking duplicate order rows.
+4. Preserve missing-`ShipmentId` rows in audit/context outputs with `analysis_record_id`; do not impute source `ShipmentId` values.
+5. Keep survey analysis separate for now. The previously inspected `Rådatafil_270326_TME.xlsx` file is excluded until provenance is confirmed.
 
 ## Files Written
 
@@ -24,3 +25,7 @@
 - `date_coverage.csv`
 - `route_distance_profile.csv`
 - `key_category_profile.csv`
+- `ccny_structure_profile.csv`
+- `missing_shipmentid_summary.csv`
+- `missing_shipmentid_audit.csv`
+- `shipmentid_identifier_policy.md`

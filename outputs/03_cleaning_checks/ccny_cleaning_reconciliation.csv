@@ -1,0 +1,8 @@
+"cleaning_status","rows"
+"raw_rows",2851
+"clean_order_rows",2313
+"route_blocks",285
+"kept_order_row",2313
+"removed_blank_separator",272
+"removed_missing_order_id",4
+"separated_summary_row",262

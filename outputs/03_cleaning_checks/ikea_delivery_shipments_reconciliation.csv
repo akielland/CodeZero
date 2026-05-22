@@ -1,0 +1,44 @@
+"source_dataset","delivery_mode","stop_type","status","missing_shipment_id","included_in_primary_shipment_comparison","comparison_exclusion_reason","rows"
+"ccny_orders","ccny","Delivery","Completed",FALSE,TRUE,"included_primary_shipment_comparison",2284
+"ccny_orders","ccny","Delivery","Not visited",FALSE,FALSE,"excluded_not_completed",13
+"ccny_orders","ccny",NA,NA,TRUE,FALSE,"excluded_missing_shipment_id",11
+"ccny_orders","ccny","Delivery","Canceled",FALSE,FALSE,"excluded_not_completed",4
+"ccny_orders","ccny","Delivery","Failed",FALSE,FALSE,"excluded_not_completed",1
+"home_delivery","ccny_like_home_source","Delivery","Completed",TRUE,FALSE,"excluded_ccny_like_home_source_pending_provenance",362
+"home_delivery","ccny_like_home_source","Return","Completed",FALSE,FALSE,"excluded_ccny_like_home_source_pending_provenance",252
+"home_delivery","ccny_like_home_source","Return","Completed",TRUE,FALSE,"excluded_ccny_like_home_source_pending_provenance",191
+"home_delivery","ccny_like_home_source","Pickup","Completed",TRUE,FALSE,"excluded_ccny_like_home_source_pending_provenance",174
+"home_delivery","ccny_like_home_source","Break","Completed",TRUE,FALSE,"excluded_ccny_like_home_source_pending_provenance",92
+"home_delivery","ccny_like_home_source","Pickup","Completed",FALSE,FALSE,"excluded_ccny_like_home_source_pending_provenance",23
+"home_delivery","ccny_like_home_source","Return","Not visited",FALSE,FALSE,"excluded_ccny_like_home_source_pending_provenance",5
+"home_delivery","ccny_like_home_source","Delivery","Canceled",TRUE,FALSE,"excluded_ccny_like_home_source_pending_provenance",4
+"home_delivery","ccny_like_home_source","Delivery","Completed",FALSE,FALSE,"excluded_ccny_like_home_source_pending_provenance",3
+"home_delivery","ccny_like_home_source","Break","Canceled",TRUE,FALSE,"excluded_ccny_like_home_source_pending_provenance",1
+"home_delivery","ccny_like_home_source","Delivery","Failed",FALSE,FALSE,"excluded_ccny_like_home_source_pending_provenance",1
+"home_delivery","home_delivery","Delivery","Completed",FALSE,TRUE,"included_primary_shipment_comparison",24752
+"home_delivery","home_delivery","Pickup","Completed",TRUE,FALSE,"excluded_missing_shipment_id",2400
+"home_delivery","home_delivery","Return","Completed",TRUE,FALSE,"excluded_missing_shipment_id",1770
+"home_delivery","home_delivery","Break","Completed",TRUE,FALSE,"excluded_missing_shipment_id",1519
+"home_delivery","home_delivery","Pickup","Completed",FALSE,FALSE,"excluded_not_delivery_stop",1323
+"home_delivery","home_delivery","Delivery","Canceled",FALSE,FALSE,"excluded_not_completed",797
+"home_delivery","home_delivery","Delivery","Failed",FALSE,FALSE,"excluded_not_completed",592
+"home_delivery","home_delivery","Return","Completed",FALSE,FALSE,"excluded_not_delivery_stop",551
+"home_delivery","home_delivery","Pickup","Failed",FALSE,FALSE,"excluded_not_delivery_stop",160
+"home_delivery","home_delivery","Pickup","Canceled",FALSE,FALSE,"excluded_not_delivery_stop",74
+"home_delivery","home_delivery","Return","Not visited",FALSE,FALSE,"excluded_not_delivery_stop",38
+"home_delivery","home_delivery","Delivery","Completed",TRUE,FALSE,"excluded_missing_shipment_id",27
+"home_delivery","home_delivery","Return","Failed",FALSE,FALSE,"excluded_not_delivery_stop",27
+"home_delivery","home_delivery","Break","Canceled",TRUE,FALSE,"excluded_missing_shipment_id",12
+"home_delivery","home_delivery","Return","Arrived - not completed",TRUE,FALSE,"excluded_missing_shipment_id",11
+"home_delivery","home_delivery","Return","Canceled",FALSE,FALSE,"excluded_not_delivery_stop",9
+"home_delivery","home_delivery","Pickup","Canceled",TRUE,FALSE,"excluded_missing_shipment_id",7
+"home_delivery","home_delivery","Return","Failed",TRUE,FALSE,"excluded_missing_shipment_id",7
+"home_delivery","home_delivery","Return","Canceled",TRUE,FALSE,"excluded_missing_shipment_id",6
+"home_delivery","home_delivery","Break","Failed",TRUE,FALSE,"excluded_missing_shipment_id",5
+"home_delivery","home_delivery","Charging","Canceled",TRUE,FALSE,"excluded_missing_shipment_id",3
+"home_delivery","home_delivery","Charging","Completed",TRUE,FALSE,"excluded_missing_shipment_id",3
+"home_delivery","home_delivery","Charging","Failed",TRUE,FALSE,"excluded_missing_shipment_id",2
+"home_delivery","home_delivery","Delivery","Arrived - not completed",FALSE,FALSE,"excluded_not_completed",2
+"home_delivery","home_delivery","Pickup","Failed",TRUE,FALSE,"excluded_missing_shipment_id",2
+"home_delivery","home_delivery","Delivery","Canceled",TRUE,FALSE,"excluded_missing_shipment_id",1
+"home_delivery","home_delivery","Return","Arrived - not completed",FALSE,FALSE,"excluded_not_delivery_stop",1

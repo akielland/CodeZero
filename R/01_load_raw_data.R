@@ -6,7 +6,6 @@ raw_source_paths <- function(config = codezero_config()) {
     home_delivery_dir = file.path(raw_dir, "Hjemmelevering Okt 2025-April 2026"),
     route_orders_path = file.path(raw_dir, "RouteOrders_okt 2025-Jan 2026.xlsx"),
     survey_path = file.path(raw_dir, "survey.sav"),
-    survey_order_match_path = file.path(raw_dir, "Rådatafil_270326_TME.xlsx"),
     pickup_context_path = file.path(raw_dir, "Pick up point context.csv"),
     driver_observations_path = file.path(raw_dir, "Sjåfør registrering av kunder Code Zero (Oct-Dec 2025)(Aggregert).csv")
   )
@@ -22,6 +21,7 @@ read_ccny_orders <- function(path) {
       return(NULL)
     }
     df$source_sheet <- sheet
+    df$.source_row <- seq_len(nrow(df)) + 1L
     df
   })
 
@@ -69,7 +69,6 @@ load_raw_data <- function(config = codezero_config()) {
     home_delivery = read_home_delivery_orders(paths$home_delivery_dir),
     route_orders = readxl::read_excel(paths$route_orders_path, sheet = "Sheet1", .name_repair = "unique_quiet"),
     survey = haven::read_sav(paths$survey_path),
-    survey_order_match = readxl::read_excel(paths$survey_order_match_path, sheet = "Worksheet", .name_repair = "unique_quiet"),
     pickup_context = read_semicolon_csv(paths$pickup_context_path),
     driver_observations = read_semicolon_csv(paths$driver_observations_path)
   )
