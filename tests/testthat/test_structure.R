@@ -194,6 +194,9 @@ test_that("CCNY cleaning outputs reconcile raw rows", {
   expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_excluded_rows.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_duplicate_shipmentid_check.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_source_mode_check.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_home_source_overlap_audit.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_home_source_overlap_summary.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_home_source_overlap_notes.md")))
 
   expect_false(any(cleaned$ccny_orders_clean$is_summary_row))
   expect_false(any(cleaned$ccny_orders_clean$is_blank_separator))
@@ -283,7 +286,73 @@ test_that("IKEA delivery shipments preserve source fields and primary comparison
   expect_false(any(ccny_like_home$included_in_primary_shipment_comparison))
   expect_true(all(ccny_like_home$source_dataset == "home_delivery"))
 
+  overlap_audit <- cleaned$ccny_home_source_overlap_audit
+  overlap_summary <- cleaned$ccny_home_source_overlap_summary
+  expected_overlap_classes <- c(
+    "duplicate/context evidence",
+    "route context without shipment",
+    "return/non-delivery context",
+    "possible missing CCNY delivery",
+    "unresolved"
+  )
+
+  expect_equal(nrow(overlap_audit), nrow(ccny_like_home))
+  expect_true(all(c(
+    "overlap_class",
+    "matches_pure_ccny_by_shipment_id",
+    "matches_pure_ccny_by_order_id",
+    "matches_pure_ccny_by_route_slug",
+    "pure_ccny_shipment_match_rows",
+    "pure_ccny_order_match_rows",
+    "pure_ccny_route_match_rows"
+  ) %in% names(overlap_audit)))
+  expect_true(all(overlap_audit$overlap_class %in% expected_overlap_classes))
+  expect_true(all(expected_overlap_classes %in% overlap_summary$overlap_class))
+  expect_equal(sum(overlap_summary$rows), nrow(overlap_audit))
+  expect_gt(sum(overlap_audit$matches_pure_ccny_by_shipment_id), 0)
+  expect_gt(sum(overlap_audit$matches_pure_ccny_by_order_id), 0)
+  expect_gt(sum(overlap_audit$matches_pure_ccny_by_route_slug), 0)
+
   expect_true(all(shipments$route_distance_is_route_level))
   expect_gt(nrow(cleaned$ikea_delivery_shipments_excluded_rows), 0)
   expect_true("duplicate_shipmentid_values" %in% names(cleaned$ikea_delivery_shipments_duplicate_shipmentid_check))
+})
+
+test_that("analysis table builder creates variable review and readable candidate table", {
+  source(file.path(project_root, "R", "00_config.R"))
+  source(file.path(project_root, "R", "01_load_raw_data.R"))
+  source(file.path(project_root, "R", "02_inspect_raw_data.R"))
+  source(file.path(project_root, "R", "03_clean_orders.R"))
+  source(file.path(project_root, "R", "05_build_analysis_tables.R"))
+
+  cfg <- codezero_config(project_root)
+  raw_data <- load_raw_data(cfg)
+  cleaned <- clean_orders(raw_data, cfg)
+  analysis_tables <- build_analysis_tables(cleaned, clean_survey_data = NULL, cfg)
+
+  expect_true(file.exists(file.path(project_root, "outputs/04_canonical_tables/ikea_delivery_shipments_variable_review.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_canonical_tables/ikea_delivery_shipments_analysis_candidate.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_missingness_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_variable_review_notes.md")))
+
+  shipments <- analysis_tables$ikea_delivery_shipments
+  candidate <- analysis_tables$ikea_delivery_shipments_analysis_candidate
+  variable_review <- analysis_tables$ikea_delivery_shipments_variable_review
+  missingness <- analysis_tables$ikea_delivery_shipments_missingness_by_mode
+
+  expect_equal(nrow(candidate), nrow(shipments))
+  expect_lt(ncol(candidate), ncol(shipments))
+  expect_true(all(c("delivery_year", "delivery_iso_week", "delivery_month", "delivery_year_week") %in% names(candidate)))
+  expect_gt(sum(!is.na(candidate$delivery_iso_week)), 0)
+
+  expect_true(all(names(shipments) %in% variable_review$column))
+  expect_true(all(c(
+    "core_analysis",
+    "derived_analysis",
+    "audit_provenance",
+    "source_preservation",
+    "source_specific",
+    "redundant_harmonized_source"
+  ) %in% variable_review$role))
+  expect_true(all(c("ccny", "home_delivery", "ccny_like_home_source") %in% missingness$delivery_mode))
 })

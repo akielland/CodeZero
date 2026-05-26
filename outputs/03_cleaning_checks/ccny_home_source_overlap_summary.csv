@@ -1,0 +1,6 @@
+"overlap_class","rows","unique_shipments","unique_orders","unique_routes","matched_by_shipment_id_rows","matched_by_order_id_rows","matched_by_route_slug_rows","completed_delivery_rows"
+"duplicate/context evidence",199,173,171,131,199,197,199,2
+"route context without shipment",360,0,0,269,0,0,360,360
+"return/non-delivery context",546,73,43,296,0,0,234,0
+"possible missing CCNY delivery",3,1,1,3,0,0,1,3
+"unresolved",0,0,0,0,0,0,0,0

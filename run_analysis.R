@@ -8,12 +8,14 @@ source("R/00_config.R")
 source("R/01_load_raw_data.R")
 source("R/02_inspect_raw_data.R")
 source("R/03_clean_orders.R")
+source("R/05_build_analysis_tables.R")
 
 config <- codezero_config()
 
 raw_data <- load_raw_data(config)
 raw_profiles <- inspect_raw_data(raw_data, config)
 clean_orders_data <- clean_orders(raw_data, config)
+analysis_tables <- build_analysis_tables(clean_orders_data, clean_survey_data = NULL, config)
 raw_profiles$source_profile
 
 cat("\nLoaded raw data objects:\n")
@@ -30,6 +32,8 @@ cat("- raw_data$driver_observations\n")
 cat("- raw_profiles\n\n")
 cat("- clean_orders_data$ccny_orders_clean\n")
 cat("- clean_orders_data$ccny_route_blocks\n\n")
+cat("- analysis_tables$ikea_delivery_shipments_analysis_candidate\n")
+cat("- analysis_tables$ikea_delivery_shipments_variable_review\n\n")
 
 cat("Example next commands in RStudio:\n")
 cat("View(raw_data$ccny_orders)\n")

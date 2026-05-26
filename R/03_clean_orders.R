@@ -13,7 +13,10 @@ clean_orders <- function(raw_data, config = codezero_config()) {
     ikea_delivery_shipments_reconciliation = ikea_delivery$reconciliation,
     ikea_delivery_shipments_excluded_rows = ikea_delivery$excluded_rows,
     ikea_delivery_shipments_duplicate_shipmentid_check = ikea_delivery$duplicate_shipmentid_check,
-    ikea_delivery_shipments_source_mode_check = ikea_delivery$source_mode_check
+    ikea_delivery_shipments_source_mode_check = ikea_delivery$source_mode_check,
+    ccny_home_source_overlap_audit = ikea_delivery$ccny_home_source_overlap_audit,
+    ccny_home_source_overlap_summary = ikea_delivery$ccny_home_source_overlap_summary,
+    ccny_home_source_overlap_notes = ikea_delivery$ccny_home_source_overlap_notes
   )
 }
 
@@ -310,19 +313,26 @@ build_ikea_delivery_shipments <- function(raw_data, ccny_orders_clean, config = 
   excluded_rows <- build_ikea_delivery_excluded_rows(ikea_delivery_shipments)
   duplicate_shipmentid_check <- build_ikea_delivery_duplicate_shipmentid_check(ikea_delivery_shipments)
   source_mode_check <- build_ikea_delivery_source_mode_check(ikea_delivery_shipments)
+  ccny_home_source_overlap <- build_ccny_home_source_overlap_audit(ikea_delivery_shipments)
 
   write.csv(ikea_delivery_shipments, file.path(out_dir, "ikea_delivery_shipments.csv"), row.names = FALSE)
   write.csv(reconciliation, file.path(check_dir, "ikea_delivery_shipments_reconciliation.csv"), row.names = FALSE)
   write.csv(excluded_rows, file.path(check_dir, "ikea_delivery_shipments_excluded_rows.csv"), row.names = FALSE)
   write.csv(duplicate_shipmentid_check, file.path(check_dir, "ikea_delivery_shipments_duplicate_shipmentid_check.csv"), row.names = FALSE)
   write.csv(source_mode_check, file.path(check_dir, "ikea_delivery_shipments_source_mode_check.csv"), row.names = FALSE)
+  write.csv(ccny_home_source_overlap$audit, file.path(check_dir, "ccny_home_source_overlap_audit.csv"), row.names = FALSE)
+  write.csv(ccny_home_source_overlap$summary, file.path(check_dir, "ccny_home_source_overlap_summary.csv"), row.names = FALSE)
+  writeLines(ccny_home_source_overlap$notes, file.path(check_dir, "ccny_home_source_overlap_notes.md"))
 
   list(
     ikea_delivery_shipments = ikea_delivery_shipments,
     reconciliation = reconciliation,
     excluded_rows = excluded_rows,
     duplicate_shipmentid_check = duplicate_shipmentid_check,
-    source_mode_check = source_mode_check
+    source_mode_check = source_mode_check,
+    ccny_home_source_overlap_audit = ccny_home_source_overlap$audit,
+    ccny_home_source_overlap_summary = ccny_home_source_overlap$summary,
+    ccny_home_source_overlap_notes = ccny_home_source_overlap$notes
   )
 }
 
@@ -528,4 +538,186 @@ build_ikea_delivery_source_mode_check <- function(ikea_delivery_shipments) {
       .groups = "drop"
     ) |>
     dplyr::arrange(source_dataset, delivery_mode, dplyr::desc(rows))
+}
+
+build_ccny_home_source_overlap_audit <- function(ikea_delivery_shipments) {
+  home_like <- ikea_delivery_shipments |>
+    dplyr::filter(delivery_mode == "ccny_like_home_source")
+  pure_ccny <- ikea_delivery_shipments |>
+    dplyr::filter(delivery_mode == "ccny")
+
+  shipment_index <- build_overlap_key_index(pure_ccny, "shipment_id", "pure_ccny_shipment_match_rows")
+  order_index <- build_overlap_key_index(pure_ccny, "order_id", "pure_ccny_order_match_rows")
+  route_index <- build_overlap_key_index(pure_ccny, "route_slug", "pure_ccny_route_match_rows")
+
+  audit <- home_like |>
+    dplyr::select(
+      dplyr::any_of(c(
+        "analysis_record_id",
+        "source_file_or_sheet",
+        "source_row_number",
+        "shipment_id",
+        "order_id",
+        "route_id",
+        "route_slug",
+        "delivery_date",
+        "status",
+        "stop_type",
+        "postcode",
+        "city",
+        "comparison_exclusion_reason",
+        "home_RouteTag",
+        "home_RouteName",
+        "home_RouteID",
+        "home_RouteSlug",
+        "home_ShipmentId",
+        "home_OrderId",
+        "home_StopType",
+        "home_Status",
+        "home_Date"
+      ))
+    ) |>
+    dplyr::left_join(shipment_index, by = "shipment_id") |>
+    dplyr::left_join(order_index, by = "order_id") |>
+    dplyr::left_join(route_index, by = "route_slug")
+
+  audit$pure_ccny_shipment_match_rows[is.na(audit$pure_ccny_shipment_match_rows)] <- 0L
+  audit$pure_ccny_order_match_rows[is.na(audit$pure_ccny_order_match_rows)] <- 0L
+  audit$pure_ccny_route_match_rows[is.na(audit$pure_ccny_route_match_rows)] <- 0L
+
+  audit$matches_pure_ccny_by_shipment_id <- audit$pure_ccny_shipment_match_rows > 0
+  audit$matches_pure_ccny_by_order_id <- audit$pure_ccny_order_match_rows > 0
+  audit$matches_pure_ccny_by_route_slug <- audit$pure_ccny_route_match_rows > 0
+
+  has_shipment_id <- has_non_empty_value(audit$shipment_id)
+  is_completed_delivery <- audit$status == "Completed" & audit$stop_type == "Delivery"
+  is_completed_delivery[is.na(is_completed_delivery)] <- FALSE
+  is_non_delivery_context <- !is_completed_delivery
+
+  audit$overlap_class <- dplyr::case_when(
+    audit$matches_pure_ccny_by_shipment_id | audit$matches_pure_ccny_by_order_id ~ "duplicate/context evidence",
+    is_non_delivery_context ~ "return/non-delivery context",
+    !has_shipment_id & audit$matches_pure_ccny_by_route_slug ~ "route context without shipment",
+    is_completed_delivery ~ "possible missing CCNY delivery",
+    TRUE ~ "unresolved"
+  )
+
+  audit <- audit |>
+    dplyr::relocate(
+      overlap_class,
+      matches_pure_ccny_by_shipment_id,
+      matches_pure_ccny_by_order_id,
+      matches_pure_ccny_by_route_slug,
+      pure_ccny_shipment_match_rows,
+      pure_ccny_order_match_rows,
+      pure_ccny_route_match_rows,
+      .after = comparison_exclusion_reason
+    ) |>
+    dplyr::arrange(overlap_class, route_slug, order_id, shipment_id, source_row_number)
+
+  summary <- build_ccny_home_source_overlap_summary(audit)
+  notes <- build_ccny_home_source_overlap_notes(audit, summary)
+
+  list(
+    audit = audit,
+    summary = summary,
+    notes = notes
+  )
+}
+
+build_overlap_key_index <- function(data, key_column, count_column) {
+  data |>
+    dplyr::filter(has_non_empty_value(.data[[key_column]])) |>
+    dplyr::group_by(.data[[key_column]]) |>
+    dplyr::summarise(
+      !!count_column := dplyr::n(),
+      .groups = "drop"
+    ) |>
+    stats::setNames(c(key_column, count_column))
+}
+
+has_non_empty_value <- function(x) {
+  !is.na(x) & x != ""
+}
+
+build_ccny_home_source_overlap_summary <- function(audit) {
+  class_levels <- c(
+    "duplicate/context evidence",
+    "route context without shipment",
+    "return/non-delivery context",
+    "possible missing CCNY delivery",
+    "unresolved"
+  )
+
+  by_class <- audit |>
+    dplyr::group_by(overlap_class) |>
+    dplyr::summarise(
+      rows = dplyr::n(),
+      unique_shipments = dplyr::n_distinct(shipment_id[has_non_empty_value(shipment_id)]),
+      unique_orders = dplyr::n_distinct(order_id[has_non_empty_value(order_id)]),
+      unique_routes = dplyr::n_distinct(route_slug[has_non_empty_value(route_slug)]),
+      matched_by_shipment_id_rows = sum(matches_pure_ccny_by_shipment_id),
+      matched_by_order_id_rows = sum(matches_pure_ccny_by_order_id),
+      matched_by_route_slug_rows = sum(matches_pure_ccny_by_route_slug),
+      completed_delivery_rows = sum(status == "Completed" & stop_type == "Delivery", na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  all_classes <- data.frame(overlap_class = class_levels, stringsAsFactors = FALSE)
+  dplyr::left_join(all_classes, by_class, by = "overlap_class") |>
+    dplyr::mutate(
+      dplyr::across(
+        c(
+          rows,
+          unique_shipments,
+          unique_orders,
+          unique_routes,
+          matched_by_shipment_id_rows,
+          matched_by_order_id_rows,
+          matched_by_route_slug_rows,
+          completed_delivery_rows
+        ),
+        ~ ifelse(is.na(.x), 0L, .x)
+      )
+    )
+}
+
+build_ccny_home_source_overlap_notes <- function(audit, summary) {
+  total_rows <- nrow(audit)
+  exact_match_rows <- sum(audit$matches_pure_ccny_by_shipment_id | audit$matches_pure_ccny_by_order_id)
+  route_match_rows <- sum(audit$matches_pure_ccny_by_route_slug)
+  possible_missing_rows <- summary$rows[summary$overlap_class == "possible missing CCNY delivery"]
+  unresolved_rows <- summary$rows[summary$overlap_class == "unresolved"]
+
+  c(
+    "# CCNY Home-Source Overlap Audit",
+    "",
+    "## Purpose",
+    "",
+    "- Audits `ccny_like_home_source` rows against pure CCNY rows without changing primary inclusion rules.",
+    "- Checks overlap by `ShipmentId`, `OrderId`, and `RouteSlug`.",
+    "- Keeps `ccny_like_home_source` excluded from the primary shipment comparison.",
+    "",
+    "## Classification Rules",
+    "",
+    "- `duplicate/context evidence`: home-source CCNY-like row matches a pure CCNY row by `ShipmentId` or `OrderId`.",
+    "- `return/non-delivery context`: no exact ID match and the row is not a completed delivery stop.",
+    "- `route context without shipment`: completed delivery row has no shipment id but shares a `RouteSlug` with pure CCNY.",
+    "- `possible missing CCNY delivery`: completed delivery row has no exact pure-CCNY ID match.",
+    "- `unresolved`: remaining rows after the rules above.",
+    "",
+    "## Results",
+    "",
+    paste0("- CCNY-like home-source rows audited: ", total_rows),
+    paste0("- Rows matching pure CCNY by `ShipmentId` or `OrderId`: ", exact_match_rows),
+    paste0("- Rows sharing a pure CCNY `RouteSlug`: ", route_match_rows),
+    paste0("- Possible missing CCNY delivery rows: ", possible_missing_rows),
+    paste0("- Unresolved rows: ", unresolved_rows),
+    "",
+    "## Outputs",
+    "",
+    "- `outputs/03_cleaning_checks/ccny_home_source_overlap_audit.csv`",
+    "- `outputs/03_cleaning_checks/ccny_home_source_overlap_summary.csv`",
+    "- `outputs/03_cleaning_checks/ccny_home_source_overlap_notes.md`"
+  )
 }
