@@ -1,0 +1,5 @@
+"delivery_mode","route_distance_quality","route_distance_source","routes","completed_deliveries","total_route_km","median_route_km","mean_route_km","median_deliveries_per_route","km_per_completed_delivery","km_per_order","km_per_kg","km_per_m3"
+"ccny","imputed_address_count_median","imputed_median_observed_ccny_distance_by_address_count",2,15,64.32,32.16,32.16,7.5,4.288,4.288,0.339115305530658,70.0376685055997
+"ccny","observed_actual","route_orders_by_route_slug",159,1191,6960.58,36.42,43.7772327044025,7,5.84431570109152,5.85907407407408,0.22443431385652,46.539880173881
+"ccny","observed_context_route_distance","ccny_like_home_source_by_route_slug",111,1078,4262.47,33.77,38.4006306306306,8,3.95405380333952,3.97618470149254,0.138270680784421,25.6388400513117
+"home_delivery","observed_actual","home_delivery_route_actual_distance",3405,24752,373363.629999999,97.59,109.651580029369,7,15.0841802682611,15.2349789855959,0.144318047383125,31.0447953046751

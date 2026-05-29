@@ -40,6 +40,8 @@ build_analysis_tables <- function(clean_orders_data, clean_survey_data = NULL, c
 
   list(
     ikea_delivery_shipments = ikea_delivery_shipments,
+    ccny_orders_clean = clean_orders_data$ccny_orders_clean,
+    ccny_route_blocks = clean_orders_data$ccny_route_blocks,
     ikea_delivery_shipments_analysis_candidate = analysis_candidate,
     ikea_delivery_shipments_variable_review = variable_review,
     ikea_delivery_shipments_missingness_by_mode = missingness_by_mode,

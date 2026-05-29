@@ -1,0 +1,10 @@
+"delivery_mode","fuel_type","vehicle_type","vehicle_class","routes","completed_deliveries","route_km","route_km_observed"
+"ccny","Diesel","Van","V4.25",217,2129,8556.38,8556.38
+"ccny","Electric","Van","V4.25E",34,83,1562.9,1562.9
+"ccny","Diesel","Van","V4.25E",19,57,1103.77,1103.77
+"ccny","Unknown","Unknown","Unknown",2,15,64.32,0
+"home_delivery","Electric","Van","V4.25E",3236,24174,355821.87,355821.87
+"home_delivery","Diesel","Van","V4.25",153,561,14043.27,14043.27
+"home_delivery","Diesel","Truck","V12",12,13,2828.67,2828.67
+"home_delivery","Diesel","Van","V4.25E",3,3,495.2,495.2
+"home_delivery","Electric","Van","V4.25",1,1,174.62,174.62

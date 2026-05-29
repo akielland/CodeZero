@@ -356,3 +356,150 @@ test_that("analysis table builder creates variable review and readable candidate
   ) %in% variable_review$role))
   expect_true(all(c("ccny", "home_delivery", "ccny_like_home_source") %in% missingness$delivery_mode))
 })
+
+test_that("operational efficiency builds route-distance and vehicle-fuel outputs", {
+  source(file.path(project_root, "R", "00_config.R"))
+  source(file.path(project_root, "R", "01_load_raw_data.R"))
+  source(file.path(project_root, "R", "02_inspect_raw_data.R"))
+  source(file.path(project_root, "R", "03_clean_orders.R"))
+  source(file.path(project_root, "R", "05_build_analysis_tables.R"))
+  source(file.path(project_root, "R", "06_operational_efficiency.R"))
+
+  cfg <- codezero_config(project_root)
+  raw_data <- load_raw_data(cfg)
+  cleaned <- clean_orders(raw_data, cfg)
+  analysis_tables <- build_analysis_tables(cleaned, clean_survey_data = NULL, cfg)
+  operational <- operational_efficiency_metrics(analysis_tables, cfg)
+
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/route_effort_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/distance_efficiency_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/vehicle_fuel_mix_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_like_home_route_distance_evidence.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/operational_efficiency_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_delivery_master.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_summary.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_google_distance_inputs.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_distance_evidence.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_collection_address_audit.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_non_delivery_payload_rows.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_distance_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/README.md")))
+
+  route_effort <- operational$route_effort_by_mode
+  distance_summary <- operational$distance_efficiency_by_mode
+  fuel_mix <- operational$vehicle_fuel_mix_by_mode
+  ccny_master <- operational$ccny_delivery_master
+  ccny_routes <- operational$ccny_route_summary
+  google_inputs <- operational$ccny_route_google_distance_inputs
+  address_audit <- operational$ccny_collection_address_audit
+  non_delivery_payload <- operational$ccny_non_delivery_payload_rows
+
+  expect_true(all(c(
+    "delivery_mode",
+    "route_slug",
+    "route_distance_km",
+    "route_distance_source",
+    "route_distance_quality",
+    "route_distance_is_observed",
+    "completed_delivery_rows",
+    "delivery_address_count",
+    "addresses",
+    "fuel_type",
+    "vehicle_type",
+    "km_per_completed_delivery",
+    "deliveries_per_route_km"
+  ) %in% names(route_effort)))
+  expect_true(all(c("ccny", "home_delivery") %in% unique(route_effort$delivery_mode)))
+  expect_gt(sum(route_effort$delivery_mode == "ccny" & route_effort$route_distance_quality == "observed_context_route_distance"), 0)
+  expect_gt(sum(route_effort$delivery_mode == "ccny" & grepl("^imputed_", route_effort$route_distance_quality)), 0)
+  expect_true(all(route_effort$completed_delivery_rows > 0))
+
+  primary_counts <- analysis_tables$ikea_delivery_shipments_analysis_candidate |>
+    dplyr::filter(included_in_primary_shipment_comparison) |>
+    dplyr::group_by(delivery_mode) |>
+    dplyr::summarise(rows = dplyr::n(), .groups = "drop")
+  route_counts <- route_effort |>
+    dplyr::group_by(delivery_mode) |>
+    dplyr::summarise(rows = sum(completed_delivery_rows), .groups = "drop")
+
+  expect_equal(
+    route_counts$rows[match(primary_counts$delivery_mode, route_counts$delivery_mode)],
+    primary_counts$rows
+  )
+  expect_gt(nrow(distance_summary), 0)
+  expect_gt(nrow(fuel_mix), 0)
+
+  expect_equal(nrow(ccny_master) + nrow(non_delivery_payload), nrow(cleaned$ccny_orders_clean))
+  expect_true(all(c(
+    "Address",
+    "StartAddress",
+    "RouteSlug",
+    "ccny_route_id",
+    "start_address_for_routing",
+    "start_address_source",
+    "route_collection_addresses_raw",
+    "route_collection_addresses_for_routing",
+    "same_route_shipment_count",
+    "same_route_order_count",
+    "same_route_shipment_ids",
+    "route_distance_km",
+    "route_distance_source",
+    "route_distance_quality",
+    "route_distance_is_observed",
+    "RouteStart",
+    "RouteEnd",
+    "OrderTags",
+    "ccny_delivery_row_type",
+    "included_in_ccny_delivery_analysis",
+    "order_tag_cc_code",
+    "order_tag_sender",
+    "order_tag_store",
+    "order_tag_shipment_type",
+    "order_tag_work_order",
+    "order_tag_has_ev",
+    "order_tag_has_parcel",
+    "order_tag_has_mobile",
+    "order_tag_has_sms"
+  ) %in% names(ccny_master)))
+  expect_true(all(ccny_master$included_in_ccny_delivery_analysis == (
+    ccny_master$Status == "Completed" &
+      ccny_master$StopType == "Delivery" &
+      !is.na(ccny_master$ShipmentId) &
+      ccny_master$ShipmentId != ""
+  )))
+  expect_gt(sum(!is.na(ccny_master$order_tag_cc_code)), 0)
+  expect_gt(sum(ccny_master$order_tag_has_ev, na.rm = TRUE), 0)
+  expect_false(any(c("CustomerName", "Phone") %in% names(ccny_master)))
+  expect_false(any(grepl("missing_route_slug", ccny_master$ccny_route_id)))
+  expect_false(any(grepl("missing_route_slug", ccny_routes$ccny_route_id)))
+  expect_true(all(grepl("missing_route_slug", non_delivery_payload$ccny_route_id)))
+  expect_gt(sum(ccny_routes$start_address_was_inferred), 0)
+  expect_false(any(is.na(ccny_routes$start_address_for_routing) | ccny_routes$start_address_for_routing == ""))
+  expect_gt(sum(ccny_routes$route_distance_quality == "invalid_zero_distance"), 0)
+  expect_true(all(is.na(ccny_routes$route_distance_km[ccny_routes$route_distance_quality == "invalid_zero_distance"])))
+  expect_true(all(c(
+    "origin_address",
+    "stop_addresses",
+    "return_destination_address",
+    "route_model",
+    "google_distance_ready"
+  ) %in% names(google_inputs)))
+
+  route_consistency <- ccny_master |>
+    dplyr::group_by(ccny_route_id) |>
+    dplyr::summarise(
+      start_addresses = dplyr::n_distinct(start_address_for_routing, na.rm = TRUE),
+      address_sets = dplyr::n_distinct(route_collection_addresses_for_routing, na.rm = TRUE),
+      distance_values = dplyr::n_distinct(route_distance_km, na.rm = TRUE),
+      shipment_lists = dplyr::n_distinct(same_route_shipment_ids, na.rm = TRUE),
+      .groups = "drop"
+    )
+  expect_true(all(route_consistency$start_addresses <= 1))
+  expect_true(all(route_consistency$address_sets <= 1))
+  expect_true(all(route_consistency$distance_values <= 1))
+  expect_true(all(route_consistency$shipment_lists <= 1))
+  expect_equal(nrow(ccny_routes), dplyr::n_distinct(ccny_master$ccny_route_id))
+  expect_true(all(ccny_routes$collection_addresses_for_routing %in% unique(ccny_master$route_collection_addresses_for_routing)))
+  expect_true(all(google_inputs$return_destination_address == google_inputs$origin_address | is.na(google_inputs$origin_address)))
+  expect_true(all(c("raw_address", "street_key", "raw_postcode", "routing_address", "corrected_postcode") %in% names(address_audit)))
+})

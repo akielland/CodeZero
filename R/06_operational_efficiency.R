@@ -1,7 +1,1059 @@
 operational_efficiency_metrics <- function(analysis_tables, config = codezero_config()) {
+  out_dir <- file.path(config$output_dir, "05_operational_efficiency")
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+
+  shipments <- analysis_tables$ikea_delivery_shipments
+  ccny_orders_clean <- analysis_tables$ccny_orders_clean
+  ccny_route_blocks <- analysis_tables$ccny_route_blocks
+  if (is.null(shipments) || is.null(ccny_orders_clean) || is.null(ccny_route_blocks)) {
+    stop("Operational efficiency needs shipments, clean CCNY orders, and CCNY route blocks.", call. = FALSE)
+  }
+
+  ccny_like_distance_evidence <- build_ccny_like_home_distance_evidence(shipments)
+  ccny_simple <- build_simple_ccny_route_distance_outputs(
+    ccny_orders_clean,
+    ccny_route_blocks,
+    ccny_like_distance_evidence
+  )
+  ccny_route_effort <- build_ccny_route_effort(ccny_route_blocks, ccny_like_distance_evidence)
+  home_route_effort <- build_home_delivery_route_effort(shipments)
+  route_effort_by_mode <- dplyr::bind_rows(ccny_route_effort, home_route_effort)
+  distance_efficiency_by_mode <- build_distance_efficiency_by_mode(route_effort_by_mode)
+  vehicle_fuel_mix_by_mode <- build_vehicle_fuel_mix_by_mode(route_effort_by_mode)
+  notes <- build_operational_efficiency_notes(
+    route_effort_by_mode,
+    distance_efficiency_by_mode,
+    vehicle_fuel_mix_by_mode
+  )
+
+  write.csv(
+    route_effort_by_mode,
+    file.path(out_dir, "route_effort_by_mode.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    distance_efficiency_by_mode,
+    file.path(out_dir, "distance_efficiency_by_mode.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    vehicle_fuel_mix_by_mode,
+    file.path(out_dir, "vehicle_fuel_mix_by_mode.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_like_distance_evidence,
+    file.path(out_dir, "ccny_like_home_route_distance_evidence.csv"),
+    row.names = FALSE
+  )
+  writeLines(notes, file.path(out_dir, "operational_efficiency_notes.md"))
+  write.csv(
+    ccny_simple$ccny_delivery_master,
+    file.path(out_dir, "ccny_delivery_master.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_simple$ccny_route_summary,
+    file.path(out_dir, "ccny_route_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_simple$ccny_route_google_distance_inputs,
+    file.path(out_dir, "ccny_route_google_distance_inputs.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_simple$ccny_route_distance_evidence,
+    file.path(out_dir, "ccny_route_distance_evidence.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_simple$ccny_collection_address_audit,
+    file.path(out_dir, "ccny_collection_address_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_simple$ccny_non_delivery_payload_rows,
+    file.path(out_dir, "ccny_non_delivery_payload_rows.csv"),
+    row.names = FALSE
+  )
+  writeLines(
+    ccny_simple$ccny_route_distance_notes,
+    file.path(out_dir, "ccny_route_distance_notes.md")
+  )
+  output_readme <- build_operational_efficiency_output_readme(
+    ccny_simple,
+    route_effort_by_mode,
+    distance_efficiency_by_mode,
+    vehicle_fuel_mix_by_mode,
+    ccny_like_distance_evidence
+  )
+  writeLines(output_readme, file.path(out_dir, "README.md"))
+
   list(
     claim_family = "operational_efficiency",
-    purpose = "Compare CCNY, home delivery, and store-trip operational metrics without mixing row grains.",
-    output_dir = file.path(config$output_dir, "05_operational_efficiency")
+    purpose = "Compare CCNY and home-delivery route effort without mixing delivery population and route-distance evidence.",
+    ccny_delivery_master = ccny_simple$ccny_delivery_master,
+    ccny_route_summary = ccny_simple$ccny_route_summary,
+    ccny_route_google_distance_inputs = ccny_simple$ccny_route_google_distance_inputs,
+    ccny_route_distance_evidence = ccny_simple$ccny_route_distance_evidence,
+    ccny_collection_address_audit = ccny_simple$ccny_collection_address_audit,
+    ccny_non_delivery_payload_rows = ccny_simple$ccny_non_delivery_payload_rows,
+    ccny_route_distance_notes = ccny_simple$ccny_route_distance_notes,
+    output_readme = output_readme,
+    route_effort_by_mode = route_effort_by_mode,
+    distance_efficiency_by_mode = distance_efficiency_by_mode,
+    vehicle_fuel_mix_by_mode = vehicle_fuel_mix_by_mode,
+    ccny_like_home_route_distance_evidence = ccny_like_distance_evidence,
+    operational_efficiency_notes = notes,
+    output_dir = out_dir
   )
+}
+
+build_ccny_like_home_distance_evidence <- function(shipments) {
+  shipments |>
+    dplyr::filter(delivery_mode == "ccny_like_home_source", has_non_empty_value(route_slug)) |>
+    dplyr::group_by(route_slug) |>
+    dplyr::summarise(
+      evidence_rows = dplyr::n(),
+      route_actual_distance_km = first_non_missing_numeric(route_distance_km_source_value),
+      unique_distance_values = dplyr::n_distinct(route_distance_km_source_value[!is.na(route_distance_km_source_value)]),
+      route_vehicle_type = first_non_missing_value(home_VehicleType),
+      route_vehicle_name = first_non_missing_value(home_VehicleName),
+      route_fuel_type = extract_route_tag_value(first_non_missing_value(home_RouteTag), "Fuel"),
+      route_vehicle_class = extract_route_tag_value(first_non_missing_value(home_RouteTag), "VehicleType"),
+      route_tag = first_non_missing_value(home_RouteTag),
+      completed_delivery_rows = sum(status == "Completed" & stop_type == "Delivery", na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::filter(!is.na(route_actual_distance_km))
+}
+
+build_simple_ccny_route_distance_outputs <- function(ccny_orders_clean, ccny_route_blocks, ccny_like_distance_evidence) {
+  start_address_audit <- build_ccny_address_audit(ccny_orders_clean$StartAddress)
+  collection_address_audit <- build_ccny_address_audit(ccny_orders_clean$Address)
+  ccny_rows <- ccny_orders_clean |>
+    dplyr::mutate(
+      ccny_route_id = build_ccny_route_id(source_sheet, ccny_block_id, RouteSlug),
+      route_slug = as.character(RouteSlug),
+      route_start_address_raw = as.character(StartAddress),
+      route_start_address_missing = is.na(StartAddress) | StartAddress == "",
+      collection_address_raw = as.character(Address),
+      collection_street_key = address_street_key(Address),
+      collection_postcode_raw = extract_address_postcode(Address),
+      start_street_key = address_street_key(StartAddress),
+      start_postcode_raw = extract_address_postcode(StartAddress)
+    ) |>
+    dplyr::left_join(
+      start_address_audit |>
+        dplyr::select(
+          raw_address,
+          route_start_address_for_routing = routing_address
+        ) |>
+        dplyr::distinct(raw_address, .keep_all = TRUE),
+      by = c("route_start_address_raw" = "raw_address")
+    ) |>
+    dplyr::left_join(
+      collection_address_audit |>
+        dplyr::select(
+          raw_address,
+          collection_address_for_routing = routing_address,
+          collection_postcode_corrected = postcode_corrected,
+          collection_corrected_postcode = corrected_postcode
+        ) |>
+        dplyr::distinct(raw_address, .keep_all = TRUE),
+      by = c("collection_address_raw" = "raw_address")
+    )
+  ccny_non_delivery_payload_rows <- ccny_rows |>
+    dplyr::filter(is_non_delivery_payload_row(ccny_rows))
+  ccny_rows_for_routes <- ccny_rows |>
+    dplyr::filter(!is_non_delivery_payload_row(ccny_rows))
+
+  route_orders_evidence <- ccny_route_blocks |>
+    dplyr::filter(!is.na(route_slug), route_slug != "") |>
+    dplyr::select(
+      route_slug,
+      route_orders_actual_distance_km = route_actual_distance_km,
+      route_orders_estimated_distance_km = route_estimated_distance_km,
+      route_orders_actual_driving_time_min = route_actual_driving_time_min,
+      route_orders_actual_total_time_min = route_actual_total_time_min,
+      route_orders_vehicle_type = route_vehicle_type,
+      route_orders_vehicle_name = route_vehicle_name,
+      route_orders_fuel_type = route_fuel_type,
+      route_orders_route_tag = route_tag,
+      route_orders_distance_source = route_distance_source,
+      route_orders_distance_quality = route_distance_quality
+    ) |>
+    dplyr::distinct(route_slug, .keep_all = TRUE)
+
+  route_base <- ccny_rows_for_routes |>
+    dplyr::group_by(ccny_route_id) |>
+    dplyr::summarise(
+      source_sheet = first_non_missing_value(source_sheet),
+      source_week_num = first_non_missing_numeric(source_week_num),
+      ccny_block_id = first_non_missing_numeric(ccny_block_id),
+      route_slug = first_non_missing_value(route_slug),
+      route_name = collapse_unique_values(RouteName),
+      route_date = as.character(as.Date(first_non_missing_value(RouteStart))),
+      route_start_address_raw = first_non_missing_value(route_start_address_raw),
+      start_address_source_raw = first_non_missing_value(route_start_address_raw),
+      start_address_source_raw_missing = all(route_start_address_missing),
+      start_address_inferred = infer_start_address_for_routing(
+        first_non_missing_value(route_start_address_raw),
+        first_non_missing_value(route_name)
+      ),
+      start_address_source = dplyr::case_when(
+        has_non_empty_value(first_non_missing_value(route_start_address_raw)) ~ "raw_start_address",
+        has_non_empty_value(infer_start_address_for_routing(
+          first_non_missing_value(route_start_address_raw),
+          first_non_missing_value(route_name)
+        )) ~ "inferred_from_route_name_sender",
+        TRUE ~ "missing"
+      ),
+      route_collection_addresses_raw = collapse_unique_values(collection_address_raw),
+      route_collection_addresses_for_routing = collapse_unique_values(collection_address_for_routing),
+      route_collection_stop_count = dplyr::n_distinct(collection_address_for_routing[has_non_empty_value(collection_address_for_routing)]),
+      same_route_order_count = dplyr::n_distinct(OrderId[has_non_empty_value(OrderId)]),
+      same_route_shipment_count = dplyr::n_distinct(ShipmentId[has_non_empty_value(ShipmentId)]),
+      same_route_shipment_ids = collapse_unique_values(ShipmentId, max_values = 500L),
+      completed_delivery_rows = sum(Status == "Completed" & StopType == "Delivery" & has_non_empty_value(ShipmentId), na.rm = TRUE),
+      completed_delivery_shipments = dplyr::n_distinct(
+        ShipmentId[Status == "Completed" & StopType == "Delivery" & has_non_empty_value(ShipmentId)]
+      ),
+      total_weight_kg = sum(suppressWarnings(as.numeric(Act_kg)), na.rm = TRUE),
+      total_volume_m3 = sum(suppressWarnings(as.numeric(Act_m3)), na.rm = TRUE),
+      ordered_stop_addresses_for_routing = collapse_ordered_route_stops(collection_address_for_routing, StopNumber),
+      .groups = "drop"
+    ) |>
+    dplyr::left_join(route_orders_evidence, by = "route_slug") |>
+    dplyr::left_join(
+      ccny_like_distance_evidence |>
+        dplyr::select(
+          route_slug,
+          ccny_like_actual_distance_km = route_actual_distance_km,
+          ccny_like_vehicle_type = route_vehicle_type,
+          ccny_like_vehicle_name = route_vehicle_name,
+          ccny_like_fuel_type = route_fuel_type,
+          ccny_like_vehicle_class = route_vehicle_class,
+          ccny_like_route_tag = route_tag,
+          ccny_like_evidence_rows = evidence_rows
+        ),
+      by = "route_slug"
+    )
+
+  route_summary <- assign_simple_ccny_route_distances(route_base)
+  route_summary_main <- route_summary |>
+    dplyr::transmute(
+      ccny_route_id,
+      source_sheet,
+      source_week_num,
+      route_date,
+      ccny_block_id,
+      route_slug,
+      route_name,
+      start_address_raw = start_address_source_raw,
+      start_address_for_routing,
+      start_address_source,
+      start_address_was_inferred = start_address_source == "inferred_from_route_name_sender",
+      route_start_address_missing = start_address_source_raw_missing,
+      collection_addresses_raw = route_collection_addresses_raw,
+      collection_addresses_for_routing = route_collection_addresses_for_routing,
+      collection_stop_count = route_collection_stop_count,
+      same_route_order_count,
+      same_route_shipment_count,
+      same_route_shipment_ids,
+      completed_delivery_rows,
+      completed_delivery_shipments,
+      total_weight_kg,
+      total_volume_m3,
+      route_distance_km,
+      route_distance_source,
+      route_distance_quality,
+      route_distance_is_observed,
+      vehicle_name,
+      vehicle_class,
+      fuel_type
+    )
+
+  route_distance_evidence <- route_summary |>
+    dplyr::select(
+      ccny_route_id,
+      route_slug,
+      dplyr::starts_with("route_orders_"),
+      dplyr::starts_with("ccny_like_"),
+      route_distance_km,
+      route_distance_source,
+      route_distance_quality,
+      route_distance_is_observed
+    )
+
+  route_fields <- route_summary_main |>
+    dplyr::select(
+      ccny_route_id,
+      start_address_raw,
+      start_address_for_routing,
+      start_address_source,
+      collection_addresses_raw,
+      collection_addresses_for_routing,
+      collection_stop_count,
+      same_route_order_count,
+      same_route_shipment_count,
+      same_route_shipment_ids,
+      route_distance_km,
+      route_distance_source,
+      route_distance_quality,
+      route_distance_is_observed,
+      vehicle_name,
+      vehicle_class,
+      fuel_type
+    )
+
+  delivery_master <- ccny_rows |>
+    dplyr::filter(!is_non_delivery_payload_row(ccny_rows)) |>
+    dplyr::left_join(route_fields, by = "ccny_route_id") |>
+    dplyr::mutate(
+      ccny_delivery_row_type = dplyr::case_when(
+        Status == "Completed" & StopType == "Delivery" & has_non_empty_value(ShipmentId) ~ "completed_delivery",
+        StopType == "Delivery" & has_non_empty_value(ShipmentId) ~ "non_completed_delivery",
+        TRUE ~ "other_ccny_delivery_row"
+      ),
+      included_in_ccny_delivery_analysis = ccny_delivery_row_type == "completed_delivery",
+      order_tag_cc_code = extract_order_tag_flag(OrderTags, "^CC[0-9]+$"),
+      order_tag_sender = extract_order_tag_value(OrderTags, "Sender"),
+      order_tag_lsc = extract_order_tag_value(OrderTags, "LSC"),
+      order_tag_store = extract_order_tag_value(OrderTags, "Store"),
+      order_tag_shipment_type = extract_order_tag_value(OrderTags, "ShipmentType"),
+      order_tag_work_order = extract_order_tag_value(OrderTags, "WO"),
+      order_tag_has_ev = has_order_tag(OrderTags, "EV"),
+      order_tag_has_parcel = has_order_tag(OrderTags, "Parcel"),
+      order_tag_has_mobile = has_order_tag(OrderTags, "mobile"),
+      order_tag_has_sms = has_order_tag(OrderTags, "sms")
+    ) |>
+    dplyr::select(
+      ccny_route_id,
+      ccny_delivery_row_type,
+      included_in_ccny_delivery_analysis,
+      ShipmentId,
+      OrderId,
+      Address,
+      StartAddress,
+      RouteSlug,
+      RouteName,
+      Status,
+      StopType,
+      Act_kg,
+      Act_m3,
+      source_sheet,
+      .source_row,
+      ccny_block_id,
+      start_address_for_routing,
+      start_address_source,
+      route_collection_addresses_raw = collection_addresses_raw,
+      route_collection_addresses_for_routing = collection_addresses_for_routing,
+      collection_stop_count,
+      same_route_shipment_count,
+      same_route_order_count,
+      same_route_shipment_ids,
+      route_distance_km,
+      route_distance_source = route_distance_source.y,
+      route_distance_quality = route_distance_quality.y,
+      route_distance_is_observed,
+      vehicle_name,
+      vehicle_class,
+      fuel_type,
+      Carrier,
+      StopNumber,
+      RouteStart,
+      RouteEnd,
+      OrderTags,
+      order_tag_cc_code,
+      order_tag_sender,
+      order_tag_store,
+      order_tag_shipment_type,
+      order_tag_work_order,
+      order_tag_has_ev,
+      order_tag_has_parcel,
+      order_tag_has_mobile,
+      order_tag_has_sms,
+      source_week_num
+    )
+
+  google_inputs <- route_summary_main |>
+    dplyr::mutate(
+      origin_address = start_address_for_routing,
+      stop_addresses = route_summary$ordered_stop_addresses_for_routing,
+      return_destination_address = start_address_for_routing,
+      route_model = "origin_to_collection_stops_return_to_origin",
+      google_distance_ready = has_non_empty_value(origin_address) & has_non_empty_value(stop_addresses)
+    ) |>
+    dplyr::select(
+      ccny_route_id,
+      route_slug,
+      route_date,
+      origin_address,
+      stop_addresses,
+      return_destination_address,
+      route_model,
+      google_distance_ready,
+      route_distance_km,
+      route_distance_source,
+      route_distance_quality
+    )
+
+  list(
+    ccny_delivery_master = delivery_master,
+    ccny_route_summary = route_summary_main,
+    ccny_route_google_distance_inputs = google_inputs,
+    ccny_route_distance_evidence = route_distance_evidence,
+    ccny_collection_address_audit = collection_address_audit,
+    ccny_non_delivery_payload_rows = ccny_non_delivery_payload_rows,
+    ccny_route_distance_notes = build_ccny_route_distance_notes(delivery_master, route_summary_main, google_inputs)
+  )
+}
+
+assign_simple_ccny_route_distances <- function(route_summary) {
+  route_summary$route_distance_km <- dplyr::coalesce(
+    route_summary$route_orders_actual_distance_km,
+    route_summary$ccny_like_actual_distance_km
+  )
+  route_summary$route_distance_source <- dplyr::case_when(
+    !is.na(route_summary$route_orders_actual_distance_km) ~ route_summary$route_orders_distance_source,
+    !is.na(route_summary$ccny_like_actual_distance_km) ~ "ccny_like_home_source_by_route_slug",
+    TRUE ~ NA_character_
+  )
+  route_summary$route_distance_quality <- dplyr::case_when(
+    !is.na(route_summary$route_orders_actual_distance_km) ~ route_summary$route_orders_distance_quality,
+    !is.na(route_summary$ccny_like_actual_distance_km) ~ "observed_context_route_distance",
+    TRUE ~ "not_estimated"
+  )
+  invalid_zero_distance <- !is.na(route_summary$route_distance_km) & route_summary$route_distance_km <= 0
+  route_summary$route_distance_km[invalid_zero_distance] <- NA_real_
+  route_summary$route_distance_source[invalid_zero_distance] <- "invalid_zero_distance_removed"
+  route_summary$route_distance_quality[invalid_zero_distance] <- "invalid_zero_distance"
+
+  route_summary$vehicle_type <- dplyr::coalesce(route_summary$route_orders_vehicle_type, route_summary$ccny_like_vehicle_type)
+  route_summary$vehicle_name <- dplyr::coalesce(route_summary$route_orders_vehicle_name, route_summary$ccny_like_vehicle_name)
+  route_summary$vehicle_class <- dplyr::coalesce(
+    extract_route_tag_value_vector(route_summary$route_orders_route_tag, "VehicleType"),
+    route_summary$ccny_like_vehicle_class
+  )
+  route_summary$fuel_type <- dplyr::coalesce(route_summary$route_orders_fuel_type, route_summary$ccny_like_fuel_type)
+  route_summary$start_address_for_routing <- route_summary$start_address_inferred
+
+  observed <- route_summary[
+    !is.na(route_summary$route_distance_km) &
+      route_summary$route_distance_quality != "invalid_zero_distance",
+  ]
+  if (nrow(observed) == 0) {
+    route_summary$route_distance_is_observed <- FALSE
+    return(route_summary)
+  }
+
+  median_start_address_set <- observed |>
+    dplyr::group_by(start_address_for_routing, route_collection_addresses_for_routing) |>
+    dplyr::summarise(imputed_start_address_set = median(route_distance_km, na.rm = TRUE), .groups = "drop")
+  median_address_set <- observed |>
+    dplyr::group_by(route_collection_addresses_for_routing) |>
+    dplyr::summarise(imputed_address_set = median(route_distance_km, na.rm = TRUE), .groups = "drop")
+  median_address_count <- observed |>
+    dplyr::group_by(route_collection_stop_count) |>
+    dplyr::summarise(imputed_address_count = median(route_distance_km, na.rm = TRUE), .groups = "drop")
+
+  route_summary <- route_summary |>
+    dplyr::left_join(median_start_address_set, by = c("start_address_for_routing", "route_collection_addresses_for_routing")) |>
+    dplyr::left_join(median_address_set, by = "route_collection_addresses_for_routing") |>
+    dplyr::left_join(median_address_count, by = "route_collection_stop_count")
+
+  needs_imputation <- is.na(route_summary$route_distance_km) &
+    route_summary$route_distance_quality != "invalid_zero_distance"
+  route_summary$route_distance_km[needs_imputation] <- dplyr::coalesce(
+    route_summary$imputed_start_address_set[needs_imputation],
+    route_summary$imputed_address_set[needs_imputation],
+    route_summary$imputed_address_count[needs_imputation]
+  )
+  route_summary$route_distance_source[needs_imputation] <- dplyr::case_when(
+    !is.na(route_summary$imputed_start_address_set[needs_imputation]) ~ "imputed_observed_ccny_same_start_and_collection_set",
+    !is.na(route_summary$imputed_address_set[needs_imputation]) ~ "imputed_observed_ccny_same_collection_set",
+    !is.na(route_summary$imputed_address_count[needs_imputation]) ~ "imputed_observed_ccny_same_collection_address_count",
+    TRUE ~ NA_character_
+  )
+  route_summary$route_distance_quality[needs_imputation] <- dplyr::case_when(
+    !is.na(route_summary$imputed_start_address_set[needs_imputation]) ~ "imputed_same_start_and_collection_set",
+    !is.na(route_summary$imputed_address_set[needs_imputation]) ~ "imputed_same_collection_set",
+    !is.na(route_summary$imputed_address_count[needs_imputation]) ~ "imputed_same_collection_address_count",
+    TRUE ~ "not_estimated"
+  )
+
+  route_summary$route_distance_is_observed <- route_summary$route_distance_quality %in% c(
+    "observed_actual",
+    "observed_estimated",
+    "observed_context_route_distance"
+  )
+  route_summary$imputed_start_address_set <- NULL
+  route_summary$imputed_address_set <- NULL
+  route_summary$imputed_address_count <- NULL
+  route_summary
+}
+
+build_ccny_route_id <- function(source_sheet, ccny_block_id, route_slug) {
+  route_slug <- ifelse(is.na(route_slug) | route_slug == "", "missing_route_slug", route_slug)
+  paste(source_sheet, ccny_block_id, route_slug, sep = ":")
+}
+
+is_non_delivery_payload_row <- function(data) {
+  missing_route <- !has_non_empty_value(data$RouteSlug)
+  missing_delivery_markers <- !has_non_empty_value(data$ShipmentId) &
+    !has_non_empty_value(data$Address) &
+    !has_non_empty_value(data$Status) &
+    !has_non_empty_value(data$StopType)
+  missing_route & missing_delivery_markers
+}
+
+split_order_tags <- function(order_tags) {
+  order_tags <- as.character(order_tags)
+  lapply(order_tags, function(tags) {
+    if (is.na(tags) || tags == "") {
+      return(character(0))
+    }
+    parts <- trimws(unlist(strsplit(tags, ",[[:space:]]*")))
+    parts[parts != ""]
+  })
+}
+
+extract_order_tag_value <- function(order_tags, key) {
+  tag_parts <- split_order_tags(order_tags)
+  prefix <- paste0(key, ":")
+  vapply(tag_parts, function(parts) {
+    matched <- parts[startsWith(parts, prefix)]
+    if (length(matched) == 0) {
+      return(NA_character_)
+    }
+    sub(paste0("^", prefix), "", matched[1])
+  }, character(1))
+}
+
+extract_order_tag_flag <- function(order_tags, pattern) {
+  tag_parts <- split_order_tags(order_tags)
+  vapply(tag_parts, function(parts) {
+    matched <- parts[grepl(pattern, parts)]
+    if (length(matched) == 0) {
+      return(NA_character_)
+    }
+    matched[1]
+  }, character(1))
+}
+
+has_order_tag <- function(order_tags, tag) {
+  tag_parts <- split_order_tags(order_tags)
+  vapply(tag_parts, function(parts) tag %in% parts, logical(1))
+}
+
+infer_start_address_for_routing <- function(raw_start_address, route_name) {
+  raw_routing <- routing_address_from_raw(raw_start_address)
+  inferred <- dplyr::case_when(
+    has_non_empty_value(raw_routing) ~ raw_routing,
+    grepl("^091", route_name) ~ "Nesbruveien 40 1396 Billingstad, Norway",
+    grepl("^095", route_name) ~ "Strømsveien 303 Box 100 1081 Oslo, Norway",
+    TRUE ~ NA_character_
+  )
+  inferred
+}
+
+canonical_route_address <- function(address) {
+  address <- trimws(tolower(as.character(address)))
+  address[address == "" | is.na(address)] <- NA_character_
+  address <- gsub("[,]+", " ", address)
+  address <- gsub("\\s+", " ", address)
+  has_postcode <- !is.na(address) & grepl("\\b[0-9]{4}\\b", address)
+  address[has_postcode] <- sub("^(.*?\\b[0-9]{4}\\b).*$", "\\1", address[has_postcode], perl = TRUE)
+  trimws(address)
+}
+
+address_street_key <- function(address) {
+  canonical <- canonical_route_address(address)
+  ifelse(is.na(canonical), NA_character_, trimws(sub("\\s+[0-9]{4}$", "", canonical)))
+}
+
+extract_address_postcode <- function(address) {
+  address <- as.character(address)
+  match_pos <- regexpr("\\b[0-9]{4}\\b", address, perl = TRUE)
+  match <- rep(NA_character_, length(address))
+  has_match <- !is.na(match_pos) & match_pos > 0
+  match[has_match] <- substr(
+    address[has_match],
+    match_pos[has_match],
+    match_pos[has_match] + attr(match_pos, "match.length")[has_match] - 1L
+  )
+  match
+}
+
+routing_address_from_raw <- function(address) {
+  street_key <- address_street_key(address)
+  postcode <- extract_address_postcode(address)
+  place <- route_place_from_postcode(postcode)
+  ifelse(
+    is.na(street_key) | street_key == "" | is.na(postcode) | postcode == "",
+    NA_character_,
+    paste(title_case_address(street_key), postcode, route_place_country(place))
+  )
+}
+
+route_place_from_postcode <- function(postcode) {
+  postcode <- as.character(postcode)
+  dplyr::case_when(
+    postcode == "1396" ~ "Billingstad",
+    postcode == "1400" ~ "Ski",
+    postcode == "1711" ~ "Sarpsborg",
+    grepl("^(0[1-9]|1[0-2])", postcode) ~ "Oslo",
+    TRUE ~ ""
+  )
+}
+
+route_place_country <- function(place) {
+  ifelse(is.na(place) | place == "", "Norway", paste0(place, ", Norway"))
+}
+
+title_case_address <- function(x) {
+  vapply(strsplit(x, "\\s+"), function(parts) {
+    paste(
+      vapply(parts, function(part) {
+        if (grepl("^[0-9]+$", part)) {
+          return(part)
+        }
+        paste0(toupper(substr(part, 1, 1)), substr(part, 2, nchar(part)))
+      }, character(1)),
+      collapse = " "
+    )
+  }, character(1))
+}
+
+build_ccny_address_audit <- function(address) {
+  data <- data.frame(
+    raw_address = as.character(address),
+    street_key = address_street_key(address),
+    raw_postcode = extract_address_postcode(address),
+    routing_address = routing_address_from_raw(address),
+    stringsAsFactors = FALSE
+  )
+
+  postcode_counts <- data |>
+    dplyr::filter(has_non_empty_value(street_key), has_non_empty_value(raw_postcode)) |>
+    dplyr::group_by(street_key, raw_postcode) |>
+    dplyr::summarise(postcode_rows = dplyr::n(), .groups = "drop")
+
+  dominant_postcodes <- postcode_counts |>
+    dplyr::arrange(street_key, dplyr::desc(postcode_rows), raw_postcode) |>
+    dplyr::group_by(street_key) |>
+    dplyr::summarise(
+      corrected_postcode = dplyr::first(raw_postcode),
+      postcode_variants = dplyr::n(),
+      .groups = "drop"
+    )
+
+  data |>
+    dplyr::group_by(raw_address, street_key, raw_postcode, routing_address) |>
+    dplyr::summarise(rows = dplyr::n(), .groups = "drop") |>
+    dplyr::left_join(dominant_postcodes, by = "street_key") |>
+    dplyr::mutate(
+      postcode_corrected = has_non_empty_value(raw_postcode) &
+        has_non_empty_value(corrected_postcode) &
+        raw_postcode != corrected_postcode,
+      correction_reason = dplyr::case_when(
+        is.na(raw_address) | raw_address == "" ~ "missing_raw_address",
+        postcode_corrected ~ "same_street_key_dominant_postcode",
+        postcode_variants > 1 ~ "same_street_key_postcode_checked",
+        TRUE ~ "no_correction"
+      ),
+      routing_address = ifelse(
+        has_non_empty_value(street_key) & has_non_empty_value(corrected_postcode),
+        paste(
+          title_case_address(street_key),
+          corrected_postcode,
+          route_place_country(route_place_from_postcode(corrected_postcode))
+        ),
+        routing_address
+      )
+    ) |>
+    dplyr::arrange(street_key, raw_postcode, raw_address)
+}
+
+collapse_ordered_route_stops <- function(address, stop_number) {
+  data <- data.frame(
+    address = as.character(address),
+    stop_number = suppressWarnings(as.numeric(stop_number)),
+    stringsAsFactors = FALSE
+  )
+  data <- data[!is.na(data$address) & data$address != "", ]
+  if (nrow(data) == 0) {
+    return(NA_character_)
+  }
+  data <- data[order(is.na(data$stop_number), data$stop_number, data$address), ]
+  paste(unique(data$address), collapse = " | ")
+}
+
+build_ccny_route_distance_notes <- function(delivery_master, route_summary, google_inputs) {
+  c(
+    "# CCNY Route Distance Notes",
+    "",
+    "## Purpose",
+    "",
+    "- Creates a simple CCNY delivery master from the pure CCNY workbook only.",
+    "- Preserves route start address and collection-point addresses for every route.",
+    "- Uses `ccny_like_home_source` only as route-distance evidence by `RouteSlug`; it does not contribute delivery rows or stop addresses.",
+    "",
+    "## Current Coverage",
+    "",
+    paste0("- CCNY master rows: ", nrow(delivery_master)),
+    paste0("- CCNY route summary rows: ", nrow(route_summary)),
+    paste0("- Routes with observed/context distance: ", sum(route_summary$route_distance_is_observed, na.rm = TRUE)),
+    paste0("- Routes with imputed distance: ", sum(!route_summary$route_distance_is_observed & !is.na(route_summary$route_distance_km), na.rm = TRUE)),
+    paste0("- Routes still missing distance: ", sum(is.na(route_summary$route_distance_km))),
+    paste0("- Google distance input rows ready: ", sum(google_inputs$google_distance_ready, na.rm = TRUE)),
+    "",
+    "## Outputs",
+    "",
+    "- `outputs/05_operational_efficiency/ccny_delivery_master.csv`",
+    "- `outputs/05_operational_efficiency/ccny_route_summary.csv`",
+    "- `outputs/05_operational_efficiency/ccny_route_google_distance_inputs.csv`"
+  )
+}
+
+build_operational_efficiency_output_readme <- function(
+  ccny_simple,
+  route_effort_by_mode,
+  distance_efficiency_by_mode,
+  vehicle_fuel_mix_by_mode,
+  ccny_like_distance_evidence
+) {
+  c(
+    "# Operational Efficiency Output Guide",
+    "",
+    "## Use These First",
+    "",
+    "- `ccny_delivery_master.csv`: one row per real pure-CCNY delivery row. Use this when analysing orders, shipments, load, status, row-level tags, or membership in the same route.",
+    paste0("  - Current rows: ", nrow(ccny_simple$ccny_delivery_master)),
+    "- `ccny_route_summary.csv`: one row per pure-CCNY route/block. Use this when analysing route distance, route stop combinations, route-level load, vehicle, fuel, and route-distance quality.",
+    paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_summary)),
+    "- `route_effort_by_mode.csv`: comparable route-level table for CCNY and home delivery. Use this for the main operational-efficiency comparison.",
+    paste0("  - Current rows: ", nrow(route_effort_by_mode)),
+    "",
+    "## Keep For Validation",
+    "",
+    "- `ccny_route_google_distance_inputs.csv`: route origins, ordered stop addresses, and return destinations prepared for later Google/API distance validation.",
+    paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_google_distance_inputs)),
+    "- `ccny_route_distance_evidence.csv`: route-distance provenance showing route-orders evidence, ccny-like home-source evidence, imputation source, and final distance quality.",
+    paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_distance_evidence)),
+    "- `ccny_collection_address_audit.csv`: raw-to-routing address audit used to document collection-point address standardisation.",
+    paste0("  - Current rows: ", nrow(ccny_simple$ccny_collection_address_audit)),
+    "- `ccny_non_delivery_payload_rows.csv`: excluded non-delivery/payload rows from the pure CCNY workbook. These are kept for reconciliation, not analysis.",
+    paste0("  - Current rows: ", nrow(ccny_simple$ccny_non_delivery_payload_rows)),
+    "- `ccny_like_home_route_distance_evidence.csv`: home-source rows that look CCNY-like and are used only as route-distance evidence by `RouteSlug`.",
+    paste0("  - Current rows: ", nrow(ccny_like_distance_evidence)),
+    "",
+    "## Summary Outputs",
+    "",
+    "- `distance_efficiency_by_mode.csv`: compact summary of kilometres per delivery/order/kg/m3 by delivery mode and distance-quality/source.",
+    paste0("  - Current rows: ", nrow(distance_efficiency_by_mode)),
+    "- `vehicle_fuel_mix_by_mode.csv`: vehicle/fuel mix by delivery mode.",
+    paste0("  - Current rows: ", nrow(vehicle_fuel_mix_by_mode)),
+    "",
+    "## Notes",
+    "",
+    "- `ccny_route_distance_notes.md`: notes specific to CCNY route-distance construction.",
+    "- `operational_efficiency_notes.md`: notes for the broader CCNY versus home-delivery operational-efficiency layer.",
+    "",
+    "## Current Data Rules",
+    "",
+    "- CCNY delivery rows come only from the pure CCNY workbook.",
+    "- Home-delivery private addresses are not used as CCNY delivery or stop addresses.",
+    "- `ccny_like_home_source` contributes distance evidence only by `RouteSlug`; it never contributes CCNY delivery rows or collection stops.",
+    "- `ccny_delivery_master.csv` keeps non-completed CCNY delivery rows for transparency, but `included_in_ccny_delivery_analysis` marks completed delivery rows used in analysis.",
+    "- `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` are the main files for later route-distance validation.",
+    "",
+    "## Recommended Next Step",
+    "",
+    "- Manually inspect a small sample of routes in `ccny_route_summary.csv`, then compare `ccny_route_google_distance_inputs.csv` against Google/API route distances."
+  )
+}
+
+build_ccny_route_effort <- function(ccny_route_blocks, ccny_like_distance_evidence) {
+  ccny <- ccny_route_blocks |>
+    dplyr::filter(!is.na(completed_delivery_shipments), completed_delivery_shipments > 0) |>
+    dplyr::left_join(
+      ccny_like_distance_evidence |>
+        dplyr::select(
+          route_slug,
+          ccny_like_route_actual_distance_km = route_actual_distance_km,
+          ccny_like_evidence_rows = evidence_rows,
+          ccny_like_unique_distance_values = unique_distance_values,
+          ccny_like_route_vehicle_type = route_vehicle_type,
+          ccny_like_route_vehicle_name = route_vehicle_name,
+          ccny_like_route_fuel_type = route_fuel_type,
+          ccny_like_route_vehicle_class = route_vehicle_class,
+          ccny_like_route_tag = route_tag
+        ),
+      by = "route_slug"
+    )
+
+  ccny$route_distance_km <- dplyr::coalesce(
+    ccny$route_actual_distance_km,
+    ccny$ccny_like_route_actual_distance_km
+  )
+  ccny$route_distance_source <- dplyr::case_when(
+    !is.na(ccny$route_actual_distance_km) ~ ccny$route_distance_source,
+    !is.na(ccny$ccny_like_route_actual_distance_km) ~ "ccny_like_home_source_by_route_slug",
+    TRUE ~ NA_character_
+  )
+  ccny$route_distance_quality <- dplyr::case_when(
+    !is.na(ccny$route_actual_distance_km) ~ ccny$route_distance_quality,
+    !is.na(ccny$ccny_like_route_actual_distance_km) ~ "observed_context_route_distance",
+    TRUE ~ "not_estimated"
+  )
+  ccny$route_vehicle_type <- dplyr::coalesce(ccny$route_vehicle_type, ccny$ccny_like_route_vehicle_type)
+  ccny$route_vehicle_name <- dplyr::coalesce(ccny$route_vehicle_name, ccny$ccny_like_route_vehicle_name)
+  ccny$route_fuel_type <- dplyr::coalesce(ccny$route_fuel_type, ccny$ccny_like_route_fuel_type)
+  ccny$route_vehicle_class <- dplyr::coalesce(
+    extract_route_tag_value_vector(ccny$route_tag, "VehicleType"),
+    ccny$ccny_like_route_vehicle_class
+  )
+  ccny$route_tag <- dplyr::coalesce(ccny$route_tag, ccny$ccny_like_route_tag)
+
+  ccny <- impute_ccny_route_distances(ccny)
+
+  data.frame(
+    delivery_mode = "ccny",
+    route_source = "pure_ccny_route_block",
+    source_week_label = ccny$source_week_label,
+    source_year = ccny$source_year,
+    source_week_num = ccny$source_week_num,
+    route_key = paste(ccny$source_sheet, ccny$ccny_block_id, ccny$route_slug, sep = ":"),
+    route_slug = ccny$route_slug,
+    route_id = NA_real_,
+    ccny_block_id = ccny$ccny_block_id,
+    route_date = as.character(as.Date(ccny$first_pickup)),
+    completed_delivery_rows = ccny$completed_delivery_rows,
+    unique_orders = ccny$completed_delivery_orders,
+    unique_shipments = ccny$completed_delivery_shipments,
+    delivery_address_count = ccny$unique_addresses,
+    postcode_count = ccny$unique_postcodes,
+    addresses = ccny$addresses,
+    postcodes = ccny$postcodes,
+    stop_numbers = ccny$stop_numbers,
+    route_distance_km = ccny$route_distance_km,
+    route_distance_source = ccny$route_distance_source,
+    route_distance_quality = ccny$route_distance_quality,
+    route_distance_is_observed = ccny$route_distance_quality %in% c(
+      "observed_actual",
+      "observed_estimated",
+      "observed_context_route_distance"
+    ),
+    estimated_distance_km = ccny$route_estimated_distance_km,
+    actual_driving_time_min = ccny$route_actual_driving_time_min,
+    actual_total_time_min = ccny$route_actual_total_time_min,
+    vehicle_type = ccny$route_vehicle_type,
+    vehicle_name = ccny$route_vehicle_name,
+    vehicle_class = ccny$route_vehicle_class,
+    fuel_type = ccny$route_fuel_type,
+    total_weight_kg = ccny$block_act_kg,
+    total_volume_m3 = ccny$block_act_m3,
+    km_per_completed_delivery = safe_divide(ccny$route_distance_km, ccny$completed_delivery_rows),
+    km_per_order = safe_divide(ccny$route_distance_km, ccny$completed_delivery_orders),
+    km_per_kg = safe_divide(ccny$route_distance_km, ccny$block_act_kg),
+    km_per_m3 = safe_divide(ccny$route_distance_km, ccny$block_act_m3),
+    deliveries_per_route_km = safe_divide(ccny$completed_delivery_rows, ccny$route_distance_km),
+    stringsAsFactors = FALSE
+  )
+}
+
+impute_ccny_route_distances <- function(ccny) {
+  ccny$distance_imputation_group <- dplyr::case_when(
+    !is.na(ccny$route_distance_km) ~ NA_character_,
+    !is.na(ccny$unique_addresses) ~ paste0("address_count_", ccny$unique_addresses),
+    !is.na(ccny$unique_postcodes) ~ paste0("postcode_count_", ccny$unique_postcodes),
+    TRUE ~ "overall_ccny_observed"
+  )
+
+  observed <- ccny[!is.na(ccny$route_distance_km), ]
+  if (nrow(observed) == 0) {
+    return(ccny)
+  }
+
+  median_by_address_count <- observed |>
+    dplyr::group_by(unique_addresses) |>
+    dplyr::summarise(imputed_distance = median(route_distance_km, na.rm = TRUE), .groups = "drop")
+  overall_median <- median(observed$route_distance_km, na.rm = TRUE)
+
+  ccny <- ccny |>
+    dplyr::left_join(median_by_address_count, by = "unique_addresses")
+
+  needs_imputation <- is.na(ccny$route_distance_km)
+  ccny$route_distance_km[needs_imputation] <- dplyr::coalesce(
+    ccny$imputed_distance[needs_imputation],
+    overall_median
+  )
+  ccny$route_distance_source[needs_imputation] <- ifelse(
+    !is.na(ccny$imputed_distance[needs_imputation]),
+    "imputed_median_observed_ccny_distance_by_address_count",
+    "imputed_median_observed_ccny_distance_overall"
+  )
+  ccny$route_distance_quality[needs_imputation] <- ifelse(
+    !is.na(ccny$imputed_distance[needs_imputation]),
+    "imputed_address_count_median",
+    "imputed_overall_median"
+  )
+
+  ccny$imputed_distance <- NULL
+  ccny
+}
+
+build_home_delivery_route_effort <- function(shipments) {
+  home <- shipments |>
+    dplyr::filter(delivery_mode == "home_delivery", has_non_empty_value(route_slug)) |>
+    dplyr::group_by(route_slug) |>
+    dplyr::summarise(
+      route_id = first_non_missing_numeric(route_id),
+      route_date = first_non_missing_value(delivery_date),
+      completed_delivery_rows = sum(included_in_primary_shipment_comparison),
+      unique_orders = dplyr::n_distinct(order_id[included_in_primary_shipment_comparison & has_non_empty_value(order_id)]),
+      unique_shipments = dplyr::n_distinct(shipment_id[included_in_primary_shipment_comparison & has_non_empty_value(shipment_id)]),
+      delivery_address_count = dplyr::n_distinct(home_Address[included_in_primary_shipment_comparison & has_non_empty_value(home_Address)]),
+      postcode_count = dplyr::n_distinct(postcode[included_in_primary_shipment_comparison & has_non_empty_value(postcode)]),
+      addresses = collapse_unique_values(home_Address[included_in_primary_shipment_comparison]),
+      postcodes = collapse_unique_values(postcode[included_in_primary_shipment_comparison]),
+      stop_numbers = collapse_unique_values(home_StopNumber),
+      route_distance_km = first_non_missing_numeric(route_distance_km_source_value),
+      estimated_distance_km = first_non_missing_numeric(`home_EstimatedDistance (km)`),
+      actual_driving_time_min = first_non_missing_numeric(`home_ActualDrivingTime (min)`),
+      actual_total_time_min = first_non_missing_numeric(`home_ActualTotalTime (min)`),
+      vehicle_type = first_non_missing_value(home_VehicleType),
+      vehicle_name = first_non_missing_value(home_VehicleName),
+      vehicle_class = extract_route_tag_value(first_non_missing_value(home_RouteTag), "VehicleType"),
+      fuel_type = extract_route_tag_value(first_non_missing_value(home_RouteTag), "Fuel"),
+      total_weight_kg = sum(weight_kg[included_in_primary_shipment_comparison], na.rm = TRUE),
+      total_volume_m3 = sum(volume_m3[included_in_primary_shipment_comparison], na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::filter(completed_delivery_rows > 0)
+
+  data.frame(
+    delivery_mode = "home_delivery",
+    route_source = "home_delivery_route",
+    source_week_label = NA_character_,
+    source_year = as.integer(format(parse_delivery_date(home$route_date), "%Y")),
+    source_week_num = as.integer(format(parse_delivery_date(home$route_date), "%V")),
+    route_key = home$route_slug,
+    route_slug = home$route_slug,
+    route_id = home$route_id,
+    ccny_block_id = NA_integer_,
+    route_date = as.character(parse_delivery_date(home$route_date)),
+    completed_delivery_rows = home$completed_delivery_rows,
+    unique_orders = home$unique_orders,
+    unique_shipments = home$unique_shipments,
+    delivery_address_count = home$delivery_address_count,
+    postcode_count = home$postcode_count,
+    addresses = home$addresses,
+    postcodes = home$postcodes,
+    stop_numbers = home$stop_numbers,
+    route_distance_km = home$route_distance_km,
+    route_distance_source = "home_delivery_route_actual_distance",
+    route_distance_quality = ifelse(is.na(home$route_distance_km), "not_estimated", "observed_actual"),
+    route_distance_is_observed = !is.na(home$route_distance_km),
+    estimated_distance_km = home$estimated_distance_km,
+    actual_driving_time_min = home$actual_driving_time_min,
+    actual_total_time_min = home$actual_total_time_min,
+    vehicle_type = home$vehicle_type,
+    vehicle_name = home$vehicle_name,
+    vehicle_class = home$vehicle_class,
+    fuel_type = home$fuel_type,
+    total_weight_kg = home$total_weight_kg,
+    total_volume_m3 = home$total_volume_m3,
+    km_per_completed_delivery = safe_divide(home$route_distance_km, home$completed_delivery_rows),
+    km_per_order = safe_divide(home$route_distance_km, home$unique_orders),
+    km_per_kg = safe_divide(home$route_distance_km, home$total_weight_kg),
+    km_per_m3 = safe_divide(home$route_distance_km, home$total_volume_m3),
+    deliveries_per_route_km = safe_divide(home$completed_delivery_rows, home$route_distance_km),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_distance_efficiency_by_mode <- function(route_effort_by_mode) {
+  route_effort_by_mode |>
+    dplyr::group_by(delivery_mode, route_distance_quality, route_distance_source) |>
+    dplyr::summarise(
+      routes = dplyr::n(),
+      completed_deliveries = sum(completed_delivery_rows, na.rm = TRUE),
+      total_route_km = sum(route_distance_km, na.rm = TRUE),
+      median_route_km = median(route_distance_km, na.rm = TRUE),
+      mean_route_km = mean(route_distance_km, na.rm = TRUE),
+      median_deliveries_per_route = median(completed_delivery_rows, na.rm = TRUE),
+      km_per_completed_delivery = safe_divide(sum(route_distance_km, na.rm = TRUE), sum(completed_delivery_rows, na.rm = TRUE)),
+      km_per_order = safe_divide(sum(route_distance_km, na.rm = TRUE), sum(unique_orders, na.rm = TRUE)),
+      km_per_kg = safe_divide(sum(route_distance_km, na.rm = TRUE), sum(total_weight_kg, na.rm = TRUE)),
+      km_per_m3 = safe_divide(sum(route_distance_km, na.rm = TRUE), sum(total_volume_m3, na.rm = TRUE)),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(delivery_mode, route_distance_quality, route_distance_source)
+}
+
+build_vehicle_fuel_mix_by_mode <- function(route_effort_by_mode) {
+  route_effort_by_mode |>
+    dplyr::mutate(
+      fuel_type = ifelse(is.na(fuel_type) | fuel_type == "", "Unknown", fuel_type),
+      vehicle_type = ifelse(is.na(vehicle_type) | vehicle_type == "", "Unknown", vehicle_type),
+      vehicle_class = ifelse(is.na(vehicle_class) | vehicle_class == "", "Unknown", vehicle_class)
+    ) |>
+    dplyr::group_by(delivery_mode, fuel_type, vehicle_type, vehicle_class) |>
+    dplyr::summarise(
+      routes = dplyr::n(),
+      completed_deliveries = sum(completed_delivery_rows, na.rm = TRUE),
+      route_km = sum(route_distance_km, na.rm = TRUE),
+      route_km_observed = sum(route_distance_km[route_distance_is_observed], na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(delivery_mode, dplyr::desc(route_km), fuel_type, vehicle_type)
+}
+
+build_operational_efficiency_notes <- function(route_effort_by_mode, distance_efficiency_by_mode, vehicle_fuel_mix_by_mode) {
+  ccny <- route_effort_by_mode[route_effort_by_mode$delivery_mode == "ccny", ]
+  home <- route_effort_by_mode[route_effort_by_mode$delivery_mode == "home_delivery", ]
+
+  c(
+    "# Operational Efficiency Notes",
+    "",
+    "## Population Rule",
+    "",
+    "- CCNY delivery counts use only pure CCNY route blocks from the CCNY workbook.",
+    "- `ccny_like_home_source` rows are not counted as CCNY deliveries; they are used only as route-distance context when the same `RouteSlug` appears.",
+    "- Home delivery counts use `included_in_primary_shipment_comparison == TRUE`.",
+    "",
+    "## Route Distance Handling",
+    "",
+    "- CCNY observed route distance first comes from `route_orders` by `RouteSlug`.",
+    "- If missing, CCNY uses matching `ccny_like_home_source` route distance by `RouteSlug` as contextual observed route distance.",
+    "- Remaining CCNY route distances are imputed from the median observed CCNY distance with the same delivery-address count; otherwise the overall observed CCNY median is used.",
+    "- Route-distance quality and source fields are kept so observed-only and observed-plus-imputed sensitivity checks can be run later.",
+    "",
+    "## Current Coverage",
+    "",
+    paste0("- CCNY route blocks: ", nrow(ccny)),
+    paste0("- CCNY route blocks with observed/context route distance: ", sum(ccny$route_distance_is_observed, na.rm = TRUE)),
+    paste0("- CCNY route blocks with imputed distance: ", sum(!ccny$route_distance_is_observed, na.rm = TRUE)),
+    paste0("- Home delivery routes: ", nrow(home)),
+    paste0("- Home delivery routes with observed route distance: ", sum(home$route_distance_is_observed, na.rm = TRUE)),
+    "",
+    "## Outputs",
+    "",
+    "- `outputs/05_operational_efficiency/route_effort_by_mode.csv`",
+    "- `outputs/05_operational_efficiency/distance_efficiency_by_mode.csv`",
+    "- `outputs/05_operational_efficiency/vehicle_fuel_mix_by_mode.csv`",
+    "- `outputs/05_operational_efficiency/ccny_like_home_route_distance_evidence.csv`"
+  )
+}
+
+safe_divide <- function(numerator, denominator) {
+  ifelse(is.na(denominator) | denominator == 0, NA_real_, numerator / denominator)
+}
+
+extract_route_tag_value_vector <- function(route_tag, key) {
+  vapply(route_tag, extract_route_tag_value, character(1), key = key)
 }

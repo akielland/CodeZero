@@ -130,6 +130,25 @@ build_ccny_route_blocks <- function(ccny, route_orders = NULL) {
       order_rows = dplyr::n(),
       unique_orders = dplyr::n_distinct(OrderId, na.rm = TRUE),
       unique_shipments = dplyr::n_distinct(ShipmentId, na.rm = TRUE),
+      completed_delivery_rows = sum(
+        Status == "Completed" &
+          StopType == "Delivery" &
+          !is.na(ShipmentId) &
+          ShipmentId != "",
+        na.rm = TRUE
+      ),
+      completed_delivery_orders = dplyr::n_distinct(
+        OrderId[Status == "Completed" & StopType == "Delivery" & !is.na(OrderId) & OrderId != ""]
+      ),
+      completed_delivery_shipments = dplyr::n_distinct(
+        ShipmentId[Status == "Completed" & StopType == "Delivery" & !is.na(ShipmentId) & ShipmentId != ""]
+      ),
+      unique_addresses = dplyr::n_distinct(Address[!is.na(Address) & Address != ""]),
+      unique_postcodes = dplyr::n_distinct(PostCode[!is.na(PostCode) & PostCode != ""]),
+      addresses = collapse_unique_values(Address),
+      postcodes = collapse_unique_values(PostCode),
+      stop_numbers = collapse_unique_values(StopNumber),
+      route_names = collapse_unique_values(RouteName),
       first_pickup = first_non_missing_datetime(Pickup),
       last_pickup = last_non_missing_datetime(Pickup),
       block_act_kg = sum(suppressWarnings(as.numeric(Act_kg)), na.rm = TRUE),
@@ -144,17 +163,100 @@ build_ccny_route_blocks <- function(ccny, route_orders = NULL) {
     by = c("source_sheet", "source_week_label", "source_week_num", "source_year", "ccny_block_id", "route_slug")
   )
 
-  route_blocks$route_distance_source <- NA_character_
-  route_blocks$route_actual_distance_km <- NA_real_
-  route_blocks$route_distance_quality <- "not_estimated"
-
   if (!is.null(route_orders) && "RouteSlug" %in% names(route_orders)) {
+    route_distance_evidence <- build_route_orders_distance_evidence(route_orders)
+    route_blocks <- route_blocks |>
+      dplyr::left_join(route_distance_evidence, by = "route_slug")
     route_blocks$route_slug_in_route_orders <- route_blocks$route_slug %in% unique(route_orders$RouteSlug[!is.na(route_orders$RouteSlug)])
   } else {
+    route_blocks$route_distance_source <- NA_character_
+    route_blocks$route_actual_distance_km <- NA_real_
+    route_blocks$route_estimated_distance_km <- NA_real_
+    route_blocks$route_actual_driving_time_min <- NA_real_
+    route_blocks$route_actual_total_time_min <- NA_real_
+    route_blocks$route_vehicle_type <- NA_character_
+    route_blocks$route_vehicle_name <- NA_character_
+    route_blocks$route_fuel_type <- NA_character_
+    route_blocks$route_tag <- NA_character_
+    route_blocks$route_distance_quality <- "not_estimated"
     route_blocks$route_slug_in_route_orders <- NA
   }
 
+  route_blocks$route_distance_source[is.na(route_blocks$route_distance_source)] <- NA_character_
+  route_blocks$route_distance_quality[is.na(route_blocks$route_distance_quality)] <- "not_estimated"
+
   route_blocks
+}
+
+build_route_orders_distance_evidence <- function(route_orders) {
+  route_orders |>
+    dplyr::filter(!is.na(RouteSlug), RouteSlug != "") |>
+    dplyr::group_by(RouteSlug) |>
+    dplyr::summarise(
+      route_actual_distance_km = first_non_missing_numeric(`RouteActualDistance (km)`),
+      route_estimated_distance_km = first_non_missing_numeric(`EstimatedDistance (km)`),
+      route_actual_driving_time_min = first_non_missing_numeric(`ActualDrivingTime (min)`),
+      route_actual_total_time_min = first_non_missing_numeric(`ActualTotalTime (min)`),
+      route_vehicle_type = first_non_missing_value(VehicleType),
+      route_vehicle_name = first_non_missing_value(VehicleName),
+      route_fuel_type = extract_route_tag_value(first_non_missing_value(RouteTag), "Fuel"),
+      route_tag = first_non_missing_value(RouteTag),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      route_distance_source = dplyr::case_when(
+        !is.na(route_actual_distance_km) ~ "route_orders_by_route_slug",
+        !is.na(route_estimated_distance_km) ~ "route_orders_estimated_by_route_slug",
+        TRUE ~ NA_character_
+      ),
+      route_distance_quality = dplyr::case_when(
+        !is.na(route_actual_distance_km) ~ "observed_actual",
+        !is.na(route_estimated_distance_km) ~ "observed_estimated",
+        TRUE ~ "not_estimated"
+      )
+    ) |>
+    dplyr::rename(route_slug = RouteSlug)
+}
+
+collapse_unique_values <- function(x, max_values = 12L) {
+  values <- unique(as.character(x[!is.na(x) & x != ""]))
+  if (length(values) == 0) {
+    return(NA_character_)
+  }
+  if (length(values) > max_values) {
+    values <- c(values[seq_len(max_values)], paste0("... +", length(values) - max_values, " more"))
+  }
+  paste(values, collapse = " | ")
+}
+
+first_non_missing_value <- function(x) {
+  x <- as.character(x)
+  x <- x[!is.na(x) & x != ""]
+  if (length(x) == 0) {
+    return(NA_character_)
+  }
+  x[[1]]
+}
+
+first_non_missing_numeric <- function(x) {
+  x <- suppressWarnings(as.numeric(x))
+  x <- x[!is.na(x)]
+  if (length(x) == 0) {
+    return(NA_real_)
+  }
+  x[[1]]
+}
+
+extract_route_tag_value <- function(route_tag, key) {
+  if (is.na(route_tag) || route_tag == "") {
+    return(NA_character_)
+  }
+  pattern <- paste0("(?i)", key, "\\s*:\\s*([^,]+)")
+  match <- regmatches(route_tag, regexpr(pattern, route_tag, perl = TRUE))
+  if (length(match) == 0 || match == "") {
+    return(NA_character_)
+  }
+  trimws(sub(paste0("(?i)", key, "\\s*:\\s*"), "", match, perl = TRUE))
 }
 
 first_non_missing_datetime <- function(x) {
