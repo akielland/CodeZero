@@ -3,6 +3,7 @@
 .Rhistory
 .RData
 .Ruserdata
+.Renviron
 .Rproj.user/
 
 # Excel lock/temp files

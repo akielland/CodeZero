@@ -15,6 +15,13 @@
 - Routes still missing distance: 3
 - Google distance input rows ready: 274
 
+## Route Pattern Distance Reliability
+
+- `ccny_unique_route_patterns.csv` groups CCNY route-days by origin and ordered collection stops, with return to origin treated as an explicit assumption.
+- `route_distance_km_current_range` is `route_distance_km_current_max - route_distance_km_current_min` within each route pattern.
+- `current_distance_reliability_flag` uses this rule: `single_observation` for one route-day; `missing_current_distance` when no current distance exists; `low_within_pattern_variability` for 0-10 km range; `moderate_within_pattern_variability` for >10-25 km range; `high_within_pattern_variability` for >25 km range.
+- High within-pattern variability means the current distance evidence should be treated as provisional rather than a final physical route-distance estimate.
+
 ## Outputs
 
 - `outputs/05_operational_efficiency/ccny_delivery_master.csv`

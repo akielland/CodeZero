@@ -379,6 +379,7 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_delivery_master.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_summary.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_google_distance_inputs.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_unique_route_patterns.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_distance_evidence.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_collection_address_audit.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_non_delivery_payload_rows.csv")))
@@ -391,6 +392,7 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   ccny_master <- operational$ccny_delivery_master
   ccny_routes <- operational$ccny_route_summary
   google_inputs <- operational$ccny_route_google_distance_inputs
+  route_patterns <- operational$ccny_unique_route_patterns
   address_audit <- operational$ccny_collection_address_audit
   non_delivery_payload <- operational$ccny_non_delivery_payload_rows
 
@@ -480,10 +482,33 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_true(all(c(
     "origin_address",
     "stop_addresses",
-    "return_destination_address",
-    "route_model",
+    "return_to_origin_assumed",
     "google_distance_ready"
   ) %in% names(google_inputs)))
+  expect_true(all(c(
+    "ccny_route_pattern_id",
+    "route_pattern_count",
+    "origin_address",
+    "stop_addresses",
+    "return_to_origin_assumed",
+    "route_distance_km_current_median",
+    "route_distance_km_current_range",
+    "route_distance_km_current_iqr",
+    "route_distance_km_current_cv",
+    "current_distance_reliability_flag",
+    "osm_route_distance_km",
+    "osm_route_duration_min",
+    "osm_route_status",
+    "current_median_vs_osm_abs_diff_km",
+    "current_median_vs_osm_pct_diff",
+    "current_vs_osm_distance_flag",
+    "distance_quality_mix",
+    "route_ids"
+  ) %in% names(route_patterns)))
+  expect_equal(sum(route_patterns$route_pattern_count), nrow(google_inputs))
+  expect_lte(nrow(route_patterns), nrow(google_inputs))
+  expect_true(all(google_inputs$return_to_origin_assumed))
+  expect_true(all(route_patterns$return_to_origin_assumed))
 
   route_consistency <- ccny_master |>
     dplyr::group_by(ccny_route_id) |>
@@ -500,6 +525,26 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_true(all(route_consistency$shipment_lists <= 1))
   expect_equal(nrow(ccny_routes), dplyr::n_distinct(ccny_master$ccny_route_id))
   expect_true(all(ccny_routes$collection_addresses_for_routing %in% unique(ccny_master$route_collection_addresses_for_routing)))
-  expect_true(all(google_inputs$return_destination_address == google_inputs$origin_address | is.na(google_inputs$origin_address)))
   expect_true(all(c("raw_address", "street_key", "raw_postcode", "routing_address", "corrected_postcode") %in% names(address_audit)))
+})
+
+test_that("openrouteservice helper functions prepare CCNY route-pattern API inputs without network calls", {
+  source(file.path(project_root, "R", "07_route_pattern_osm.R"))
+
+  route_patterns <- read.csv(
+    file.path(project_root, "outputs/05_operational_efficiency/ccny_unique_route_patterns.csv"),
+    stringsAsFactors = FALSE
+  )
+  address_list <- build_ccny_route_pattern_address_list(route_patterns)
+
+  expect_gt(nrow(address_list), 0)
+  expect_true(all(c("address_id", "address") %in% names(address_list)))
+  expect_true(any(grepl("Billingstad", address_list$address)))
+  expect_true(any(grepl("Oslo", address_list$address)))
+
+  stops <- split_route_stop_addresses(route_patterns$stop_addresses[route_patterns$unique_stop_count > 1][1])
+  expect_gt(length(stops), 1)
+
+  key_status <- openrouteservice_key_status()
+  expect_true(all(c("env_var", "key_found", "key_character_count") %in% names(key_status)))
 })

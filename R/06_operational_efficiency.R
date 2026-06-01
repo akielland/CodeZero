@@ -15,6 +15,10 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     ccny_route_blocks,
     ccny_like_distance_evidence
   )
+  ccny_simple$ccny_unique_route_patterns <- preserve_existing_osm_route_pattern_columns(
+    ccny_simple$ccny_unique_route_patterns,
+    file.path(out_dir, "ccny_unique_route_patterns.csv")
+  )
   ccny_route_effort <- build_ccny_route_effort(ccny_route_blocks, ccny_like_distance_evidence)
   home_route_effort <- build_home_delivery_route_effort(shipments)
   route_effort_by_mode <- dplyr::bind_rows(ccny_route_effort, home_route_effort)
@@ -63,6 +67,11 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     row.names = FALSE
   )
   write.csv(
+    ccny_simple$ccny_unique_route_patterns,
+    file.path(out_dir, "ccny_unique_route_patterns.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     ccny_simple$ccny_route_distance_evidence,
     file.path(out_dir, "ccny_route_distance_evidence.csv"),
     row.names = FALSE
@@ -96,6 +105,7 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     ccny_delivery_master = ccny_simple$ccny_delivery_master,
     ccny_route_summary = ccny_simple$ccny_route_summary,
     ccny_route_google_distance_inputs = ccny_simple$ccny_route_google_distance_inputs,
+    ccny_unique_route_patterns = ccny_simple$ccny_unique_route_patterns,
     ccny_route_distance_evidence = ccny_simple$ccny_route_distance_evidence,
     ccny_collection_address_audit = ccny_simple$ccny_collection_address_audit,
     ccny_non_delivery_payload_rows = ccny_simple$ccny_non_delivery_payload_rows,
@@ -382,8 +392,7 @@ build_simple_ccny_route_distance_outputs <- function(ccny_orders_clean, ccny_rou
     dplyr::mutate(
       origin_address = start_address_for_routing,
       stop_addresses = route_summary$ordered_stop_addresses_for_routing,
-      return_destination_address = start_address_for_routing,
-      route_model = "origin_to_collection_stops_return_to_origin",
+      return_to_origin_assumed = TRUE,
       google_distance_ready = has_non_empty_value(origin_address) & has_non_empty_value(stop_addresses)
     ) |>
     dplyr::select(
@@ -392,18 +401,20 @@ build_simple_ccny_route_distance_outputs <- function(ccny_orders_clean, ccny_rou
       route_date,
       origin_address,
       stop_addresses,
-      return_destination_address,
-      route_model,
+      return_to_origin_assumed,
       google_distance_ready,
       route_distance_km,
       route_distance_source,
       route_distance_quality
     )
 
+  unique_route_patterns <- build_ccny_unique_route_patterns(google_inputs, route_summary_main)
+
   list(
     ccny_delivery_master = delivery_master,
     ccny_route_summary = route_summary_main,
     ccny_route_google_distance_inputs = google_inputs,
+    ccny_unique_route_patterns = unique_route_patterns,
     ccny_route_distance_evidence = route_distance_evidence,
     ccny_collection_address_audit = collection_address_audit,
     ccny_non_delivery_payload_rows = ccny_non_delivery_payload_rows,
@@ -589,12 +600,23 @@ extract_address_postcode <- function(address) {
 
 routing_address_from_raw <- function(address) {
   street_key <- address_street_key(address)
+  routing_street_key <- complete_ccny_missing_street_number(street_key)
   postcode <- extract_address_postcode(address)
   place <- route_place_from_postcode(postcode)
   ifelse(
-    is.na(street_key) | street_key == "" | is.na(postcode) | postcode == "",
+    is.na(routing_street_key) | routing_street_key == "" | is.na(postcode) | postcode == "",
     NA_character_,
-    paste(title_case_address(street_key), postcode, route_place_country(place))
+    paste(title_case_address(routing_street_key), postcode, route_place_country(place))
+  )
+}
+
+complete_ccny_missing_street_number <- function(street_key) {
+  dplyr::case_when(
+    street_key == "bjølsengata" ~ "bjølsengata 1",
+    street_key == "lysehagan" ~ "lysehagan 61",
+    street_key == "vogtsgate 53" ~ "vogts gate 53",
+    street_key == "møllergata 7" ~ "stortorvet 7",
+    TRUE ~ street_key
   )
 }
 
@@ -631,6 +653,7 @@ build_ccny_address_audit <- function(address) {
   data <- data.frame(
     raw_address = as.character(address),
     street_key = address_street_key(address),
+    routing_street_key = complete_ccny_missing_street_number(address_street_key(address)),
     raw_postcode = extract_address_postcode(address),
     routing_address = routing_address_from_raw(address),
     stringsAsFactors = FALSE
@@ -651,7 +674,7 @@ build_ccny_address_audit <- function(address) {
     )
 
   data |>
-    dplyr::group_by(raw_address, street_key, raw_postcode, routing_address) |>
+    dplyr::group_by(raw_address, street_key, routing_street_key, raw_postcode, routing_address) |>
     dplyr::summarise(rows = dplyr::n(), .groups = "drop") |>
     dplyr::left_join(dominant_postcodes, by = "street_key") |>
     dplyr::mutate(
@@ -661,13 +684,14 @@ build_ccny_address_audit <- function(address) {
       correction_reason = dplyr::case_when(
         is.na(raw_address) | raw_address == "" ~ "missing_raw_address",
         postcode_corrected ~ "same_street_key_dominant_postcode",
+        routing_street_key != street_key ~ "street_number_added_for_routing",
         postcode_variants > 1 ~ "same_street_key_postcode_checked",
         TRUE ~ "no_correction"
       ),
       routing_address = ifelse(
-        has_non_empty_value(street_key) & has_non_empty_value(corrected_postcode),
+        has_non_empty_value(routing_street_key) & has_non_empty_value(corrected_postcode),
         paste(
-          title_case_address(street_key),
+          title_case_address(routing_street_key),
           corrected_postcode,
           route_place_country(route_place_from_postcode(corrected_postcode))
         ),
@@ -710,12 +734,154 @@ build_ccny_route_distance_notes <- function(delivery_master, route_summary, goog
     paste0("- Routes still missing distance: ", sum(is.na(route_summary$route_distance_km))),
     paste0("- Google distance input rows ready: ", sum(google_inputs$google_distance_ready, na.rm = TRUE)),
     "",
+    "## Route Pattern Distance Reliability",
+    "",
+    "- `ccny_unique_route_patterns.csv` groups CCNY route-days by origin and ordered collection stops, with return to origin treated as an explicit assumption.",
+    "- `route_distance_km_current_range` is `route_distance_km_current_max - route_distance_km_current_min` within each route pattern.",
+    "- `current_distance_reliability_flag` uses this rule: `single_observation` for one route-day; `missing_current_distance` when no current distance exists; `low_within_pattern_variability` for 0-10 km range; `moderate_within_pattern_variability` for >10-25 km range; `high_within_pattern_variability` for >25 km range.",
+    "- High within-pattern variability means the current distance evidence should be treated as provisional rather than a final physical route-distance estimate.",
+    "",
     "## Outputs",
     "",
     "- `outputs/05_operational_efficiency/ccny_delivery_master.csv`",
     "- `outputs/05_operational_efficiency/ccny_route_summary.csv`",
     "- `outputs/05_operational_efficiency/ccny_route_google_distance_inputs.csv`"
   )
+}
+
+preserve_existing_osm_route_pattern_columns <- function(route_patterns, existing_path) {
+  osm_columns <- c(
+    "osm_route_distance_km",
+    "osm_route_duration_min",
+    "osm_route_provider",
+    "osm_route_profile",
+    "osm_route_status",
+    "osm_route_error",
+    "osm_distance_retrieved_at",
+    "current_median_minus_osm_km",
+    "current_median_vs_osm_abs_diff_km",
+    "current_median_vs_osm_pct_diff",
+    "current_median_vs_osm_ratio",
+    "current_vs_osm_distance_flag"
+  )
+  if (!file.exists(existing_path)) {
+    return(route_patterns)
+  }
+
+  existing <- read.csv(existing_path, stringsAsFactors = FALSE)
+  existing_osm_columns <- intersect(osm_columns, names(existing))
+  if (length(existing_osm_columns) == 0) {
+    return(route_patterns)
+  }
+
+  route_patterns |>
+    dplyr::left_join(
+      existing |>
+        dplyr::select(ccny_route_pattern_id, dplyr::all_of(existing_osm_columns)),
+      by = "ccny_route_pattern_id"
+    )
+}
+
+build_ccny_unique_route_patterns <- function(google_inputs, route_summary) {
+  pattern_base <- google_inputs |>
+    dplyr::left_join(
+      route_summary |>
+        dplyr::select(
+          ccny_route_id,
+          collection_stop_count,
+          completed_delivery_rows,
+          completed_delivery_shipments,
+          total_weight_kg,
+          total_volume_m3
+        ),
+      by = "ccny_route_id"
+    ) |>
+    dplyr::mutate(
+      route_pattern_key = paste(origin_address, stop_addresses, sep = " -> ")
+    )
+
+  pattern_summary <- pattern_base |>
+    dplyr::group_by(
+      route_pattern_key,
+      origin_address,
+      stop_addresses,
+      return_to_origin_assumed,
+      google_distance_ready
+    ) |>
+    dplyr::summarise(
+      route_pattern_count = dplyr::n(),
+      unique_route_slugs = dplyr::n_distinct(route_slug[has_non_empty_value(route_slug)]),
+      unique_stop_count = first_non_missing_numeric(collection_stop_count),
+      total_completed_delivery_rows = sum(completed_delivery_rows, na.rm = TRUE),
+      total_completed_delivery_shipments = sum(completed_delivery_shipments, na.rm = TRUE),
+      total_weight_kg = sum(total_weight_kg, na.rm = TRUE),
+      total_volume_m3 = sum(total_volume_m3, na.rm = TRUE),
+      example_ccny_route_id = first_non_missing_value(ccny_route_id),
+      example_route_slug = first_non_missing_value(route_slug),
+      example_route_date = first_non_missing_value(route_date),
+      route_distance_km_current_median = median(route_distance_km, na.rm = TRUE),
+      route_distance_km_current_min = min(route_distance_km, na.rm = TRUE),
+      route_distance_km_current_max = max(route_distance_km, na.rm = TRUE),
+      route_distance_km_current_q25 = as.numeric(stats::quantile(route_distance_km, probs = 0.25, na.rm = TRUE, names = FALSE)),
+      route_distance_km_current_q75 = as.numeric(stats::quantile(route_distance_km, probs = 0.75, na.rm = TRUE, names = FALSE)),
+      route_distance_km_current_sd = stats::sd(route_distance_km, na.rm = TRUE),
+      distance_quality_mix = collapse_unique_values(route_distance_quality),
+      distance_source_mix = collapse_unique_values(route_distance_source),
+      route_ids = collapse_unique_values(ccny_route_id, max_values = 500L),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(dplyr::desc(route_pattern_count), origin_address, stop_addresses)
+
+  invalid_distance <- is.infinite(pattern_summary$route_distance_km_current_median) |
+    is.nan(pattern_summary$route_distance_km_current_median)
+  pattern_summary$route_distance_km_current_median[invalid_distance] <- NA_real_
+  pattern_summary$route_distance_km_current_min[is.infinite(pattern_summary$route_distance_km_current_min)] <- NA_real_
+  pattern_summary$route_distance_km_current_max[is.infinite(pattern_summary$route_distance_km_current_max)] <- NA_real_
+  pattern_summary$route_distance_km_current_q25[is.infinite(pattern_summary$route_distance_km_current_q25)] <- NA_real_
+  pattern_summary$route_distance_km_current_q75[is.infinite(pattern_summary$route_distance_km_current_q75)] <- NA_real_
+  pattern_summary$route_distance_km_current_sd[is.nan(pattern_summary$route_distance_km_current_sd)] <- NA_real_
+
+  pattern_summary |>
+    dplyr::mutate(
+      ccny_route_pattern_id = sprintf("ccny_pattern_%03d", dplyr::row_number()),
+      route_distance_km_current_range = route_distance_km_current_max - route_distance_km_current_min,
+      route_distance_km_current_iqr = route_distance_km_current_q75 - route_distance_km_current_q25,
+      route_distance_km_current_cv = route_distance_km_current_sd / route_distance_km_current_median,
+      current_distance_reliability_flag = dplyr::case_when(
+        route_pattern_count <= 1 ~ "single_observation",
+        is.na(route_distance_km_current_range) ~ "missing_current_distance",
+        route_distance_km_current_range > 25 ~ "high_within_pattern_variability",
+        route_distance_km_current_range > 10 ~ "moderate_within_pattern_variability",
+        TRUE ~ "low_within_pattern_variability"
+      )
+    ) |>
+    dplyr::select(
+      ccny_route_pattern_id,
+      route_pattern_count,
+      origin_address,
+      stop_addresses,
+      return_to_origin_assumed,
+      google_distance_ready,
+      unique_stop_count,
+      unique_route_slugs,
+      total_completed_delivery_rows,
+      total_completed_delivery_shipments,
+      total_weight_kg,
+      total_volume_m3,
+      route_distance_km_current_median,
+      route_distance_km_current_min,
+      route_distance_km_current_max,
+      route_distance_km_current_range,
+      route_distance_km_current_iqr,
+      route_distance_km_current_cv,
+      current_distance_reliability_flag,
+      distance_quality_mix,
+      distance_source_mix,
+      example_ccny_route_id,
+      example_route_slug,
+      example_route_date,
+      route_ids
+    )
 }
 
 build_operational_efficiency_output_readme <- function(
@@ -739,8 +905,10 @@ build_operational_efficiency_output_readme <- function(
     "",
     "## Keep For Validation",
     "",
-    "- `ccny_route_google_distance_inputs.csv`: route origins, ordered stop addresses, and return destinations prepared for later Google/API distance validation.",
+    "- `ccny_route_google_distance_inputs.csv`: route origins and ordered stop addresses prepared for later API distance validation; `return_to_origin_assumed` marks the return-trip assumption.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_google_distance_inputs)),
+    "- `ccny_unique_route_patterns.csv`: distinct origin-stop patterns to route once with an assumed return to origin, then join back to all CCNY route-days. After `R/07_route_pattern_osm.R` is run, this file also contains `osm_route_distance_km`, `osm_route_duration_min`, and current-versus-OSM distance comparison fields.",
+    paste0("  - Current rows: ", nrow(ccny_simple$ccny_unique_route_patterns)),
     "- `ccny_route_distance_evidence.csv`: route-distance provenance showing route-orders evidence, ccny-like home-source evidence, imputation source, and final distance quality.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_distance_evidence)),
     "- `ccny_collection_address_audit.csv`: raw-to-routing address audit used to document collection-point address standardisation.",
@@ -749,6 +917,11 @@ build_operational_efficiency_output_readme <- function(
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_non_delivery_payload_rows)),
     "- `ccny_like_home_route_distance_evidence.csv`: home-source rows that look CCNY-like and are used only as route-distance evidence by `RouteSlug`.",
     paste0("  - Current rows: ", nrow(ccny_like_distance_evidence)),
+    "- `ccny_route_pattern_address_geocoding_audit.csv`: optional API-generated audit of route-pattern addresses sent to openrouteservice and labels/coordinates returned by openrouteservice.",
+    "  - Created by `R/07_route_pattern_osm.R`; not regenerated by `run_analysis.R` because it requires an external API key and network access.",
+    "- `ccny_route_pattern_geocoding_context_comparison.csv`: optional audit comparing route-pattern geocoding coordinates with coordinates in `Pick up point context.csv` where site names can be mapped to route addresses.",
+    "  - Created by `R/07_route_pattern_osm.R`; not regenerated by `run_analysis.R` because it depends on the API geocoding audit.",
+    "- `data/metadata/ccny_geocoding_manual_overrides.csv`: manual coordinate overrides applied during geocoding audit when openrouteservice returns a broad or incorrect coordinate.",
     "",
     "## Summary Outputs",
     "",
@@ -769,6 +942,7 @@ build_operational_efficiency_output_readme <- function(
     "- `ccny_like_home_source` contributes distance evidence only by `RouteSlug`; it never contributes CCNY delivery rows or collection stops.",
     "- `ccny_delivery_master.csv` keeps non-completed CCNY delivery rows for transparency, but `included_in_ccny_delivery_analysis` marks completed delivery rows used in analysis.",
     "- `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` are the main files for later route-distance validation.",
+    "- `ccny_unique_route_patterns.csv` flags current distance reliability by within-pattern range: `single_observation` for one route-day, `missing_current_distance` when no current distance exists, `low_within_pattern_variability` for 0-10 km range, `moderate_within_pattern_variability` for >10-25 km range, and `high_within_pattern_variability` for >25 km range.",
     "",
     "## Recommended Next Step",
     "",
