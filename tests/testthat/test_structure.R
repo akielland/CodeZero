@@ -372,6 +372,8 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   operational <- operational_efficiency_metrics(analysis_tables, cfg)
 
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/route_effort_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/operational_efficiency_analysis_master.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/duplicate_shipment_id_audit.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/distance_efficiency_by_mode.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/vehicle_fuel_mix_by_mode.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_like_home_route_distance_evidence.csv")))
@@ -387,6 +389,8 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/README.md")))
 
   route_effort <- operational$route_effort_by_mode
+  analysis_master <- operational$operational_efficiency_analysis_master
+  duplicate_shipment_audit <- operational$duplicate_shipment_id_audit
   distance_summary <- operational$distance_efficiency_by_mode
   fuel_mix <- operational$vehicle_fuel_mix_by_mode
   ccny_master <- operational$ccny_delivery_master
@@ -403,6 +407,10 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
     "route_distance_source",
     "route_distance_quality",
     "route_distance_is_observed",
+    "route_distance_km_for_analysis",
+    "route_distance_source_for_analysis",
+    "route_distance_quality_for_analysis",
+    "route_distance_is_modelled_for_analysis",
     "completed_delivery_rows",
     "delivery_address_count",
     "addresses",
@@ -415,6 +423,42 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_gt(sum(route_effort$delivery_mode == "ccny" & route_effort$route_distance_quality == "observed_context_route_distance"), 0)
   expect_gt(sum(route_effort$delivery_mode == "ccny" & grepl("^imputed_", route_effort$route_distance_quality)), 0)
   expect_true(all(route_effort$completed_delivery_rows > 0))
+  expect_equal(nrow(analysis_master), nrow(route_effort))
+  expect_true(all(c(
+    "delivery_mode",
+    "route_key",
+    "route_distance_km",
+    "route_distance_source",
+    "route_distance_quality",
+    "route_distance_is_modelled",
+    "completed_delivery_rows",
+    "unique_orders",
+    "unique_shipments",
+    "total_weight_kg",
+    "total_volume_m3",
+    "vehicle_type",
+    "vehicle_class",
+    "fuel_type",
+    "km_per_completed_delivery",
+    "km_per_order",
+    "km_per_shipment",
+    "km_per_kg",
+    "km_per_m3",
+    "deliveries_per_route_km"
+  ) %in% names(analysis_master)))
+  expect_false(any(c("addresses", "postcodes") %in% names(analysis_master)))
+  expect_false(any(is.na(analysis_master$route_distance_km[analysis_master$delivery_mode == "ccny"])))
+  expect_true(all(analysis_master$route_distance_source[analysis_master$delivery_mode == "ccny"] == "ors_route_pattern"))
+  expect_gt(nrow(duplicate_shipment_audit), 0)
+  expect_true(all(c(
+    "shipment_id",
+    "rows",
+    "delivery_modes",
+    "order_count",
+    "route_count",
+    "duplicate_pattern"
+  ) %in% names(duplicate_shipment_audit)))
+  expect_true(all(duplicate_shipment_audit$rows > 1))
 
   primary_counts <- analysis_tables$ikea_delivery_shipments_analysis_candidate |>
     dplyr::filter(included_in_primary_shipment_comparison) |>
@@ -448,6 +492,14 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
     "route_distance_source",
     "route_distance_quality",
     "route_distance_is_observed",
+    "ccny_route_pattern_id",
+    "route_distance_km_for_analysis",
+    "route_distance_source_for_analysis",
+    "route_distance_quality_for_analysis",
+    "route_distance_is_modelled_for_analysis",
+    "recorded_route_distance_km",
+    "recorded_minus_modelled_distance_km",
+    "recorded_vs_modelled_distance_flag",
     "RouteStart",
     "RouteEnd",
     "OrderTags",
@@ -480,6 +532,20 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_gt(sum(ccny_routes$route_distance_quality == "invalid_zero_distance"), 0)
   expect_true(all(is.na(ccny_routes$route_distance_km[ccny_routes$route_distance_quality == "invalid_zero_distance"])))
   expect_true(all(c(
+    "ccny_route_pattern_id",
+    "route_distance_km_for_analysis",
+    "route_distance_source_for_analysis",
+    "route_distance_quality_for_analysis",
+    "route_distance_is_modelled_for_analysis",
+    "recorded_route_distance_km",
+    "recorded_minus_modelled_distance_km",
+    "recorded_vs_modelled_distance_flag"
+  ) %in% names(ccny_routes)))
+  expect_false(any(is.na(ccny_routes$route_distance_km_for_analysis)))
+  expect_true(all(ccny_routes$route_distance_source_for_analysis == "ors_route_pattern"))
+  expect_true(all(ccny_routes$route_distance_quality_for_analysis == "modelled_clean_route_pattern"))
+  expect_true(all(ccny_routes$route_distance_is_modelled_for_analysis))
+  expect_true(all(c(
     "origin_address",
     "stop_addresses",
     "return_to_origin_assumed",
@@ -492,6 +558,8 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
     "stop_addresses",
     "return_to_origin_assumed",
     "route_distance_km_current_median",
+    "route_distance_km_current_q25",
+    "route_distance_km_current_q75",
     "route_distance_km_current_range",
     "route_distance_km_current_iqr",
     "route_distance_km_current_cv",
@@ -516,12 +584,16 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
       start_addresses = dplyr::n_distinct(start_address_for_routing, na.rm = TRUE),
       address_sets = dplyr::n_distinct(route_collection_addresses_for_routing, na.rm = TRUE),
       distance_values = dplyr::n_distinct(route_distance_km, na.rm = TRUE),
+      analysis_distance_values = dplyr::n_distinct(route_distance_km_for_analysis, na.rm = TRUE),
+      analysis_source_values = dplyr::n_distinct(route_distance_source_for_analysis, na.rm = TRUE),
       shipment_lists = dplyr::n_distinct(same_route_shipment_ids, na.rm = TRUE),
       .groups = "drop"
     )
   expect_true(all(route_consistency$start_addresses <= 1))
   expect_true(all(route_consistency$address_sets <= 1))
   expect_true(all(route_consistency$distance_values <= 1))
+  expect_true(all(route_consistency$analysis_distance_values <= 1))
+  expect_true(all(route_consistency$analysis_source_values <= 1))
   expect_true(all(route_consistency$shipment_lists <= 1))
   expect_equal(nrow(ccny_routes), dplyr::n_distinct(ccny_master$ccny_route_id))
   expect_true(all(ccny_routes$collection_addresses_for_routing %in% unique(ccny_master$route_collection_addresses_for_routing)))
@@ -547,4 +619,23 @@ test_that("openrouteservice helper functions prepare CCNY route-pattern API inpu
 
   key_status <- openrouteservice_key_status()
   expect_true(all(c("env_var", "key_found", "key_character_count") %in% names(key_status)))
+})
+
+test_that("visualization step creates CCNY route-distance validation figures", {
+  source(file.path(project_root, "R", "00_config.R"))
+  source(file.path(project_root, "R", "11_visualizations.R"))
+
+  result <- build_ccny_route_distance_validation_figures(codezero_config(project_root))
+  figure_paths <- c(
+    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_recorded_vs_osm_route_distance.png"),
+    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_current_minus_osm_route_distance.png"),
+    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_recorded_iqr_with_osm_distance.png"),
+    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_distance_reliability_vs_osm_difference.png"),
+    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_route_distance_validation_plot_data.csv"),
+    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_route_distance_validation_figures.md")
+  )
+
+  expect_equal(result$status, "created")
+  expect_true(all(file.exists(figure_paths)))
+  expect_true(all(file.info(figure_paths)$size > 0))
 })

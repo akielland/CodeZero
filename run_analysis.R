@@ -10,6 +10,7 @@ source("R/02_inspect_raw_data.R")
 source("R/03_clean_orders.R")
 source("R/05_build_analysis_tables.R")
 source("R/06_operational_efficiency.R")
+source("R/11_visualizations.R")
 
 config <- codezero_config()
 
@@ -18,6 +19,7 @@ raw_profiles <- inspect_raw_data(raw_data, config)
 clean_orders_data <- clean_orders(raw_data, config)
 analysis_tables <- build_analysis_tables(clean_orders_data, clean_survey_data = NULL, config)
 operational_efficiency <- operational_efficiency_metrics(analysis_tables, config)
+visualizations <- build_visualizations(analysis_tables, operational_efficiency, customer_behavior = NULL, config)
 raw_profiles$source_profile
 
 cat("\nLoaded raw data objects:\n")
@@ -39,6 +41,7 @@ cat("- analysis_tables$ikea_delivery_shipments_variable_review\n\n")
 cat("- operational_efficiency$route_effort_by_mode\n")
 cat("- operational_efficiency$distance_efficiency_by_mode\n")
 cat("- operational_efficiency$vehicle_fuel_mix_by_mode\n\n")
+cat("- visualizations$ccny_route_distance_validation\n\n")
 
 cat("Example next commands in RStudio:\n")
 cat("View(raw_data$ccny_orders)\n")

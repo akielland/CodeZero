@@ -19,9 +19,16 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     ccny_simple$ccny_unique_route_patterns,
     file.path(out_dir, "ccny_unique_route_patterns.csv")
   )
+  ccny_simple <- attach_ccny_analysis_distance_layer(ccny_simple)
   ccny_route_effort <- build_ccny_route_effort(ccny_route_blocks, ccny_like_distance_evidence)
   home_route_effort <- build_home_delivery_route_effort(shipments)
   route_effort_by_mode <- dplyr::bind_rows(ccny_route_effort, home_route_effort)
+  route_effort_by_mode <- attach_ccny_analysis_distance_to_route_effort(
+    route_effort_by_mode,
+    ccny_simple$ccny_route_summary
+  )
+  operational_efficiency_analysis_master <- build_operational_efficiency_analysis_master(route_effort_by_mode)
+  duplicate_shipment_audit <- build_primary_shipment_duplicate_audit(shipments)
   distance_efficiency_by_mode <- build_distance_efficiency_by_mode(route_effort_by_mode)
   vehicle_fuel_mix_by_mode <- build_vehicle_fuel_mix_by_mode(route_effort_by_mode)
   notes <- build_operational_efficiency_notes(
@@ -33,6 +40,16 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
   write.csv(
     route_effort_by_mode,
     file.path(out_dir, "route_effort_by_mode.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    operational_efficiency_analysis_master,
+    file.path(out_dir, "operational_efficiency_analysis_master.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    duplicate_shipment_audit,
+    file.path(out_dir, "duplicate_shipment_id_audit.csv"),
     row.names = FALSE
   )
   write.csv(
@@ -92,6 +109,8 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
   )
   output_readme <- build_operational_efficiency_output_readme(
     ccny_simple,
+    operational_efficiency_analysis_master,
+    duplicate_shipment_audit,
     route_effort_by_mode,
     distance_efficiency_by_mode,
     vehicle_fuel_mix_by_mode,
@@ -112,6 +131,8 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     ccny_route_distance_notes = ccny_simple$ccny_route_distance_notes,
     output_readme = output_readme,
     route_effort_by_mode = route_effort_by_mode,
+    operational_efficiency_analysis_master = operational_efficiency_analysis_master,
+    duplicate_shipment_id_audit = duplicate_shipment_audit,
     distance_efficiency_by_mode = distance_efficiency_by_mode,
     vehicle_fuel_mix_by_mode = vehicle_fuel_mix_by_mode,
     ccny_like_home_route_distance_evidence = ccny_like_distance_evidence,
@@ -871,6 +892,8 @@ build_ccny_unique_route_patterns <- function(google_inputs, route_summary) {
       route_distance_km_current_median,
       route_distance_km_current_min,
       route_distance_km_current_max,
+      route_distance_km_current_q25,
+      route_distance_km_current_q75,
       route_distance_km_current_range,
       route_distance_km_current_iqr,
       route_distance_km_current_cv,
@@ -884,8 +907,232 @@ build_ccny_unique_route_patterns <- function(google_inputs, route_summary) {
     )
 }
 
+attach_ccny_analysis_distance_layer <- function(ccny_simple) {
+  required <- c(
+    "ccny_route_pattern_id",
+    "origin_address",
+    "stop_addresses",
+    "osm_route_distance_km",
+    "osm_route_status",
+    "current_median_minus_osm_km",
+    "current_vs_osm_distance_flag"
+  )
+  if (!all(required %in% names(ccny_simple$ccny_unique_route_patterns))) {
+    return(ccny_simple)
+  }
+
+  route_pattern_lookup <- ccny_simple$ccny_unique_route_patterns |>
+    dplyr::select(
+      ccny_route_pattern_id,
+      origin_address,
+      stop_addresses,
+      osm_route_distance_km,
+      osm_route_duration_min,
+      osm_route_provider,
+      osm_route_profile,
+      osm_route_status,
+      current_median_minus_osm_km,
+      current_median_vs_osm_abs_diff_km,
+      current_median_vs_osm_pct_diff,
+      current_median_vs_osm_ratio,
+      current_vs_osm_distance_flag
+    )
+
+  route_distance_layer <- ccny_simple$ccny_route_google_distance_inputs |>
+    dplyr::select(ccny_route_id, origin_address, stop_addresses) |>
+    dplyr::left_join(route_pattern_lookup, by = c("origin_address", "stop_addresses")) |>
+    dplyr::mutate(
+      recorded_route_distance_km = ccny_simple$ccny_route_summary$route_distance_km[
+        match(ccny_route_id, ccny_simple$ccny_route_summary$ccny_route_id)
+      ],
+      recorded_route_distance_source = ccny_simple$ccny_route_summary$route_distance_source[
+        match(ccny_route_id, ccny_simple$ccny_route_summary$ccny_route_id)
+      ],
+      recorded_route_distance_quality = ccny_simple$ccny_route_summary$route_distance_quality[
+        match(ccny_route_id, ccny_simple$ccny_route_summary$ccny_route_id)
+      ],
+      route_distance_km_for_analysis = dplyr::if_else(
+        !is.na(osm_route_status) & osm_route_status == "ok" & !is.na(osm_route_distance_km),
+        osm_route_distance_km,
+        NA_real_
+      ),
+      route_distance_source_for_analysis = dplyr::case_when(
+        !is.na(route_distance_km_for_analysis) ~ "ors_route_pattern",
+        TRUE ~ "missing_ors_route_pattern"
+      ),
+      route_distance_quality_for_analysis = dplyr::case_when(
+        !is.na(route_distance_km_for_analysis) ~ "modelled_clean_route_pattern",
+        TRUE ~ "missing_modelled_distance"
+      ),
+      route_distance_is_modelled_for_analysis = !is.na(route_distance_km_for_analysis),
+      recorded_minus_modelled_distance_km = recorded_route_distance_km - route_distance_km_for_analysis,
+      recorded_vs_modelled_distance_flag = current_vs_osm_distance_flag
+    ) |>
+    dplyr::select(
+      ccny_route_id,
+      ccny_route_pattern_id,
+      route_distance_km_for_analysis,
+      route_distance_source_for_analysis,
+      route_distance_quality_for_analysis,
+      route_distance_is_modelled_for_analysis,
+      osm_route_distance_km,
+      osm_route_duration_min,
+      osm_route_provider,
+      osm_route_profile,
+      osm_route_status,
+      recorded_route_distance_km,
+      recorded_route_distance_source,
+      recorded_route_distance_quality,
+      recorded_minus_modelled_distance_km,
+      current_median_minus_osm_km,
+      current_median_vs_osm_abs_diff_km,
+      current_median_vs_osm_pct_diff,
+      current_median_vs_osm_ratio,
+      recorded_vs_modelled_distance_flag
+    )
+
+  ccny_simple$ccny_route_summary <- ccny_simple$ccny_route_summary |>
+    dplyr::left_join(route_distance_layer, by = "ccny_route_id")
+
+  ccny_simple$ccny_delivery_master <- ccny_simple$ccny_delivery_master |>
+    dplyr::left_join(route_distance_layer, by = "ccny_route_id")
+
+  ccny_simple
+}
+
+attach_ccny_analysis_distance_to_route_effort <- function(route_effort_by_mode, ccny_route_summary) {
+  if (!"route_distance_km_for_analysis" %in% names(ccny_route_summary)) {
+    route_effort_by_mode$route_distance_km_for_analysis <- route_effort_by_mode$route_distance_km
+    route_effort_by_mode$route_distance_source_for_analysis <- route_effort_by_mode$route_distance_source
+    route_effort_by_mode$route_distance_quality_for_analysis <- route_effort_by_mode$route_distance_quality
+    route_effort_by_mode$route_distance_is_modelled_for_analysis <- FALSE
+    return(route_effort_by_mode)
+  }
+
+  analysis_distance <- ccny_route_summary |>
+    dplyr::select(
+      route_key = ccny_route_id,
+      route_distance_km_for_analysis,
+      route_distance_source_for_analysis,
+      route_distance_quality_for_analysis,
+      route_distance_is_modelled_for_analysis,
+      ccny_route_pattern_id,
+      recorded_route_distance_km,
+      recorded_minus_modelled_distance_km,
+      recorded_vs_modelled_distance_flag
+    )
+
+  route_effort_by_mode |>
+    dplyr::left_join(analysis_distance, by = "route_key") |>
+    dplyr::mutate(
+      route_distance_km_for_analysis = dplyr::case_when(
+        delivery_mode == "ccny" ~ route_distance_km_for_analysis,
+        TRUE ~ route_distance_km
+      ),
+      route_distance_source_for_analysis = dplyr::case_when(
+        delivery_mode == "ccny" ~ route_distance_source_for_analysis,
+        delivery_mode == "home_delivery" ~ route_distance_source,
+        TRUE ~ NA_character_
+      ),
+      route_distance_quality_for_analysis = dplyr::case_when(
+        delivery_mode == "ccny" ~ route_distance_quality_for_analysis,
+        delivery_mode == "home_delivery" ~ route_distance_quality,
+        TRUE ~ NA_character_
+      ),
+      route_distance_is_modelled_for_analysis = dplyr::case_when(
+        delivery_mode == "ccny" ~ route_distance_is_modelled_for_analysis,
+        TRUE ~ FALSE
+      )
+    )
+}
+
+build_operational_efficiency_analysis_master <- function(route_effort_by_mode) {
+  route_effort_by_mode |>
+    dplyr::mutate(
+      route_distance_km = route_distance_km_for_analysis,
+      route_distance_source = route_distance_source_for_analysis,
+      route_distance_quality = route_distance_quality_for_analysis,
+      route_distance_is_modelled = route_distance_is_modelled_for_analysis,
+      km_per_completed_delivery = safe_divide(route_distance_km, completed_delivery_rows),
+      km_per_order = safe_divide(route_distance_km, unique_orders),
+      km_per_shipment = safe_divide(route_distance_km, unique_shipments),
+      km_per_kg = safe_divide(route_distance_km, total_weight_kg),
+      km_per_m3 = safe_divide(route_distance_km, total_volume_m3),
+      deliveries_per_route_km = safe_divide(completed_delivery_rows, route_distance_km)
+    ) |>
+    dplyr::select(
+      delivery_mode,
+      route_source,
+      route_key,
+      route_slug,
+      route_id,
+      ccny_block_id,
+      ccny_route_pattern_id,
+      route_date,
+      source_year,
+      source_week_num,
+      completed_delivery_rows,
+      unique_orders,
+      unique_shipments,
+      delivery_address_count,
+      route_distance_km,
+      route_distance_source,
+      route_distance_quality,
+      route_distance_is_modelled,
+      vehicle_type,
+      vehicle_name,
+      vehicle_class,
+      fuel_type,
+      total_weight_kg,
+      total_volume_m3,
+      km_per_completed_delivery,
+      km_per_order,
+      km_per_shipment,
+      km_per_kg,
+      km_per_m3,
+      deliveries_per_route_km
+    )
+}
+
+build_primary_shipment_duplicate_audit <- function(shipments) {
+  shipments |>
+    dplyr::filter(
+      included_in_primary_shipment_comparison,
+      has_non_empty_value(shipment_id)
+    ) |>
+    dplyr::group_by(shipment_id) |>
+    dplyr::summarise(
+      rows = dplyr::n(),
+      delivery_modes = collapse_unique_values(delivery_mode),
+      delivery_mode_count = dplyr::n_distinct(delivery_mode[has_non_empty_value(delivery_mode)]),
+      order_count = dplyr::n_distinct(order_id[has_non_empty_value(order_id)]),
+      order_ids = collapse_unique_values(order_id, max_values = 50L),
+      route_count = dplyr::n_distinct(route_slug[has_non_empty_value(route_slug)]),
+      route_slugs = collapse_unique_values(route_slug, max_values = 100L),
+      first_delivery_date = first_non_missing_value(sort(as.character(delivery_date))),
+      last_delivery_date = first_non_missing_value(sort(as.character(delivery_date), decreasing = TRUE)),
+      statuses = collapse_unique_values(status),
+      stop_types = collapse_unique_values(stop_type),
+      source_datasets = collapse_unique_values(source_dataset),
+      source_records = collapse_unique_values(analysis_record_id, max_values = 100L),
+      .groups = "drop"
+    ) |>
+    dplyr::filter(rows > 1) |>
+    dplyr::mutate(
+      duplicate_pattern = dplyr::case_when(
+        delivery_mode_count > 1 ~ "same_shipment_across_delivery_modes",
+        route_count > 1 ~ "same_shipment_on_multiple_routes",
+        rows > 1 ~ "same_shipment_repeated_within_route",
+        TRUE ~ "not_duplicate"
+      )
+    ) |>
+    dplyr::arrange(dplyr::desc(rows), dplyr::desc(route_count), shipment_id)
+}
+
 build_operational_efficiency_output_readme <- function(
   ccny_simple,
+  operational_efficiency_analysis_master,
+  duplicate_shipment_audit,
   route_effort_by_mode,
   distance_efficiency_by_mode,
   vehicle_fuel_mix_by_mode,
@@ -896,10 +1143,13 @@ build_operational_efficiency_output_readme <- function(
     "",
     "## Use These First",
     "",
+    "- `operational_efficiency_analysis_master.csv`: clean route-level master for forward analysis. It contains CCNY and home-delivery routes in one format, uses `route_distance_km` as the official analysis distance, and omits private address strings.",
+    paste0("  - Current rows: ", nrow(operational_efficiency_analysis_master)),
     "- `ccny_delivery_master.csv`: one row per real pure-CCNY delivery row. Use this when analysing orders, shipments, load, status, row-level tags, or membership in the same route.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_delivery_master)),
     "- `ccny_route_summary.csv`: one row per pure-CCNY route/block. Use this when analysing route distance, route stop combinations, route-level load, vehicle, fuel, and route-distance quality.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_summary)),
+    "- For CCNY, prefer `route_distance_km_for_analysis` in new analyses. It uses ORS routed distance by cleaned route pattern; `route_distance_km` is retained as recorded/context evidence for validation.",
     "- `route_effort_by_mode.csv`: comparable route-level table for CCNY and home delivery. Use this for the main operational-efficiency comparison.",
     paste0("  - Current rows: ", nrow(route_effort_by_mode)),
     "",
@@ -922,6 +1172,9 @@ build_operational_efficiency_output_readme <- function(
     "- `ccny_route_pattern_geocoding_context_comparison.csv`: optional audit comparing route-pattern geocoding coordinates with coordinates in `Pick up point context.csv` where site names can be mapped to route addresses.",
     "  - Created by `R/07_route_pattern_osm.R`; not regenerated by `run_analysis.R` because it depends on the API geocoding audit.",
     "- `data/metadata/ccny_geocoding_manual_overrides.csv`: manual coordinate overrides applied during geocoding audit when openrouteservice returns a broad or incorrect coordinate.",
+    "- `duplicate_shipment_id_audit.csv`: primary-comparison shipment IDs that appear more than once. Use this for count/provenance checks before collapsing to one row per shipment.",
+    paste0("  - Current rows: ", nrow(duplicate_shipment_audit)),
+    "- `figures/`: intermediate plots comparing current recorded route-distance evidence with ORS routed route-pattern distances.",
     "",
     "## Summary Outputs",
     "",
@@ -941,12 +1194,13 @@ build_operational_efficiency_output_readme <- function(
     "- Home-delivery private addresses are not used as CCNY delivery or stop addresses.",
     "- `ccny_like_home_source` contributes distance evidence only by `RouteSlug`; it never contributes CCNY delivery rows or collection stops.",
     "- `ccny_delivery_master.csv` keeps non-completed CCNY delivery rows for transparency, but `included_in_ccny_delivery_analysis` marks completed delivery rows used in analysis.",
-    "- `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` are the main files for later route-distance validation.",
+    "- `operational_efficiency_analysis_master.csv` is the preferred starting point for route-level analysis; `route_effort_by_mode.csv` is the fuller working table with extra audit-oriented fields.",
+    "- `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` remain the main files for route-distance validation and address-level tracing.",
     "- `ccny_unique_route_patterns.csv` flags current distance reliability by within-pattern range: `single_observation` for one route-day, `missing_current_distance` when no current distance exists, `low_within_pattern_variability` for 0-10 km range, `moderate_within_pattern_variability` for >10-25 km range, and `high_within_pattern_variability` for >25 km range.",
     "",
     "## Recommended Next Step",
     "",
-    "- Manually inspect a small sample of routes in `ccny_route_summary.csv`, then compare `ccny_route_google_distance_inputs.csv` against Google/API route distances."
+    "- Start the route-level efficiency analysis from `operational_efficiency_analysis_master.csv`, using the duplicate-shipment audit only if shipment-level counts need investigation."
   )
 }
 
