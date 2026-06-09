@@ -9,7 +9,7 @@ library(tidyr)
 source("R/00_config.R")
 
 raw_dir <- codezero_config()$raw_dir
-out_dir <- file.path("outputs", "initial_exploration")
+out_dir <- codezero_config()$current_exploration_dir
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 read_weekly_ccny <- function(path) {

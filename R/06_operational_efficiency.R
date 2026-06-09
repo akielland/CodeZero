@@ -1,6 +1,19 @@
 operational_efficiency_metrics <- function(analysis_tables, config = codezero_config()) {
-  out_dir <- file.path(config$output_dir, "05_operational_efficiency")
-  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+  ensure_codezero_output_stage(config, "cleaned_data")
+  ensure_codezero_output_stage(config, "external_enrichment")
+  ensure_codezero_output_stage(config, "feature_engineering")
+  ensure_codezero_output_stage(config, "analysis_ready")
+  ensure_codezero_output_stage(config, "exploratory_analysis", subdirs = c("tables", "figures", "audit", "docs"))
+  cleaned_audit_dir <- codezero_output_stage_dir(config, "cleaned_data", "audit")
+  enrichment_data_dir <- codezero_output_stage_dir(config, "external_enrichment", "data")
+  enrichment_audit_dir <- codezero_output_stage_dir(config, "external_enrichment", "audit")
+  enrichment_docs_dir <- codezero_output_stage_dir(config, "external_enrichment", "docs")
+  feature_data_dir <- codezero_output_stage_dir(config, "feature_engineering", "data")
+  analysis_ready_data_dir <- codezero_output_stage_dir(config, "analysis_ready", "data")
+  analysis_ready_audit_dir <- codezero_output_stage_dir(config, "analysis_ready", "audit")
+  analysis_ready_docs_dir <- codezero_output_stage_dir(config, "analysis_ready", "docs")
+  exploratory_tables_dir <- codezero_output_stage_dir(config, "exploratory_analysis", "tables")
+  exploratory_docs_dir <- codezero_output_stage_dir(config, "exploratory_analysis", "docs")
 
   shipments <- analysis_tables$ikea_delivery_shipments
   ccny_orders_clean <- analysis_tables$ccny_orders_clean
@@ -17,7 +30,7 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
   )
   ccny_simple$ccny_unique_route_patterns <- preserve_existing_osm_route_pattern_columns(
     ccny_simple$ccny_unique_route_patterns,
-    file.path(out_dir, "ccny_unique_route_patterns.csv")
+    file.path(enrichment_data_dir, "ccny_unique_route_patterns.csv")
   )
   ccny_simple <- attach_ccny_analysis_distance_layer(ccny_simple)
   ccny_route_effort <- build_ccny_route_effort(ccny_route_blocks, ccny_like_distance_evidence)
@@ -39,73 +52,73 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
 
   write.csv(
     route_effort_by_mode,
-    file.path(out_dir, "route_effort_by_mode.csv"),
+    file.path(feature_data_dir, "route_effort_by_mode.csv"),
     row.names = FALSE
   )
   write.csv(
     operational_efficiency_analysis_master,
-    file.path(out_dir, "operational_efficiency_analysis_master.csv"),
+    file.path(analysis_ready_data_dir, "operational_efficiency_routes.csv"),
     row.names = FALSE
   )
   write.csv(
     duplicate_shipment_audit,
-    file.path(out_dir, "duplicate_shipment_id_audit.csv"),
+    file.path(analysis_ready_audit_dir, "duplicate_shipment_id_audit.csv"),
     row.names = FALSE
   )
   write.csv(
     distance_efficiency_by_mode,
-    file.path(out_dir, "distance_efficiency_by_mode.csv"),
+    file.path(exploratory_tables_dir, "distance_efficiency_by_mode.csv"),
     row.names = FALSE
   )
   write.csv(
     vehicle_fuel_mix_by_mode,
-    file.path(out_dir, "vehicle_fuel_mix_by_mode.csv"),
+    file.path(exploratory_tables_dir, "vehicle_fuel_mix_by_mode.csv"),
     row.names = FALSE
   )
   write.csv(
     ccny_like_distance_evidence,
-    file.path(out_dir, "ccny_like_home_route_distance_evidence.csv"),
+    file.path(enrichment_audit_dir, "ccny_like_home_route_distance_evidence.csv"),
     row.names = FALSE
   )
-  writeLines(notes, file.path(out_dir, "operational_efficiency_notes.md"))
+  writeLines(notes, file.path(exploratory_docs_dir, "operational_efficiency_notes.md"))
   write.csv(
     ccny_simple$ccny_delivery_master,
-    file.path(out_dir, "ccny_delivery_master.csv"),
+    file.path(feature_data_dir, "ccny_delivery_master.csv"),
     row.names = FALSE
   )
   write.csv(
     ccny_simple$ccny_route_summary,
-    file.path(out_dir, "ccny_route_summary.csv"),
+    file.path(feature_data_dir, "ccny_route_summary.csv"),
     row.names = FALSE
   )
   write.csv(
     ccny_simple$ccny_route_google_distance_inputs,
-    file.path(out_dir, "ccny_route_google_distance_inputs.csv"),
+    file.path(enrichment_data_dir, "ccny_route_google_distance_inputs.csv"),
     row.names = FALSE
   )
   write.csv(
     ccny_simple$ccny_unique_route_patterns,
-    file.path(out_dir, "ccny_unique_route_patterns.csv"),
+    file.path(enrichment_data_dir, "ccny_unique_route_patterns.csv"),
     row.names = FALSE
   )
   write.csv(
     ccny_simple$ccny_route_distance_evidence,
-    file.path(out_dir, "ccny_route_distance_evidence.csv"),
+    file.path(enrichment_audit_dir, "ccny_route_distance_evidence.csv"),
     row.names = FALSE
   )
   write.csv(
     ccny_simple$ccny_collection_address_audit,
-    file.path(out_dir, "ccny_collection_address_audit.csv"),
+    file.path(enrichment_audit_dir, "ccny_collection_address_audit.csv"),
     row.names = FALSE
   )
   write.csv(
     ccny_simple$ccny_non_delivery_payload_rows,
-    file.path(out_dir, "ccny_non_delivery_payload_rows.csv"),
+    file.path(cleaned_audit_dir, "ccny_non_delivery_payload_rows.csv"),
     row.names = FALSE
   )
   writeLines(
     ccny_simple$ccny_route_distance_notes,
-    file.path(out_dir, "ccny_route_distance_notes.md")
+    file.path(enrichment_docs_dir, "ccny_route_distance_notes.md")
   )
   output_readme <- build_operational_efficiency_output_readme(
     ccny_simple,
@@ -116,7 +129,7 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     vehicle_fuel_mix_by_mode,
     ccny_like_distance_evidence
   )
-  writeLines(output_readme, file.path(out_dir, "README.md"))
+  writeLines(output_readme, file.path(analysis_ready_docs_dir, "README.md"))
 
   list(
     claim_family = "operational_efficiency",
@@ -137,7 +150,7 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     vehicle_fuel_mix_by_mode = vehicle_fuel_mix_by_mode,
     ccny_like_home_route_distance_evidence = ccny_like_distance_evidence,
     operational_efficiency_notes = notes,
-    output_dir = out_dir
+    output_dir = analysis_ready_data_dir
   )
 }
 
@@ -764,9 +777,9 @@ build_ccny_route_distance_notes <- function(delivery_master, route_summary, goog
     "",
     "## Outputs",
     "",
-    "- `outputs/05_operational_efficiency/ccny_delivery_master.csv`",
-    "- `outputs/05_operational_efficiency/ccny_route_summary.csv`",
-    "- `outputs/05_operational_efficiency/ccny_route_google_distance_inputs.csv`"
+    "- `outputs/06_feature_engineering/data/ccny_delivery_master.csv`",
+    "- `outputs/06_feature_engineering/data/ccny_route_summary.csv`",
+    "- `outputs/05_external_enrichment/data/ccny_route_google_distance_inputs.csv`"
   )
 }
 
@@ -1139,54 +1152,54 @@ build_operational_efficiency_output_readme <- function(
   ccny_like_distance_evidence
 ) {
   c(
-    "# Operational Efficiency Output Guide",
+    "# Analysis-Ready Operational Efficiency Output Guide",
     "",
     "## Use These First",
     "",
-    "- `operational_efficiency_analysis_master.csv`: clean route-level master for forward analysis. It contains CCNY and home-delivery routes in one format, uses `route_distance_km` as the official analysis distance, and omits private address strings.",
+    "- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`: clean route-level master for forward analysis. It contains CCNY and home-delivery routes in one format, uses `route_distance_km` as the official analysis distance, and omits private address strings.",
     paste0("  - Current rows: ", nrow(operational_efficiency_analysis_master)),
-    "- `ccny_delivery_master.csv`: one row per real pure-CCNY delivery row. Use this when analysing orders, shipments, load, status, row-level tags, or membership in the same route.",
+    "- `outputs/06_feature_engineering/data/ccny_delivery_master.csv`: one row per real pure-CCNY delivery row. Use this when analysing orders, shipments, load, status, row-level tags, or membership in the same route.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_delivery_master)),
-    "- `ccny_route_summary.csv`: one row per pure-CCNY route/block. Use this when analysing route distance, route stop combinations, route-level load, vehicle, fuel, and route-distance quality.",
+    "- `outputs/06_feature_engineering/data/ccny_route_summary.csv`: one row per pure-CCNY route/block. Use this when analysing route distance, route stop combinations, route-level load, vehicle, fuel, and route-distance quality.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_summary)),
     "- For CCNY, prefer `route_distance_km_for_analysis` in new analyses. It uses ORS routed distance by cleaned route pattern; `route_distance_km` is retained as recorded/context evidence for validation.",
-    "- `route_effort_by_mode.csv`: comparable route-level table for CCNY and home delivery. Use this for the main operational-efficiency comparison.",
+    "- `outputs/06_feature_engineering/data/route_effort_by_mode.csv`: comparable route-level feature table for CCNY and home delivery.",
     paste0("  - Current rows: ", nrow(route_effort_by_mode)),
     "",
     "## Keep For Validation",
     "",
-    "- `ccny_route_google_distance_inputs.csv`: route origins and ordered stop addresses prepared for later API distance validation; `return_to_origin_assumed` marks the return-trip assumption.",
+    "- `outputs/05_external_enrichment/data/ccny_route_google_distance_inputs.csv`: route origins and ordered stop addresses prepared for later API distance validation; `return_to_origin_assumed` marks the return-trip assumption.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_google_distance_inputs)),
-    "- `ccny_unique_route_patterns.csv`: distinct origin-stop patterns to route once with an assumed return to origin, then join back to all CCNY route-days. After `R/07_route_pattern_osm.R` is run, this file also contains `osm_route_distance_km`, `osm_route_duration_min`, and current-versus-OSM distance comparison fields.",
+    "- `outputs/05_external_enrichment/data/ccny_unique_route_patterns.csv`: distinct origin-stop patterns to route once with an assumed return to origin, then join back to all CCNY route-days. After `R/07_route_pattern_osm.R` is run, this file also contains `osm_route_distance_km`, `osm_route_duration_min`, and current-versus-OSM distance comparison fields.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_unique_route_patterns)),
-    "- `ccny_route_distance_evidence.csv`: route-distance provenance showing route-orders evidence, ccny-like home-source evidence, imputation source, and final distance quality.",
+    "- `outputs/05_external_enrichment/audit/ccny_route_distance_evidence.csv`: route-distance provenance showing route-orders evidence, ccny-like home-source evidence, imputation source, and final distance quality.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_route_distance_evidence)),
-    "- `ccny_collection_address_audit.csv`: raw-to-routing address audit used to document collection-point address standardisation.",
+    "- `outputs/05_external_enrichment/audit/ccny_collection_address_audit.csv`: raw-to-routing address audit used to document collection-point address standardisation.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_collection_address_audit)),
-    "- `ccny_non_delivery_payload_rows.csv`: excluded non-delivery/payload rows from the pure CCNY workbook. These are kept for reconciliation, not analysis.",
+    "- `outputs/03_cleaned_data/audit/ccny_non_delivery_payload_rows.csv`: excluded non-delivery/payload rows from the pure CCNY workbook. These are kept for reconciliation, not analysis.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_non_delivery_payload_rows)),
-    "- `ccny_like_home_route_distance_evidence.csv`: home-source rows that look CCNY-like and are used only as route-distance evidence by `RouteSlug`.",
+    "- `outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv`: home-source rows that look CCNY-like and are used only as route-distance evidence by `RouteSlug`.",
     paste0("  - Current rows: ", nrow(ccny_like_distance_evidence)),
-    "- `ccny_route_pattern_address_geocoding_audit.csv`: optional API-generated audit of route-pattern addresses sent to openrouteservice and labels/coordinates returned by openrouteservice.",
+    "- `outputs/05_external_enrichment/audit/ccny_route_pattern_address_geocoding_audit.csv`: optional API-generated audit of route-pattern addresses sent to openrouteservice and labels/coordinates returned by openrouteservice.",
     "  - Created by `R/07_route_pattern_osm.R`; not regenerated by `run_analysis.R` because it requires an external API key and network access.",
-    "- `ccny_route_pattern_geocoding_context_comparison.csv`: optional audit comparing route-pattern geocoding coordinates with coordinates in `Pick up point context.csv` where site names can be mapped to route addresses.",
+    "- `outputs/05_external_enrichment/audit/ccny_route_pattern_geocoding_context_comparison.csv`: optional audit comparing route-pattern geocoding coordinates with coordinates in `Pick up point context.csv` where site names can be mapped to route addresses.",
     "  - Created by `R/07_route_pattern_osm.R`; not regenerated by `run_analysis.R` because it depends on the API geocoding audit.",
     "- `data/metadata/ccny_geocoding_manual_overrides.csv`: manual coordinate overrides applied during geocoding audit when openrouteservice returns a broad or incorrect coordinate.",
-    "- `duplicate_shipment_id_audit.csv`: primary-comparison shipment IDs that appear more than once. Use this for count/provenance checks before collapsing to one row per shipment.",
+    "- `outputs/07_analysis_ready/audit/duplicate_shipment_id_audit.csv`: primary-comparison shipment IDs that appear more than once. Use this for count/provenance checks before collapsing to one row per shipment.",
     paste0("  - Current rows: ", nrow(duplicate_shipment_audit)),
-    "- `figures/`: intermediate plots comparing current recorded route-distance evidence with ORS routed route-pattern distances.",
+    "- `outputs/05_external_enrichment/audit/figures/`: intermediate plots comparing current recorded route-distance evidence with ORS routed route-pattern distances.",
     "",
     "## Summary Outputs",
     "",
-    "- `distance_efficiency_by_mode.csv`: compact summary of kilometres per delivery/order/kg/m3 by delivery mode and distance-quality/source.",
+    "- `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`: compact summary of kilometres per delivery/order/kg/m3 by delivery mode and distance-quality/source.",
     paste0("  - Current rows: ", nrow(distance_efficiency_by_mode)),
-    "- `vehicle_fuel_mix_by_mode.csv`: vehicle/fuel mix by delivery mode.",
+    "- `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`: vehicle/fuel mix by delivery mode.",
     paste0("  - Current rows: ", nrow(vehicle_fuel_mix_by_mode)),
     "",
     "## Notes",
     "",
-    "- `ccny_route_distance_notes.md`: notes specific to CCNY route-distance construction.",
-    "- `operational_efficiency_notes.md`: notes for the broader CCNY versus home-delivery operational-efficiency layer.",
+    "- `outputs/05_external_enrichment/docs/ccny_route_distance_notes.md`: notes specific to CCNY route-distance construction.",
+    "- `outputs/08_exploratory_analysis/docs/operational_efficiency_notes.md`: notes for the broader CCNY versus home-delivery operational-efficiency layer.",
     "",
     "## Current Data Rules",
     "",
@@ -1194,13 +1207,13 @@ build_operational_efficiency_output_readme <- function(
     "- Home-delivery private addresses are not used as CCNY delivery or stop addresses.",
     "- `ccny_like_home_source` contributes distance evidence only by `RouteSlug`; it never contributes CCNY delivery rows or collection stops.",
     "- `ccny_delivery_master.csv` keeps non-completed CCNY delivery rows for transparency, but `included_in_ccny_delivery_analysis` marks completed delivery rows used in analysis.",
-    "- `operational_efficiency_analysis_master.csv` is the preferred starting point for route-level analysis; `route_effort_by_mode.csv` is the fuller working table with extra audit-oriented fields.",
+    "- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv` is the preferred starting point for route-level analysis; `route_effort_by_mode.csv` is the fuller feature table with extra audit-oriented fields.",
     "- `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` remain the main files for route-distance validation and address-level tracing.",
     "- `ccny_unique_route_patterns.csv` flags current distance reliability by within-pattern range: `single_observation` for one route-day, `missing_current_distance` when no current distance exists, `low_within_pattern_variability` for 0-10 km range, `moderate_within_pattern_variability` for >10-25 km range, and `high_within_pattern_variability` for >25 km range.",
     "",
     "## Recommended Next Step",
     "",
-    "- Start the route-level efficiency analysis from `operational_efficiency_analysis_master.csv`, using the duplicate-shipment audit only if shipment-level counts need investigation."
+    "- Start the route-level efficiency analysis from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`, using the duplicate-shipment audit only if shipment-level counts need investigation."
   )
 }
 
@@ -1471,10 +1484,10 @@ build_operational_efficiency_notes <- function(route_effort_by_mode, distance_ef
     "",
     "## Outputs",
     "",
-    "- `outputs/05_operational_efficiency/route_effort_by_mode.csv`",
-    "- `outputs/05_operational_efficiency/distance_efficiency_by_mode.csv`",
-    "- `outputs/05_operational_efficiency/vehicle_fuel_mix_by_mode.csv`",
-    "- `outputs/05_operational_efficiency/ccny_like_home_route_distance_evidence.csv`"
+    "- `outputs/06_feature_engineering/data/route_effort_by_mode.csv`",
+    "- `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`",
+    "- `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`",
+    "- `outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv`"
   )
 }
 

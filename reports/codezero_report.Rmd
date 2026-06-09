@@ -28,4 +28,4 @@ This report will evaluate whether CCNY improves on home delivery and customer tr
 
 # Current Status
 
-The current first-pass exploration is available in `outputs/initial_exploration/`.
+The current first-pass exploration is available in `outputs/08_exploratory_analysis/initial_exploration/`.

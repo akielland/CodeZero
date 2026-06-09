@@ -21,10 +21,10 @@ clean_orders <- function(raw_data, config = codezero_config()) {
 }
 
 clean_ccny_orders <- function(ccny_orders, route_orders = NULL, config = codezero_config()) {
-  out_dir <- file.path(config$output_dir, "04_canonical_tables")
-  check_dir <- file.path(config$output_dir, "03_cleaning_checks")
-  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  dir.create(check_dir, recursive = TRUE, showWarnings = FALSE)
+  ensure_codezero_output_stage(config, "cleaned_data")
+  data_dir <- codezero_output_stage_dir(config, "cleaned_data", "data")
+  audit_dir <- codezero_output_stage_dir(config, "cleaned_data", "audit")
+  docs_dir <- codezero_output_stage_dir(config, "cleaned_data", "docs")
 
   ccny <- ccny_orders
   if (!".source_row" %in% names(ccny)) {
@@ -63,12 +63,12 @@ clean_ccny_orders <- function(ccny_orders, route_orders = NULL, config = codezer
     ccny_date_week_check
   )
 
-  write.csv(ccny_orders_clean, file.path(out_dir, "ccny_orders_clean.csv"), row.names = FALSE)
-  write.csv(ccny_route_blocks, file.path(out_dir, "ccny_route_blocks.csv"), row.names = FALSE)
-  write.csv(ccny_cleaning_reconciliation, file.path(check_dir, "ccny_cleaning_reconciliation.csv"), row.names = FALSE)
-  write.csv(ccny_removed_rows, file.path(check_dir, "ccny_removed_rows.csv"), row.names = FALSE)
-  write.csv(ccny_date_week_check, file.path(check_dir, "ccny_date_week_check.csv"), row.names = FALSE)
-  writeLines(ccny_cleaning_notes, file.path(check_dir, "ccny_cleaning_notes.md"))
+  write.csv(ccny_orders_clean, file.path(data_dir, "ccny_orders_clean.csv"), row.names = FALSE)
+  write.csv(ccny_route_blocks, file.path(data_dir, "ccny_route_blocks.csv"), row.names = FALSE)
+  write.csv(ccny_cleaning_reconciliation, file.path(audit_dir, "ccny_cleaning_reconciliation.csv"), row.names = FALSE)
+  write.csv(ccny_removed_rows, file.path(audit_dir, "ccny_removed_rows.csv"), row.names = FALSE)
+  write.csv(ccny_date_week_check, file.path(audit_dir, "ccny_date_week_check.csv"), row.names = FALSE)
+  writeLines(ccny_cleaning_notes, file.path(docs_dir, "ccny_cleaning_notes.md"))
 
   list(
     ccny_orders_clean = ccny_orders_clean,
@@ -393,19 +393,19 @@ build_ccny_cleaning_notes <- function(reconciliation, removed_rows, date_week_ch
     "",
     "## Outputs",
     "",
-    "- `outputs/04_canonical_tables/ccny_orders_clean.csv`",
-    "- `outputs/04_canonical_tables/ccny_route_blocks.csv`",
-    "- `outputs/03_cleaning_checks/ccny_removed_rows.csv`",
-    "- `outputs/03_cleaning_checks/ccny_date_week_check.csv`",
-    "- `outputs/03_cleaning_checks/ccny_cleaning_reconciliation.csv`"
+    "- `outputs/03_cleaned_data/data/ccny_orders_clean.csv`",
+    "- `outputs/03_cleaned_data/data/ccny_route_blocks.csv`",
+    "- `outputs/03_cleaned_data/audit/ccny_removed_rows.csv`",
+    "- `outputs/03_cleaned_data/audit/ccny_date_week_check.csv`",
+    "- `outputs/03_cleaned_data/audit/ccny_cleaning_reconciliation.csv`"
   )
 }
 
 build_ikea_delivery_shipments <- function(raw_data, ccny_orders_clean, config = codezero_config()) {
-  out_dir <- file.path(config$output_dir, "04_canonical_tables")
-  check_dir <- file.path(config$output_dir, "03_cleaning_checks")
-  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  dir.create(check_dir, recursive = TRUE, showWarnings = FALSE)
+  ensure_codezero_output_stage(config, "harmonized_data")
+  data_dir <- codezero_output_stage_dir(config, "harmonized_data", "data")
+  audit_dir <- codezero_output_stage_dir(config, "harmonized_data", "audit")
+  docs_dir <- codezero_output_stage_dir(config, "harmonized_data", "docs")
 
   ccny_rows <- build_ikea_delivery_ccny_rows(ccny_orders_clean)
   home_rows <- build_ikea_delivery_home_rows(raw_data$home_delivery)
@@ -417,14 +417,14 @@ build_ikea_delivery_shipments <- function(raw_data, ccny_orders_clean, config = 
   source_mode_check <- build_ikea_delivery_source_mode_check(ikea_delivery_shipments)
   ccny_home_source_overlap <- build_ccny_home_source_overlap_audit(ikea_delivery_shipments)
 
-  write.csv(ikea_delivery_shipments, file.path(out_dir, "ikea_delivery_shipments.csv"), row.names = FALSE)
-  write.csv(reconciliation, file.path(check_dir, "ikea_delivery_shipments_reconciliation.csv"), row.names = FALSE)
-  write.csv(excluded_rows, file.path(check_dir, "ikea_delivery_shipments_excluded_rows.csv"), row.names = FALSE)
-  write.csv(duplicate_shipmentid_check, file.path(check_dir, "ikea_delivery_shipments_duplicate_shipmentid_check.csv"), row.names = FALSE)
-  write.csv(source_mode_check, file.path(check_dir, "ikea_delivery_shipments_source_mode_check.csv"), row.names = FALSE)
-  write.csv(ccny_home_source_overlap$audit, file.path(check_dir, "ccny_home_source_overlap_audit.csv"), row.names = FALSE)
-  write.csv(ccny_home_source_overlap$summary, file.path(check_dir, "ccny_home_source_overlap_summary.csv"), row.names = FALSE)
-  writeLines(ccny_home_source_overlap$notes, file.path(check_dir, "ccny_home_source_overlap_notes.md"))
+  write.csv(ikea_delivery_shipments, file.path(data_dir, "ikea_delivery_shipments.csv"), row.names = FALSE)
+  write.csv(reconciliation, file.path(audit_dir, "ikea_delivery_shipments_reconciliation.csv"), row.names = FALSE)
+  write.csv(excluded_rows, file.path(audit_dir, "ikea_delivery_shipments_excluded_rows.csv"), row.names = FALSE)
+  write.csv(duplicate_shipmentid_check, file.path(audit_dir, "ikea_delivery_shipments_duplicate_shipmentid_check.csv"), row.names = FALSE)
+  write.csv(source_mode_check, file.path(audit_dir, "ikea_delivery_shipments_source_mode_check.csv"), row.names = FALSE)
+  write.csv(ccny_home_source_overlap$audit, file.path(audit_dir, "ccny_home_source_overlap_audit.csv"), row.names = FALSE)
+  write.csv(ccny_home_source_overlap$summary, file.path(audit_dir, "ccny_home_source_overlap_summary.csv"), row.names = FALSE)
+  writeLines(ccny_home_source_overlap$notes, file.path(docs_dir, "ccny_home_source_overlap_notes.md"))
 
   list(
     ikea_delivery_shipments = ikea_delivery_shipments,
@@ -818,8 +818,8 @@ build_ccny_home_source_overlap_notes <- function(audit, summary) {
     "",
     "## Outputs",
     "",
-    "- `outputs/03_cleaning_checks/ccny_home_source_overlap_audit.csv`",
-    "- `outputs/03_cleaning_checks/ccny_home_source_overlap_summary.csv`",
-    "- `outputs/03_cleaning_checks/ccny_home_source_overlap_notes.md`"
+    "- `outputs/04_harmonized_data/audit/ccny_home_source_overlap_audit.csv`",
+    "- `outputs/04_harmonized_data/audit/ccny_home_source_overlap_summary.csv`",
+    "- `outputs/04_harmonized_data/docs/ccny_home_source_overlap_notes.md`"
   )
 }

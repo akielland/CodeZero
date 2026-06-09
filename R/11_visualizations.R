@@ -4,13 +4,19 @@ build_visualizations <- function(analysis_tables, operational_efficiency, custom
   list(
     purpose = "Create report-ready figures and review graphics.",
     ccny_route_distance_validation = route_distance_validation,
-    output_dir = file.path(config$output_dir, "11_review_workbooks")
+    output_dir = codezero_output_stage_dir(config, "exploratory_analysis", "figures")
   )
 }
 
 build_ccny_route_distance_validation_figures <- function(config = codezero_config()) {
-  pattern_path <- file.path(config$output_dir, "05_operational_efficiency", "ccny_unique_route_patterns.csv")
-  figure_dir <- file.path(config$output_dir, "05_operational_efficiency", "figures")
+  pattern_path <- file.path(
+    codezero_output_stage_dir(config, "external_enrichment", "data"),
+    "ccny_unique_route_patterns.csv"
+  )
+  figure_dir <- file.path(
+    codezero_output_stage_dir(config, "external_enrichment", "audit"),
+    "figures"
+  )
   dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)
 
   if (!file.exists(pattern_path)) {
@@ -68,7 +74,10 @@ build_ccny_route_distance_validation_figures <- function(config = codezero_confi
   plot_data_path <- file.path(figure_dir, "ccny_route_distance_validation_plot_data.csv")
   write.csv(plot_data, plot_data_path, row.names = FALSE)
 
-  route_day_path <- file.path(config$output_dir, "05_operational_efficiency", "ccny_route_google_distance_inputs.csv")
+  route_day_path <- file.path(
+    codezero_output_stage_dir(config, "external_enrichment", "data"),
+    "ccny_route_google_distance_inputs.csv"
+  )
   route_day_plot_data <- build_ccny_route_day_distance_plot_data(route_day_path, plot_data)
 
   max_distance <- max(c(plot_data$route_distance_km_current_median, plot_data$osm_route_distance_km), na.rm = TRUE)

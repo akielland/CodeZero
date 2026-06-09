@@ -1,8 +1,8 @@
 build_analysis_tables <- function(clean_orders_data, clean_survey_data = NULL, config = codezero_config()) {
-  out_dir <- file.path(config$output_dir, "04_canonical_tables")
-  check_dir <- file.path(config$output_dir, "03_cleaning_checks")
-  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  dir.create(check_dir, recursive = TRUE, showWarnings = FALSE)
+  ensure_codezero_output_stage(config, "harmonized_data")
+  data_dir <- codezero_output_stage_dir(config, "harmonized_data", "data")
+  audit_dir <- codezero_output_stage_dir(config, "harmonized_data", "audit")
+  docs_dir <- codezero_output_stage_dir(config, "harmonized_data", "docs")
 
   ikea_delivery_shipments <- clean_orders_data$ikea_delivery_shipments
   if (is.null(ikea_delivery_shipments)) {
@@ -12,30 +12,47 @@ build_analysis_tables <- function(clean_orders_data, clean_survey_data = NULL, c
   analysis_candidate <- build_ikea_delivery_analysis_candidate(ikea_delivery_shipments)
   variable_review <- build_ikea_delivery_variable_review(ikea_delivery_shipments, analysis_candidate)
   missingness_by_mode <- build_ikea_delivery_missingness_by_mode(ikea_delivery_shipments)
+  harmonized_control_summary <- build_harmonized_tables_control_summary(
+    clean_orders_data$ccny_orders_clean,
+    clean_orders_data$ccny_route_blocks,
+    ikea_delivery_shipments,
+    analysis_candidate,
+    variable_review
+  )
   variable_review_notes <- build_ikea_delivery_variable_review_notes(
     ikea_delivery_shipments,
     analysis_candidate,
     variable_review
   )
+  harmonized_readme <- build_harmonized_tables_readme(harmonized_control_summary)
 
   write.csv(
     variable_review,
-    file.path(out_dir, "ikea_delivery_shipments_variable_review.csv"),
+    file.path(audit_dir, "ikea_delivery_shipments_variable_review.csv"),
     row.names = FALSE
   )
   write.csv(
     analysis_candidate,
-    file.path(out_dir, "ikea_delivery_shipments_analysis_candidate.csv"),
+    file.path(data_dir, "ikea_delivery_shipments_analysis_candidate.csv"),
     row.names = FALSE
   )
   write.csv(
     missingness_by_mode,
-    file.path(check_dir, "ikea_delivery_shipments_missingness_by_mode.csv"),
+    file.path(audit_dir, "ikea_delivery_shipments_missingness_by_mode.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    harmonized_control_summary,
+    file.path(audit_dir, "harmonized_tables_control_summary.csv"),
     row.names = FALSE
   )
   writeLines(
     variable_review_notes,
-    file.path(check_dir, "ikea_delivery_shipments_variable_review_notes.md")
+    file.path(docs_dir, "ikea_delivery_shipments_variable_review_notes.md")
+  )
+  writeLines(
+    harmonized_readme,
+    file.path(docs_dir, "README.md")
   )
 
   list(
@@ -45,7 +62,9 @@ build_analysis_tables <- function(clean_orders_data, clean_survey_data = NULL, c
     ikea_delivery_shipments_analysis_candidate = analysis_candidate,
     ikea_delivery_shipments_variable_review = variable_review,
     ikea_delivery_shipments_missingness_by_mode = missingness_by_mode,
+    harmonized_tables_control_summary = harmonized_control_summary,
     ikea_delivery_shipments_variable_review_notes = variable_review_notes,
+    harmonized_tables_readme = harmonized_readme,
     clean_survey = clean_survey_data,
     purpose = "Build readable analysis tables before operational, behavioural, emissions, and improvement claims."
   )
@@ -271,6 +290,164 @@ build_ikea_delivery_missingness_by_mode <- function(ikea_delivery_shipments) {
   dplyr::bind_rows(rows) |>
     dplyr::select(delivery_mode, column, rows, missing, missing_pct, present) |>
     dplyr::arrange(delivery_mode, dplyr::desc(missing_pct), column)
+}
+
+build_harmonized_tables_control_summary <- function(ccny_orders_clean,
+                                                    ccny_route_blocks,
+                                                    ikea_delivery_shipments,
+                                                    analysis_candidate,
+                                                    variable_review) {
+  specs <- list(
+    list(
+      file_name = "ccny_orders_clean.csv",
+      data = ccny_orders_clean,
+      grain = "One kept source row from the pure CCNY workbook.",
+      key_fields = "source_sheet + .source_row",
+      duplicate_key_count = duplicate_key_count(ccny_orders_clean, c("source_sheet", ".source_row")),
+      downstream_role = "CCNY row-level delivery/order source for route-block and audit work.",
+      status_detail = "ShipmentId and OrderId can repeat; source row is the reproducible row key."
+    ),
+    list(
+      file_name = "ccny_route_blocks.csv",
+      data = ccny_route_blocks,
+      grain = "One CCNY worksheet route block, including summary-row route evidence where available.",
+      key_fields = "source_sheet + ccny_block_id + route_slug",
+      duplicate_key_count = duplicate_key_count(
+        ccny_route_blocks,
+        c("source_sheet", "ccny_block_id", "route_slug"),
+        require_present = "route_slug"
+      ),
+      downstream_role = "CCNY route/block-level input for operational route-effort construction.",
+      status_detail = "Rows without route_slug are retained for reconciliation; non-missing route keys must be unique."
+    ),
+    list(
+      file_name = "ikea_delivery_shipments.csv",
+      data = ikea_delivery_shipments,
+      grain = "One harmonized source shipment/stop row across CCNY, home_delivery, and ccny_like_home_source.",
+      key_fields = "analysis_record_id",
+      duplicate_key_count = duplicate_key_count(ikea_delivery_shipments, "analysis_record_id"),
+      downstream_role = "Broad source-preserving row-level handoff for audits and later analysis builders.",
+      status_detail = "Duplicate ShipmentId values are expected and audited separately."
+    ),
+    list(
+      file_name = "ikea_delivery_shipments_analysis_candidate.csv",
+      data = analysis_candidate,
+      grain = "One reduced analysis-facing row per harmonized shipment/stop record.",
+      key_fields = "analysis_record_id",
+      duplicate_key_count = duplicate_key_count(analysis_candidate, "analysis_record_id"),
+      downstream_role = "Readable row-level candidate table for inspection and first-pass analysis design.",
+      status_detail = "Same row grain as ikea_delivery_shipments.csv with fewer columns."
+    ),
+    list(
+      file_name = "ikea_delivery_shipments_variable_review.csv",
+      data = variable_review,
+      grain = "One variable review row per broad-table or derived column.",
+      key_fields = "column",
+      duplicate_key_count = duplicate_key_count(variable_review, "column"),
+      downstream_role = "Column role, missingness, and source-preservation documentation.",
+      status_detail = "Documents variables; not a shipment, order, or route table."
+    )
+  )
+
+  rows <- lapply(specs, function(spec) {
+    data.frame(
+      file_name = spec$file_name,
+      rows = nrow(spec$data),
+      columns = ncol(spec$data),
+      declared_grain = spec$grain,
+      recommended_key_fields = spec$key_fields,
+      duplicate_key_count = spec$duplicate_key_count,
+      downstream_role = spec$downstream_role,
+      control_status = ifelse(spec$duplicate_key_count == 0, "pass", "warn"),
+      status_detail = spec$status_detail,
+      stringsAsFactors = FALSE
+    )
+  })
+
+  dplyr::bind_rows(rows)
+}
+
+duplicate_key_count <- function(data, key_fields, require_present = character(0)) {
+  if (is.null(data) || nrow(data) == 0) {
+    return(0L)
+  }
+  if (!all(key_fields %in% names(data))) {
+    return(NA_integer_)
+  }
+
+  keyed <- data
+  if (length(require_present) > 0) {
+    for (field in require_present) {
+      if (field %in% names(keyed)) {
+        keyed <- keyed[has_non_empty_value(keyed[[field]]), , drop = FALSE]
+      }
+    }
+  }
+  if (nrow(keyed) == 0) {
+    return(0L)
+  }
+
+  key_values <- do.call(
+    paste,
+    c(lapply(key_fields, function(field) as.character(keyed[[field]])), sep = "\r")
+  )
+  sum(table(key_values) > 1)
+}
+
+build_harmonized_tables_readme <- function(control_summary) {
+  row_line <- function(file_name) {
+    row <- control_summary[control_summary$file_name == file_name, , drop = FALSE]
+    paste0("- Current rows: ", row$rows, "; columns: ", row$columns)
+  }
+
+  c(
+    "# Harmonized Data Output Guide",
+    "",
+    "## Purpose",
+    "",
+    "- This folder is the controlled handoff from source-specific cleaned data to common analysis structures.",
+    "- The tables preserve row-level source traceability while making the comparable IKEA delivery fields easier to inspect.",
+    "- Do not treat `ShipmentId` or `OrderId` as unique row keys; duplicates are expected and audited in `outputs/04_harmonized_data/audit`.",
+    "",
+    "## Files",
+    "",
+    "- `ccny_orders_clean.csv`: one kept source row from the pure CCNY workbook.",
+    paste0("  ", row_line("ccny_orders_clean.csv")),
+    "- Intended for CCNY row-level delivery/order tracing, not final route-efficiency comparison.",
+    "- Recommended row key: `source_sheet` + `.source_row`.",
+    "",
+    "- `ccny_route_blocks.csv`: one CCNY worksheet route block, including summary-row route evidence where available.",
+    paste0("  ", row_line("ccny_route_blocks.csv")),
+    "- Intended for CCNY route/block-level route-effort construction and route-distance audit.",
+    "- Recommended route key: `source_sheet` + `ccny_block_id` + `route_slug` for rows with non-missing `route_slug`.",
+    "",
+    "- `ikea_delivery_shipments.csv`: one harmonized source shipment/stop row across `ccny`, `home_delivery`, and `ccny_like_home_source`.",
+    paste0("  ", row_line("ikea_delivery_shipments.csv")),
+    "- Intended as the broad source-preserving handoff for audits and later analysis builders.",
+    "- Recommended row key: `analysis_record_id`.",
+    "",
+    "- `ikea_delivery_shipments_analysis_candidate.csv`: one reduced analysis-facing row per harmonized shipment/stop record.",
+    paste0("  ", row_line("ikea_delivery_shipments_analysis_candidate.csv")),
+    "- Intended for readable inspection and first-pass analysis design.",
+    "- Recommended row key: `analysis_record_id`.",
+    "",
+    "- `ikea_delivery_shipments_variable_review.csv`: one variable review row per broad-table or derived column.",
+    paste0("  ", row_line("ikea_delivery_shipments_variable_review.csv")),
+    "- Intended for documenting variable roles, missingness, and source-preservation status.",
+    "- Recommended row key: `column`.",
+    "",
+    "## Current Data Rules",
+    "",
+    "- `ccny_like_home_source` rows are excluded from the primary comparison and retained only for audit or route-distance evidence.",
+    "- Home-delivery private addresses are not routed in this stage.",
+    "- Table grains are intentionally unchanged: no shipment-level deduplication and no route-level collapse happens in this folder.",
+    "- Route-level operational-efficiency analysis should start from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`.",
+    "",
+    "## Control Artifacts",
+    "",
+    "- `outputs/04_harmonized_data/audit/harmonized_tables_control_summary.csv` records row counts, column counts, declared grain, recommended keys, duplicate-key checks, downstream role, and pass/warn status for these files.",
+    "- Existing cleaning checks also audit row accounting, excluded rows, duplicate shipment IDs, source/mode splits, missingness, and CCNY-like home-source overlap."
+  )
 }
 
 build_ikea_delivery_variable_review_notes <- function(ikea_delivery_shipments,

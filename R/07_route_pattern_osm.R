@@ -361,7 +361,7 @@ build_pickup_context_site_address_map <- function() {
 build_ccny_geocoding_context_comparison <- function(
   geocoding_audit_path,
   pickup_context,
-  output_path = "outputs/05_operational_efficiency/ccny_route_pattern_geocoding_context_comparison.csv"
+  output_path = "outputs/05_external_enrichment/audit/ccny_route_pattern_geocoding_context_comparison.csv"
 ) {
   geocoding_audit <- read.csv(geocoding_audit_path, stringsAsFactors = FALSE)
   site_map <- build_pickup_context_site_address_map()

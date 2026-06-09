@@ -19,11 +19,19 @@ test_that("core project folders exist", {
     "R",
     "data/raw",
     "data/metadata",
-    "outputs/05_operational_efficiency",
-    "outputs/06_customer_behavior",
-    "outputs/07_emissions_scenarios",
-    "outputs/08_implementation_improvements",
-    "outputs/09_statistical_models",
+    "outputs/01_data_sources",
+    "outputs/02_raw_data_quality",
+    "outputs/03_cleaned_data",
+    "outputs/04_harmonized_data",
+    "outputs/05_external_enrichment",
+    "outputs/06_feature_engineering",
+    "outputs/07_analysis_ready",
+    "outputs/08_exploratory_analysis",
+    "outputs/09_statistical_analysis",
+    "outputs/10_predictive_modeling",
+    "outputs/11_sensitivity_validation",
+    "outputs/12_decision_outputs",
+    "outputs/13_reports",
     "vds",
     "reports",
     "analysis/exploratory"
@@ -70,10 +78,10 @@ test_that("load_raw_data loads actual data objects", {
 
 test_that("first-pass outputs are still present", {
   expected_outputs <- c(
-    "outputs/initial_exploration/CodeZero_initial_exploration.xlsx",
-    "outputs/initial_exploration/initial_findings.md",
-    "outputs/initial_exploration/route_comparison_oct_jan.csv",
-    "outputs/initial_exploration/survey_summary.csv"
+    "outputs/08_exploratory_analysis/initial_exploration/CodeZero_initial_exploration.xlsx",
+    "outputs/08_exploratory_analysis/initial_exploration/initial_findings.md",
+    "outputs/08_exploratory_analysis/initial_exploration/route_comparison_oct_jan.csv",
+    "outputs/08_exploratory_analysis/initial_exploration/survey_summary.csv"
   )
 
   expect_true(all(file.exists(file.path(project_root, expected_outputs))))
@@ -81,27 +89,27 @@ test_that("first-pass outputs are still present", {
 
 test_that("extended raw inspection outputs are present", {
   expected_outputs <- c(
-    "outputs/02_raw_profiles/raw_source_availability.csv",
-    "outputs/02_raw_profiles/raw_object_profile.csv",
-    "outputs/02_raw_profiles/raw_column_profile.csv",
-    "outputs/02_raw_profiles/row_grain_profile.csv",
-    "outputs/02_raw_profiles/join_key_overlap.csv",
-    "outputs/02_raw_profiles/date_coverage.csv",
-    "outputs/02_raw_profiles/route_distance_profile.csv",
-    "outputs/02_raw_profiles/key_category_profile.csv",
-    "outputs/02_raw_profiles/ccny_structure_profile.csv",
-    "outputs/02_raw_profiles/missing_shipmentid_summary.csv",
-    "outputs/02_raw_profiles/missing_shipmentid_audit.csv",
-    "outputs/02_raw_profiles/shipmentid_identifier_policy.md",
-    "outputs/02_raw_profiles/home_delivery_structure_profile.csv",
-    "outputs/02_raw_profiles/home_delivery_repeated_orderid_profile.csv",
-    "outputs/02_raw_profiles/home_delivery_duplicate_key_check.csv",
-    "outputs/02_raw_profiles/home_delivery_route_distance_grain_check.csv",
-    "outputs/02_raw_profiles/home_delivery_repeated_orderid_examples.csv",
-    "outputs/02_raw_profiles/home_delivery_missing_orderid_audit.csv",
-    "outputs/02_raw_profiles/home_delivery_missing_orderid_route_match.csv",
-    "outputs/02_raw_profiles/home_delivery_cleaning_readiness.md",
-    "outputs/02_raw_profiles/master_dataset_readiness.md"
+    "outputs/01_data_sources/data/raw_source_availability.csv",
+    "outputs/02_raw_data_quality/audit/raw_object_profile.csv",
+    "outputs/02_raw_data_quality/audit/raw_column_profile.csv",
+    "outputs/02_raw_data_quality/audit/row_grain_profile.csv",
+    "outputs/02_raw_data_quality/audit/join_key_overlap.csv",
+    "outputs/02_raw_data_quality/audit/date_coverage.csv",
+    "outputs/02_raw_data_quality/audit/route_distance_profile.csv",
+    "outputs/02_raw_data_quality/audit/key_category_profile.csv",
+    "outputs/02_raw_data_quality/audit/ccny_structure_profile.csv",
+    "outputs/02_raw_data_quality/audit/missing_shipmentid_summary.csv",
+    "outputs/02_raw_data_quality/audit/missing_shipmentid_audit.csv",
+    "outputs/02_raw_data_quality/docs/shipmentid_identifier_policy.md",
+    "outputs/02_raw_data_quality/audit/home_delivery_structure_profile.csv",
+    "outputs/02_raw_data_quality/audit/home_delivery_repeated_orderid_profile.csv",
+    "outputs/02_raw_data_quality/audit/home_delivery_duplicate_key_check.csv",
+    "outputs/02_raw_data_quality/audit/home_delivery_route_distance_grain_check.csv",
+    "outputs/02_raw_data_quality/audit/home_delivery_repeated_orderid_examples.csv",
+    "outputs/02_raw_data_quality/audit/home_delivery_missing_orderid_audit.csv",
+    "outputs/02_raw_data_quality/audit/home_delivery_missing_orderid_route_match.csv",
+    "outputs/02_raw_data_quality/docs/home_delivery_cleaning_readiness.md",
+    "outputs/02_raw_data_quality/docs/master_dataset_readiness.md"
   )
 
   expect_true(all(file.exists(file.path(project_root, expected_outputs))))
@@ -183,20 +191,20 @@ test_that("CCNY cleaning outputs reconcile raw rows", {
   raw_data <- load_raw_data(cfg)
   cleaned <- clean_orders(raw_data, cfg)
 
-  expect_true(file.exists(file.path(project_root, "outputs/04_canonical_tables/ccny_orders_clean.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/04_canonical_tables/ccny_route_blocks.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/04_canonical_tables/ikea_delivery_shipments.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_cleaning_reconciliation.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_removed_rows.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_date_week_check.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_cleaning_notes.md")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_reconciliation.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_excluded_rows.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_duplicate_shipmentid_check.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_source_mode_check.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_home_source_overlap_audit.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_home_source_overlap_summary.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ccny_home_source_overlap_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/data/ccny_orders_clean.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/data/ccny_route_blocks.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/data/ikea_delivery_shipments.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/audit/ccny_cleaning_reconciliation.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/audit/ccny_removed_rows.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/audit/ccny_date_week_check.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/docs/ccny_cleaning_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ikea_delivery_shipments_reconciliation.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ikea_delivery_shipments_excluded_rows.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ikea_delivery_shipments_duplicate_shipmentid_check.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ikea_delivery_shipments_source_mode_check.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ccny_home_source_overlap_audit.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ccny_home_source_overlap_summary.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/docs/ccny_home_source_overlap_notes.md")))
 
   expect_false(any(cleaned$ccny_orders_clean$is_summary_row))
   expect_false(any(cleaned$ccny_orders_clean$is_blank_separator))
@@ -330,20 +338,41 @@ test_that("analysis table builder creates variable review and readable candidate
   cleaned <- clean_orders(raw_data, cfg)
   analysis_tables <- build_analysis_tables(cleaned, clean_survey_data = NULL, cfg)
 
-  expect_true(file.exists(file.path(project_root, "outputs/04_canonical_tables/ikea_delivery_shipments_variable_review.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/04_canonical_tables/ikea_delivery_shipments_analysis_candidate.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_missingness_by_mode.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/03_cleaning_checks/ikea_delivery_shipments_variable_review_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ikea_delivery_shipments_variable_review.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/data/ikea_delivery_shipments_analysis_candidate.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/docs/README.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ikea_delivery_shipments_missingness_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/docs/ikea_delivery_shipments_variable_review_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/harmonized_tables_control_summary.csv")))
 
   shipments <- analysis_tables$ikea_delivery_shipments
+  ccny_route_blocks <- analysis_tables$ccny_route_blocks
   candidate <- analysis_tables$ikea_delivery_shipments_analysis_candidate
   variable_review <- analysis_tables$ikea_delivery_shipments_variable_review
   missingness <- analysis_tables$ikea_delivery_shipments_missingness_by_mode
+  control_summary <- analysis_tables$harmonized_tables_control_summary
+  harmonized_readme <- analysis_tables$harmonized_tables_readme
+  expected_harmonized_files <- c(
+    "ccny_orders_clean.csv",
+    "ccny_route_blocks.csv",
+    "ikea_delivery_shipments.csv",
+    "ikea_delivery_shipments_analysis_candidate.csv",
+    "ikea_delivery_shipments_variable_review.csv"
+  )
 
   expect_equal(nrow(candidate), nrow(shipments))
   expect_lt(ncol(candidate), ncol(shipments))
   expect_true(all(c("delivery_year", "delivery_iso_week", "delivery_month", "delivery_year_week") %in% names(candidate)))
   expect_gt(sum(!is.na(candidate$delivery_iso_week)), 0)
+  expect_equal(dplyr::n_distinct(shipments$analysis_record_id), nrow(shipments))
+  expect_equal(dplyr::n_distinct(candidate$analysis_record_id), nrow(candidate))
+
+  keyed_route_blocks <- ccny_route_blocks |>
+    dplyr::filter(!is.na(route_slug), route_slug != "")
+  expect_equal(
+    nrow(dplyr::distinct(keyed_route_blocks, source_sheet, ccny_block_id, route_slug)),
+    nrow(keyed_route_blocks)
+  )
 
   expect_true(all(names(shipments) %in% variable_review$column))
   expect_true(all(c(
@@ -355,6 +384,19 @@ test_that("analysis table builder creates variable review and readable candidate
     "redundant_harmonized_source"
   ) %in% variable_review$role))
   expect_true(all(c("ccny", "home_delivery", "ccny_like_home_source") %in% missingness$delivery_mode))
+
+  expect_true(all(expected_harmonized_files %in% control_summary$file_name))
+  expect_equal(nrow(control_summary), length(expected_harmonized_files))
+  expect_true(all(control_summary$control_status == "pass"))
+  readme_text <- paste(harmonized_readme, collapse = "\n")
+  expect_true(all(vapply(expected_harmonized_files, grepl, logical(1), x = readme_text, fixed = TRUE)))
+
+  duplicate_shipments <- shipments |>
+    dplyr::filter(!is.na(shipment_id), shipment_id != "") |>
+    dplyr::count(shipment_id) |>
+    dplyr::filter(n > 1)
+  expect_gt(nrow(duplicate_shipments), 0)
+  expect_true(file.exists(file.path(project_root, "outputs/04_harmonized_data/audit/ikea_delivery_shipments_duplicate_shipmentid_check.csv")))
 })
 
 test_that("operational efficiency builds route-distance and vehicle-fuel outputs", {
@@ -371,22 +413,22 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   analysis_tables <- build_analysis_tables(cleaned, clean_survey_data = NULL, cfg)
   operational <- operational_efficiency_metrics(analysis_tables, cfg)
 
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/route_effort_by_mode.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/operational_efficiency_analysis_master.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/duplicate_shipment_id_audit.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/distance_efficiency_by_mode.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/vehicle_fuel_mix_by_mode.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_like_home_route_distance_evidence.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/operational_efficiency_notes.md")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_delivery_master.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_summary.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_google_distance_inputs.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_unique_route_patterns.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_distance_evidence.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_collection_address_audit.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_non_delivery_payload_rows.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/ccny_route_distance_notes.md")))
-  expect_true(file.exists(file.path(project_root, "outputs/05_operational_efficiency/README.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/06_feature_engineering/data/route_effort_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/audit/duplicate_shipment_id_audit.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/08_exploratory_analysis/docs/operational_efficiency_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/06_feature_engineering/data/ccny_delivery_master.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/06_feature_engineering/data/ccny_route_summary.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/data/ccny_route_google_distance_inputs.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/data/ccny_unique_route_patterns.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/audit/ccny_route_distance_evidence.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/audit/ccny_collection_address_audit.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/audit/ccny_non_delivery_payload_rows.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/docs/ccny_route_distance_notes.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/docs/README.md")))
 
   route_effort <- operational$route_effort_by_mode
   analysis_master <- operational$operational_efficiency_analysis_master
@@ -604,7 +646,7 @@ test_that("openrouteservice helper functions prepare CCNY route-pattern API inpu
   source(file.path(project_root, "R", "07_route_pattern_osm.R"))
 
   route_patterns <- read.csv(
-    file.path(project_root, "outputs/05_operational_efficiency/ccny_unique_route_patterns.csv"),
+    file.path(project_root, "outputs/05_external_enrichment/data/ccny_unique_route_patterns.csv"),
     stringsAsFactors = FALSE
   )
   address_list <- build_ccny_route_pattern_address_list(route_patterns)
@@ -627,12 +669,12 @@ test_that("visualization step creates CCNY route-distance validation figures", {
 
   result <- build_ccny_route_distance_validation_figures(codezero_config(project_root))
   figure_paths <- c(
-    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_recorded_vs_osm_route_distance.png"),
-    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_current_minus_osm_route_distance.png"),
-    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_recorded_iqr_with_osm_distance.png"),
-    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_distance_reliability_vs_osm_difference.png"),
-    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_route_distance_validation_plot_data.csv"),
-    file.path(project_root, "outputs/05_operational_efficiency/figures/ccny_route_distance_validation_figures.md")
+    file.path(project_root, "outputs/05_external_enrichment/audit/figures/ccny_recorded_vs_osm_route_distance.png"),
+    file.path(project_root, "outputs/05_external_enrichment/audit/figures/ccny_current_minus_osm_route_distance.png"),
+    file.path(project_root, "outputs/05_external_enrichment/audit/figures/ccny_recorded_iqr_with_osm_distance.png"),
+    file.path(project_root, "outputs/05_external_enrichment/audit/figures/ccny_distance_reliability_vs_osm_difference.png"),
+    file.path(project_root, "outputs/05_external_enrichment/audit/figures/ccny_route_distance_validation_plot_data.csv"),
+    file.path(project_root, "outputs/05_external_enrichment/audit/figures/ccny_route_distance_validation_figures.md")
   )
 
   expect_equal(result$status, "created")

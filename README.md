@@ -30,23 +30,24 @@ R/
 └── 12_report_helpers.R
 ```
 
-Outputs are organized by analysis purpose rather than by file type:
+Outputs are organized by veridical data-science lifecycle stage:
 
 ```text
 outputs/
 ├── 00_run_logs/
-├── 01_data_inventory/
-├── 02_raw_profiles/
-├── 03_cleaning_checks/
-├── 04_canonical_tables/
-├── 05_operational_efficiency/
-├── 06_customer_behavior/
-├── 07_emissions_scenarios/
-├── 08_implementation_improvements/
-├── 09_statistical_models/
-├── 10_vds_pcs_checks/
-├── 11_review_workbooks/
-└── 12_reports/
+├── 01_data_sources/
+├── 02_raw_data_quality/
+├── 03_cleaned_data/
+├── 04_harmonized_data/
+├── 05_external_enrichment/
+├── 06_feature_engineering/
+├── 07_analysis_ready/
+├── 08_exploratory_analysis/
+├── 09_statistical_analysis/
+├── 10_predictive_modeling/
+├── 11_sensitivity_validation/
+├── 12_decision_outputs/
+└── 13_reports/
 ```
 
 ## Raw Data
@@ -67,7 +68,7 @@ For a familiar step-by-step script, run:
 Rscript run_analysis.R
 ```
 
-That loads the raw data and writes raw-profile checks to `outputs/02_raw_profiles/`.
+That loads the raw data and writes source, raw-quality, cleaning, harmonization, enrichment, feature, and analysis-ready outputs under `outputs/`.
 
 The first exploratory analysis can be run from the repo root:
 
@@ -78,7 +79,7 @@ Rscript analysis/exploratory/initial_exploration.R
 It writes the current first-pass outputs to:
 
 ```text
-outputs/initial_exploration/
+outputs/08_exploratory_analysis/initial_exploration/
 ```
 
 ## Pipeline Orchestration

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { SpreadsheetFile, Workbook } from "@oai/artifact-tool";
 
-const outDir = "../../outputs/initial_exploration";
+const outDir = "../../outputs/08_exploratory_analysis/initial_exploration";
 
 function parseCsv(text) {
   const rows = [];
