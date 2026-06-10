@@ -1,0 +1,7 @@
+"metric","label","n_pickup_points","min","q25","median","mean","q75","max","range","sd","iqr","coefficient_of_variation"
+"walked_share_all_orders","Walking share",10,27.8,55.35,61.25,60.16,69.9,81.9,54.1,16.016,14.55,0.266
+"cycled_share_all_orders","Cycling share",10,1.5,4.4,5.7,5.59,6.9,8.5,7,2.107,2.5,0.377
+"car_share_all_orders","Car share",10,4.5,15.9,26.9,26.23,37.15,53.7,49.2,15.759,21.25,0.601
+"low_car_share_all_orders","Walk/cycle share",10,31.5,57.725,66.65,65.75,75.775,87.8,56.3,16.854,18.05,0.256
+"no_pickup_share_all_orders","Not picked up share",10,1.7,2.925,3.6,3.95,4.8,8,6.3,1.895,1.875,0.48
+"unknown_share_all_orders","Unknown share",10,0,0.125,0.75,0.9,1.35,2.5,2.5,0.882,1.225,0.98

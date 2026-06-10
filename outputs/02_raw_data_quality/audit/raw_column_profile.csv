@@ -247,13 +247,20 @@
 "pickup_context","parking_availability","character",0,0,2
 "pickup_context","notes","character",8,80,2
 "pickup_context","data_source","character",9,90,1
-"driver_observations","Loaksjon","character",1,0.8,14
-"driver_observations","Dato","character",25,18.8,48
-"driver_observations","Antall ordrer","numeric",26,19.5,15
-"driver_observations","Gikk","numeric",35,26.3,12
-"driver_observations","Syklet","numeric",103,77.4,8
-"driver_observations","Fikk ikke ordren med seg","numeric",132,99.2,1
-"driver_observations","KjÃ¸rte Bil","numeric",90,67.7,6
-"driver_observations","Vet ikke","numeric",118,88.7,5
-"driver_observations","Hentet ikke","numeric",125,94,3
-"driver_observations","Kansellert","numeric",132,99.2,1
+"driver_observations","Loaksjon","character",31,6.1,13
+"driver_observations","Dato","character",96,18.8,173
+"driver_observations","Antall ordrer","character",103,20.2,48
+"driver_observations","Gikk","character",140,27.4,43
+"driver_observations","Syklet","character",407,79.6,13
+"driver_observations","Kjørte Bil","character",294,57.5,21
+"driver_observations","source_sheet","character",0,0,32
+"driver_observations","source_row_number","integer",0,0,16
+"driver_observations","Kansellert","character",492,96.3,4
+"driver_observations","Vet ikke","character",489,95.7,6
+"driver_observations","Hentet ikke","character",430,84.1,9
+"driver_observations","Sum","character",234,45.8,40
+"driver_observations","OK","character",497,97.3,2
+"driver_observations","unnamed_column_13","character",509,99.6,2
+"driver_observations","Fikk ikke ordren med seg","character",507,99.2,3
+"driver_observations","unnamed_column_11","character",495,96.9,8
+"driver_observations","Kanselert","character",505,98.8,2

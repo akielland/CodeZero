@@ -1,0 +1,9 @@
+"metric","observed_count","total_orders","pct_of_orders"
+"orders",2457,2457,100
+"walked",1647,2457,67
+"drove_car",469,2457,19.1
+"cycled",149,2457,6.1
+"not_picked_up",96,2457,3.9
+"unknown",28,2457,1.1
+"cancelled",21,2457,0.9
+"could_not_carry_order",10,2457,0.4

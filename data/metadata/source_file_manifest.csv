@@ -3,7 +3,7 @@
 "active_file","data/raw/RouteOrders_okt 2025-Jan 2026.xlsx","active","Expected active raw file."
 "active_file","data/raw/survey.sav","active","Expected active raw file."
 "active_file","data/raw/Pick up point context.csv","active","Expected active raw file."
-"active_file","data/raw/Sjåfør registrering av kunder Code Zero (Oct-Dec 2025)(Aggregert).csv","active","Expected active raw file."
+"active_file","data/raw/Sjåfør registrering av kunder CCNY Code Zero (Oct 2025- April 2026).xlsx","active","Expected active raw file."
 "active_directory","data/raw/Hjemmelevering Okt 2025-April 2026/*.xlsx","active","Expected active raw directory pattern."
 "active_file_in_directory","data/raw/Hjemmelevering Okt 2025-April 2026/Ordre total februar 26.xlsx","active","File discovered inside active raw directory `Hjemmelevering Okt 2025-April 2026`."
 "active_file_in_directory","data/raw/Hjemmelevering Okt 2025-April 2026/Ordre total januar 26.xlsx","active","File discovered inside active raw directory `Hjemmelevering Okt 2025-April 2026`."

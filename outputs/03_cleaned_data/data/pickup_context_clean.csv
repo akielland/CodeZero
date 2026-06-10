@@ -1,0 +1,11 @@
+"site_id","name","coordinates","population_within_250m","population_within_1km","dist_to_metro_m","dist_to_bus_m","dist_to_train","dist_to_tram_m","dist_to_closest_PT","parking_availability","notes","data_source"
+1,"Ullern Idrettspark ","59°55'40.2""N 10°37'50.9""E",241,2637,"550",650,"n/a","n/a",550,"high","distance to public transport determined by walking directions for google maps to closest stops","https://kart.ssb.no/wayfinder/default?topic=067ebaea-1d66-75d6-8000-1f6ba2caa07f&f=click-in-map&x=10.744581&y=59.913010&z=17.5"
+2,"Bjølsen ","59°56'21.9""N 10°45'30.7""E",996,18397,"n/a",60,"n/a","n/a",60,"high","parking availability needs better criteria",NA
+3,"Frognerbadet parkering","59°55'24.7""N 10°42'03.7""E",518,7776,"n/a",400,"n/a","300",300,"high",NA,NA
+4,"Hauketo stasjon parkering","59°50'52.1""N 10°48'11.8""E",98,3055,"n/a",190,"190","n/a",190,"high",NA,NA
+5,"Rosenholm","59°49'26.3""N 10°47'47.7""E",0,2202,"n/a",190,"90","n/a",90,"high",NA,NA
+6,"Grønland","59°54'37.7""N 10°46'02.4""E",1064,19591,"500",50,"n/a","550",50,"low",NA,NA
+7,"Grûnerløkka","59.92238033939509, 10.759620269452588",1186,21106,"n/a",77,"n/a","91",77,"low",NA,NA
+8,"Torshov","59°56'06.6""N 10°45'54.6""E",1286,16061,"n/a",35,"n/a","60",35,"low",NA,NA
+9,"Majorstuen","59.92508755807964, 10.723480673207856",927,17803,"n/a",130,"n/a","180",130,"low",NA,NA
+10,"Stortorvet","59.913076059342266, 10.744438040627617",5,6651,"260",39,"550","63",39,"low",NA,NA

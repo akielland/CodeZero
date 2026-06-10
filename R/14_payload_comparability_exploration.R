@@ -50,6 +50,11 @@ run_payload_comparability_exploration <- function(analysis_tables,
     route_payload_features,
     harmonized$payload_harmonized_routes
   )
+  decision_descriptive_summary <- build_operational_efficiency_decision_descriptive_summary(
+    scoped_delivery_rows,
+    route_payload_features,
+    harmonized$payload_harmonized_routes
+  )
   notes <- build_payload_comparability_notes(
     delivery_summary,
     delivery_band_distribution,
@@ -152,6 +157,11 @@ run_payload_comparability_exploration <- function(analysis_tables,
     file.path(decision_tables_dir, paste0("operational_efficiency_payload_harmonized_milestone_", harmonization_rule, ".csv")),
     row.names = FALSE
   )
+  write.csv(
+    decision_descriptive_summary,
+    file.path(decision_tables_dir, paste0("operational_efficiency_descriptive_summary_", harmonization_rule, ".csv")),
+    row.names = FALSE
+  )
   writeLines(
     notes,
     file.path(exploratory_docs_dir, "payload_comparability_exploration_notes.md")
@@ -178,6 +188,7 @@ run_payload_comparability_exploration <- function(analysis_tables,
     payload_harmonized_routes = harmonized$payload_harmonized_routes,
     payload_harmonization_audit = harmonized$harmonization_audit,
     payload_harmonized_mode_comparison = harmonized_mode_comparison,
+    decision_descriptive_summary = decision_descriptive_summary,
     harmonization_rule = harmonized$rule_row,
     notes = notes,
     harmonization_notes = harmonization_notes,
@@ -637,6 +648,76 @@ build_payload_harmonized_mode_comparison <- function(full_routes, payload_harmon
       aggregate_km_per_m3
     ) |>
     dplyr::arrange(scenario, delivery_mode)
+}
+
+build_operational_efficiency_decision_descriptive_summary <- function(scoped_delivery_rows,
+                                                                      full_routes,
+                                                                      payload_harmonized_routes) {
+  full_summary <- build_operational_efficiency_scenario_descriptive_summary(
+    routes = full_routes,
+    scoped_delivery_rows = scoped_delivery_rows,
+    scenario = "full_oslo_pilot_scope"
+  )
+  harmonized_summary <- build_operational_efficiency_scenario_descriptive_summary(
+    routes = payload_harmonized_routes,
+    scoped_delivery_rows = scoped_delivery_rows,
+    scenario = "payload_harmonized_scope"
+  )
+
+  dplyr::bind_rows(full_summary, harmonized_summary) |>
+    dplyr::arrange(scenario, delivery_mode)
+}
+
+build_operational_efficiency_scenario_descriptive_summary <- function(routes,
+                                                                      scoped_delivery_rows,
+                                                                      scenario) {
+  route_keys <- unique(routes$route_key)
+  deliveries <- scoped_delivery_rows |>
+    dplyr::filter(route_key %in% route_keys)
+
+  rows <- lapply(split(routes, routes$delivery_mode), function(route_data) {
+    mode <- payload_first_value(route_data$delivery_mode)
+    delivery_data <- deliveries[deliveries$delivery_mode == mode, , drop = FALSE]
+    route_km <- as.numeric(route_data$route_distance_km)
+    km_per_delivery <- if ("km_per_completed_delivery" %in% names(route_data)) {
+      as.numeric(route_data$km_per_completed_delivery)
+    } else {
+      payload_safe_ratio(as.numeric(route_data$route_distance_km), as.numeric(route_data$completed_delivery_rows))
+    }
+    delivery_weight <- as.numeric(delivery_data$weight_kg)
+    delivery_volume <- as.numeric(delivery_data$volume_m3)
+
+    data.frame(
+      scenario = scenario,
+      delivery_mode = mode,
+      route_count = nrow(route_data),
+      delivery_count = sum(route_data$completed_delivery_rows, na.rm = TRUE),
+      total_route_km = round(sum(route_data$route_distance_km, na.rm = TRUE), 3),
+      mean_route_distance_km = round(mean(route_km, na.rm = TRUE), 3),
+      median_route_distance_km = round(stats::median(route_km, na.rm = TRUE), 3),
+      mean_km_per_delivery = round(mean(km_per_delivery, na.rm = TRUE), 6),
+      median_km_per_delivery = round(stats::median(km_per_delivery, na.rm = TRUE), 6),
+      aggregate_km_per_delivery = round(payload_safe_ratio(
+        sum(route_data$route_distance_km, na.rm = TRUE),
+        sum(route_data$completed_delivery_rows, na.rm = TRUE)
+      ), 6),
+      mean_deliveries_per_route = round(mean(route_data$completed_delivery_rows, na.rm = TRUE), 3),
+      median_deliveries_per_route = round(stats::median(route_data$completed_delivery_rows, na.rm = TRUE), 3),
+      mean_delivery_weight_kg = round(mean(delivery_weight, na.rm = TRUE), 6),
+      median_delivery_weight_kg = round(stats::median(delivery_weight, na.rm = TRUE), 6),
+      p95_delivery_weight_kg = round(payload_quantile(delivery_weight, 0.95), 6),
+      mean_delivery_volume_m3 = round(mean(delivery_volume, na.rm = TRUE), 6),
+      median_delivery_volume_m3 = round(stats::median(delivery_volume, na.rm = TRUE), 6),
+      p95_delivery_volume_m3 = round(payload_quantile(delivery_volume, 0.95), 6),
+      mean_route_total_weight_kg = round(mean(route_data$payload_total_weight_kg, na.rm = TRUE), 6),
+      median_route_total_weight_kg = round(stats::median(route_data$payload_total_weight_kg, na.rm = TRUE), 6),
+      mean_route_max_delivery_weight_kg = round(mean(route_data$payload_max_delivery_weight_kg, na.rm = TRUE), 6),
+      median_route_max_delivery_weight_kg = round(stats::median(route_data$payload_max_delivery_weight_kg, na.rm = TRUE), 6),
+      stringsAsFactors = FALSE
+    )
+  })
+
+  dplyr::bind_rows(rows)
 }
 
 build_payload_mode_summary <- function(routes) {

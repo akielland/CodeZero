@@ -9,7 +9,7 @@ codezero_config <- function(root = ".") {
       "RouteOrders_okt 2025-Jan 2026.xlsx",
       "survey.sav",
       "Pick up point context.csv",
-      "Sjåfør registrering av kunder Code Zero (Oct-Dec 2025)(Aggregert).csv"
+      "Sjåfør registrering av kunder CCNY Code Zero (Oct 2025- April 2026).xlsx"
     ),
     expected_raw_dirs = c(
       "Hjemmelevering Okt 2025-April 2026"

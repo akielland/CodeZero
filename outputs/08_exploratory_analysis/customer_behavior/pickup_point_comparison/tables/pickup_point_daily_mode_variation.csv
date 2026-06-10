@@ -1,0 +1,61 @@
+"location","metric","label","observation_days","total_orders","min","q25","median","mean_unweighted_daily","q75","max","range","sd","iqr"
+"Bjølsen, Bjølsen gata","car_share_all_orders","Car share",28,244,0,0,21.111,23.25,29.762,88.235,88.235,22.315,29.762
+"Frogner, Middelthuns gate","car_share_all_orders","Car share",28,166,0,0,27.273,27.156,34.375,100,100,25.69,34.375
+"Grønland, Hollendergata","car_share_all_orders","Car share",27,278,0,15.385,23.077,25.643,34.848,66.667,66.667,17.703,19.464
+"Grünerløkka, Sofienberggata","car_share_all_orders","Car share",56,402,0,0,0,12.109,20.556,66.667,66.667,17.141,20.556
+"Hauketo, Nedre prinsdalsvei","car_share_all_orders","Car share",33,137,0,15.625,75,61.404,100,100,100,41.734,84.375
+"Majorstuen. Bogstadveien","car_share_all_orders","Car share",55,425,0,0,0,5.172,0,55.556,55.556,11.447,0
+"Oslo Sentrum, Stortorvet","car_share_all_orders","Car share",54,287,0,0,0,2.639,0,33.333,33.333,7.398,0
+"Rosenholm, Holmliaveien","car_share_all_orders","Car share",20,54,0,0,81.667,62.75,100,100,100,44.226,100
+"Torshov, Vogtsgate 53","car_share_all_orders","Car share",57,414,0,0,9.091,14.447,22.222,71.429,71.429,18.554,22.222
+"Ullern, Lysehagan","car_share_all_orders","Car share",16,50,0,0,20,31.964,50,100,100,36.837,50
+"Bjølsen, Bjølsen gata","cycled_share_all_orders","Cycling share",28,244,0,0,0,6.631,9.375,33.333,33.333,11.069,9.375
+"Frogner, Middelthuns gate","cycled_share_all_orders","Cycling share",28,166,0,0,0,2.579,0,50,50,9.738,0
+"Grønland, Hollendergata","cycled_share_all_orders","Cycling share",27,278,0,0,0,6.284,4.167,40,40,12.234,4.167
+"Grünerløkka, Sofienberggata","cycled_share_all_orders","Cycling share",56,402,0,0,0,5.202,1.25,62.5,62.5,12.38,1.25
+"Hauketo, Nedre prinsdalsvei","cycled_share_all_orders","Cycling share",33,137,0,0,0,3.03,0,100,100,17.408,0
+"Majorstuen. Bogstadveien","cycled_share_all_orders","Cycling share",55,425,0,0,0,7.988,10.556,66.667,66.667,14.728,10.556
+"Oslo Sentrum, Stortorvet","cycled_share_all_orders","Cycling share",54,287,0,0,0,3.968,0,50,50,11.224,0
+"Rosenholm, Holmliaveien","cycled_share_all_orders","Cycling share",20,54,0,0,0,1.667,0,33.333,33.333,7.454,0
+"Torshov, Vogtsgate 53","cycled_share_all_orders","Cycling share",57,414,0,0,0,5.308,0,66.667,66.667,13.562,0
+"Ullern, Lysehagan","cycled_share_all_orders","Cycling share",16,50,0,0,0,3.125,0,50,50,12.5,0
+"Bjølsen, Bjølsen gata","low_car_share_all_orders","Walk/cycle share",28,244,11.765,60.737,73.864,71.104,86.161,100,88.235,23.121,25.424
+"Frogner, Middelthuns gate","low_car_share_all_orders","Walk/cycle share",28,166,0,55.357,68.333,66.588,84.375,100,100,28.641,29.018
+"Grønland, Hollendergata","low_car_share_all_orders","Walk/cycle share",27,278,33.333,52.273,66.667,65.986,75,100,66.667,16.768,22.727
+"Grünerløkka, Sofienberggata","low_car_share_all_orders","Walk/cycle share",56,402,33.333,66.667,83.766,80.715,100,100,66.667,19.431,33.333
+"Hauketo, Nedre prinsdalsvei","low_car_share_all_orders","Walk/cycle share",33,137,0,0,25,37.926,76.562,100,100,41.82,76.562
+"Majorstuen. Bogstadveien","low_car_share_all_orders","Walk/cycle share",55,425,0,86.19,100,89.086,100,100,100,21.345,13.81
+"Oslo Sentrum, Stortorvet","low_car_share_all_orders","Walk/cycle share",54,287,0,83.654,100,89.835,100,100,100,18.624,16.346
+"Rosenholm, Holmliaveien","low_car_share_all_orders","Walk/cycle share",20,54,0,0,8.333,31.417,58.333,100,100,41.115,58.333
+"Torshov, Vogtsgate 53","low_car_share_all_orders","Walk/cycle share",57,414,25,61.538,80,77.015,100,100,75,20.322,38.462
+"Ullern, Lysehagan","low_car_share_all_orders","Walk/cycle share",16,50,0,27.679,50,56.89,100,100,100,39.33,72.321
+"Bjølsen, Bjølsen gata","no_pickup_share_all_orders","Not picked up share",28,244,0,0,0,4.558,2.5,25,25,8.45,2.5
+"Frogner, Middelthuns gate","no_pickup_share_all_orders","Not picked up share",28,166,0,0,0,2.684,0,25,25,6.296,0
+"Grønland, Hollendergata","no_pickup_share_all_orders","Not picked up share",27,278,0,0,0,4.854,8.712,27.273,27.273,7.455,8.712
+"Grünerløkka, Sofienberggata","no_pickup_share_all_orders","Not picked up share",56,402,0,0,0,4.114,0,50,50,10.282,0
+"Hauketo, Nedre prinsdalsvei","no_pickup_share_all_orders","Not picked up share",33,137,0,0,0,0.189,0,6.25,6.25,1.088,0
+"Majorstuen. Bogstadveien","no_pickup_share_all_orders","Not picked up share",55,425,0,0,0,2.027,0,29.412,29.412,5.872,0
+"Oslo Sentrum, Stortorvet","no_pickup_share_all_orders","Not picked up share",54,287,0,0,0,1.994,0,33.333,33.333,7.218,0
+"Rosenholm, Holmliaveien","no_pickup_share_all_orders","Not picked up share",20,54,0,0,0,1.25,0,25,25,5.59,0
+"Torshov, Vogtsgate 53","no_pickup_share_all_orders","Not picked up share",57,414,0,0,0,5.569,11.111,50,50,10.242,11.111
+"Ullern, Lysehagan","no_pickup_share_all_orders","Not picked up share",16,50,0,0,0,11.146,5,100,100,26.011,5
+"Bjølsen, Bjølsen gata","unknown_share_all_orders","Unknown share",28,244,0,0,0,1.429,0,20,20,5.245,0
+"Frogner, Middelthuns gate","unknown_share_all_orders","Unknown share",28,166,0,0,0,0,0,0,0,0,0
+"Grønland, Hollendergata","unknown_share_all_orders","Unknown share",27,278,0,0,0,0.926,0,16.667,16.667,3.53,0
+"Grünerløkka, Sofienberggata","unknown_share_all_orders","Unknown share",56,402,0,0,0,2.324,0,33.333,33.333,7.159,0
+"Hauketo, Nedre prinsdalsvei","unknown_share_all_orders","Unknown share",33,137,0,0,0,0.095,0,3.125,3.125,0.544,0
+"Majorstuen. Bogstadveien","unknown_share_all_orders","Unknown share",55,425,0,0,0,1.039,0,57.143,57.143,7.705,0
+"Oslo Sentrum, Stortorvet","unknown_share_all_orders","Unknown share",54,287,0,0,0,2.469,0,50,50,9.561,0
+"Rosenholm, Holmliaveien","unknown_share_all_orders","Unknown share",20,54,0,0,0,0,0,0,0,0,0
+"Torshov, Vogtsgate 53","unknown_share_all_orders","Unknown share",57,414,0,0,0,0.47,0,14.286,14.286,2.492,0
+"Ullern, Lysehagan","unknown_share_all_orders","Unknown share",16,50,0,0,0,0,0,0,0,0,0
+"Bjølsen, Bjølsen gata","walked_share_all_orders","Walking share",28,244,11.765,56.92,62.5,64.473,73.295,100,88.235,20.899,16.376
+"Frogner, Middelthuns gate","walked_share_all_orders","Walking share",28,166,0,50,66.667,64.008,84.375,100,100,29.417,34.375
+"Grønland, Hollendergata","walked_share_all_orders","Walking share",27,278,0,50,62.5,59.702,69.231,91.667,91.667,18.078,19.231
+"Grünerløkka, Sofienberggata","walked_share_all_orders","Walking share",56,402,33.333,60,75,75.513,100,100,66.667,20.832,40
+"Hauketo, Nedre prinsdalsvei","walked_share_all_orders","Walking share",33,137,0,0,16.667,34.896,66.667,100,100,40.792,66.667
+"Majorstuen. Bogstadveien","walked_share_all_orders","Walking share",55,425,0,71.429,87.5,81.098,100,100,100,23.678,28.571
+"Oslo Sentrum, Stortorvet","walked_share_all_orders","Walking share",54,287,0,72.321,100,85.867,100,100,100,20.321,27.679
+"Rosenholm, Holmliaveien","walked_share_all_orders","Walking share",20,54,0,0,8.333,29.75,50,100,100,39.545,50
+"Torshov, Vogtsgate 53","walked_share_all_orders","Walking share",57,414,25,57.143,70,71.706,87.5,100,75,20.531,30.357
+"Ullern, Lysehagan","walked_share_all_orders","Walking share",16,50,0,27.679,50,53.765,100,100,100,37.625,72.321

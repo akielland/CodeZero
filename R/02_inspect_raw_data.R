@@ -34,6 +34,7 @@ inspect_raw_data <- function(raw_data, config = codezero_config()) {
   missing_shipmentid_inspection <- build_missing_shipmentid_inspection(raw_data)
   shipmentid_policy_note <- build_shipmentid_policy_note(missing_shipmentid_inspection$summary)
   home_delivery_inspection <- build_home_delivery_inspection(raw_data)
+  driver_observation_inspection <- build_driver_observation_inspection(raw_data)
   master_dataset_readiness <- build_master_dataset_readiness(
     row_grain_profile,
     join_key_overlap,
@@ -60,6 +61,10 @@ inspect_raw_data <- function(raw_data, config = codezero_config()) {
   write.csv(home_delivery_inspection$missing_orderid_audit, file.path(audit_dir, "home_delivery_missing_orderid_audit.csv"), row.names = FALSE)
   write.csv(home_delivery_inspection$missing_orderid_route_match, file.path(audit_dir, "home_delivery_missing_orderid_route_match.csv"), row.names = FALSE)
   writeLines(home_delivery_inspection$cleaning_readiness, file.path(docs_dir, "home_delivery_cleaning_readiness.md"))
+  write.csv(driver_observation_inspection$sheet_profile, file.path(audit_dir, "driver_observation_sheet_profile.csv"), row.names = FALSE)
+  write.csv(driver_observation_inspection$date_audit, file.path(audit_dir, "driver_observation_date_audit.csv"), row.names = FALSE)
+  write.csv(driver_observation_inspection$count_reconciliation, file.path(audit_dir, "driver_observation_count_reconciliation.csv"), row.names = FALSE)
+  writeLines(driver_observation_inspection$readiness_note, file.path(docs_dir, "driver_observation_cleaning_readiness.md"))
   writeLines(master_dataset_readiness, file.path(docs_dir, "master_dataset_readiness.md"))
 
   write_metadata_tables(
@@ -93,6 +98,10 @@ inspect_raw_data <- function(raw_data, config = codezero_config()) {
     home_delivery_missing_orderid_audit = home_delivery_inspection$missing_orderid_audit,
     home_delivery_missing_orderid_route_match = home_delivery_inspection$missing_orderid_route_match,
     home_delivery_cleaning_readiness = home_delivery_inspection$cleaning_readiness,
+    driver_observation_sheet_profile = driver_observation_inspection$sheet_profile,
+    driver_observation_date_audit = driver_observation_inspection$date_audit,
+    driver_observation_count_reconciliation = driver_observation_inspection$count_reconciliation,
+    driver_observation_cleaning_readiness = driver_observation_inspection$readiness_note,
     master_dataset_readiness = master_dataset_readiness
   )
 }
@@ -200,7 +209,7 @@ build_row_grain_profile <- function(raw_data) {
     row_grain_one("route_orders", raw_data$route_orders, c("OrderId", "ShipmentId", "RouteID", "RouteSlug", "StopNumber")),
     row_grain_one("survey", raw_data$survey, c("Vrid")),
     row_grain_one("pickup_context", raw_data$pickup_context, c("site_id", "name")),
-    row_grain_one("driver_observations", raw_data$driver_observations, c("Loaksjon", "Dato"))
+    row_grain_one("driver_observations", raw_data$driver_observations, c("source_sheet", "Loaksjon", "Dato"))
   )
 }
 
@@ -417,6 +426,164 @@ build_ccny_structure_profile <- function(raw_data) {
   by_sheet$source_week_num <- extract_week_num(by_sheet$source_sheet)
   by_sheet$source_year <- infer_year_from_week(by_sheet$source_week_num)
   by_sheet
+}
+
+build_driver_observation_inspection <- function(raw_data) {
+  data <- raw_data$driver_observations
+  data$.raw_row_number <- seq_len(nrow(data))
+  data$.source_week_num <- extract_week_num(data$source_sheet)
+  data$.expected_year <- infer_year_from_week(data$.source_week_num)
+  parsed_dates <- parse_driver_observation_raw_date(data$Dato)
+  data$.parsed_date <- parsed_dates$date
+  data$.date_parse_status <- parsed_dates$status
+  data$.orders_numeric <- suppressWarnings(as.numeric(data[["Antall ordrer"]]))
+  data$.row_has_observation <- !is.na(data$.orders_numeric) & data$.orders_numeric > 0
+  data$.date_year <- as.integer(format(data$.parsed_date, "%Y"))
+  data$.date_week <- as.integer(format(data$.parsed_date, "%V"))
+  data$.date_year_outside_expected <- !is.na(data$.date_year) &
+    !is.na(data$.expected_year) &
+    data$.date_year != data$.expected_year &
+    !(data$.source_week_num == 1 & data$.date_year == 2025L)
+
+  sheet_profile <- data |>
+    dplyr::group_by(source_sheet) |>
+    dplyr::summarise(
+      source_week_num = dplyr::first(.source_week_num),
+      expected_year = dplyr::first(.expected_year),
+      rows = dplyr::n(),
+      rows_with_location = sum(!is.na(Loaksjon) & trimws(Loaksjon) != ""),
+      rows_with_orders = sum(.row_has_observation, na.rm = TRUE),
+      located_rows_with_orders = sum(.row_has_observation & !is.na(Loaksjon) & trimws(Loaksjon) != "", na.rm = TRUE),
+      raw_order_count_all_rows = sum(.orders_numeric, na.rm = TRUE),
+      located_order_count = sum(.orders_numeric[!is.na(Loaksjon) & trimws(Loaksjon) != ""], na.rm = TRUE),
+      possible_total_rows = sum(.row_has_observation & (is.na(Loaksjon) | trimws(Loaksjon) == ""), na.rm = TRUE),
+      rows_with_parsed_date = sum(!is.na(.parsed_date)),
+      date_parse_failures = sum(is.na(.parsed_date) & !is.na(Dato)),
+      date_year_outside_expected = sum(.date_year_outside_expected, na.rm = TRUE),
+      min_date = ifelse(any(!is.na(.parsed_date)), as.character(min(.parsed_date, na.rm = TRUE)), NA_character_),
+      max_date = ifelse(any(!is.na(.parsed_date)), as.character(max(.parsed_date, na.rm = TRUE)), NA_character_),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(source_week_num, source_sheet)
+
+  date_audit <- data |>
+    dplyr::filter(
+      is.na(.parsed_date) & !is.na(Dato) |
+        .date_year_outside_expected |
+        (!is.na(.orders_numeric) & .orders_numeric > 0 & is.na(.parsed_date))
+    ) |>
+    dplyr::transmute(
+      source_sheet,
+      source_row_number,
+      location = Loaksjon,
+      raw_date = as.character(Dato),
+      parsed_date = as.character(.parsed_date),
+      date_parse_status = .date_parse_status,
+      source_week_num = .source_week_num,
+      expected_year = .expected_year,
+      date_year = .date_year,
+      date_year_outside_expected = .date_year_outside_expected,
+      orders = .orders_numeric
+    ) |>
+    dplyr::arrange(source_sheet, source_row_number)
+
+  count_reconciliation <- data |>
+    dplyr::group_by(source_sheet) |>
+    dplyr::summarise(
+      rows = dplyr::n(),
+      rows_with_positive_orders = sum(.row_has_observation, na.rm = TRUE),
+      rows_with_positive_orders_and_location = sum(
+        .row_has_observation & !is.na(Loaksjon) & trimws(Loaksjon) != "",
+        na.rm = TRUE
+      ),
+      raw_order_count_all_rows = sum(.orders_numeric, na.rm = TRUE),
+      located_order_count = sum(.orders_numeric[!is.na(Loaksjon) & trimws(Loaksjon) != ""], na.rm = TRUE),
+      possible_total_order_count = sum(.orders_numeric[is.na(Loaksjon) | trimws(Loaksjon) == ""], na.rm = TRUE),
+      rows_without_orders = sum(is.na(.orders_numeric) | .orders_numeric == 0, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(extract_week_num(source_sheet), source_sheet)
+
+  readiness_note <- build_driver_observation_readiness_note(
+    sheet_profile,
+    date_audit,
+    count_reconciliation
+  )
+
+  list(
+    sheet_profile = sheet_profile,
+    date_audit = date_audit,
+    count_reconciliation = count_reconciliation,
+    readiness_note = readiness_note
+  )
+}
+
+parse_driver_observation_raw_date <- function(x) {
+  status <- rep(NA_character_, length(x))
+  out <- rep(as.Date(NA), length(x))
+
+  if (inherits(x, "POSIXt") || inherits(x, "Date")) {
+    out <- as.Date(x)
+    status[!is.na(out)] <- "parsed_native_date"
+    status[is.na(out) & !is.na(x)] <- "unparsed_native_date"
+    return(list(date = out, status = status))
+  }
+
+  if (is.numeric(x)) {
+    out <- as.Date(x, origin = "1899-12-30")
+    status[!is.na(out)] <- "parsed_excel_serial"
+    status[is.na(out) & !is.na(x)] <- "unparsed_numeric"
+    return(list(date = out, status = status))
+  }
+
+  x_chr <- trimws(as.character(x))
+  x_chr[x_chr == ""] <- NA_character_
+  numeric_like <- !is.na(x_chr) & grepl("^[0-9]+(\\.[0-9]+)?$", x_chr)
+  out[numeric_like] <- as.Date(suppressWarnings(as.numeric(x_chr[numeric_like])), origin = "1899-12-30")
+  status[numeric_like & !is.na(out)] <- "parsed_excel_serial_text"
+
+  remaining <- !is.na(x_chr) & is.na(out)
+  for (format in c("%Y-%m-%d", "%d.%m.%Y", "%m/%d/%Y", "%d/%m/%Y")) {
+    if (!any(remaining)) break
+    idx <- which(remaining)
+    candidate <- suppressWarnings(as.Date(x_chr[idx], format = format))
+    parsed <- !is.na(candidate)
+    out[idx[parsed]] <- candidate[parsed]
+    status[idx[parsed]] <- paste0("parsed_text_", format)
+    remaining <- !is.na(x_chr) & is.na(out)
+  }
+
+  status[is.na(status) & !is.na(x_chr)] <- "unparsed_text"
+  list(date = out, status = status)
+}
+
+build_driver_observation_readiness_note <- function(sheet_profile, date_audit, count_reconciliation) {
+  total_orders <- sum(count_reconciliation$located_order_count, na.rm = TRUE)
+  active_sheets <- sum(count_reconciliation$located_order_count > 0, na.rm = TRUE)
+  date_issues <- nrow(date_audit)
+
+  c(
+    "# Driver Observation Cleaning Readiness",
+    "",
+    "## Source Shape",
+    "",
+    paste0("- Weekly sheets with positive order counts: ", active_sheets, "."),
+    paste0("- Located observed order count before cleaning: ", total_orders, "."),
+    paste0("- Rows requiring date attention: ", date_issues, "."),
+    "",
+    "## Cleaning Rules To Apply",
+    "",
+    "- Preserve `source_sheet` and `source_row_number` as provenance.",
+    "- Standardize spelling variants of the cancellation column into `cancelled`.",
+    "- Parse native Excel dates and Excel serial-number dates.",
+    "- Exclude closed/no-observation rows where the order count is missing or zero.",
+    "- Exclude location-missing total rows from analysis summaries to avoid double-counting.",
+    "- Keep rows with positive observed order counts even when some mode counts are missing; missing mode counts are treated as zero in summaries.",
+    "",
+    "## VDS Status",
+    "",
+    "This source is ready for source-specific cleaning, but date anomalies remain visible in `driver_observation_date_audit.csv`."
+  )
 }
 
 is_summary_row <- function(data) {

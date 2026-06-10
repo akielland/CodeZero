@@ -25,7 +25,8 @@
 "pickup_context","unique_site_id",10
 "pickup_context","unique_name",10
 "pickup_context","unique_site_id_name",10
-"driver_observations","rows",133
-"driver_observations","unique_Loaksjon",14
-"driver_observations","unique_Dato",48
-"driver_observations","unique_Loaksjon_Dato",108
+"driver_observations","rows",511
+"driver_observations","unique_source_sheet",32
+"driver_observations","unique_Loaksjon",13
+"driver_observations","unique_Dato",173
+"driver_observations","unique_source_sheet_Loaksjon",324

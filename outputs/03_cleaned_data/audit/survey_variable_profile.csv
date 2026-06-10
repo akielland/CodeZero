@@ -1,0 +1,107 @@
+"column","label","class","missing","missing_pct","distinct_values","has_value_labels","is_checkbox"
+"Vrid","Response ID","character",0,0,141,FALSE,FALSE
+"Vdatesub","Date Submitted","Date",0,0,51,FALSE,FALSE
+"Vstatus","Status","character",0,0,1,FALSE,FALSE
+"Vcid","Contact ID","character",0,0,141,FALSE,FALSE
+"Vcomment","Comments","character",141,100,0,FALSE,FALSE
+"Vlanguage","Language","character",0,0,1,FALSE,FALSE
+"Vreferer","Referer","character",124,87.9,4,FALSE,FALSE
+"Vsessionid","SessionID","character",0,0,141,FALSE,FALSE
+"Vuseragent","User Agent","character",0,0,43,FALSE,FALSE
+"Vip","IP Address","character",0,0,139,FALSE,FALSE
+"Vlong","Longitude","character",0,0,47,FALSE,FALSE
+"Vlat","Latitude","character",0,0,47,FALSE,FALSE
+"VGeoCountry","Country","character",0,0,8,FALSE,FALSE
+"VGeoCity","City","character",25,17.7,38,FALSE,FALSE
+"VGeoRegion","State/Region","character",24,17,18,FALSE,FALSE
+"Vpostal","Postal","character",25,17.7,58,FALSE,FALSE
+"var108","Hvem hentet ordren på hentestedet?   ","haven_labelled/vctrs_vctr/double",1,0.7,3,TRUE,FALSE
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","haven_labelled/vctrs_vctr/double",2,1.4,6,TRUE,FALSE
+"var107","Kan du fortelle oss hva det var som gjorde at du valgte' Klikk og hent nær deg' da du bestilte varene dine?   ","character",7,5,132,FALSE,FALSE
+"var97O280","Ja:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O376","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var97O281","Ja,lest i nyhetsbrev fra IKEA:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O282","Ja, lest på IKEA no:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O283","Ja, lest i sosiale medier:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O336","Ja, leste annet sted, skriv inn hvor:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O350","Ja, annet, skriv inn hvor:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O284","Leste om det første gang da jeg valgte leveringsalternativ i bestillingen:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O285","Annet, skriv inn:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var97O286","Nei:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var97O378","Husker ikke:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var97O376Othr","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","character",126,89.4,15,FALSE,FALSE
+"var97O350Othr","Ja, annet, skriv inn hvor:Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?  ","character",141,100,0,FALSE,FALSE
+"var71","    utslipp som påvirker miljøet:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","haven_labelled/vctrs_vctr/double",0,0,3,TRUE,FALSE
+"var72","    kø i trafikken:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","haven_labelled/vctrs_vctr/double",0,0,3,TRUE,FALSE
+"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","haven_labelled/vctrs_vctr/double",0,0,4,TRUE,FALSE
+"var98O289","Ja, sett i nyhetsbrev fra IKEA:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var98O290","Ja, på IKEA no:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var98O355","Ja, på IKEA varehuset:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var98O291","Ja, i sosiale medier:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var98O351","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var98O352","Ja, men husker ikke hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var98O293","Nei:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var98O351Othr","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ","character",141,100,0,FALSE,FALSE
+"var99O296","Ja, sett i nyhetsbrev fra IKEA:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var99O297","Ja, på IKEA no:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var99O356","Ja, på IKEA varehuset:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var99O298","Ja, i sosiale medier:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var99O353","Ja, men husker ikke hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var99O354","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var99O302","Nei:Kan du huske å ha sett dette bildet/teksten noe sted?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var99O354Othr","Ja, annet sted, skriv inn hvor:Kan du huske å ha sett dette bildet/teksten noe sted?  ","character",141,100,0,FALSE,FALSE
+"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ","haven_labelled/vctrs_vctr/double",1,0.7,3,TRUE,FALSE
+"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","haven_labelled/vctrs_vctr/double",1,0.7,6,TRUE,FALSE
+"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","haven_labelled/vctrs_vctr/double",2,1.4,6,TRUE,FALSE
+"var78","Har du tilgang til bil?  ","haven_labelled/vctrs_vctr/double",0,0,6,TRUE,FALSE
+"var101O322","Bil (bensin eller diesel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O323","Elbil:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O324","Buss:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O325","Trikk:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O326","T-bane:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O327","Tog:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O328","Sykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O329","Elsykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O330","Lastesykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var101O331","Moped:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var101O332","Sparkesykkel:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O333","Til fots:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O334","Annet:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var101O335","Ikke relevant:Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O306","Bil (bensin eller diesel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O307","Elbil: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O308","Buss: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O309","Trikk: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O310","T-bane: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O311","Tog: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O312","Sykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O313","Elsykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O314","Lastesykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var100O315","Moped: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,1,TRUE,TRUE
+"var100O316","Sparkesykkel: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O317","Til fots: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O318","Annet: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var100O319","Ikke relevant: Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel    ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ","haven_labelled/vctrs_vctr/double",1,0.7,6,TRUE,FALSE
+"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","haven_labelled/vctrs_vctr/double",1,0.7,3,TRUE,FALSE
+"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","haven_labelled/vctrs_vctr/double",103,73,4,TRUE,FALSE
+"var103O341","Jeg ville reist til en IKEA-butikk for å handle der:Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var103O342","Jeg ville valgt hjemlevering:Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var103O343","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap:Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var103O344","Jeg ville ikke ha handlet produktet/produktene fra Ikea:Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var103O377","Annet alternativ, skriv inn:Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","haven_labelled/vctrs_vctr/double",0,0,2,TRUE,TRUE
+"var103O377Othr","Annet alternativ, skriv inn:Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?  ","character",136,96.5,5,FALSE,FALSE
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","haven_labelled/vctrs_vctr/double",1,0.7,11,TRUE,FALSE
+"var4","Hva er din alder?  ","haven_labelled/vctrs_vctr/double",1,0.7,6,TRUE,FALSE
+"var5","Er du","haven_labelled/vctrs_vctr/double",0,0,3,TRUE,FALSE
+"var77","Helt til slutt: Har du noen kommentarer til selve hentingen og din opplevelse på hentepunktet? Vi hører gjerne ris og ros og leser alle kommentarene som vil hjelpe oss til å gjøre tjenesten bedre    ","character",56,39.7,85,FALSE,FALSE
+"var43","Hvis du ønsker å bli med i trekningen av et IKEA gavekort på 500 kroner skriv inn din e-post her  Alle spørsmålene må besvares for kvalifisere for gavekortet    Din e-post-adresse vil kun bli brukt for å kontakte deg om du vinner    ","character",1,0.7,140,FALSE,FALSE

@@ -4,4 +4,4 @@
 "route_orders","tbl_df/tbl/data.frame",13977,50,"Loaded by load_raw_data()."
 "survey","tbl_df/tbl/data.frame",141,106,"Loaded by load_raw_data()."
 "pickup_context","spec_tbl_df/tbl_df/tbl/data.frame",10,13,"Loaded by load_raw_data()."
-"driver_observations","spec_tbl_df/tbl_df/tbl/data.frame",133,10,"Loaded by load_raw_data()."
+"driver_observations","tbl_df/tbl/data.frame",511,17,"Loaded by load_raw_data()."

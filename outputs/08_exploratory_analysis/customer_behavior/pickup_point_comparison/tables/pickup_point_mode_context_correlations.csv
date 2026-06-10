@@ -1,0 +1,13 @@
+"mode_metric","context_metric","n_pickup_points","pearson_correlation"
+"walked_share_all_orders","population_within_250m",10,0.434
+"walked_share_all_orders","population_within_1km",10,0.573
+"walked_share_all_orders","dist_to_closest_pt_m",10,-0.414
+"cycled_share_all_orders","population_within_250m",10,0.435
+"cycled_share_all_orders","population_within_1km",10,0.412
+"cycled_share_all_orders","dist_to_closest_pt_m",10,0.138
+"car_share_all_orders","population_within_250m",10,-0.472
+"car_share_all_orders","population_within_1km",10,-0.61
+"car_share_all_orders","dist_to_closest_pt_m",10,0.435
+"low_car_share_all_orders","population_within_250m",10,0.466
+"low_car_share_all_orders","population_within_1km",10,0.595
+"low_car_share_all_orders","dist_to_closest_pt_m",10,-0.375

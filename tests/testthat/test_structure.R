@@ -745,7 +745,8 @@ test_that("payload comparability exploration creates route features and diagnost
     "outputs/12_decision_outputs/figures/payload_route_count_histogram_by_mode.png",
     "outputs/12_decision_outputs/figures/payload_common_support_retention_by_rule.png",
     "outputs/12_decision_outputs/figures/payload_harmonization_scope_counts_ccny_p95.png",
-    "outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv"
+    "outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv",
+    "outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv"
   )
 
   expect_true(all(file.exists(file.path(project_root, expected_outputs))))
@@ -761,6 +762,7 @@ test_that("payload comparability exploration creates route features and diagnost
   payload_harmonized_routes <- result$payload_harmonized_routes
   payload_harmonization_audit <- result$payload_harmonization_audit
   payload_harmonized_mode_comparison <- result$payload_harmonized_mode_comparison
+  decision_descriptive_summary <- result$decision_descriptive_summary
 
   expect_equal(nrow(route_payload_features), nrow(scoped_routes))
   expect_true(all(route_payload_features$payload_route_join_status == "matched_delivery_rows"))
@@ -781,6 +783,16 @@ test_that("payload comparability exploration creates route features and diagnost
   expect_true(all(payload_harmonized_routes$payload_harmonization_status == "in_payload_harmonized_scope"))
   expect_true(all(c("in_payload_harmonized_scope", "out_of_payload_harmonized_scope") %in% payload_harmonization_audit$payload_harmonization_status))
   expect_true(all(c("full_oslo_pilot_scope", "payload_harmonized_scope") %in% payload_harmonized_mode_comparison$scenario))
+  expect_true(all(c("full_oslo_pilot_scope", "payload_harmonized_scope") %in% decision_descriptive_summary$scenario))
+  expect_true(all(c(
+    "mean_delivery_weight_kg",
+    "median_delivery_weight_kg",
+    "mean_route_distance_km",
+    "median_route_distance_km",
+    "mean_km_per_delivery",
+    "median_km_per_delivery",
+    "aggregate_km_per_delivery"
+  ) %in% names(decision_descriptive_summary)))
 })
 
 test_that("openrouteservice helper functions prepare CCNY route-pattern API inputs without network calls", {

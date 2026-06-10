@@ -1,0 +1,32 @@
+# Customer Behavior Descriptive Notes
+
+## Scope
+
+- Survey responses: 141 total; 141 marked complete.
+- Pickup-point context: 10 sites described.
+- Driver observations: aggregated pickup-mode observations from the customer pickup logs.
+
+## Main Descriptive Read
+
+- Satisfaction is high: 86.3% selected 'Ganske fornøyd' or 'Svært fornøyd'.
+- Net promoter score from the 0-10 recommendation question is 32.9.
+- 51.1% said they would otherwise have gone to an IKEA store.
+- 54.6% reported walking to the pickup point; 12.1% reported using a fossil car.
+- Pickup points are close to public transport in the context file: median closest PT distance is 83.5 meters.
+- Driver observations cover 2457 observed orders and record 67% walking, 6.1% cycling, and 19.1% car.
+
+## Output Tables
+
+- `survey_response_overview.csv`
+- `survey_single_choice_distributions.csv`
+- `survey_checkbox_distributions.csv`
+- `pickup_context_summary.csv`
+- `pickup_context_sites.csv`
+- `driver_observation_summary.csv`
+- `driver_observation_location_summary.csv`
+
+## Caveats
+
+- Survey percentages are descriptive and use all 141 survey rows as the denominator for checkbox questions.
+- Driver-observation percentages use the aggregated order count as denominator and should be treated as observed pickup behavior, not a complete survey substitute.
+- Pickup-point context is site-level context and is not yet joined to individual survey respondents.
