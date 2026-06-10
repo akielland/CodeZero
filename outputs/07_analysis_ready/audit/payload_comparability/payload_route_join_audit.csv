@@ -1,0 +1,7 @@
+"delivery_mode","join_status","delivery_rows","unique_route_keys","route_rows"
+"ccny","matched_to_delivery_rows",NA,NA,270
+"ccny","matched_to_scoped_route",2262,270,NA
+"ccny","outside_scoped_route_table",22,2,NA
+"home_delivery","matched_to_delivery_rows",NA,NA,2995
+"home_delivery","matched_to_scoped_route",21169,2995,NA
+"home_delivery","outside_scoped_route_table",3583,410,NA

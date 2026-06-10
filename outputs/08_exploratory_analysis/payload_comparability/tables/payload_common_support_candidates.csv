@@ -1,0 +1,9 @@
+"candidate_rule","delivery_mode","weight_threshold_kg","volume_threshold_m3","retained_routes","total_routes","retained_route_share","retained_deliveries","total_deliveries","retained_delivery_share","aggregate_km_per_delivery_retained"
+"ccny_p90","ccny",181.567,1,227,270,0.840741,1810,2262,0.800177,4.540345
+"ccny_p90","home_delivery",181.567,1,766,2995,0.25576,5468,21169,0.258302,17.782595
+"ccny_p95","ccny",224.864,1.236699,245,270,0.907407,1991,2262,0.880195,4.446377
+"ccny_p95","home_delivery",224.864,1.236699,1068,2995,0.356594,8078,21169,0.381596,16.009588
+"ccny_p99","ccny",325.9982,2.504296,265,270,0.981481,2211,2262,0.977454,4.35289
+"ccny_p99","home_delivery",325.9982,2.504296,1938,2995,0.647078,15085,21169,0.712599,14.477474
+"ccny_max","ccny",481.59,5.283612,270,270,1,2262,2262,1,4.34726
+"ccny_max","home_delivery",481.59,5.283612,2491,2995,0.83172,18664,21169,0.881667,14.771946

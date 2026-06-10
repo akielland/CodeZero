@@ -1,0 +1,5 @@
+"delivery_mode","metric","metric_label","delivery_rows","non_missing_rows","mean","median","p75","p90","p95","p99","max"
+"ccny","weight_kg","Delivery weight, kg",2262,2252,27.161493,13.9,32.1325,67.729,101.421,195.8147,481.59
+"ccny","volume_m3","Delivery volume, m3",2262,2252,0.138582,0.068332,0.1495,0.334187,0.512048,1.15154,5.283612
+"home_delivery","weight_kg","Delivery weight, kg",21169,20862,108.483712,66.515,127.265,242.317,357.3895,664.6104,2067.05
+"home_delivery","volume_m3","Delivery volume, m3",21169,20862,0.502262,0.294743,0.639557,1.222979,1.686483,2.77204,9.726342

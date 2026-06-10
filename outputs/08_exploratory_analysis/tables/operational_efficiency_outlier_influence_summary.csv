@@ -1,0 +1,5 @@
+"scenario","delivery_mode","route_count","excluded_extreme_routes","total_deliveries","total_route_km","median_route_distance_km","aggregate_km_per_delivery","aggregate_km_per_order","aggregate_km_per_shipment","aggregate_km_per_kg","aggregate_km_per_m3","pct_change_km_per_delivery_vs_all","pct_change_km_per_order_vs_all","pct_change_km_per_shipment_vs_all","pct_change_km_per_kg_vs_all","pct_change_km_per_m3_vs_all","pct_change_median_route_distance_vs_all"
+"all_routes","ccny",270,0,2262,9833.503,37.544,4.34726,4.364626,4.351108,0.160407995,31.410319,0,0,0,0,0,0
+"excluding_iqr_extreme_routes","ccny",221,49,2107,8212.37,38.905,3.89766,3.91438,3.901363,0.142085707,28.122935,-10.342,-10.316,-10.336,-11.422,-10.466,3.625
+"all_routes","home_delivery",2995,0,21169,332269.92,98.06,15.696061,15.858625,15.698286,0.14681504,31.710612,0,0,0,0,0,0
+"excluding_iqr_extreme_routes","home_delivery",2434,561,19638,224208.5,91.46,11.417074,11.525059,11.417655,0.108608942,23.210742,-27.262,-27.326,-27.268,-26.023,-26.804,-6.731

@@ -5,6 +5,7 @@
 - CCNY delivery counts use only pure CCNY route blocks from the CCNY workbook.
 - `ccny_like_home_source` rows are not counted as CCNY deliveries; they are used only as route-distance context when the same `RouteSlug` appears.
 - Home delivery counts use `included_in_primary_shipment_comparison == TRUE`.
+- The primary route-efficiency table keeps only routes classified as `in_pilot_scope`; all routes are retained separately for audit and sensitivity checks.
 
 ## Route Distance Handling
 
@@ -15,15 +16,18 @@
 
 ## Current Coverage
 
-- CCNY route blocks: 272
-- CCNY route blocks with observed/context route distance: 270
+- CCNY route blocks: 270
+- CCNY route blocks with observed/context route distance: 268
 - CCNY route blocks with imputed distance: 2
-- Home delivery routes: 3405
-- Home delivery routes with observed route distance: 3405
+- Home delivery routes: 2995
+- Home delivery routes with observed route distance: 2995
 
 ## Outputs
 
 - `outputs/06_feature_engineering/data/route_effort_by_mode.csv`
+- `outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv`
+- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`
+- `outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv`
 - `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`
 - `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`
 - `outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv`

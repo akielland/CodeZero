@@ -1,0 +1,13 @@
+"delivery_mode","metric","metric_label","route_rows","non_missing_routes","mean","median","p75","p90","p95","p99","max"
+"ccny","payload_total_weight_kg","Route total weight, kg",270,270,226.546974,173.89,325.025,515.246,586.0099,831.5617,924.819
+"ccny","payload_total_volume_m3","Route total volume, m3",270,270,1.155877,0.76227,1.633897,2.537768,3.540935,5.805179,8.038493
+"ccny","payload_max_delivery_weight_kg","Route max delivery weight, kg",270,270,85.410844,65.84,120.1975,181.567,224.864,325.9982,481.59
+"ccny","payload_max_delivery_volume_m3","Route max delivery volume, m3",270,270,0.457548,0.293336,0.60456,1,1.236699,2.504296,5.283612
+"ccny","payload_mean_delivery_weight_kg","Route mean delivery weight, kg",270,270,28.692509,22.354565,33.934794,51.6804,67.508911,119.44215,233.25
+"ccny","payload_mean_delivery_volume_m3","Route mean delivery volume, m3",270,270,0.144554,0.104077,0.163819,0.254511,0.38543,0.702014,1.821967
+"home_delivery","payload_total_weight_kg","Route total weight, kg",2995,2995,755.655162,738.52,931.75,1342.874,1533.016,1812.9648,2729.21
+"home_delivery","payload_total_volume_m3","Route total volume, m3",2995,2995,3.498562,3.261436,4.701465,6.164508,7.164633,9.174458,14.059702
+"home_delivery","payload_max_delivery_weight_kg","Route max delivery weight, kg",2995,2986,294.66579,231.52,387.675,592.465,725.875,980.564,2067.05
+"home_delivery","payload_max_delivery_volume_m3","Route max delivery volume, m3",2995,2986,1.3768,1.223326,1.800477,2.500783,2.924674,4.24207,9.726342
+"home_delivery","payload_mean_delivery_weight_kg","Route mean delivery weight, kg",2995,2986,144.146596,102.479286,163.250625,277.608333,391.23,787.438,2067.05
+"home_delivery","payload_mean_delivery_volume_m3","Route mean delivery volume, m3",2995,2986,0.622268,0.479557,0.744896,1.123993,1.546271,2.84649,9.726342

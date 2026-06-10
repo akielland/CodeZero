@@ -414,7 +414,9 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   operational <- operational_efficiency_metrics(analysis_tables, cfg)
 
   expect_true(file.exists(file.path(project_root, "outputs/06_feature_engineering/data/route_effort_by_mode.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/audit/duplicate_shipment_id_audit.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv")))
@@ -431,7 +433,9 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/docs/README.md")))
 
   route_effort <- operational$route_effort_by_mode
+  analysis_master_all <- operational$operational_efficiency_analysis_master_all
   analysis_master <- operational$operational_efficiency_analysis_master
+  pilot_scope_audit <- operational$pilot_scope_audit
   duplicate_shipment_audit <- operational$duplicate_shipment_id_audit
   distance_summary <- operational$distance_efficiency_by_mode
   fuel_mix <- operational$vehicle_fuel_mix_by_mode
@@ -456,6 +460,8 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
     "completed_delivery_rows",
     "delivery_address_count",
     "addresses",
+    "pilot_scope_status",
+    "pilot_scope_reason",
     "fuel_type",
     "vehicle_type",
     "km_per_completed_delivery",
@@ -465,7 +471,13 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_gt(sum(route_effort$delivery_mode == "ccny" & route_effort$route_distance_quality == "observed_context_route_distance"), 0)
   expect_gt(sum(route_effort$delivery_mode == "ccny" & grepl("^imputed_", route_effort$route_distance_quality)), 0)
   expect_true(all(route_effort$completed_delivery_rows > 0))
-  expect_equal(nrow(analysis_master), nrow(route_effort))
+  expect_equal(nrow(analysis_master_all), nrow(route_effort))
+  expect_lt(nrow(analysis_master), nrow(route_effort))
+  expect_true(all(analysis_master$pilot_scope_status == "in_pilot_scope"))
+  expect_true(all(c("ccny", "home_delivery") %in% unique(pilot_scope_audit$delivery_mode)))
+  expect_true(all(c("in_pilot_scope", "out_of_pilot_scope") %in% unique(pilot_scope_audit$pilot_scope_status)))
+  expect_gt(sum(pilot_scope_audit$delivery_mode == "ccny" & pilot_scope_audit$pilot_scope_status == "out_of_pilot_scope"), 0)
+  expect_gt(sum(pilot_scope_audit$delivery_mode == "home_delivery" & pilot_scope_audit$pilot_scope_status == "out_of_pilot_scope"), 0)
   expect_true(all(c(
     "delivery_mode",
     "route_key",
@@ -481,6 +493,8 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
     "vehicle_type",
     "vehicle_class",
     "fuel_type",
+    "pilot_scope_status",
+    "pilot_scope_reason",
     "km_per_completed_delivery",
     "km_per_order",
     "km_per_shipment",
@@ -640,6 +654,133 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_equal(nrow(ccny_routes), dplyr::n_distinct(ccny_master$ccny_route_id))
   expect_true(all(ccny_routes$collection_addresses_for_routing %in% unique(ccny_master$route_collection_addresses_for_routing)))
   expect_true(all(c("raw_address", "street_key", "raw_postcode", "routing_address", "corrected_postcode") %in% names(address_audit)))
+})
+
+test_that("exploratory operational-efficiency analysis creates comparison tables and plots", {
+  source(file.path(project_root, "R", "00_config.R"))
+  source(file.path(project_root, "R", "13_exploratory_analysis.R"))
+
+  cfg <- codezero_config(project_root)
+  result <- run_exploratory_analysis(operational_efficiency = NULL, cfg)
+
+  expected_outputs <- c(
+    "outputs/08_exploratory_analysis/tables/operational_efficiency_mode_summary.csv",
+    "outputs/08_exploratory_analysis/tables/operational_efficiency_distribution_summary.csv",
+    "outputs/08_exploratory_analysis/tables/operational_efficiency_outlier_influence_summary.csv",
+    "outputs/08_exploratory_analysis/audit/operational_efficiency_outlier_routes.csv",
+    "outputs/08_exploratory_analysis/audit/operational_efficiency_top_extreme_routes.csv",
+    "outputs/08_exploratory_analysis/docs/operational_efficiency_exploration_notes.md",
+    "outputs/08_exploratory_analysis/figures/operational_efficiency_distribution_plot_data.csv",
+    "outputs/08_exploratory_analysis/figures/operational_efficiency_route_distance_distribution.png",
+    "outputs/08_exploratory_analysis/figures/operational_efficiency_km_per_delivery_distribution.png",
+    "outputs/08_exploratory_analysis/figures/operational_efficiency_metric_boxplots.png",
+    "outputs/08_exploratory_analysis/figures/operational_efficiency_deliveries_per_route_distribution.png"
+  )
+
+  expect_true(all(file.exists(file.path(project_root, expected_outputs))))
+  expect_true(all(file.info(file.path(project_root, expected_outputs))$size > 0))
+
+  routes <- read.csv(
+    file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes.csv"),
+    check.names = FALSE
+  )
+  mode_summary <- result$mode_summary
+  distribution_summary <- result$distribution_summary
+  influence_summary <- result$outlier_influence_summary
+  outliers <- result$outlier_routes
+
+  expect_equal(sum(mode_summary$route_count), nrow(routes))
+  expect_true(all(c("ccny", "home_delivery") %in% mode_summary$delivery_mode))
+  expect_true(all(c(
+    "aggregate_km_per_delivery",
+    "aggregate_km_per_order",
+    "aggregate_km_per_shipment",
+    "aggregate_km_per_kg",
+    "aggregate_km_per_m3"
+  ) %in% names(mode_summary)))
+  expect_true(all(c(
+    "route_distance_km",
+    "completed_delivery_rows",
+    "km_per_completed_delivery",
+    "km_per_order",
+    "km_per_shipment",
+    "km_per_kg",
+    "km_per_m3",
+    "deliveries_per_route_km"
+  ) %in% distribution_summary$metric))
+  expect_true(all(c("all_routes", "excluding_iqr_extreme_routes") %in% influence_summary$scenario))
+  expect_gt(nrow(outliers), 0)
+})
+
+test_that("payload comparability exploration creates route features and diagnostics", {
+  source(file.path(project_root, "R", "00_config.R"))
+  source(file.path(project_root, "R", "14_payload_comparability_exploration.R"))
+
+  cfg <- codezero_config(project_root)
+  result <- run_payload_comparability_exploration(
+    analysis_tables = NULL,
+    operational_efficiency = NULL,
+    config = cfg
+  )
+
+  expected_outputs <- c(
+    "outputs/07_analysis_ready/data/payload_comparability/operational_efficiency_routes_payload_features.csv",
+    "outputs/07_analysis_ready/data/payload_harmonized/operational_efficiency_routes_payload_harmonized_ccny_p95.csv",
+    "outputs/07_analysis_ready/audit/payload_comparability/payload_route_join_audit.csv",
+    "outputs/07_analysis_ready/audit/payload_harmonized/payload_harmonization_audit_ccny_p95.csv",
+    "outputs/07_analysis_ready/docs/payload_harmonized/payload_harmonization_notes_ccny_p95.md",
+    "outputs/08_exploratory_analysis/payload_comparability/tables/payload_delivery_summary_by_mode.csv",
+    "outputs/08_exploratory_analysis/payload_comparability/tables/payload_delivery_band_distribution_by_mode.csv",
+    "outputs/08_exploratory_analysis/payload_comparability/tables/payload_route_summary_by_mode.csv",
+    "outputs/08_exploratory_analysis/payload_comparability/tables/payload_route_band_distribution_by_mode.csv",
+    "outputs/08_exploratory_analysis/payload_comparability/tables/payload_common_support_candidates.csv",
+    "outputs/08_exploratory_analysis/payload_comparability/tables/payload_harmonized_mode_comparison_ccny_p95.csv",
+    "outputs/08_exploratory_analysis/payload_comparability/docs/payload_comparability_exploration_notes.md",
+    "outputs/08_exploratory_analysis/payload_comparability/figures/payload_delivery_weight_distribution.png",
+    "outputs/08_exploratory_analysis/payload_comparability/figures/payload_delivery_volume_distribution.png",
+    "outputs/08_exploratory_analysis/payload_comparability/figures/payload_route_max_weight_distribution.png",
+    "outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md",
+    "outputs/12_decision_outputs/figures/operational_efficiency_full_vs_payload_harmonized_ccny_p95.png",
+    "outputs/12_decision_outputs/figures/payload_distribution_difference_by_mode.png",
+    "outputs/12_decision_outputs/figures/payload_route_count_histogram_by_mode.png",
+    "outputs/12_decision_outputs/figures/payload_common_support_retention_by_rule.png",
+    "outputs/12_decision_outputs/figures/payload_harmonization_scope_counts_ccny_p95.png",
+    "outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv"
+  )
+
+  expect_true(all(file.exists(file.path(project_root, expected_outputs))))
+  expect_true(all(file.info(file.path(project_root, expected_outputs))$size > 0))
+
+  scoped_routes <- read.csv(
+    file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes.csv"),
+    check.names = FALSE
+  )
+  route_payload_features <- result$route_payload_features
+  delivery_summary <- result$delivery_summary
+  common_support_candidates <- result$common_support_candidates
+  payload_harmonized_routes <- result$payload_harmonized_routes
+  payload_harmonization_audit <- result$payload_harmonization_audit
+  payload_harmonized_mode_comparison <- result$payload_harmonized_mode_comparison
+
+  expect_equal(nrow(route_payload_features), nrow(scoped_routes))
+  expect_true(all(route_payload_features$payload_route_join_status == "matched_delivery_rows"))
+  expect_true(all(c(
+    "payload_total_weight_kg",
+    "payload_total_volume_m3",
+    "payload_max_delivery_weight_kg",
+    "payload_max_delivery_volume_m3",
+    "payload_max_weight_band",
+    "payload_max_volume_band"
+  ) %in% names(route_payload_features)))
+  expect_true(all(c("ccny", "home_delivery") %in% delivery_summary$delivery_mode))
+  expect_true(all(c("weight_kg", "volume_m3") %in% delivery_summary$metric))
+  expect_true(all(c("ccny_p90", "ccny_p95", "ccny_p99", "ccny_max") %in% common_support_candidates$candidate_rule))
+  expect_true(all(common_support_candidates$retained_routes <= common_support_candidates$total_routes))
+  expect_gt(nrow(payload_harmonized_routes), 0)
+  expect_lt(nrow(payload_harmonized_routes), nrow(scoped_routes))
+  expect_true(all(payload_harmonized_routes$payload_harmonization_status == "in_payload_harmonized_scope"))
+  expect_true(all(c("in_payload_harmonized_scope", "out_of_payload_harmonized_scope") %in% payload_harmonization_audit$payload_harmonization_status))
+  expect_true(all(c("full_oslo_pilot_scope", "payload_harmonized_scope") %in% payload_harmonized_mode_comparison$scenario))
 })
 
 test_that("openrouteservice helper functions prepare CCNY route-pattern API inputs without network calls", {

@@ -40,12 +40,17 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     route_effort_by_mode,
     ccny_simple$ccny_route_summary
   )
-  operational_efficiency_analysis_master <- build_operational_efficiency_analysis_master(route_effort_by_mode)
+  route_effort_by_mode <- add_route_pilot_scope_flags(route_effort_by_mode)
+  pilot_scope_audit <- build_operational_efficiency_pilot_scope_audit(route_effort_by_mode)
+  scoped_route_effort <- route_effort_by_mode |>
+    dplyr::filter(pilot_scope_status == "in_pilot_scope")
+  operational_efficiency_analysis_master_all <- build_operational_efficiency_analysis_master(route_effort_by_mode)
+  operational_efficiency_analysis_master <- build_operational_efficiency_analysis_master(scoped_route_effort)
   duplicate_shipment_audit <- build_primary_shipment_duplicate_audit(shipments)
-  distance_efficiency_by_mode <- build_distance_efficiency_by_mode(route_effort_by_mode)
-  vehicle_fuel_mix_by_mode <- build_vehicle_fuel_mix_by_mode(route_effort_by_mode)
+  distance_efficiency_by_mode <- build_distance_efficiency_by_mode(scoped_route_effort)
+  vehicle_fuel_mix_by_mode <- build_vehicle_fuel_mix_by_mode(scoped_route_effort)
   notes <- build_operational_efficiency_notes(
-    route_effort_by_mode,
+    scoped_route_effort,
     distance_efficiency_by_mode,
     vehicle_fuel_mix_by_mode
   )
@@ -56,8 +61,18 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     row.names = FALSE
   )
   write.csv(
+    operational_efficiency_analysis_master_all,
+    file.path(analysis_ready_data_dir, "operational_efficiency_routes_all.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     operational_efficiency_analysis_master,
     file.path(analysis_ready_data_dir, "operational_efficiency_routes.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    pilot_scope_audit,
+    file.path(analysis_ready_audit_dir, "operational_efficiency_pilot_scope_audit.csv"),
     row.names = FALSE
   )
   write.csv(
@@ -144,7 +159,10 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     ccny_route_distance_notes = ccny_simple$ccny_route_distance_notes,
     output_readme = output_readme,
     route_effort_by_mode = route_effort_by_mode,
+    scoped_route_effort_by_mode = scoped_route_effort,
+    operational_efficiency_analysis_master_all = operational_efficiency_analysis_master_all,
     operational_efficiency_analysis_master = operational_efficiency_analysis_master,
+    pilot_scope_audit = pilot_scope_audit,
     duplicate_shipment_id_audit = duplicate_shipment_audit,
     distance_efficiency_by_mode = distance_efficiency_by_mode,
     vehicle_fuel_mix_by_mode = vehicle_fuel_mix_by_mode,
@@ -1059,6 +1077,236 @@ attach_ccny_analysis_distance_to_route_effort <- function(route_effort_by_mode, 
     )
 }
 
+add_route_pilot_scope_flags <- function(route_effort_by_mode) {
+  scope_rows <- lapply(seq_len(nrow(route_effort_by_mode)), function(i) {
+    classify_route_pilot_scope(
+      addresses = route_effort_by_mode$addresses[i],
+      postcodes = route_effort_by_mode$postcodes[i]
+    )
+  })
+  scope <- dplyr::bind_rows(scope_rows)
+  dplyr::bind_cols(route_effort_by_mode, scope)
+}
+
+classify_route_pilot_scope <- function(addresses, postcodes) {
+  address_values <- split_collapsed_values(addresses)
+  postcode_values <- split_collapsed_values(postcodes)
+  stop_count <- max(length(address_values), length(postcode_values))
+
+  if (stop_count == 0) {
+    return(data.frame(
+      pilot_scope_status = "ambiguous_pilot_scope",
+      pilot_scope_reason = "missing_route_geography",
+      pilot_scope_rule = "all_stops_must_be_classified_as_oslo_pilot_scope",
+      pilot_scope_stop_count = 0L,
+      pilot_scope_in_scope_stop_count = 0L,
+      pilot_scope_out_of_scope_stop_count = 0L,
+      pilot_scope_ambiguous_stop_count = 0L,
+      pilot_scope_out_of_scope_examples = NA_character_,
+      pilot_scope_ambiguous_examples = NA_character_,
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  stop_rows <- lapply(seq_len(stop_count), function(i) {
+    address <- value_or_na(address_values, i)
+    postcode <- value_or_na(postcode_values, i)
+    classify_pilot_scope_stop(address, postcode)
+  })
+  stops <- dplyr::bind_rows(stop_rows)
+  out_count <- sum(stops$scope_status == "out_of_scope")
+  ambiguous_count <- sum(stops$scope_status == "ambiguous")
+  in_count <- sum(stops$scope_status == "in_scope")
+
+  status <- dplyr::case_when(
+    out_count > 0 ~ "out_of_pilot_scope",
+    ambiguous_count > 0 ~ "ambiguous_pilot_scope",
+    TRUE ~ "in_pilot_scope"
+  )
+  reason <- dplyr::case_when(
+    status == "out_of_pilot_scope" ~ "one_or_more_stops_outside_oslo_pilot_scope",
+    status == "ambiguous_pilot_scope" ~ "one_or_more_stops_missing_or_ambiguous_for_scope",
+    TRUE ~ "all_stops_classified_as_oslo_pilot_scope"
+  )
+
+  data.frame(
+    pilot_scope_status = status,
+    pilot_scope_reason = reason,
+    pilot_scope_rule = "all_stops_must_be_classified_as_oslo_pilot_scope",
+    pilot_scope_stop_count = nrow(stops),
+    pilot_scope_in_scope_stop_count = in_count,
+    pilot_scope_out_of_scope_stop_count = out_count,
+    pilot_scope_ambiguous_stop_count = ambiguous_count,
+    pilot_scope_out_of_scope_examples = collapse_unique_values(stops$location_text[stops$scope_status == "out_of_scope"], max_values = 5L),
+    pilot_scope_ambiguous_examples = collapse_unique_values(stops$location_text[stops$scope_status == "ambiguous"], max_values = 5L),
+    stringsAsFactors = FALSE
+  )
+}
+
+classify_pilot_scope_stop <- function(address, postcode) {
+  location_text <- trimws(paste(address, postcode, sep = " "))
+  location_text <- gsub("\\s+", " ", location_text)
+  address_postcode <- extract_postcode_from_text(address)
+  source_postcode <- suppressWarnings(as.integer(gsub("[^0-9]", "", as.character(postcode))))
+  postcode_int <- dplyr::coalesce(address_postcode, source_postcode)
+  in_oslo_postcode_range <- !is.na(postcode_int) & postcode_int >= 1L & postcode_int <= 1295L
+  has_oslo_text <- has_oslo_pilot_text(location_text)
+  has_non_oslo_text <- has_non_oslo_text(location_text)
+
+  scope_status <- dplyr::case_when(
+    has_non_oslo_text ~ "out_of_scope",
+    in_oslo_postcode_range & has_oslo_text ~ "in_scope",
+    in_oslo_postcode_range & !has_non_oslo_text & has_non_empty_value(location_text) ~ "in_scope",
+    !is.na(postcode_int) & !in_oslo_postcode_range ~ "out_of_scope",
+    TRUE ~ "ambiguous"
+  )
+  reason <- dplyr::case_when(
+    has_non_oslo_text ~ "explicit_non_oslo_location_text",
+    in_oslo_postcode_range & has_oslo_text ~ "oslo_postcode_and_oslo_text",
+    in_oslo_postcode_range & !has_non_oslo_text & has_non_empty_value(location_text) ~ "oslo_postcode_range_without_non_oslo_text",
+    !is.na(postcode_int) & !in_oslo_postcode_range ~ "postcode_outside_oslo_range",
+    TRUE ~ "missing_or_ambiguous_location"
+  )
+
+  data.frame(
+    scope_status = scope_status,
+    scope_reason = reason,
+    address = ifelse(is.na(address), NA_character_, as.character(address)),
+    postcode = ifelse(is.na(postcode), NA_character_, as.character(postcode)),
+    postcode_int = postcode_int,
+    location_text = ifelse(location_text == "", NA_character_, location_text),
+    stringsAsFactors = FALSE
+  )
+}
+
+extract_postcode_from_text <- function(text) {
+  if (is.na(text) || text == "") {
+    return(NA_integer_)
+  }
+  matches <- regmatches(as.character(text), gregexpr("\\b[0-9]{4}\\b", as.character(text), perl = TRUE))[[1]]
+  matches <- matches[matches != ""]
+  if (length(matches) == 0) {
+    return(NA_integer_)
+  }
+  as.integer(matches[[length(matches)]])
+}
+
+has_oslo_pilot_text <- function(text) {
+  text <- tolower(as.character(text))
+  pattern <- paste(c(
+    "oslo",
+    "sentrum",
+    "majorstuen",
+    "grünerløkka",
+    "grunerløkka",
+    "grunerlokka",
+    "frogner",
+    "ullern",
+    "sagene",
+    "torshov",
+    "gamle oslo",
+    "bydel",
+    "nordstrand",
+    "holmlia",
+    "prinsdal",
+    "røa",
+    "roa",
+    "kjelsås",
+    "kjelsas",
+    "st\\.hanshaugen",
+    "st hanshaugen",
+    "linderud",
+    "bjølsen",
+    "bjolsen",
+    "løren",
+    "loren",
+    "sinsen",
+    "veitvet"
+  ), collapse = "|")
+  grepl(pattern, text)
+}
+
+has_non_oslo_text <- function(text) {
+  text <- tolower(as.character(text))
+  pattern <- paste(c(
+    "sarpsborg",
+    "\\bski\\b",
+    "trondheim",
+    "nordre toten",
+    "kristiansand",
+    "sjusjøen",
+    "sjusjoen",
+    "vikhammer",
+    "kløfta",
+    "klofta",
+    "stavanger",
+    "bryne",
+    "skreia",
+    "bergen",
+    "kleppe",
+    "revetal",
+    "stavsjø",
+    "stavsjo",
+    "orre",
+    "ågotnes",
+    "agotnes",
+    "jørpeland",
+    "loddefjord",
+    "kirkenær",
+    "kirkenaer",
+    "lillestrøm",
+    "lillestrom"
+  ), collapse = "|")
+  grepl(pattern, text)
+}
+
+split_collapsed_values <- function(x) {
+  if (is.na(x) || x == "") {
+    return(character(0))
+  }
+  values <- trimws(strsplit(as.character(x), "\\|", fixed = FALSE)[[1]])
+  values <- values[values != "" & !grepl("^\\.\\.\\. \\+", values)]
+  values
+}
+
+value_or_na <- function(values, index) {
+  if (index > length(values)) {
+    return(NA_character_)
+  }
+  values[[index]]
+}
+
+build_operational_efficiency_pilot_scope_audit <- function(route_effort_by_mode) {
+  route_effort_by_mode |>
+    dplyr::select(
+      delivery_mode,
+      route_key,
+      route_slug,
+      route_id,
+      route_date,
+      completed_delivery_rows,
+      unique_orders,
+      unique_shipments,
+      delivery_address_count,
+      postcode_count,
+      addresses,
+      postcodes,
+      route_distance_km_for_analysis,
+      route_distance_source_for_analysis,
+      route_distance_quality_for_analysis,
+      pilot_scope_status,
+      pilot_scope_reason,
+      pilot_scope_rule,
+      pilot_scope_stop_count,
+      pilot_scope_in_scope_stop_count,
+      pilot_scope_out_of_scope_stop_count,
+      pilot_scope_ambiguous_stop_count,
+      pilot_scope_out_of_scope_examples,
+      pilot_scope_ambiguous_examples
+    ) |>
+    dplyr::arrange(delivery_mode, pilot_scope_status, route_date, route_key)
+}
+
 build_operational_efficiency_analysis_master <- function(route_effort_by_mode) {
   route_effort_by_mode |>
     dplyr::mutate(
@@ -1084,6 +1332,8 @@ build_operational_efficiency_analysis_master <- function(route_effort_by_mode) {
       route_date,
       source_year,
       source_week_num,
+      pilot_scope_status,
+      pilot_scope_reason,
       completed_delivery_rows,
       unique_orders,
       unique_shipments,
@@ -1156,8 +1406,10 @@ build_operational_efficiency_output_readme <- function(
     "",
     "## Use These First",
     "",
-    "- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`: clean route-level master for forward analysis. It contains CCNY and home-delivery routes in one format, uses `route_distance_km` as the official analysis distance, and omits private address strings.",
+    "- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`: primary clean route-level master for forward analysis. It contains only routes classified as in the Oslo/pilot scope, uses `route_distance_km` as the official analysis distance, and omits private address strings.",
     paste0("  - Current rows: ", nrow(operational_efficiency_analysis_master)),
+    "- `outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv`: all route-level records before the Oslo/pilot-scope filter. Use this for audit, sensitivity checks, or to revise the scope rule.",
+    paste0("  - Current rows: ", nrow(route_effort_by_mode)),
     "- `outputs/06_feature_engineering/data/ccny_delivery_master.csv`: one row per real pure-CCNY delivery row. Use this when analysing orders, shipments, load, status, row-level tags, or membership in the same route.",
     paste0("  - Current rows: ", nrow(ccny_simple$ccny_delivery_master)),
     "- `outputs/06_feature_engineering/data/ccny_route_summary.csv`: one row per pure-CCNY route/block. Use this when analysing route distance, route stop combinations, route-level load, vehicle, fuel, and route-distance quality.",
@@ -1187,6 +1439,7 @@ build_operational_efficiency_output_readme <- function(
     "- `data/metadata/ccny_geocoding_manual_overrides.csv`: manual coordinate overrides applied during geocoding audit when openrouteservice returns a broad or incorrect coordinate.",
     "- `outputs/07_analysis_ready/audit/duplicate_shipment_id_audit.csv`: primary-comparison shipment IDs that appear more than once. Use this for count/provenance checks before collapsing to one row per shipment.",
     paste0("  - Current rows: ", nrow(duplicate_shipment_audit)),
+    "- `outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv`: route-level inclusion/exclusion audit for the Oslo/pilot-scope filter. It documents the rule, status, reason, stop counts, and examples of out-of-scope or ambiguous geography.",
     "- `outputs/05_external_enrichment/audit/figures/`: intermediate plots comparing current recorded route-distance evidence with ORS routed route-pattern distances.",
     "",
     "## Summary Outputs",
@@ -1207,13 +1460,15 @@ build_operational_efficiency_output_readme <- function(
     "- Home-delivery private addresses are not used as CCNY delivery or stop addresses.",
     "- `ccny_like_home_source` contributes distance evidence only by `RouteSlug`; it never contributes CCNY delivery rows or collection stops.",
     "- `ccny_delivery_master.csv` keeps non-completed CCNY delivery rows for transparency, but `included_in_ccny_delivery_analysis` marks completed delivery rows used in analysis.",
-    "- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv` is the preferred starting point for route-level analysis; `route_effort_by_mode.csv` is the fuller feature table with extra audit-oriented fields.",
+    "- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv` is the preferred starting point for route-level analysis and keeps only `pilot_scope_status == \"in_pilot_scope\"`.",
+    "- The Oslo/pilot-scope rule is conservative: every route stop with available geography must classify as Oslo/pilot scope; any route with one or more out-of-scope stops is excluded from the primary table but kept in `operational_efficiency_routes_all.csv` and the scope audit.",
+    "- `route_effort_by_mode.csv` is the fuller feature table with extra audit-oriented fields.",
     "- `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` remain the main files for route-distance validation and address-level tracing.",
     "- `ccny_unique_route_patterns.csv` flags current distance reliability by within-pattern range: `single_observation` for one route-day, `missing_current_distance` when no current distance exists, `low_within_pattern_variability` for 0-10 km range, `moderate_within_pattern_variability` for >10-25 km range, and `high_within_pattern_variability` for >25 km range.",
     "",
     "## Recommended Next Step",
     "",
-    "- Start the route-level efficiency analysis from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`, using the duplicate-shipment audit only if shipment-level counts need investigation."
+    "- Start the route-level efficiency analysis from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`, using `operational_efficiency_routes_all.csv` and the scope audit for scope sensitivity checks."
   )
 }
 
@@ -1359,8 +1614,8 @@ build_home_delivery_route_effort <- function(shipments) {
       unique_shipments = dplyr::n_distinct(shipment_id[included_in_primary_shipment_comparison & has_non_empty_value(shipment_id)]),
       delivery_address_count = dplyr::n_distinct(home_Address[included_in_primary_shipment_comparison & has_non_empty_value(home_Address)]),
       postcode_count = dplyr::n_distinct(postcode[included_in_primary_shipment_comparison & has_non_empty_value(postcode)]),
-      addresses = collapse_unique_values(home_Address[included_in_primary_shipment_comparison]),
-      postcodes = collapse_unique_values(postcode[included_in_primary_shipment_comparison]),
+      addresses = collapse_unique_values(home_Address[included_in_primary_shipment_comparison], max_values = 100L),
+      postcodes = collapse_unique_values(postcode[included_in_primary_shipment_comparison], max_values = 100L),
       stop_numbers = collapse_unique_values(home_StopNumber),
       route_distance_km = first_non_missing_numeric(route_distance_km_source_value),
       estimated_distance_km = first_non_missing_numeric(`home_EstimatedDistance (km)`),
@@ -1466,6 +1721,7 @@ build_operational_efficiency_notes <- function(route_effort_by_mode, distance_ef
     "- CCNY delivery counts use only pure CCNY route blocks from the CCNY workbook.",
     "- `ccny_like_home_source` rows are not counted as CCNY deliveries; they are used only as route-distance context when the same `RouteSlug` appears.",
     "- Home delivery counts use `included_in_primary_shipment_comparison == TRUE`.",
+    "- The primary route-efficiency table keeps only routes classified as `in_pilot_scope`; all routes are retained separately for audit and sensitivity checks.",
     "",
     "## Route Distance Handling",
     "",
@@ -1485,6 +1741,9 @@ build_operational_efficiency_notes <- function(route_effort_by_mode, distance_ef
     "## Outputs",
     "",
     "- `outputs/06_feature_engineering/data/route_effort_by_mode.csv`",
+    "- `outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv`",
+    "- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`",
+    "- `outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv`",
     "- `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`",
     "- `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`",
     "- `outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv`"

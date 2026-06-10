@@ -2,7 +2,9 @@
 
 ## Use These First
 
-- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`: clean route-level master for forward analysis. It contains CCNY and home-delivery routes in one format, uses `route_distance_km` as the official analysis distance, and omits private address strings.
+- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`: primary clean route-level master for forward analysis. It contains only routes classified as in the Oslo/pilot scope, uses `route_distance_km` as the official analysis distance, and omits private address strings.
+  - Current rows: 3265
+- `outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv`: all route-level records before the Oslo/pilot-scope filter. Use this for audit, sensitivity checks, or to revise the scope rule.
   - Current rows: 3677
 - `outputs/06_feature_engineering/data/ccny_delivery_master.csv`: one row per real pure-CCNY delivery row. Use this when analysing orders, shipments, load, status, row-level tags, or membership in the same route.
   - Current rows: 2302
@@ -33,6 +35,7 @@
 - `data/metadata/ccny_geocoding_manual_overrides.csv`: manual coordinate overrides applied during geocoding audit when openrouteservice returns a broad or incorrect coordinate.
 - `outputs/07_analysis_ready/audit/duplicate_shipment_id_audit.csv`: primary-comparison shipment IDs that appear more than once. Use this for count/provenance checks before collapsing to one row per shipment.
   - Current rows: 140
+- `outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv`: route-level inclusion/exclusion audit for the Oslo/pilot-scope filter. It documents the rule, status, reason, stop counts, and examples of out-of-scope or ambiguous geography.
 - `outputs/05_external_enrichment/audit/figures/`: intermediate plots comparing current recorded route-distance evidence with ORS routed route-pattern distances.
 
 ## Summary Outputs
@@ -40,7 +43,7 @@
 - `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`: compact summary of kilometres per delivery/order/kg/m3 by delivery mode and distance-quality/source.
   - Current rows: 4
 - `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`: vehicle/fuel mix by delivery mode.
-  - Current rows: 9
+  - Current rows: 6
 
 ## Notes
 
@@ -53,10 +56,12 @@
 - Home-delivery private addresses are not used as CCNY delivery or stop addresses.
 - `ccny_like_home_source` contributes distance evidence only by `RouteSlug`; it never contributes CCNY delivery rows or collection stops.
 - `ccny_delivery_master.csv` keeps non-completed CCNY delivery rows for transparency, but `included_in_ccny_delivery_analysis` marks completed delivery rows used in analysis.
-- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv` is the preferred starting point for route-level analysis; `route_effort_by_mode.csv` is the fuller feature table with extra audit-oriented fields.
+- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv` is the preferred starting point for route-level analysis and keeps only `pilot_scope_status == "in_pilot_scope"`.
+- The Oslo/pilot-scope rule is conservative: every route stop with available geography must classify as Oslo/pilot scope; any route with one or more out-of-scope stops is excluded from the primary table but kept in `operational_efficiency_routes_all.csv` and the scope audit.
+- `route_effort_by_mode.csv` is the fuller feature table with extra audit-oriented fields.
 - `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` remain the main files for route-distance validation and address-level tracing.
 - `ccny_unique_route_patterns.csv` flags current distance reliability by within-pattern range: `single_observation` for one route-day, `missing_current_distance` when no current distance exists, `low_within_pattern_variability` for 0-10 km range, `moderate_within_pattern_variability` for >10-25 km range, and `high_within_pattern_variability` for >25 km range.
 
 ## Recommended Next Step
 
-- Start the route-level efficiency analysis from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`, using the duplicate-shipment audit only if shipment-level counts need investigation.
+- Start the route-level efficiency analysis from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`, using `operational_efficiency_routes_all.csv` and the scope audit for scope sensitivity checks.
