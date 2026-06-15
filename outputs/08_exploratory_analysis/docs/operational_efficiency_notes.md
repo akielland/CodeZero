@@ -25,9 +25,9 @@
 ## Outputs
 
 - `outputs/06_feature_engineering/data/route_effort_by_mode.csv`
-- `outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv`
-- `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`
-- `outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv`
+- `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes_all.csv`
+- `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv`
+- `outputs/07_analysis_ready/audit/operational_efficiency/operational_efficiency_pilot_scope_audit.csv`
 - `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`
 - `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`
 - `outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv`

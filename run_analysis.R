@@ -26,7 +26,7 @@ analysis_tables <- build_analysis_tables(clean_orders_data, clean_survey_data, c
 operational_efficiency <- operational_efficiency_metrics(analysis_tables, config)
 exploratory_analysis <- run_exploratory_analysis(operational_efficiency, config)
 payload_comparability <- run_payload_comparability_exploration(analysis_tables, operational_efficiency, config)
-customer_behavior <- customer_behavior_metrics(analysis_tables, config)
+customer_behavior <- customer_behavior_metrics(analysis_tables, config, operational_efficiency)
 visualizations <- build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)
 raw_profiles$source_profile
 

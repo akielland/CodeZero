@@ -87,6 +87,198 @@ test_that("first-pass outputs are still present", {
   expect_true(all(file.exists(file.path(project_root, expected_outputs))))
 })
 
+test_that("survey labels and checkbox groups are analysis-ready before interpretation", {
+  source(file.path(project_root, "R", "00_config.R"))
+  source(file.path(project_root, "R", "01_load_raw_data.R"))
+  source(file.path(project_root, "R", "02_inspect_raw_data.R"))
+  source(file.path(project_root, "R", "03_clean_orders.R"))
+  source(file.path(project_root, "R", "04_clean_survey.R"))
+  source(file.path(project_root, "R", "05_build_analysis_tables.R"))
+  source(file.path(project_root, "R", "06_operational_efficiency.R"))
+  source(file.path(project_root, "R", "07_customer_behavior.R"))
+
+  cfg <- codezero_config(project_root)
+  raw_data <- load_raw_data(cfg)
+  clean_survey_data <- clean_survey(raw_data, cfg)
+  clean_orders_data <- clean_orders(raw_data, cfg)
+  analysis_tables <- build_analysis_tables(clean_orders_data, clean_survey_data, cfg)
+  operational <- operational_efficiency_metrics(analysis_tables, cfg)
+  customer_behavior <- customer_behavior_metrics(analysis_tables, cfg, operational)
+
+  expected_outputs <- c(
+    "outputs/03_cleaned_data/audit/survey_question_map.csv",
+    "outputs/03_cleaned_data/audit/survey_checkbox_group_profile.csv",
+    "outputs/03_cleaned_data/docs/survey_cleaning_readiness.md",
+    "outputs/07_analysis_ready/data/customer_behavior/customer_survey_respondent_themes.csv",
+    "outputs/07_analysis_ready/data/customer_behavior/customer_survey_checkbox_long.csv",
+    "outputs/07_analysis_ready/data/customer_behavior/customer_travel_scenario_inputs.csv",
+    "outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_review.csv",
+    "outputs/07_analysis_ready/data/customer_behavior/customer_travel_counterfactual_allocation_review.csv",
+    "outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_decisions.csv",
+    "outputs/07_analysis_ready/data/customer_behavior/customer_travel_arithmetic_spec.csv",
+    "outputs/07_analysis_ready/audit/customer_behavior/customer_survey_analysis_table_audit.csv",
+    "outputs/07_analysis_ready/audit/customer_behavior/customer_survey_label_review.csv",
+    "outputs/07_analysis_ready/audit/customer_behavior/customer_survey_checkbox_denominator_audit.csv",
+    "outputs/07_analysis_ready/docs/customer_behavior/customer_survey_analysis_table_notes.md",
+    "outputs/07_analysis_ready/docs/customer_behavior/customer_travel_assumption_review_notes.md",
+    "outputs/07_analysis_ready/docs/customer_behavior/customer_travel_assumption_decisions.md",
+    "outputs/07_analysis_ready/docs/customer_behavior/customer_travel_arithmetic_notes.md",
+    "outputs/08_exploratory_analysis/customer_behavior/docs/survey_source_quality_memo.md",
+    "outputs/08_exploratory_analysis/customer_behavior/docs/survey_theme_descriptive_notes.md",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/survey_theme_distributions.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/survey_car_access_pickup_mode_crosstab.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_choice_summary.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/survey_driver_transport_reconciliation.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_customer_pickup_vehicle_km_first_pass.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/docs/ccny_customer_pickup_vehicle_km_first_pass_notes.md",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_home_delivery_vehicle_km_per_order_comparison.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/docs/ccny_home_delivery_vehicle_km_per_order_comparison_notes.md"
+  )
+
+  question_map <- clean_survey_data$survey_question_map
+  checkbox_groups <- clean_survey_data$survey_checkbox_group_profile
+  respondent_themes <- customer_behavior$survey_respondent_themes
+  checkbox_long <- customer_behavior$survey_checkbox_long
+  theme_distributions <- customer_behavior$survey_theme_distributions
+  counterfactual <- customer_behavior$counterfactual_choice_summary
+  reconciliation <- customer_behavior$survey_driver_transport_reconciliation
+  scenario_inputs <- customer_behavior$customer_travel_scenario_inputs
+  assumption_review <- customer_behavior$customer_travel_assumption_review
+  allocation_review <- customer_behavior$customer_travel_counterfactual_allocation_review
+  assumption_decisions <- customer_behavior$customer_travel_assumption_decisions
+  arithmetic_spec <- customer_behavior$customer_travel_arithmetic_spec
+  first_pass_vehicle_km <- customer_behavior$ccny_customer_pickup_vehicle_km_first_pass
+  vehicle_km_per_order_comparison <- customer_behavior$ccny_home_delivery_vehicle_km_per_order_comparison
+
+  expect_true(all(file.exists(file.path(project_root, expected_outputs))))
+  expect_equal(nrow(question_map), ncol(raw_data$survey))
+  expect_true(all(c(
+    "satisfaction_nps_experience",
+    "transport_to_pickup",
+    "counterfactual_choice",
+    "communication_message_recall",
+    "environmental_belief_choice_motives",
+    "demographics_car_access",
+    "survey_admin_provenance"
+  ) %in% question_map$theme))
+  expect_false("unclassified_review" %in% question_map$theme)
+  expect_true(all(c("var97", "var98", "var99", "var100", "var101", "var103") %in% checkbox_groups$question_group))
+  expect_equal(nrow(respondent_themes), nrow(raw_data$survey))
+  expect_true(all(c(
+    "respondent_id",
+    "satisfaction_score",
+    "nps_category",
+    "pickup_used_any_car",
+    "pickup_used_low_car_mode",
+    "counterfactual_home_delivery",
+    "counterfactual_ikea_store"
+  ) %in% names(respondent_themes)))
+  expect_gt(nrow(checkbox_long), 0)
+  expect_true(all(checkbox_long$checked == 1))
+  expect_true(all(c(
+    "satisfaction_nps_experience",
+    "transport_to_pickup",
+    "counterfactual_choice",
+    "communication_message_recall",
+    "environmental_belief_choice_motives",
+    "demographics_car_access"
+  ) %in% theme_distributions$theme))
+  expect_true(all(c("IKEA store trip", "Home delivery") %in% counterfactual$counterfactual_option))
+  expect_true(all(c("walk", "bicycle", "walk_or_bicycle", "car_any_fuel", "unknown", "not_picked_up") %in% reconciliation$transport_comparison))
+  expect_true(all(c(
+    "pickup_active_mode_share",
+    "pickup_any_car_share",
+    "own_trip_share",
+    "combined_trip_share",
+    "counterfactual_ikea_store_share",
+    "counterfactual_home_delivery_share"
+  ) %in% scenario_inputs$input_name))
+  expect_true(all(!scenario_inputs$ready_for_emissions_claim))
+  expect_equal(nrow(assumption_review), nrow(scenario_inputs))
+  expect_true(all(assumption_review$human_decision_status == "proposed_not_approved"))
+  expect_true(all(!assumption_review$ready_for_emissions_claim))
+  expect_true("midpoint_between_survey_and_driver_for_review" %in% assumption_review$proposed_baseline_rule)
+  expect_true("excluded_from_first_pass_customer_emissions" %in% assumption_review$first_pass_customer_emissions_role)
+  expect_true(all(c("IKEA store trip", "Home delivery") %in% allocation_review$counterfactual_option))
+  expect_true(all(allocation_review$allocation_status == "candidate_not_approved"))
+  expect_true(all(!allocation_review$ready_for_emissions_claim))
+  expect_equal(round(sum(allocation_review$normalized_checked_allocation_pct, na.rm = TRUE), 0), 100)
+  expect_true(all(c(
+    "d_pickup_car_roundtrip",
+    "marginal_trip_factor_combined_extra_time",
+    "d_store_trip_car",
+    "d_home_delivery_equivalent",
+    "d_post_parcel_equivalent",
+    "pickup_car_fuel_split"
+  ) %in% assumption_decisions$assumption_id))
+  expect_equal(
+    assumption_decisions$baseline_value[assumption_decisions$assumption_id == "d_pickup_car_roundtrip"],
+    3
+  )
+  expect_equal(
+    assumption_decisions$baseline_value[assumption_decisions$assumption_id == "marginal_trip_factor_combined_extra_time"],
+    0.5
+  )
+  expect_true(all(!assumption_decisions$ready_for_emissions_claim))
+  expect_true(all(c(
+    "p_pickup_car",
+    "p_pickup_active_mode",
+    "p_pickup_public_transport",
+    "d_pickup_car_roundtrip",
+    "marginal_trip_factor_combined_extra_time",
+    "customer_pickup_car_km",
+    "counterfactual_vehicle_km",
+    "delta_vehicle_km_vs_counterfactual"
+  ) %in% arithmetic_spec$variable_name))
+  expect_true(any(arithmetic_spec$approved_for_calculation))
+  expect_true(all(!arithmetic_spec$ready_for_emissions_claim))
+  expect_equal(
+    arithmetic_spec$current_value[arithmetic_spec$variable_name == "d_post_parcel_equivalent"],
+    0
+  )
+  expect_true(arithmetic_spec$first_pass_treatment[
+    arithmetic_spec$variable_name == "p_pickup_public_transport"
+  ] == "excluded_from_first_pass_customer_emissions")
+  expect_equal(first_pass_vehicle_km$scenario, c("low", "baseline", "high"))
+  expect_true(all(!first_pass_vehicle_km$ready_for_emissions_claim))
+  expect_true(all(first_pass_vehicle_km$ccny_total_vehicle_km > first_pass_vehicle_km$ikea_ccny_route_km))
+  expect_true(all(first_pass_vehicle_km$effective_marginal_trip_factor > 0))
+  expect_true(all(first_pass_vehicle_km$effective_marginal_trip_factor <= 1))
+  expect_equal(
+    first_pass_vehicle_km$ccny_total_vehicle_km,
+    round(first_pass_vehicle_km$ikea_ccny_route_km + first_pass_vehicle_km$customer_pickup_car_km, 3)
+  )
+  expect_true(first_pass_vehicle_km$customer_pickup_car_km[1] < first_pass_vehicle_km$customer_pickup_car_km[2])
+  expect_true(first_pass_vehicle_km$customer_pickup_car_km[2] < first_pass_vehicle_km$customer_pickup_car_km[3])
+  expect_true(all(c(
+    "home_delivery_route_only",
+    "ccny_route_only",
+    "ccny_with_customer_pickup_low",
+    "ccny_with_customer_pickup_baseline",
+    "ccny_with_customer_pickup_high"
+  ) %in% vehicle_km_per_order_comparison$comparison_row))
+  expect_true(all(!vehicle_km_per_order_comparison$ready_for_emissions_claim))
+  expect_true(all(vehicle_km_per_order_comparison$vehicle_km_per_order > 0))
+  expect_equal(
+    vehicle_km_per_order_comparison$vehicle_km_per_order,
+    round(vehicle_km_per_order_comparison$total_vehicle_km / vehicle_km_per_order_comparison$n_orders, 6)
+  )
+  expect_equal(
+    vehicle_km_per_order_comparison$customer_pickup_vehicle_km[
+      vehicle_km_per_order_comparison$comparison_row == "home_delivery_route_only"
+    ],
+    0
+  )
+  expect_gt(
+    vehicle_km_per_order_comparison$vehicle_km_per_order[
+      vehicle_km_per_order_comparison$comparison_row == "ccny_with_customer_pickup_baseline"
+    ],
+    vehicle_km_per_order_comparison$vehicle_km_per_order[
+      vehicle_km_per_order_comparison$comparison_row == "ccny_route_only"
+    ]
+  )
+})
+
 test_that("extended raw inspection outputs are present", {
   expected_outputs <- c(
     "outputs/01_data_sources/data/raw_source_availability.csv",
@@ -414,10 +606,10 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   operational <- operational_efficiency_metrics(analysis_tables, cfg)
 
   expect_true(file.exists(file.path(project_root, "outputs/06_feature_engineering/data/route_effort_by_mode.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv")))
-  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/audit/duplicate_shipment_id_audit.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes_all.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/audit/operational_efficiency/operational_efficiency_pilot_scope_audit.csv")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/audit/operational_efficiency/duplicate_shipment_id_audit.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv")))
@@ -430,7 +622,7 @@ test_that("operational efficiency builds route-distance and vehicle-fuel outputs
   expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/audit/ccny_collection_address_audit.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/03_cleaned_data/audit/ccny_non_delivery_payload_rows.csv")))
   expect_true(file.exists(file.path(project_root, "outputs/05_external_enrichment/docs/ccny_route_distance_notes.md")))
-  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/docs/README.md")))
+  expect_true(file.exists(file.path(project_root, "outputs/07_analysis_ready/docs/operational_efficiency/README.md")))
 
   route_effort <- operational$route_effort_by_mode
   analysis_master_all <- operational$operational_efficiency_analysis_master_all
@@ -681,7 +873,7 @@ test_that("exploratory operational-efficiency analysis creates comparison tables
   expect_true(all(file.info(file.path(project_root, expected_outputs))$size > 0))
 
   routes <- read.csv(
-    file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes.csv"),
+    file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv"),
     check.names = FALSE
   )
   mode_summary <- result$mode_summary
@@ -753,7 +945,7 @@ test_that("payload comparability exploration creates route features and diagnost
   expect_true(all(file.info(file.path(project_root, expected_outputs))$size > 0))
 
   scoped_routes <- read.csv(
-    file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency_routes.csv"),
+    file.path(project_root, "outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv"),
     check.names = FALSE
   )
   route_payload_features <- result$route_payload_features

@@ -11,6 +11,13 @@ clean_survey <- function(raw_data, config = codezero_config()) {
 
   variable_profile <- build_survey_variable_profile(survey_clean)
   checkbox_checks <- build_survey_checkbox_checks(survey_clean)
+  question_map <- build_survey_question_map(survey_clean)
+  checkbox_group_profile <- build_survey_checkbox_group_profile(question_map, survey_clean)
+  survey_readiness_note <- build_survey_cleaning_readiness_note(
+    survey_clean,
+    question_map,
+    checkbox_group_profile
+  )
 
   write.csv(
     survey_clean,
@@ -38,9 +45,23 @@ clean_survey <- function(raw_data, config = codezero_config()) {
     row.names = FALSE
   )
   write.csv(
+    question_map,
+    file.path(audit_dir, "survey_question_map.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    checkbox_group_profile,
+    file.path(audit_dir, "survey_checkbox_group_profile.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     driver_observations_excluded,
     file.path(audit_dir, "driver_observations_excluded_rows.csv"),
     row.names = FALSE
+  )
+  writeLines(
+    survey_readiness_note,
+    file.path(codezero_output_stage_dir(config, "cleaned_data", "docs"), "survey_cleaning_readiness.md")
   )
 
   list(
@@ -50,7 +71,10 @@ clean_survey <- function(raw_data, config = codezero_config()) {
     driver_observations_clean = driver_observations_clean,
     driver_observations_excluded_rows = driver_observations_excluded,
     survey_variable_profile = variable_profile,
-    survey_checkbox_checks = checkbox_checks
+    survey_checkbox_checks = checkbox_checks,
+    survey_question_map = question_map,
+    survey_checkbox_group_profile = checkbox_group_profile,
+    survey_cleaning_readiness = survey_readiness_note
   )
 }
 
@@ -227,6 +251,113 @@ build_survey_checkbox_checks <- function(survey) {
   }))
 }
 
+build_survey_question_map <- function(survey) {
+  rows <- lapply(seq_along(names(survey)), function(i) {
+    column <- names(survey)[[i]]
+    values <- survey[[column]]
+    label <- normalize_survey_text(survey_variable_label(values))
+    checkbox <- is_survey_checkbox(values)
+    value_labels <- survey_value_label_string(values)
+    question_text <- if (checkbox) survey_checkbox_question_text(label) else label
+    option_text <- if (checkbox) survey_checkbox_option_text(label) else NA_character_
+
+    data.frame(
+      source_position = i,
+      column = column,
+      theme = classify_survey_theme(column),
+      variable_role = classify_survey_variable_role(column),
+      question_group = survey_question_group_id(column),
+      question_text = question_text,
+      option_text = option_text,
+      variable_label = label,
+      value_labels = value_labels,
+      is_checkbox = checkbox,
+      is_open_text = is_survey_open_text(values),
+      missing = sum(is_survey_missing_value(values)),
+      missing_pct = round(mean(is_survey_missing_value(values)) * 100, 1),
+      distinct_values = dplyr::n_distinct(values[!is_survey_missing_value(values)]),
+      analysis_note = survey_variable_analysis_note(column),
+      stringsAsFactors = FALSE
+    )
+  })
+
+  dplyr::bind_rows(rows) |>
+    dplyr::arrange(theme, question_group, column)
+}
+
+build_survey_checkbox_group_profile <- function(question_map, survey) {
+  checkbox_map <- question_map[question_map$is_checkbox, , drop = FALSE]
+  if (nrow(checkbox_map) == 0) {
+    return(data.frame())
+  }
+
+  groups <- split(checkbox_map, checkbox_map$question_group)
+  dplyr::bind_rows(lapply(groups, function(group) {
+    columns <- group$column
+    checked_matrix <- as.data.frame(lapply(columns, function(column) as.numeric(survey[[column]]) == 1))
+    names(checked_matrix) <- columns
+    checked_count <- rowSums(checked_matrix, na.rm = TRUE)
+    data.frame(
+      question_group = group$question_group[[1]],
+      theme = group$theme[[1]],
+      question_text = group$question_text[[1]],
+      checkbox_columns = nrow(group),
+      options = paste(group$option_text, collapse = " | "),
+      respondents_with_any_checked = sum(checked_count > 0, na.rm = TRUE),
+      respondents_with_multiple_checked = sum(checked_count > 1, na.rm = TRUE),
+      max_checked_by_respondent = max(checked_count, na.rm = TRUE),
+      mutually_exclusive_in_practice = all(checked_count <= 1, na.rm = TRUE),
+      stringsAsFactors = FALSE
+    )
+  })) |>
+    dplyr::arrange(theme, question_group)
+}
+
+build_survey_cleaning_readiness_note <- function(survey, question_map, checkbox_group_profile) {
+  theme_counts <- question_map |>
+    dplyr::count(theme, name = "variables") |>
+    dplyr::arrange(theme)
+  theme_lines <- paste0("- ", theme_counts$theme, ": ", theme_counts$variables, " variables")
+  checkbox_lines <- paste0(
+    "- ",
+    checkbox_group_profile$question_group,
+    ": ",
+    checkbox_group_profile$checkbox_columns,
+    " options; ",
+    checkbox_group_profile$respondents_with_any_checked,
+    " respondents with at least one checked option"
+  )
+
+  c(
+    "# Survey Cleaning Readiness",
+    "",
+    "## Scope",
+    "",
+    paste0("- Raw survey rows: ", nrow(survey), "."),
+    paste0("- Raw survey columns: ", ncol(survey), "."),
+    paste0("- Labelled checkbox columns: ", sum(question_map$is_checkbox), "."),
+    paste0("- Checkbox question groups: ", nrow(checkbox_group_profile), "."),
+    "",
+    "## Variable Themes",
+    "",
+    theme_lines,
+    "",
+    "## Checkbox Groups",
+    "",
+    checkbox_lines,
+    "",
+    "## Recommended Analysis-Ready Tables",
+    "",
+    "- Respondent-level survey theme table: one row per response, with readable labelled fields and key theme flags for satisfaction, NPS, transport, counterfactual choice, message recall, environmental belief, and demographics/car access.",
+    "- Survey checkbox-long table: one row per respondent-option for checked checkbox choices, preserving the source column, question group, option label, and theme.",
+    "- Survey question map: one row per source variable, retaining the SPSS question label, value labels, checkbox grouping, theme, and analysis note.",
+    "",
+    "## VDS Position",
+    "",
+    "This step is source understanding and cleaning readiness. It should support later exploratory analysis, but it does not interpret customer behavior or make causal claims."
+  )
+}
+
 is_survey_missing_value <- function(x) {
   if (is.character(x)) {
     return(is.na(x) | x == "")
@@ -249,4 +380,103 @@ is_survey_checkbox <- function(x) {
   }
   identical(sort(unname(as.numeric(labels))), c(0, 1)) &&
     all(c("Unchecked", "Checked") %in% names(labels))
+}
+
+is_survey_open_text <- function(x) {
+  is.null(attr(x, "labels")) && (is.character(x) || inherits(x, "character"))
+}
+
+survey_value_label_string <- function(x) {
+  labels <- attr(x, "labels")
+  if (is.null(labels)) {
+    return("")
+  }
+  paste(paste0(as.numeric(labels), "=", names(labels)), collapse = " | ")
+}
+
+survey_question_group_id <- function(column) {
+  group <- sub("O[[:alnum:]]+(Othr)?$", "", column)
+  if (identical(group, column)) {
+    return(column)
+  }
+  group
+}
+
+survey_checkbox_question_text <- function(label) {
+  parts <- strsplit(label, ":", fixed = TRUE)[[1]]
+  if (length(parts) < 2) {
+    return(label)
+  }
+  normalize_survey_text(paste(parts[-1], collapse = ":"))
+}
+
+survey_checkbox_option_text <- function(label) {
+  parts <- strsplit(label, ":", fixed = TRUE)[[1]]
+  normalize_survey_text(parts[[1]])
+}
+
+normalize_survey_text <- function(x) {
+  x <- as.character(x)
+  x <- gsub(intToUtf8(160), " ", x, fixed = TRUE)
+  x <- gsub("[[:space:]]+", " ", x)
+  trimws(x)
+}
+
+classify_survey_variable_role <- function(column) {
+  if (grepl("^V", column)) {
+    return("survey_admin_metadata")
+  }
+  if (grepl("Othr$", column) || column %in% c("var107", "var77", "var43", "Vcomment")) {
+    return("open_text")
+  }
+  if (grepl("O[0-9]+", column)) {
+    return("checkbox_option")
+  }
+  "single_choice_or_scale"
+}
+
+classify_survey_theme <- function(column) {
+  if (grepl("^V", column) || column %in% c("var43")) {
+    return("survey_admin_provenance")
+  }
+  if (column %in% c("var106", "var90", "var76", "var91", "var74", "var75", "var77")) {
+    return("satisfaction_nps_experience")
+  }
+  if (column %in% c("var101O322", "var101O323", "var101O324", "var101O325", "var101O326",
+                    "var101O327", "var101O328", "var101O329", "var101O330", "var101O331",
+                    "var101O332", "var101O333", "var101O334", "var101O335", "var100O306",
+                    "var100O307", "var100O308", "var100O309", "var100O310", "var100O311",
+                    "var100O312", "var100O313", "var100O314", "var100O315", "var100O316",
+                    "var100O317", "var100O318", "var100O319", "var109", "var86", "var88",
+                    "var108")) {
+    return("transport_to_pickup")
+  }
+  if (grepl("^var103", column)) {
+    return("counterfactual_choice")
+  }
+  if (grepl("^var97|^var98|^var99", column) || column %in% c("var18", "var112")) {
+    return("communication_message_recall")
+  }
+  if (column %in% c("var71", "var72", "var60", "var61", "var64", "var65", "var66", "var67", "var104", "var107")) {
+    return("environmental_belief_choice_motives")
+  }
+  if (column %in% c("var4", "var5", "var78")) {
+    return("demographics_car_access")
+  }
+  "unclassified_review"
+}
+
+survey_variable_analysis_note <- function(column) {
+  theme <- classify_survey_theme(column)
+  switch(
+    theme,
+    survey_admin_provenance = "Use for provenance, response status, and submission timing; avoid personal identifiers in analysis outputs.",
+    satisfaction_nps_experience = "Candidate outcome/experience measure for descriptive survey reporting.",
+    transport_to_pickup = "Key input for customer travel mode and trip-purpose assumptions; checkbox questions may have multiple selections.",
+    counterfactual_choice = "Key input for what customers say they would have chosen if CCNY was unavailable.",
+    communication_message_recall = "Use to describe awareness and recall of CCNY/environmental messages.",
+    environmental_belief_choice_motives = "Use to describe stated environmental belief and decision factors.",
+    demographics_car_access = "Use for respondent context and subgroup checks; keep descriptive unless design supports stronger claims.",
+    "Needs manual review before use in analysis."
+  )
 }

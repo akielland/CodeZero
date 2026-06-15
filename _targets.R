@@ -38,7 +38,7 @@ list(
   tar_target(operational_efficiency, operational_efficiency_metrics(analysis_tables, config)),
   tar_target(exploratory_analysis, run_exploratory_analysis(operational_efficiency, config)),
   tar_target(payload_comparability, run_payload_comparability_exploration(analysis_tables, operational_efficiency, config)),
-  tar_target(customer_behavior, customer_behavior_metrics(analysis_tables, config)),
+  tar_target(customer_behavior, customer_behavior_metrics(analysis_tables, config, operational_efficiency)),
   tar_target(emissions_scenarios, emissions_scenarios(analysis_tables, config)),
   tar_target(implementation_improvements, implementation_improvements(analysis_tables, config)),
   tar_target(modeling_results, run_modeling(analysis_tables, config)),

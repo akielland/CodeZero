@@ -2,10 +2,10 @@
 
 ## Input
 
-- Analysis starts from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`, the primary Oslo/pilot-scope route table.
+- Analysis starts from `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv`, the primary Oslo/pilot-scope route table.
 - The input is route-level, not shipment-level. `ShipmentId` duplicates are handled upstream and should not be deduplicated here.
 - CCNY `route_distance_km` uses ORS/openrouteservice route-pattern distance. Home delivery `route_distance_km` uses recorded route distance.
-- Routes outside the Oslo/pilot scope are not part of this primary descriptive comparison; they are preserved upstream in `outputs/07_analysis_ready/data/operational_efficiency_routes_all.csv` and audited in `outputs/07_analysis_ready/audit/operational_efficiency_pilot_scope_audit.csv`.
+- Routes outside the Oslo/pilot scope are not part of this primary descriptive comparison; they are preserved upstream in `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes_all.csv` and audited in `outputs/07_analysis_ready/audit/operational_efficiency/operational_efficiency_pilot_scope_audit.csv`.
 
 ## Descriptive Comparison
 

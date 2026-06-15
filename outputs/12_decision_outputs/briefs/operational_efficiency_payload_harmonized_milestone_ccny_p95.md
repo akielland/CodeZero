@@ -12,6 +12,13 @@
 - The payload-harmonized comparison answers a narrower like-for-like question: what happens when we compare routes carrying delivery sizes that CCNY plausibly served.
 - Both belong in the story. The payload distributions are themselves an important result because home delivery carries many heavier and larger deliveries.
 
+## How To Read Km Per Delivery
+
+- `aggregate_km_per_delivery` is total route kilometres divided by total completed deliveries. It answers the portfolio question: across the whole observed operation, how many route kilometres were used per delivery?
+- `mean_km_per_delivery` first calculates `route_distance_km / completed_delivery_rows` for each route, then takes the mean across routes. It answers the typical-route average question and gives each route equal weight.
+- `median_km_per_delivery` also starts from route-level `route_distance_km / completed_delivery_rows`, then takes the median across routes. It is useful because route-level ratios are skewed.
+- For headline operational-efficiency claims, use `aggregate_km_per_delivery`. For descriptive context, report the route-level mean and median as well.
+
 ## Full Oslo/Pilot-Scope Comparison
 
 - CCNY: 270 routes, 2262 deliveries, 4.34726 km per delivery.
@@ -41,6 +48,7 @@
 - `outputs/12_decision_outputs/figures/payload_route_count_histogram_by_mode.png`
 - `outputs/12_decision_outputs/figures/payload_common_support_retention_by_rule.png`
 - `outputs/12_decision_outputs/figures/payload_harmonization_scope_counts_ccny_p95.png`
+- `outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv`
 - `outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv`
 - `outputs/07_analysis_ready/data/payload_harmonized/operational_efficiency_routes_payload_harmonized_ccny_p95.csv`
 - `outputs/07_analysis_ready/audit/payload_harmonized/payload_harmonization_audit_ccny_p95.csv`

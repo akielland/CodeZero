@@ -1,0 +1,4 @@
+"table","row_grain","rows","source","assumptions"
+"customer_survey_respondent_themes","one row per survey response",141,"outputs/03_cleaned_data/data/survey_clean.csv","SPSS value labels are converted to readable fields while numeric scale values are retained for satisfaction and NPS."
+"customer_survey_checkbox_long","one row per checked respondent-checkbox option",925,"outputs/03_cleaned_data/data/survey_clean.csv","Unchecked checkbox options are omitted from the long table; use the question map and respondent table for denominators."
+"survey_clean_source","one row per raw survey response",141,"data/raw/survey.sav","Raw SPSS labels are the authority for question text, value labels, and checkbox identification."

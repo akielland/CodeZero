@@ -38,7 +38,7 @@
 - `ccny_like_home_source` rows are excluded from the primary comparison and retained only for audit or route-distance evidence.
 - Home-delivery private addresses are not routed in this stage.
 - Table grains are intentionally unchanged: no shipment-level deduplication and no route-level collapse happens in this folder.
-- Route-level operational-efficiency analysis should start from `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`.
+- Route-level operational-efficiency analysis should start from `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv`.
 
 ## Control Artifacts
 

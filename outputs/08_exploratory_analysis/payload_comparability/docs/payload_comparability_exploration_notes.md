@@ -9,7 +9,7 @@
 ## Input
 
 - Delivery-level payload values come from `outputs/04_harmonized_data/data/ikea_delivery_shipments_analysis_candidate.csv`.
-- The population is restricted to routes already present in `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`, the Oslo/pilot-scope primary route table.
+- The population is restricted to routes already present in `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv`, the Oslo/pilot-scope primary route table.
 - A reusable route-level payload feature table is written to `outputs/07_analysis_ready/data/payload_comparability/operational_efficiency_routes_payload_features.csv`.
 
 ## Delivery-Level Payload

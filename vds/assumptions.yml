@@ -10,6 +10,23 @@ distance:
 survey:
   checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."
   counterfactual_use: "Survey responses describe what customers say they would have done without CCNY."
+  customer_travel_assumption_review_status: "Candidate scenario assumptions are proposed for review only; none are approved for emissions claims."
+  pickup_mode_baseline_review_rule: "For pickup modes with both survey and driver-observation evidence, current review baseline is the midpoint between sources with sensitivity bounds spanning both."
+  active_mode_rule: "Walking and cycling are aggregated as active mode for first-pass customer-travel arithmetic."
+  public_transport_first_pass_rule: "Public transport is retained as descriptive context but excluded from first-pass customer-emissions arithmetic."
+  pickup_point_date_allocation_rule: "Survey assumptions are not distributed across pickup points or dates until a defensible respondent/order link exists."
+  counterfactual_allocation_review_rule: "Multiple-response counterfactual choices retain raw response shares; normalized checked-option shares are provided only as a candidate allocation for later modelling review."
+  pickup_car_roundtrip_km_first_vehicle_scenario:
+    low: 1
+    baseline: 3
+    high: 6
+  marginal_trip_factor_first_vehicle_scenario:
+    own_trip: 1
+    combined_no_extra_time: 0
+    combined_extra_time: 0.5
+  store_trip_distance_rule: "Use CCNY pickup points inside Oslo to IKEA Billingstad: shortest pickup point for low, longest pickup point for high, representative midpoint/mean for baseline."
+  home_delivery_equivalent_rule: "Use existing home-delivery km per delivery aligned to the same grain as CCNY delivery/order counts."
+  post_parcel_first_pass_rule: "Set customer marginal post/parcel travel to 0 km and do not model freight-to-post-point in the first pass."
 
 emissions:
   status: "Not yet implemented."

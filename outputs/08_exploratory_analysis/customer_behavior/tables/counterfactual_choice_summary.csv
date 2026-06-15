@@ -1,0 +1,6 @@
+"counterfactual_option","source_column","n","denominator","pct","multiple_response_caveat","scenario_role"
+"IKEA store trip","counterfactual_ikea_store",72,141,51.1,"Options are checkboxes; percentages can sum above 100.","Candidate counterfactual demand-allocation input; not a causal estimate of what would have happened."
+"Home delivery","counterfactual_home_delivery",48,141,34,"Options are checkboxes; percentages can sum above 100.","Candidate counterfactual demand-allocation input; not a causal estimate of what would have happened."
+"No IKEA purchase","counterfactual_no_ikea_purchase",32,141,22.7,"Options are checkboxes; percentages can sum above 100.","Candidate counterfactual demand-allocation input; not a causal estimate of what would have happened."
+"Post/parcel pickup","counterfactual_post_or_parcel",31,141,22,"Options are checkboxes; percentages can sum above 100.","Candidate counterfactual demand-allocation input; not a causal estimate of what would have happened."
+"Other","counterfactual_other",7,141,5,"Options are checkboxes; percentages can sum above 100.","Candidate counterfactual demand-allocation input; not a causal estimate of what would have happened."

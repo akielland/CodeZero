@@ -20,7 +20,7 @@
 
 - Payload-harmonized CCNY aggregate km per delivery: 4.446377.
 - Payload-harmonized home-delivery aggregate km per delivery: 16.009588.
-- Full-scope comparison remains available in `outputs/07_analysis_ready/data/operational_efficiency_routes.csv`; it contains 3265 routes.
+- Full-scope comparison remains available in `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv`; it contains 3265 routes.
 
 ## Outputs
 

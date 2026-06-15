@@ -63,3 +63,9 @@ ensure_codezero_output_stage <- function(config, stage, subdirs = c("data", "aud
   }
   invisible(stage_dir)
 }
+
+codezero_analysis_ready_topic_dir <- function(config, subdir, topic) {
+  path <- file.path(codezero_output_stage_dir(config, "analysis_ready", subdir), topic)
+  dir.create(path, recursive = TRUE, showWarnings = FALSE)
+  path
+}

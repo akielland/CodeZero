@@ -1,0 +1,926 @@
+"respondent_id","column","question_group","theme","question_text","option_text","checked"
+"100","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"100","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"100","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"100","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"100","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"100","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"100","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"100","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"101","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"101","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"101","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"101","var103O377","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Annet alternativ, skriv inn",1
+"101","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"101","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"102","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"102","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"102","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"102","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"102","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"102","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"102","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"103","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"103","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"103","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"103","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"103","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"103","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"104","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"104","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"104","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"104","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"104","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"104","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"105","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"105","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"105","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"105","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"105","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"105","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"106","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"106","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"106","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"106","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"106","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"106","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"107","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"107","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"107","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"107","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"107","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"107","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"109","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"109","var98O289","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"109","var99O296","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"109","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"109","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"109","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"109","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"109","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"109","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"110","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"110","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"110","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"110","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"110","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"110","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"111","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"111","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"111","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"111","var103O377","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Annet alternativ, skriv inn",1
+"112","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"112","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"112","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"112","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"112","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"112","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"113","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"113","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"113","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"113","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"113","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"113","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"115","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"115","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"115","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"115","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"115","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"115","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"116","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"116","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"116","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"116","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"116","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"116","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"117","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"117","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"117","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"117","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"117","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"117","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"119","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"119","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"119","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"119","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"119","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"119","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"119","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"120","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"120","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"120","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"120","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"120","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"120","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"121","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"121","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"121","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"121","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"121","var100O318","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Annet",1
+"121","var101O334","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Annet",1
+"122","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"122","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"122","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"122","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"122","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"122","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"123","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"123","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"123","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"123","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"123","var100O310","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"123","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"124","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"124","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"124","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"124","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"124","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"124","var100O312","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Sykkel",1
+"124","var101O328","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Sykkel",1
+"125","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"125","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"125","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"125","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"125","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"125","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"125","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"126","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"126","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"126","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"126","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"126","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"126","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"126","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"126","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"126","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"128","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"128","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"128","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"128","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"128","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"128","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"128","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"129","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"129","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"129","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"129","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"129","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"129","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"130","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"130","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"130","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"130","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"130","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"130","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"130","var100O318","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Annet",1
+"130","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"130","var101O334","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Annet",1
+"131","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"131","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"131","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"131","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"131","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"131","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"131","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"132","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"132","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"132","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"132","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"132","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"132","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"133","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"133","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"133","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"133","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"133","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"133","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"134","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"134","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"134","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"134","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"134","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"134","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"135","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"135","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"135","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"135","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"135","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"135","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"136","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"136","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"136","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"136","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"136","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"136","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"136","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"137","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"137","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"137","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"137","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"137","var103O377","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Annet alternativ, skriv inn",1
+"137","var100O310","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"137","var100O318","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Annet",1
+"137","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"137","var101O334","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Annet",1
+"138","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"138","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"138","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"138","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"138","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"138","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"139","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"139","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"139","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"139","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"139","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"139","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"139","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"140","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"140","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"140","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"140","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"140","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"140","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"141","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"141","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"141","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"141","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"141","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"141","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"141","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"141","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"142","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"142","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"142","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"142","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"142","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"142","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"143","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"143","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"143","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"143","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"143","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"143","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"144","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"144","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"144","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"144","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"144","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"144","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"145","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"145","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"145","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"145","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"145","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"145","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"145","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"146","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"146","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"146","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"146","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"146","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"146","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"146","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"147","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"147","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"147","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"147","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"147","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"147","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"148","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"148","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"148","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"148","var103O377","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Annet alternativ, skriv inn",1
+"148","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"148","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"149","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"149","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"149","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"149","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"149","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"149","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"149","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"149","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"149","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"15","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"15","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"15","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"15","var103O377","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Annet alternativ, skriv inn",1
+"15","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"15","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"150","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"150","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"150","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"150","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"150","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"150","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"151","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"151","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"151","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"151","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"151","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"151","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"152","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"152","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"152","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"152","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"152","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"152","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"153","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"153","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"153","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"153","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"153","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"153","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"153","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"154","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"154","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"154","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"154","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"154","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"154","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"156","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"156","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"156","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"156","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"156","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"156","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"157","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"157","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"157","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"157","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"157","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"157","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"158","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"158","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"158","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"158","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"158","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"158","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"158","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"159","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"159","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"159","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"159","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"159","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"159","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"159","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"160","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"160","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"160","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"160","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"160","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"160","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"161","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"161","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"161","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"161","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"161","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"161","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"161","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"162","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"162","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"162","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"162","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"162","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"162","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"163","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"163","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"163","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"163","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"163","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"163","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"163","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"163","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"165","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"165","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"165","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"165","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"165","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"165","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"166","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"166","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"166","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"166","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"166","var100O313","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elsykkel",1
+"166","var101O329","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elsykkel",1
+"167","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"167","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"167","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"167","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"167","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"167","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"168","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"168","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"168","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"168","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"168","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"168","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"168","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"168","var100O310","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"168","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"169","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"169","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"169","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"169","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"169","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"169","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"170","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"170","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"170","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"170","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"170","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"170","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"170","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"171","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"171","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"171","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"171","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"171","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"171","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"172","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"172","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"172","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"172","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"172","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"172","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"173","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"173","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"173","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"173","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"173","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"173","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"173","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"173","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"174","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"174","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"174","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"174","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"174","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"174","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"175","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"175","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"175","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"175","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"175","var100O313","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elsykkel",1
+"175","var101O335","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Ikke relevant",1
+"176","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"176","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"176","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"176","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"176","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"176","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"177","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"177","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"177","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"177","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"177","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"177","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"178","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"178","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"178","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"178","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"178","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"178","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"179","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"179","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"179","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"179","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"179","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"179","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"181","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"181","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"181","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"181","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"181","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"181","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"182","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"182","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"182","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"182","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"182","var100O310","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"182","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"182","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"183","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"183","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"183","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"183","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"183","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"183","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"183","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"184","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"184","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"184","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"184","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"184","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"184","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"185","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"185","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"185","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"185","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"185","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"185","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"185","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"185","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"185","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"187","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"187","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"187","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"187","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"187","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"187","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"187","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"188","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"188","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"188","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"188","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"188","var100O310","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"188","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"189","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"189","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"189","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"189","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"189","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"189","var100O319","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Ikke relevant",1
+"189","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"26","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"26","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"26","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"26","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"26","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"26","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"28","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"28","var98O289","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"28","var99O296","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"28","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"28","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"28","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"28","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"30","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"30","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"30","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"30","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"30","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"30","var100O316","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Sparkesykkel",1
+"30","var101O332","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Sparkesykkel",1
+"31","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"31","var98O289","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"31","var99O296","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"31","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"31","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"31","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"32","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"32","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"32","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"32","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"32","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"32","var100O319","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Ikke relevant",1
+"32","var101O335","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Ikke relevant",1
+"33","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"33","var98O289","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"33","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"33","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"33","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"33","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"34","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"34","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"34","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"34","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"34","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"34","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"34","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"35","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"35","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"35","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"35","var103O377","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Annet alternativ, skriv inn",1
+"35","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"35","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"35","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"36","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"36","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"36","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"36","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"36","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"36","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"39","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"39","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"39","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"39","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"39","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"39","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"40","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"40","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"40","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"40","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"40","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"40","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"42","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"42","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"42","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"42","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"42","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"42","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"42","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"42","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"42","var101O327","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Tog",1
+"42","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"44","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"44","var98O291","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, i sosiale medier",1
+"44","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"44","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"44","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"44","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"48","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"48","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"48","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"48","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"48","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"48","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"48","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"49","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"49","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"49","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"49","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"49","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"49","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"49","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"49","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"50","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"50","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"50","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"50","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"50","var100O319","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Ikke relevant",1
+"50","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"51","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"51","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"51","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"51","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"51","var100O313","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elsykkel",1
+"51","var101O329","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elsykkel",1
+"52","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"52","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"52","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"52","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"52","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"52","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"52","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"53","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"53","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"53","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"53","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"53","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"53","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"54","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"54","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"54","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"54","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"54","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"54","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"55","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"55","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"55","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"55","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"55","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"55","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"56","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"56","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"56","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"56","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"56","var100O312","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Sykkel",1
+"56","var101O328","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Sykkel",1
+"57","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"57","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"57","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"57","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"57","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"57","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"58","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"58","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"58","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"58","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"58","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"58","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"59","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"59","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"59","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"59","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"59","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"59","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"59","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"59","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"60","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"60","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"60","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"60","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"60","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"60","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"61","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"61","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"61","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"61","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"61","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"61","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"64","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"64","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"64","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"64","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"64","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"64","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"65","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"65","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"65","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"65","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"65","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"65","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"67","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"67","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"67","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"67","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"67","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"67","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"68","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"68","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"68","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"68","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"68","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"68","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"69","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"69","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"69","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"69","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"69","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"69","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"69","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"70","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"70","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"70","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"70","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"70","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"70","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"72","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"72","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"72","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"72","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"72","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"72","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"73","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"73","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"73","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"73","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"73","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"73","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"73","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"74","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"74","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"74","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"74","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"74","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"74","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"74","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"76","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"76","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"76","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"76","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"76","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"76","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"76","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"77","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"77","var98O289","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"77","var99O296","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, sett i nyhetsbrev fra IKEA",1
+"77","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"77","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"77","var100O310","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"77","var101O326","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","T-bane",1
+"78","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"78","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"78","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"78","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"78","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"78","var103O344","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville ikke ha handlet produktet/produktene fra Ikea",1
+"78","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"78","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"79","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"79","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"79","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"79","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"79","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"79","var100O309","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"79","var101O325","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Trikk",1
+"80","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"80","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"80","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"80","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"80","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"80","var100O316","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Sparkesykkel",1
+"80","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"81","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"81","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"81","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"81","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"81","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"81","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"82","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"82","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"82","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"82","var103O377","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Annet alternativ, skriv inn",1
+"82","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"82","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"82","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"82","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"83","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"83","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"83","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"83","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"83","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"83","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"85","var97O378","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Husker ikke",1
+"85","var98O352","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"85","var99O353","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, men husker ikke hvor",1
+"85","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"85","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"85","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"85","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"85","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"86","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"86","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"86","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"86","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"86","var100O306","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"86","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"87","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"87","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"87","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"87","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"87","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"87","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"88","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"88","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"88","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"88","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"88","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"88","var101O322","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Bil (bensin eller diesel",1
+"88","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"89","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"89","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"89","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"89","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"89","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"89","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"90","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"90","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"90","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"90","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"90","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"90","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"91","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"91","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"91","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"91","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"91","var100O307","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"91","var101O323","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Elbil",1
+"92","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"92","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"92","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"92","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"92","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"92","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"93","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"93","var98O290","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"93","var99O297","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Ja, på IKEA no",1
+"93","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"93","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"93","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"93","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"94","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"94","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"94","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"94","var103O342","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville valgt hjemlevering",1
+"94","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"94","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"95","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"95","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"95","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"95","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"95","var100O308","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"95","var101O324","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Buss",1
+"96","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"96","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"96","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"96","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"96","var103O343","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville handlet med postpakke til Posten/post i butikk/Postens henteskap",1
+"96","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"96","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"98","var97O286","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Nei",1
+"98","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"98","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"98","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"98","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"98","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"99","var97O376","var97","communication_message_recall","Kan du huske å ha sett eller fått informasjon om «Klikk og hent nær deg», enten fra IKEA eller i media før du bestilte denne nye leveringsordningen?","Ja, skriv inn hva informasjonen handlet om - og hvor du så dette",1
+"99","var98O293","var98","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"99","var99O302","var99","communication_message_recall","Kan du huske å ha sett dette bildet/teksten noe sted?","Nei",1
+"99","var103O341","var103","counterfactual_choice","Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?","Jeg ville reist til en IKEA-butikk for å handle der",1
+"99","var100O311","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Tog",1
+"99","var100O317","var100","transport_to_pickup","Etter hentingen, hvilke(t) transportmiddel ble brukt for å reise hjem med varene? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
+"99","var101O327","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Tog",1
+"99","var101O333","var101","transport_to_pickup","Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel","Til fots",1
