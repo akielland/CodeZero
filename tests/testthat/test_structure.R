@@ -132,7 +132,13 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
     "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_customer_pickup_vehicle_km_first_pass.csv",
     "outputs/08_exploratory_analysis/customer_behavior/docs/ccny_customer_pickup_vehicle_km_first_pass_notes.md",
     "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_home_delivery_vehicle_km_per_order_comparison.csv",
-    "outputs/08_exploratory_analysis/customer_behavior/docs/ccny_home_delivery_vehicle_km_per_order_comparison_notes.md"
+    "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_home_delivery_vehicle_km_per_order_sensitivity_span.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/docs/ccny_home_delivery_vehicle_km_per_order_comparison_notes.md",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_store_trip_distance_audit.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/docs/counterfactual_vehicle_km_first_pass_notes.md",
+    "outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md"
   )
 
   question_map <- clean_survey_data$survey_question_map
@@ -149,6 +155,22 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
   arithmetic_spec <- customer_behavior$customer_travel_arithmetic_spec
   first_pass_vehicle_km <- customer_behavior$ccny_customer_pickup_vehicle_km_first_pass
   vehicle_km_per_order_comparison <- customer_behavior$ccny_home_delivery_vehicle_km_per_order_comparison
+  vehicle_km_per_order_span <- customer_behavior$ccny_home_delivery_vehicle_km_per_order_sensitivity_span
+  counterfactual_vehicle_km <- customer_behavior$counterfactual_vehicle_km_first_pass
+  counterfactual_store_trip_distance_audit <- customer_behavior$counterfactual_store_trip_distance_audit
+  ccny_counterfactual_comparison <- customer_behavior$ccny_vs_counterfactual_vehicle_km_comparison
+  counterfactual_notes <- readLines(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/customer_behavior/docs/counterfactual_vehicle_km_first_pass_notes.md"
+    )
+  )
+  counterfactual_brief <- readLines(
+    file.path(
+      project_root,
+      "outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md"
+    )
+  )
 
   expect_true(all(file.exists(file.path(project_root, expected_outputs))))
   expect_equal(nrow(question_map), ncol(raw_data$survey))
@@ -203,6 +225,32 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
   expect_true(all(allocation_review$allocation_status == "candidate_not_approved"))
   expect_true(all(!allocation_review$ready_for_emissions_claim))
   expect_equal(round(sum(allocation_review$normalized_checked_allocation_pct, na.rm = TRUE), 0), 100)
+  expect_true("fractional_allocation_pct" %in% names(allocation_review))
+  expect_equal(sum(allocation_review$fractional_allocation_pct, na.rm = TRUE), 100, tolerance = 1e-5)
+  expect_gt(sum(allocation_review$raw_response_share_pct, na.rm = TRUE), 100)
+  expect_true(all(allocation_review$allocation_method == "respondent_fractional_multiresponse_allocation"))
+  counterfactual_columns <- c(
+    counterfactual_ikea_store = "IKEA store trip",
+    counterfactual_home_delivery = "Home delivery",
+    counterfactual_post_or_parcel = "Post/parcel pickup",
+    counterfactual_no_ikea_purchase = "No IKEA purchase",
+    counterfactual_other = "Other"
+  )
+  respondent_checked_counts <- rowSums(respondent_themes[names(counterfactual_columns)] == 1, na.rm = TRUE)
+  expect_true(all(respondent_checked_counts > 0))
+  respondent_fractional_totals <- rowSums(as.data.frame(lapply(names(counterfactual_columns), function(column) {
+    ifelse(respondent_themes[[column]] == 1, 1 / respondent_checked_counts, 0)
+  })))
+  expect_equal(respondent_fractional_totals, rep(1, nrow(respondent_themes)))
+  expected_fractional_weights <- vapply(names(counterfactual_columns), function(column) {
+    sum(ifelse(respondent_themes[[column]] == 1, 1 / respondent_checked_counts, 0), na.rm = TRUE)
+  }, numeric(1))
+  matched_allocation <- allocation_review[match(unname(counterfactual_columns), allocation_review$counterfactual_option), ]
+  expect_equal(matched_allocation$fractional_allocation_weight, unname(round(expected_fractional_weights, 6)))
+  expect_false(isTRUE(all.equal(
+    allocation_review$normalized_checked_allocation_pct,
+    allocation_review$fractional_allocation_pct
+  )))
   expect_true(all(c(
     "d_pickup_car_roundtrip",
     "marginal_trip_factor_combined_extra_time",
@@ -277,6 +325,218 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
       vehicle_km_per_order_comparison$comparison_row == "ccny_route_only"
     ]
   )
+  expect_true(all(c(
+    "pickup_car_share_pct",
+    "pickup_car_roundtrip_km",
+    "total_ccny_vehicle_km",
+    "vehicle_km_per_order"
+  ) %in% vehicle_km_per_order_span$metric))
+  expect_true(all(!vehicle_km_per_order_span$ready_for_emissions_claim))
+  expect_true(all(vehicle_km_per_order_span$high_minus_low >= 0))
+  expect_equal(
+    vehicle_km_per_order_span$high_minus_low,
+    round(vehicle_km_per_order_span$high_value - vehicle_km_per_order_span$low_value, 6)
+  )
+  expect_true(grepl(
+    "Driver-observed car share",
+    vehicle_km_per_order_span$low_assumption[
+      vehicle_km_per_order_span$metric == "pickup_car_share_pct"
+    ]
+  ))
+  expect_true(grepl(
+    "Survey any-car share",
+    vehicle_km_per_order_span$high_assumption[
+      vehicle_km_per_order_span$metric == "pickup_car_share_pct"
+    ]
+  ))
+  expect_true("evidence_or_decision_source" %in% names(vehicle_km_per_order_span))
+  expect_true(grepl(
+    "customer_travel_assumption_review.csv",
+    vehicle_km_per_order_span$evidence_or_decision_source[
+      vehicle_km_per_order_span$metric == "pickup_car_share_pct"
+    ],
+    fixed = TRUE
+  ))
+  expect_true(grepl(
+    "customer_travel_assumption_decisions.csv",
+    vehicle_km_per_order_span$evidence_or_decision_source[
+      vehicle_km_per_order_span$metric == "pickup_car_roundtrip_km"
+    ],
+    fixed = TRUE
+  ))
+  expect_true(all(c("low", "baseline", "high") %in% counterfactual_vehicle_km$scenario))
+  expect_true(all(c(
+    "IKEA store trip",
+    "Home delivery",
+    "Post/parcel pickup",
+    "No IKEA purchase",
+    "Other",
+    "Total counterfactual"
+  ) %in% counterfactual_vehicle_km$counterfactual_option))
+  expect_true(all(!counterfactual_vehicle_km$ready_for_emissions_claim))
+  expect_true(all(!ccny_counterfactual_comparison$ready_for_emissions_claim))
+  expect_equal(
+    counterfactual_vehicle_km$normalized_checked_allocation_pct[
+      counterfactual_vehicle_km$counterfactual_option == "Total counterfactual"
+    ],
+    rep(100, 3)
+  )
+  expect_equal(
+    counterfactual_vehicle_km$fractional_allocation_pct[
+      counterfactual_vehicle_km$counterfactual_option == "Total counterfactual"
+    ],
+    rep(100, 3)
+  )
+  component_rows <- counterfactual_vehicle_km[
+    counterfactual_vehicle_km$counterfactual_option != "Total counterfactual",
+  ]
+  total_counterfactual_rows <- counterfactual_vehicle_km[
+    counterfactual_vehicle_km$counterfactual_option == "Total counterfactual",
+  ]
+  expect_true("n_original_ccny_deliveries" %in% names(counterfactual_vehicle_km))
+  expect_true("vehicle_km_per_original_ccny_delivery" %in% names(counterfactual_vehicle_km))
+  expect_true("delivery_equivalent_denominator_rule" %in% names(counterfactual_vehicle_km))
+  expect_equal(counterfactual_vehicle_km$n_original_ccny_deliveries, counterfactual_vehicle_km$n_ccny_orders)
+  expect_true(all(grepl(
+    "original CCNY order/respondent",
+    counterfactual_vehicle_km$delivery_equivalent_denominator_rule,
+    fixed = TRUE
+  )))
+  expect_equal(
+    component_rows$allocated_orders,
+    round(component_rows$n_ccny_orders * component_rows$fractional_allocation_pct / 100, 3)
+  )
+  expect_equal(
+    component_rows$vehicle_km_per_original_ccny_delivery,
+    component_rows$weighted_distance_km_per_ccny_order
+  )
+  expect_equal(
+    total_counterfactual_rows$vehicle_km_per_original_ccny_delivery,
+    round(total_counterfactual_rows$counterfactual_vehicle_km / total_counterfactual_rows$n_original_ccny_deliveries, 6),
+    tolerance = 0.001
+  )
+  expect_equal(
+    counterfactual_vehicle_km$counterfactual_vehicle_km[
+      counterfactual_vehicle_km$counterfactual_option == "Total counterfactual"
+    ],
+    round(
+      counterfactual_vehicle_km$n_ccny_orders[
+        counterfactual_vehicle_km$counterfactual_option == "Total counterfactual"
+      ] *
+        counterfactual_vehicle_km$weighted_distance_km_per_ccny_order[
+          counterfactual_vehicle_km$counterfactual_option == "Total counterfactual"
+        ],
+      3
+    ),
+    tolerance = 0.001
+  )
+  expect_true(all(
+    counterfactual_vehicle_km$distance_km_per_counterfactual_order[
+      counterfactual_vehicle_km$counterfactual_option %in% c("Post/parcel pickup", "No IKEA purchase", "Other")
+    ] == 0
+  ))
+  expect_true(all(
+    counterfactual_vehicle_km$counterfactual_vehicle_km[
+      counterfactual_vehicle_km$counterfactual_option %in% c("Post/parcel pickup", "No IKEA purchase", "Other")
+    ] == 0
+  ))
+  store_rows <- counterfactual_vehicle_km[
+    counterfactual_vehicle_km$counterfactual_option == "IKEA store trip",
+  ]
+  expect_true(store_rows$distance_km_per_counterfactual_order[store_rows$scenario == "low"] <
+    store_rows$distance_km_per_counterfactual_order[store_rows$scenario == "baseline"])
+  expect_true(store_rows$distance_km_per_counterfactual_order[store_rows$scenario == "baseline"] <
+    store_rows$distance_km_per_counterfactual_order[store_rows$scenario == "high"])
+  expect_equal(unique(counterfactual_vehicle_km$pickup_point_count), 10)
+  expect_equal(nrow(counterfactual_store_trip_distance_audit), 10)
+  expect_true(all(!counterfactual_store_trip_distance_audit$ready_for_emissions_claim))
+  expect_true(all(counterfactual_store_trip_distance_audit$distance_method == "openrouteservice_driving_car_routed_roundtrip"))
+  expect_true(all(counterfactual_store_trip_distance_audit$distance_provider == "openrouteservice"))
+  expect_true(all(counterfactual_store_trip_distance_audit$route_profile == "driving-car"))
+  expect_false(any(grepl("haversine", counterfactual_store_trip_distance_audit$distance_method, ignore.case = TRUE)))
+  expect_true(all(c(
+    "low_shortest_routed_roundtrip",
+    "high_longest_routed_roundtrip"
+  ) %in% counterfactual_store_trip_distance_audit$scenario_role))
+  expect_true(any(grepl("postcode centroids", counterfactual_store_trip_distance_audit$postcode_not_used_reason)))
+  expect_equal(
+    unique(counterfactual_vehicle_km$home_delivery_km_per_order),
+    vehicle_km_per_order_comparison$vehicle_km_per_order[
+      vehicle_km_per_order_comparison$comparison_row == "home_delivery_route_only"
+    ]
+  )
+  expect_equal(ccny_counterfactual_comparison$scenario, c("low", "baseline", "high"))
+  expect_true("n_original_ccny_deliveries" %in% names(ccny_counterfactual_comparison))
+  expect_true("ccny_vehicle_km_per_original_ccny_delivery" %in% names(ccny_counterfactual_comparison))
+  expect_true("counterfactual_vehicle_km_per_original_ccny_delivery" %in% names(ccny_counterfactual_comparison))
+  expect_true("exploratory_delta_vehicle_km_per_original_ccny_delivery" %in% names(ccny_counterfactual_comparison))
+  expect_equal(
+    ccny_counterfactual_comparison$n_original_ccny_deliveries,
+    ccny_counterfactual_comparison$n_ccny_orders
+  )
+  expect_equal(
+    ccny_counterfactual_comparison$exploratory_delta_vehicle_km_per_original_ccny_delivery,
+    round(
+      ccny_counterfactual_comparison$ccny_vehicle_km_per_original_ccny_delivery -
+        ccny_counterfactual_comparison$counterfactual_vehicle_km_per_original_ccny_delivery,
+      6
+    )
+  )
+  expect_equal(
+    ccny_counterfactual_comparison$exploratory_delta_vehicle_km_ccny_minus_counterfactual,
+    round(
+      ccny_counterfactual_comparison$ccny_total_vehicle_km -
+        ccny_counterfactual_comparison$counterfactual_vehicle_km,
+      3
+    )
+  )
+  expect_true(all(grepl(
+    "not_emissions_or_final_net_impact_claim",
+    ccny_counterfactual_comparison$comparison_status,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl("respondent-level fractional allocation", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl("Each respondent contributes total weight 1", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl("original CCNY delivery-equivalent", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl("vehicle_km_per_original_ccny_delivery", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl("customer-origin proxies", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl("OpenRouteService/OpenStreetMap", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl("Customer postcodes are not used", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl("ready_for_emissions_claim = FALSE", counterfactual_notes, fixed = TRUE)))
+  expect_true(any(grepl(
+    "outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md",
+    counterfactual_notes,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl("IKEA store trips", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("Baseline counterfactual vehicle-km per original CCNY delivery: 20.414872", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("Baseline CCNY vehicle-km per original CCNY delivery: 4.917627", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("Baseline store-trip component", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("16.665788 vehicle-km per original CCNY delivery", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("Baseline home-delivery component", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("3.749084 vehicle-km per original CCNY delivery", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("original CCNY delivery-equivalent", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("ready_for_emissions_claim = FALSE", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl(
+    "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv",
+    counterfactual_brief,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv",
+    counterfactual_brief,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_store_trip_distance_audit.csv",
+    counterfactual_brief,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    "outputs/08_exploratory_analysis/customer_behavior/docs/counterfactual_vehicle_km_first_pass_notes.md",
+    counterfactual_brief,
+    fixed = TRUE
+  )))
 })
 
 test_that("extended raw inspection outputs are present", {

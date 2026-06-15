@@ -20,8 +20,8 @@ This specification defines the arithmetic bridge from survey/driver assumptions 
 
 ## Counterfactual Allocation
 
-- Normalized counterfactual checked-option allocation sums to approximately 100%.
-- The normalized allocation is a candidate modelling allocation, not observed behavior.
+- Respondent-level fractional counterfactual allocation sums to approximately 100%.
+- The fractional allocation is a candidate modelling allocation, not observed single-choice behavior.
 
 ## Not Ready Yet
 

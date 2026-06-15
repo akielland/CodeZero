@@ -5,28 +5,50 @@ project:
 distance:
   route_actual_distance_grain: "Route-level distance; must not be summed at stop/order row grain."
   ccny_current_distance_match: "CCNY route distance can currently be matched to customer orders by RouteSlug for Oct-Jan."
-  store_trip_model_status: "Not yet implemented; requires customer origin and relevant IKEA store distance assumptions."
+  store_trip_model_status: "First-pass counterfactual vehicle-km scenario implemented using CCNY Oslo pickup-point coordinates as origin proxies to IKEA Billingstad; still not ready for emissions or final net-impact claims."
 
 survey:
   checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."
   counterfactual_use: "Survey responses describe what customers say they would have done without CCNY."
   customer_travel_assumption_review_status: "Candidate scenario assumptions are proposed for review only; none are approved for emissions claims."
   pickup_mode_baseline_review_rule: "For pickup modes with both survey and driver-observation evidence, current review baseline is the midpoint between sources with sensitivity bounds spanning both."
+  pickup_car_share_first_vehicle_scenario:
+    low: "Driver-observed car share from customer_travel_assumption_review.csv."
+    baseline: "Midpoint between survey any-car self-report and driver-observed car share."
+    high: "Survey any-car self-report share from customer_travel_assumption_review.csv."
+    caveat: "Survey is respondent-level self-report; driver observation is observed pickup/order behavior. The range is used because the sources have different grains."
   active_mode_rule: "Walking and cycling are aggregated as active mode for first-pass customer-travel arithmetic."
   public_transport_first_pass_rule: "Public transport is retained as descriptive context but excluded from first-pass customer-emissions arithmetic."
   pickup_point_date_allocation_rule: "Survey assumptions are not distributed across pickup points or dates until a defensible respondent/order link exists."
-  counterfactual_allocation_review_rule: "Multiple-response counterfactual choices retain raw response shares; normalized checked-option shares are provided only as a candidate allocation for later modelling review."
+  counterfactual_allocation_review_rule: "Multiple-response counterfactual choices retain raw response shares for descriptive audit; respondent-level fractional allocation is the candidate allocation for vehicle-km modelling."
+  counterfactual_vehicle_km_first_pass:
+    output_table: "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv"
+    comparison_table: "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv"
+    distance_audit_table: "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_store_trip_distance_audit.csv"
+    allocation_rule: "Use respondent-level fractional counterfactual allocation for exploratory arithmetic: each respondent contributes total weight 1 split equally across selected counterfactual options; retain raw and global checked-option shares for audit."
+    store_trip_distance_rule: "Use CCNY Oslo pickup-point coordinates as customer-origin proxies to IKEA Billingstad; low is shortest routed roundtrip, baseline is mean routed roundtrip, high is longest routed roundtrip."
+    store_trip_distance_method: "OpenRouteService/OpenStreetMap driving-car routed roundtrip from pickup-point proxy to manual Billingstad coordinate."
+    pickup_point_origin_proxy_basis: "CCNY assumes nearby pickup catchments and exact home origins are unavailable for survey allocation, so pickup points are used as first-pass customer-origin proxies."
+    postcode_not_used_rule: "Do not use customer postcodes in this first pass because postcode centroids are coarser, require extra geocoding assumptions, and can imply false precision."
+    home_delivery_equivalent_rule: "Use existing home-delivery route vehicle-km per order from operational_efficiency_routes.csv."
+    post_parcel_first_pass_rule: "Set post/parcel pickup to 0 km; freight-to-post-point and customer marginal travel are not modelled."
+    no_purchase_first_pass_rule: "Set no-purchase counterfactual to 0 km."
+    other_first_pass_rule: "Set other counterfactual to 0 km pending text review."
+    ready_for_emissions_claim: false
   pickup_car_roundtrip_km_first_vehicle_scenario:
     low: 1
     baseline: 3
     high: 6
+    basis: "Analyst scenario range based on survey travel-time context and central Oslo pickup-point catchments; not measured from respondent home addresses and not distributed by pickup point/date."
   marginal_trip_factor_first_vehicle_scenario:
     own_trip: 1
     combined_no_extra_time: 0
     combined_extra_time: 0.5
-  store_trip_distance_rule: "Use CCNY pickup points inside Oslo to IKEA Billingstad: shortest pickup point for low, longest pickup point for high, representative midpoint/mean for baseline."
-  home_delivery_equivalent_rule: "Use existing home-delivery km per delivery aligned to the same grain as CCNY delivery/order counts."
+  store_trip_distance_rule: "Use ORS/OSM routed driving roundtrip from CCNY pickup points inside Oslo to IKEA Billingstad: shortest pickup point for low, longest pickup point for high, representative mean for baseline."
+  home_delivery_equivalent_rule: "Use existing home-delivery km per order aligned to the same operational route scope as CCNY order counts."
   post_parcel_first_pass_rule: "Set customer marginal post/parcel travel to 0 km and do not model freight-to-post-point in the first pass."
+  no_purchase_first_pass_rule: "Set no-purchase counterfactual to 0 km in the first pass."
+  other_counterfactual_first_pass_rule: "Set other counterfactual to 0 km in the first pass pending text review."
 
 emissions:
   status: "Not yet implemented."

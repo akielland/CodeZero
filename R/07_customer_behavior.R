@@ -3,10 +3,12 @@ customer_behavior_metrics <- function(analysis_tables,
                                       operational_efficiency = NULL) {
   ensure_codezero_output_stage(config, "analysis_ready", subdirs = c("data", "audit", "docs"))
   ensure_codezero_output_stage(config, "exploratory_analysis", subdirs = c("tables", "figures", "audit", "docs"))
+  ensure_codezero_output_stage(config, "decision_outputs", subdirs = c("tables", "figures", "briefs"))
 
   analysis_ready_data_dir <- codezero_analysis_ready_topic_dir(config, "data", "customer_behavior")
   analysis_ready_audit_dir <- codezero_analysis_ready_topic_dir(config, "audit", "customer_behavior")
   analysis_ready_docs_dir <- codezero_analysis_ready_topic_dir(config, "docs", "customer_behavior")
+  decision_briefs_dir <- codezero_output_stage_dir(config, "decision_outputs", "briefs")
   customer_dir <- file.path(codezero_output_stage_dir(config, "exploratory_analysis"), "customer_behavior")
   tables_dir <- file.path(customer_dir, "tables")
   figures_dir <- file.path(customer_dir, "figures")
@@ -65,7 +67,8 @@ customer_behavior_metrics <- function(analysis_tables,
     survey_driver_transport_reconciliation
   )
   customer_travel_counterfactual_allocation_review <- build_customer_travel_counterfactual_allocation_review(
-    counterfactual_choice_summary
+    counterfactual_choice_summary,
+    survey_respondent_themes
   )
   customer_travel_assumption_decisions <- build_customer_travel_assumption_decisions(
     survey_respondent_themes,
@@ -96,8 +99,37 @@ customer_behavior_metrics <- function(analysis_tables,
     operational_routes,
     ccny_customer_pickup_vehicle_km_first_pass
   )
-  ccny_home_delivery_vehicle_km_per_order_comparison_notes <- build_ccny_home_delivery_vehicle_km_per_order_comparison_notes(
+  ccny_home_delivery_vehicle_km_per_order_sensitivity_span <- build_ccny_home_delivery_vehicle_km_per_order_sensitivity_span(
+    ccny_customer_pickup_vehicle_km_first_pass,
     ccny_home_delivery_vehicle_km_per_order_comparison
+  )
+  ccny_home_delivery_vehicle_km_per_order_comparison_notes <- build_ccny_home_delivery_vehicle_km_per_order_comparison_notes(
+    ccny_home_delivery_vehicle_km_per_order_comparison,
+    ccny_home_delivery_vehicle_km_per_order_sensitivity_span
+  )
+  counterfactual_store_trip_distance_audit <- build_counterfactual_store_trip_distance_audit(
+    pickup_context,
+    config
+  )
+  counterfactual_vehicle_km_first_pass <- build_counterfactual_vehicle_km_first_pass(
+    operational_routes,
+    counterfactual_store_trip_distance_audit,
+    customer_travel_counterfactual_allocation_review,
+    config
+  )
+  ccny_vs_counterfactual_vehicle_km_comparison <- build_ccny_vs_counterfactual_vehicle_km_comparison(
+    ccny_customer_pickup_vehicle_km_first_pass,
+    counterfactual_vehicle_km_first_pass
+  )
+  counterfactual_vehicle_km_first_pass_notes <- build_counterfactual_vehicle_km_first_pass_notes(
+    counterfactual_vehicle_km_first_pass,
+    ccny_vs_counterfactual_vehicle_km_comparison,
+    counterfactual_store_trip_distance_audit
+  )
+  counterfactual_vehicle_km_interpretation_brief <- build_counterfactual_vehicle_km_interpretation_brief(
+    counterfactual_vehicle_km_first_pass,
+    ccny_vs_counterfactual_vehicle_km_comparison,
+    counterfactual_store_trip_distance_audit
   )
   customer_travel_assumption_review_notes <- build_customer_travel_assumption_review_notes(
     customer_travel_assumption_review,
@@ -164,6 +196,26 @@ customer_behavior_metrics <- function(analysis_tables,
   write.csv(
     ccny_home_delivery_vehicle_km_per_order_comparison,
     file.path(tables_dir, "ccny_home_delivery_vehicle_km_per_order_comparison.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_home_delivery_vehicle_km_per_order_sensitivity_span,
+    file.path(tables_dir, "ccny_home_delivery_vehicle_km_per_order_sensitivity_span.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    counterfactual_vehicle_km_first_pass,
+    file.path(tables_dir, "counterfactual_vehicle_km_first_pass.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    counterfactual_store_trip_distance_audit,
+    file.path(tables_dir, "counterfactual_store_trip_distance_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_vs_counterfactual_vehicle_km_comparison,
+    file.path(tables_dir, "ccny_vs_counterfactual_vehicle_km_comparison.csv"),
     row.names = FALSE
   )
   write.csv(
@@ -278,6 +330,14 @@ customer_behavior_metrics <- function(analysis_tables,
     ccny_home_delivery_vehicle_km_per_order_comparison_notes,
     file.path(docs_dir, "ccny_home_delivery_vehicle_km_per_order_comparison_notes.md")
   )
+  writeLines(
+    counterfactual_vehicle_km_first_pass_notes,
+    file.path(docs_dir, "counterfactual_vehicle_km_first_pass_notes.md")
+  )
+  writeLines(
+    counterfactual_vehicle_km_interpretation_brief,
+    file.path(decision_briefs_dir, "customer_behavior_counterfactual_vehicle_km_first_pass.md")
+  )
   writeLines(pickup_point_notes, file.path(pickup_point_docs_dir, "pickup_point_comparison_notes.md"))
 
   list(
@@ -302,7 +362,13 @@ customer_behavior_metrics <- function(analysis_tables,
     ccny_customer_pickup_vehicle_km_first_pass = ccny_customer_pickup_vehicle_km_first_pass,
     ccny_customer_pickup_vehicle_km_first_pass_notes = ccny_customer_pickup_vehicle_km_first_pass_notes,
     ccny_home_delivery_vehicle_km_per_order_comparison = ccny_home_delivery_vehicle_km_per_order_comparison,
+    ccny_home_delivery_vehicle_km_per_order_sensitivity_span = ccny_home_delivery_vehicle_km_per_order_sensitivity_span,
     ccny_home_delivery_vehicle_km_per_order_comparison_notes = ccny_home_delivery_vehicle_km_per_order_comparison_notes,
+    counterfactual_vehicle_km_first_pass = counterfactual_vehicle_km_first_pass,
+    counterfactual_store_trip_distance_audit = counterfactual_store_trip_distance_audit,
+    ccny_vs_counterfactual_vehicle_km_comparison = ccny_vs_counterfactual_vehicle_km_comparison,
+    counterfactual_vehicle_km_first_pass_notes = counterfactual_vehicle_km_first_pass_notes,
+    counterfactual_vehicle_km_interpretation_brief = counterfactual_vehicle_km_interpretation_brief,
     customer_travel_assumption_decision_notes = customer_travel_assumption_decision_notes,
     customer_travel_assumption_review_notes = customer_travel_assumption_review_notes,
     survey_source_quality_memo = survey_source_quality_memo,
@@ -883,7 +949,7 @@ build_customer_travel_assumption_review <- function(scenario_inputs,
       ),
       decision_note = dplyr::case_when(
         base_source == "survey_with_driver_observation_sensitivity" ~ "Sensitivity bounds span survey self-report and driver observation; midpoint is only a review placeholder.",
-        grepl("counterfactual", scenario_domain) ~ "Raw checkbox share is retained here; use the counterfactual allocation review before forcing shares to sum to 100.",
+        grepl("counterfactual", scenario_domain) ~ "Raw checkbox share is retained here; use respondent-level fractional allocation before vehicle-km arithmetic.",
         TRUE ~ "Candidate input prepared for review; not yet a modelling assumption."
       )
     ) |>
@@ -928,30 +994,79 @@ build_customer_travel_assumption_review <- function(scenario_inputs,
     dplyr::arrange(review_priority, scenario_domain, input_name)
 }
 
-build_customer_travel_counterfactual_allocation_review <- function(counterfactual_choice_summary) {
+build_customer_travel_counterfactual_allocation_review <- function(counterfactual_choice_summary,
+                                                                   themes = NULL) {
   total_checked <- sum(counterfactual_choice_summary$n, na.rm = TRUE)
+  fractional <- build_counterfactual_fractional_allocation(themes)
   counterfactual_choice_summary |>
+    dplyr::left_join(fractional, by = c("counterfactual_option", "source_column")) |>
     dplyr::mutate(
       raw_response_share_pct = pct,
       normalized_checked_allocation_pct = if (total_checked > 0) round(100 * n / total_checked, 1) else NA_real_,
-      allocation_method = "normalize_checked_options_to_100_for_review",
+      fractional_allocation_pct = round(fractional_allocation_pct, 6),
+      fractional_allocation_weight = round(fractional_allocation_weight, 6),
+      allocation_method = "respondent_fractional_multiresponse_allocation",
       allocation_status = "candidate_not_approved",
       ready_for_emissions_claim = FALSE,
-      allocation_caveat = "Respondents could select multiple counterfactual options; normalized checked-option shares are a modelling convenience, not observed behavior."
+      allocation_caveat = "Respondents could select multiple counterfactual options; each respondent contributes total weight 1 split equally across selected options. Raw checkbox shares are retained for audit."
     ) |>
     dplyr::select(
       counterfactual_option,
       source_column,
       n,
       denominator,
+      respondents_with_counterfactual_answer,
+      respondent_fractional_denominator,
       raw_response_share_pct,
       normalized_checked_allocation_pct,
+      fractional_allocation_weight,
+      fractional_allocation_pct,
       allocation_method,
       allocation_status,
       ready_for_emissions_claim,
       allocation_caveat
     ) |>
     dplyr::arrange(dplyr::desc(raw_response_share_pct), counterfactual_option)
+}
+
+build_counterfactual_fractional_allocation <- function(themes) {
+  columns <- c(
+    counterfactual_ikea_store = "IKEA store trip",
+    counterfactual_home_delivery = "Home delivery",
+    counterfactual_post_or_parcel = "Post/parcel pickup",
+    counterfactual_no_ikea_purchase = "No IKEA purchase",
+    counterfactual_other = "Other"
+  )
+
+  if (is.null(themes)) {
+    return(data.frame(
+      counterfactual_option = unname(columns),
+      source_column = names(columns),
+      respondents_with_counterfactual_answer = NA_integer_,
+      respondent_fractional_denominator = NA_integer_,
+      fractional_allocation_weight = NA_real_,
+      fractional_allocation_pct = NA_real_,
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  checked_counts <- rowSums(themes[names(columns)] == 1, na.rm = TRUE)
+  answered <- checked_counts > 0
+  answered_n <- sum(answered, na.rm = TRUE)
+
+  dplyr::bind_rows(lapply(names(columns), function(column) {
+    weights <- ifelse(themes[[column]] == 1 & answered, 1 / checked_counts, 0)
+    weight_sum <- sum(weights, na.rm = TRUE)
+    data.frame(
+      counterfactual_option = unname(columns[[column]]),
+      source_column = column,
+      respondents_with_counterfactual_answer = answered_n,
+      respondent_fractional_denominator = answered_n,
+      fractional_allocation_weight = weight_sum,
+      fractional_allocation_pct = if (answered_n > 0) 100 * weight_sum / answered_n else NA_real_,
+      stringsAsFactors = FALSE
+    )
+  }))
 }
 
 build_customer_travel_assumption_decisions <- function(themes,
@@ -962,7 +1077,7 @@ build_customer_travel_assumption_decisions <- function(themes,
   fossil_share <- if (car_selection_count > 0) round(100 * fossil_count / car_selection_count, 1) else NA_real_
   electric_share <- if (car_selection_count > 0) round(100 * electric_count / car_selection_count, 1) else NA_real_
   normalized_counterfactual_sum <- round(
-    sum(counterfactual_allocation_review$normalized_checked_allocation_pct, na.rm = TRUE),
+    sum(counterfactual_allocation_review$fractional_allocation_pct, na.rm = TRUE),
     1
   )
 
@@ -1040,7 +1155,7 @@ build_customer_travel_assumption_decisions <- function(themes,
       "Existing home-delivery route data.",
       "Norwegian parcel pickup assumed mostly combined with ordinary errands; freight-to-post-point not modelled first pass.",
       paste0("Survey pickup car mode selections: fossil=", fossil_count, ", electric=", electric_count, "."),
-      "Normalized checked-option counterfactual allocation review."
+      "Respondent-level fractional counterfactual allocation review."
     ),
     decision_rule = c(
       "Use low=1 km, baseline=3 km, high=6 km roundtrip for customer car travel to/from pickup point.",
@@ -1052,7 +1167,7 @@ build_customer_travel_assumption_decisions <- function(themes,
       "Use home-delivery km per delivery from existing home-delivery operational data, aligned to the same delivery/order grain used for CCNY.",
       "Set post/parcel customer marginal travel to 0 km in first pass; do not model freight-to-post-point yet.",
       "Split later customer pickup car km by fossil/electric relative shares among car mode selections.",
-      "Use normalized checked-option allocation for first counterfactual vehicle-km scenario, while retaining raw response shares for audit."
+      "Use respondent-level fractional allocation for first counterfactual vehicle-km scenario, while retaining raw and global checked-option shares for audit."
     ),
     caveat = c(
       "Simple range; not distributed by pickup point/date.",
@@ -1064,7 +1179,7 @@ build_customer_travel_assumption_decisions <- function(themes,
       "Requires home-delivery route table calculation before use.",
       "Excludes freight-to-post-point emissions in first pass.",
       "Checkbox responses overlap slightly; split is based on car mode selections, not unique respondents.",
-      "Multiple-response survey answers forced to 100 only for scenario arithmetic; not observed behavior."
+      "Multiple-response survey answers split each respondent's weight equally across selected options for scenario arithmetic; not observed single-choice behavior."
     ),
     ready_for_vehicle_km_calculation = c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, FALSE, TRUE),
     ready_for_emissions_claim = FALSE,
@@ -1114,7 +1229,8 @@ build_customer_travel_assumption_review_notes <- function(assumption_review,
   not_approved <- sum(assumption_review$human_decision_status != "approved", na.rm = TRUE)
   driver_review <- survey_driver_transport_reconciliation |>
     dplyr::filter(reconciliation_status == "review_before_scenario_use")
-  normalized_sum <- round(sum(counterfactual_allocation_review$normalized_checked_allocation_pct, na.rm = TRUE), 1)
+  fractional_sum <- round(sum(counterfactual_allocation_review$fractional_allocation_pct, na.rm = TRUE), 1)
+  raw_checked_sum <- round(sum(counterfactual_allocation_review$raw_response_share_pct, na.rm = TRUE), 1)
   top_counterfactual <- counterfactual_allocation_review |>
     dplyr::arrange(dplyr::desc(raw_response_share_pct)) |>
     dplyr::slice(1)
@@ -1138,13 +1254,14 @@ build_customer_travel_assumption_review_notes <- function(assumption_review,
     "- For pickup modes with both survey and driver-observation evidence, the review baseline is the midpoint between the two sources and sensitivity bounds span both values.",
     "- For survey-only trip-purpose and public-transport inputs, the review baseline is the survey share.",
     "- For combined-trip extra-time inputs, the denominator is combined-trip respondents only.",
-    "- For counterfactual choices, raw response shares are preserved and a separate normalized checked-option allocation is provided only as a modelling candidate.",
+    "- For counterfactual choices, raw response shares are preserved for descriptive audit. Vehicle-km arithmetic uses respondent-level fractional allocation.",
     "",
     "## Counterfactual Allocation Issue",
     "",
     paste0("- Largest raw counterfactual option: ", top_counterfactual$counterfactual_option, " at ", top_counterfactual$raw_response_share_pct, "% of respondents."),
-    paste0("- Normalized checked-option allocation sums to approximately ", normalized_sum, "%."),
-    "- This normalization is not a behavioral truth; it is a candidate rule for forcing multiple-response answers into a scenario allocation.",
+    paste0("- Raw checked response shares sum to approximately ", raw_checked_sum, "% because respondents could select multiple options."),
+    paste0("- Respondent-level fractional allocation sums to approximately ", fractional_sum, "% because each respondent contributes total weight 1 across selected options."),
+    "- Fractional allocation is not a behavioral truth; it is a candidate rule for preserving multiple-response answers in a one-unit-per-respondent scenario allocation.",
     "",
     "## Guardrail",
     "",
@@ -1164,7 +1281,7 @@ build_customer_travel_arithmetic_spec <- function(assumption_review,
     value[[1]]
   }
   allocation_value <- function(option) {
-    value <- counterfactual_allocation_review$normalized_checked_allocation_pct[
+    value <- counterfactual_allocation_review$fractional_allocation_pct[
       counterfactual_allocation_review$counterfactual_option == option
     ]
     if (length(value) == 0) {
@@ -1328,11 +1445,11 @@ build_customer_travel_arithmetic_spec <- function(assumption_review,
       "customer_travel_assumption_review.csv",
       "formula: N_ccny_orders * p_pickup_car",
       "formula: customer_pickup_car_trips * d_pickup_car_roundtrip * marginal_trip_factor",
-      "customer_travel_counterfactual_allocation_review.csv",
-      "customer_travel_counterfactual_allocation_review.csv",
-      "customer_travel_counterfactual_allocation_review.csv",
-      "customer_travel_counterfactual_allocation_review.csv",
-      "customer_travel_counterfactual_allocation_review.csv",
+      "customer_travel_counterfactual_allocation_review.csv fractional_allocation_pct",
+      "customer_travel_counterfactual_allocation_review.csv fractional_allocation_pct",
+      "customer_travel_counterfactual_allocation_review.csv fractional_allocation_pct",
+      "customer_travel_counterfactual_allocation_review.csv fractional_allocation_pct",
+      "customer_travel_counterfactual_allocation_review.csv fractional_allocation_pct",
       "customer_travel_assumption_decisions.csv",
       "customer_travel_assumption_decisions.csv",
       "customer_travel_assumption_decisions.csv",
@@ -1404,11 +1521,11 @@ build_customer_travel_arithmetic_spec <- function(assumption_review,
       "excluded_from_first_pass_customer_emissions",
       "formula_defined_not_calculated",
       "formula_defined_not_calculated",
-      "candidate_normalized_allocation",
-      "candidate_normalized_allocation",
-      "candidate_normalized_allocation",
-      "candidate_normalized_allocation_zero_distance",
-      "candidate_normalized_allocation",
+      "candidate_fractional_allocation",
+      "candidate_fractional_allocation",
+      "candidate_fractional_allocation",
+      "candidate_fractional_allocation_zero_distance",
+      "candidate_fractional_allocation",
       "missing_do_not_calculate",
       "missing_do_not_calculate",
       "approved_zero_first_pass",
@@ -1430,7 +1547,7 @@ build_customer_travel_arithmetic_notes <- function(arithmetic_spec,
   active <- assumption_review[assumption_review$input_name == "pickup_active_mode_share", , drop = FALSE]
   car <- assumption_review[assumption_review$input_name == "pickup_any_car_share", , drop = FALSE]
   public_transport <- assumption_review[assumption_review$input_name == "pickup_public_transport_share", , drop = FALSE]
-  counterfactual_sum <- round(sum(counterfactual_allocation_review$normalized_checked_allocation_pct, na.rm = TRUE), 1)
+  counterfactual_sum <- round(sum(counterfactual_allocation_review$fractional_allocation_pct, na.rm = TRUE), 1)
   missing_rows <- arithmetic_spec[arithmetic_spec$first_pass_treatment == "missing_do_not_calculate", , drop = FALSE]
 
   c(
@@ -1456,8 +1573,8 @@ build_customer_travel_arithmetic_notes <- function(arithmetic_spec,
     "",
     "## Counterfactual Allocation",
     "",
-    paste0("- Normalized counterfactual checked-option allocation sums to approximately ", counterfactual_sum, "%."),
-    "- The normalized allocation is a candidate modelling allocation, not observed behavior.",
+    paste0("- Respondent-level fractional counterfactual allocation sums to approximately ", counterfactual_sum, "%."),
+    "- The fractional allocation is a candidate modelling allocation, not observed single-choice behavior.",
     "",
     "## Not Ready Yet",
     "",
@@ -1759,15 +1876,132 @@ build_ccny_home_delivery_vehicle_km_per_order_comparison <- function(operational
     )
 }
 
-build_ccny_home_delivery_vehicle_km_per_order_comparison_notes <- function(comparison_table) {
+build_ccny_home_delivery_vehicle_km_per_order_sensitivity_span <- function(first_pass_table,
+                                                                           comparison_table) {
+  first_pass_row <- function(scenario_name) {
+    first_pass_table[first_pass_table$scenario == scenario_name, , drop = FALSE]
+  }
+  comparison_row <- function(row_name) {
+    comparison_table[comparison_table$comparison_row == row_name, , drop = FALSE]
+  }
+
+  low_first <- first_pass_row("low")
+  baseline_first <- first_pass_row("baseline")
+  high_first <- first_pass_row("high")
+  low_comparison <- comparison_row("ccny_with_customer_pickup_low")
+  baseline_comparison <- comparison_row("ccny_with_customer_pickup_baseline")
+  high_comparison <- comparison_row("ccny_with_customer_pickup_high")
+
+  data.frame(
+    metric = c(
+      "pickup_car_share_pct",
+      "pickup_car_roundtrip_km",
+      "customer_pickup_vehicle_km",
+      "total_ccny_vehicle_km",
+      "vehicle_km_per_order",
+      "customer_pickup_vehicle_km_per_order",
+      "ratio_vs_home_delivery_km_per_order"
+    ),
+    low_value = c(
+      low_first$pickup_car_share_pct,
+      low_first$pickup_car_roundtrip_km,
+      low_first$customer_pickup_car_km,
+      low_first$ccny_total_vehicle_km,
+      low_comparison$vehicle_km_per_order,
+      low_comparison$customer_pickup_vehicle_km_per_order,
+      low_comparison$ratio_vs_home_delivery_km_per_order
+    ),
+    baseline_value = c(
+      baseline_first$pickup_car_share_pct,
+      baseline_first$pickup_car_roundtrip_km,
+      baseline_first$customer_pickup_car_km,
+      baseline_first$ccny_total_vehicle_km,
+      baseline_comparison$vehicle_km_per_order,
+      baseline_comparison$customer_pickup_vehicle_km_per_order,
+      baseline_comparison$ratio_vs_home_delivery_km_per_order
+    ),
+    high_value = c(
+      high_first$pickup_car_share_pct,
+      high_first$pickup_car_roundtrip_km,
+      high_first$customer_pickup_car_km,
+      high_first$ccny_total_vehicle_km,
+      high_comparison$vehicle_km_per_order,
+      high_comparison$customer_pickup_vehicle_km_per_order,
+      high_comparison$ratio_vs_home_delivery_km_per_order
+    ),
+    high_minus_low = c(
+      high_first$pickup_car_share_pct - low_first$pickup_car_share_pct,
+      high_first$pickup_car_roundtrip_km - low_first$pickup_car_roundtrip_km,
+      high_first$customer_pickup_car_km - low_first$customer_pickup_car_km,
+      high_first$ccny_total_vehicle_km - low_first$ccny_total_vehicle_km,
+      high_comparison$vehicle_km_per_order - low_comparison$vehicle_km_per_order,
+      high_comparison$customer_pickup_vehicle_km_per_order - low_comparison$customer_pickup_vehicle_km_per_order,
+      high_comparison$ratio_vs_home_delivery_km_per_order - low_comparison$ratio_vs_home_delivery_km_per_order
+    ),
+    unit = c(
+      "percent",
+      "km_roundtrip",
+      "vehicle_km",
+      "vehicle_km",
+      "vehicle_km_per_order",
+      "vehicle_km_per_order",
+      "ratio"
+    ),
+    low_assumption = c(
+      "Driver-observed car share lower bound from customer_travel_assumption_review.csv.",
+      "Short customer pickup roundtrip assumption inside central Oslo from customer_travel_assumption_decisions.csv.",
+      "Derived from low car share, 1 km roundtrip, and same marginal-trip factor.",
+      "IKEA CCNY route km plus low customer pickup vehicle-km.",
+      "Low total CCNY vehicle-km divided by CCNY orders.",
+      "Low customer pickup vehicle-km divided by CCNY orders.",
+      "Low CCNY km/order divided by home-delivery km/order."
+    ),
+    high_assumption = c(
+      "Survey any-car share upper bound from customer_travel_assumption_review.csv.",
+      "Long customer pickup roundtrip assumption inside Oslo from customer_travel_assumption_decisions.csv.",
+      "Derived from high car share, 6 km roundtrip, and same marginal-trip factor.",
+      "IKEA CCNY route km plus high customer pickup vehicle-km.",
+      "High total CCNY vehicle-km divided by CCNY orders.",
+      "High customer pickup vehicle-km divided by CCNY orders.",
+      "High CCNY km/order divided by home-delivery km/order."
+    ),
+    evidence_or_decision_source = c(
+      "Survey respondent self-report and driver observation reconciliation: outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_review.csv.",
+      "Analyst first-pass distance decision: outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_decisions.csv and vds/assumptions.yml.",
+      "Formula using pickup car share, pickup roundtrip distance, and survey-derived marginal-trip factor.",
+      "Formula using operational CCNY route km plus customer pickup vehicle-km.",
+      "Formula using total CCNY vehicle-km divided by operational CCNY order count.",
+      "Formula using customer pickup vehicle-km divided by operational CCNY order count.",
+      "Formula using CCNY km/order divided by home-delivery route-only km/order."
+    ),
+    stringsAsFactors = FALSE
+  ) |>
+    dplyr::mutate(
+      low_value = round(low_value, 6),
+      baseline_value = round(baseline_value, 6),
+      high_value = round(high_value, 6),
+      high_minus_low = round(high_minus_low, 6),
+      ready_for_emissions_claim = FALSE
+    )
+}
+
+build_ccny_home_delivery_vehicle_km_per_order_comparison_notes <- function(comparison_table,
+                                                                           sensitivity_span) {
   row_by_name <- function(name) {
     comparison_table[comparison_table$comparison_row == name, , drop = FALSE]
+  }
+  span_by_metric <- function(metric_name) {
+    sensitivity_span[sensitivity_span$metric == metric_name, , drop = FALSE]
   }
   home <- row_by_name("home_delivery_route_only")
   ccny_route_only <- row_by_name("ccny_route_only")
   ccny_baseline <- row_by_name("ccny_with_customer_pickup_baseline")
   ccny_low <- row_by_name("ccny_with_customer_pickup_low")
   ccny_high <- row_by_name("ccny_with_customer_pickup_high")
+  pickup_car_share <- span_by_metric("pickup_car_share_pct")
+  pickup_distance <- span_by_metric("pickup_car_roundtrip_km")
+  vehicle_km_per_order <- span_by_metric("vehicle_km_per_order")
+  total_vehicle_km <- span_by_metric("total_ccny_vehicle_km")
 
   c(
     "# CCNY Versus Home Delivery Vehicle-Km Per Order Comparison",
@@ -1782,6 +2016,26 @@ build_ccny_home_delivery_vehicle_km_per_order_comparison_notes <- function(compa
     "- CCNY route-only: observed/modelled IKEA CCNY route vehicle-km divided by CCNY orders in the same operational route scope.",
     "- CCNY with customer pickup: CCNY route vehicle-km plus first-pass customer pickup car vehicle-km, divided by CCNY orders.",
     "",
+    "## Evidence And Decision Sources",
+    "",
+    "- Pickup car share comes from `outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_review.csv`, row `pickup_any_car_share`.",
+    paste0("- The low pickup-car share is the driver-observed car share: ", pickup_car_share$low_value, "%. The high pickup-car share is the survey any-car self-report share: ", pickup_car_share$high_value, "%."),
+    "- The baseline pickup-car share is the midpoint between those two sources. This is a review baseline, not a claim that the true value is exactly halfway between survey and driver observations.",
+    "- The survey and driver sources have different grains: survey is respondent-level self-report; driver observation is observed pickup/order behavior. The low/high range is used because those sources are broadly aligned but not identical.",
+    "- Pickup car roundtrip distance comes from `outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_decisions.csv`, row `d_pickup_car_roundtrip`, and is also recorded in `vds/assumptions.yml`.",
+    paste0("- The pickup-distance low/baseline/high values are ", pickup_distance$low_value, "/", pickup_distance$baseline_value, "/", pickup_distance$high_value, " km roundtrip per pickup car order."),
+    "- That distance range is an analyst scenario assumption based on survey travel-time context and central Oslo pickup-point catchments. It is not measured from respondent home addresses and is not yet linked to pickup point/date.",
+    "- The effective marginal-trip factor comes from survey trip-type and combined-trip extra-time answers, with own trips counted as 1, combined trips with no extra time as 0, and combined trips with extra time as 0.5.",
+    "",
+    "## Low, Baseline, And High Assumptions",
+    "",
+    paste0("- Low CCNY with customer pickup combines the lower pickup-car share, ", pickup_car_share$low_value, "%, with the short pickup-distance assumption, ", pickup_distance$low_value, " km roundtrip."),
+    paste0("- Baseline CCNY with customer pickup uses the survey/driver midpoint pickup-car share, ", pickup_car_share$baseline_value, "%, and the baseline pickup-distance assumption, ", pickup_distance$baseline_value, " km roundtrip."),
+    paste0("- High CCNY with customer pickup combines the higher pickup-car share, ", pickup_car_share$high_value, "%, with the long pickup-distance assumption, ", pickup_distance$high_value, " km roundtrip."),
+    "- The lower pickup-car share comes from driver observations; the higher pickup-car share comes from survey any-car self-report. The midpoint remains a review baseline.",
+    "- The distance range is the approved first-pass assumption for customer car roundtrip distance to/from CCNY pickup points; it is not yet distributed by pickup point or date.",
+    "- All three scenarios use the same effective marginal-trip factor from the survey own-trip and combined-trip answers.",
+    "",
     "## First-Pass Results",
     "",
     paste0("- Home delivery route-only vehicle-km per order: ", home$vehicle_km_per_order, "."),
@@ -1790,6 +2044,8 @@ build_ccny_home_delivery_vehicle_km_per_order_comparison_notes <- function(compa
     paste0("- CCNY with customer pickup, baseline scenario: ", ccny_baseline$vehicle_km_per_order, " vehicle-km per order."),
     paste0("- CCNY with customer pickup, high scenario: ", ccny_high$vehicle_km_per_order, " vehicle-km per order."),
     paste0("- Baseline CCNY with customer pickup is ", ccny_baseline$ratio_vs_home_delivery_km_per_order, " times the home-delivery route-only km per order."),
+    paste0("- High minus low CCNY with customer pickup span: ", vehicle_km_per_order$high_minus_low, " vehicle-km per order and ", total_vehicle_km$high_minus_low, " total vehicle-km."),
+    "- The direct high-minus-low values are written to `outputs/08_exploratory_analysis/customer_behavior/tables/ccny_home_delivery_vehicle_km_per_order_sensitivity_span.csv`.",
     "",
     "## Guardrails",
     "",
@@ -1798,6 +2054,613 @@ build_ccny_home_delivery_vehicle_km_per_order_comparison_notes <- function(compa
     "- CCNY is adjusted for actual pickup customer travel, but only with first-pass aggregate assumptions.",
     "- This still does not answer the full counterfactual question: what would CCNY customers have done without CCNY?",
     "- The next step for net impact is to build a separate counterfactual table for store trip, home delivery, post/parcel, no purchase, and other."
+  )
+}
+
+build_counterfactual_vehicle_km_first_pass <- function(operational_routes,
+                                                       store_trip_distance_audit,
+                                                       counterfactual_allocation_review,
+                                                       config = codezero_config()) {
+  ccny_routes <- operational_routes |>
+    dplyr::filter(delivery_mode == "ccny")
+  home_routes <- operational_routes |>
+    dplyr::filter(delivery_mode == "home_delivery")
+  if (nrow(ccny_routes) == 0 || nrow(home_routes) == 0) {
+    stop("Expected CCNY and home-delivery routes for counterfactual vehicle-km first pass.", call. = FALSE)
+  }
+
+  n_ccny_orders <- sum(ccny_routes$unique_orders, na.rm = TRUE)
+  home_route_vehicle_km <- sum(home_routes$route_distance_km, na.rm = TRUE)
+  home_orders <- sum(home_routes$unique_orders, na.rm = TRUE)
+  home_delivery_km_per_order <- home_route_vehicle_km / home_orders
+  store_distance <- build_store_trip_distance_sensitivity(store_trip_distance_audit)
+
+  scenario_rows <- dplyr::bind_rows(lapply(c("low", "baseline", "high"), function(scenario_name) {
+    store_km <- store_distance$store_trip_roundtrip_km[
+      store_distance$scenario == scenario_name
+    ]
+
+    component_rows <- build_counterfactual_vehicle_km_component_rows(
+      scenario_name,
+      n_ccny_orders,
+      counterfactual_allocation_review,
+      store_km,
+      home_delivery_km_per_order,
+      store_distance
+    )
+    total_row <- data.frame(
+      scenario = scenario_name,
+      counterfactual_option = "Total counterfactual",
+      source_column = NA_character_,
+      normalized_checked_allocation_pct = round(sum(component_rows$normalized_checked_allocation_pct, na.rm = TRUE), 1),
+      fractional_allocation_weight = round(sum(component_rows$fractional_allocation_weight, na.rm = TRUE), 6),
+      fractional_allocation_pct = round(sum(component_rows$fractional_allocation_pct, na.rm = TRUE), 6),
+      raw_response_share_pct = NA_real_,
+      n_ccny_orders = n_ccny_orders,
+      n_original_ccny_deliveries = n_ccny_orders,
+      allocated_orders = round(sum(component_rows$allocated_orders, na.rm = TRUE), 3),
+      distance_km_per_counterfactual_order = round(
+        sum(component_rows$weighted_distance_km_per_ccny_order, na.rm = TRUE),
+        6
+      ),
+      weighted_distance_km_per_ccny_order = round(
+        sum(component_rows$weighted_distance_km_per_ccny_order, na.rm = TRUE),
+        6
+      ),
+      counterfactual_vehicle_km = round(sum(component_rows$counterfactual_vehicle_km, na.rm = TRUE), 3),
+      vehicle_km_per_original_ccny_delivery = round(
+        sum(component_rows$counterfactual_vehicle_km, na.rm = TRUE) / n_ccny_orders,
+        6
+      ),
+      distance_basis = "sum_of_component_weighted_distances",
+      distance_source = "component_rows",
+      delivery_equivalent_denominator_rule = "Each original CCNY order/respondent is treated as one delivery-equivalent unit for counterfactual comparison, even when the counterfactual option is not literally a delivery.",
+      allocation_method = "respondent_fractional_multiresponse_allocation",
+      first_pass_treatment = "total_counterfactual_vehicle_km_first_pass",
+      pickup_point_count = unique(component_rows$pickup_point_count),
+      store_trip_low_roundtrip_km = unique(component_rows$store_trip_low_roundtrip_km),
+      store_trip_baseline_roundtrip_km = unique(component_rows$store_trip_baseline_roundtrip_km),
+      store_trip_high_roundtrip_km = unique(component_rows$store_trip_high_roundtrip_km),
+      home_delivery_km_per_order = round(home_delivery_km_per_order, 6),
+      ready_for_emissions_claim = FALSE,
+      interpretation_status = "exploratory_counterfactual_vehicle_km_first_pass_not_final_claim",
+      stringsAsFactors = FALSE
+    )
+    dplyr::bind_rows(component_rows, total_row)
+  }))
+
+  scenario_rows |>
+    dplyr::mutate(
+      counterfactual_vehicle_km = round(counterfactual_vehicle_km, 3),
+      allocated_orders = round(allocated_orders, 3),
+      distance_km_per_counterfactual_order = round(distance_km_per_counterfactual_order, 6),
+      weighted_distance_km_per_ccny_order = round(weighted_distance_km_per_ccny_order, 6),
+      vehicle_km_per_original_ccny_delivery = round(vehicle_km_per_original_ccny_delivery, 6),
+      ready_for_emissions_claim = FALSE
+    )
+}
+
+build_counterfactual_vehicle_km_component_rows <- function(scenario_name,
+                                                           n_ccny_orders,
+                                                           allocation_review,
+                                                           store_trip_km_per_order,
+                                                           home_delivery_km_per_order,
+                                                           store_distance) {
+  distance_by_option <- c(
+    "IKEA store trip" = store_trip_km_per_order,
+    "Home delivery" = home_delivery_km_per_order,
+    "Post/parcel pickup" = 0,
+    "No IKEA purchase" = 0,
+    "Other" = 0
+  )
+  basis_by_option <- c(
+    "IKEA store trip" = "ccny_pickup_point_to_ikea_billingstad_ors_routed_roundtrip_proxy",
+    "Home delivery" = "existing_home_delivery_route_km_per_order",
+    "Post/parcel pickup" = "set_to_zero_first_pass",
+    "No IKEA purchase" = "set_to_zero_first_pass",
+    "Other" = "set_to_zero_first_pass"
+  )
+  source_by_option <- c(
+    "IKEA store trip" = "counterfactual_store_trip_distance_audit.csv openrouteservice driving-car routed roundtrip",
+    "Home delivery" = "outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv",
+    "Post/parcel pickup" = "vds/assumptions.yml post_parcel_first_pass_rule",
+    "No IKEA purchase" = "vds/assumptions.yml no_purchase_first_pass_rule",
+    "Other" = "vds/assumptions.yml other_counterfactual_first_pass_rule"
+  )
+  treatment_by_option <- c(
+    "IKEA store trip" = "fractional_allocation_times_store_trip_distance",
+    "Home delivery" = "fractional_allocation_times_existing_home_delivery_km_per_order",
+    "Post/parcel pickup" = "zero_km_first_pass_no_customer_or_freight_to_post_point_modelled",
+    "No IKEA purchase" = "zero_km_first_pass_no_vehicle_trip_allocated",
+    "Other" = "zero_km_first_pass_pending_text_review"
+  )
+
+  allocation_review |>
+    dplyr::mutate(
+      scenario = scenario_name,
+      n_ccny_orders = n_ccny_orders,
+      n_original_ccny_deliveries = n_ccny_orders,
+      allocated_orders = n_ccny_orders * fractional_allocation_pct / 100,
+      distance_km_per_counterfactual_order = unname(distance_by_option[counterfactual_option]),
+      weighted_distance_km_per_ccny_order = fractional_allocation_pct / 100 * distance_km_per_counterfactual_order,
+      counterfactual_vehicle_km = allocated_orders * distance_km_per_counterfactual_order,
+      vehicle_km_per_original_ccny_delivery = weighted_distance_km_per_ccny_order,
+      distance_basis = unname(basis_by_option[counterfactual_option]),
+      distance_source = unname(source_by_option[counterfactual_option]),
+      delivery_equivalent_denominator_rule = "Each original CCNY order/respondent is treated as one delivery-equivalent unit for counterfactual comparison, even when the counterfactual option is not literally a delivery.",
+      first_pass_treatment = unname(treatment_by_option[counterfactual_option]),
+      pickup_point_count = store_distance$pickup_point_count[store_distance$scenario == scenario_name],
+      store_trip_low_roundtrip_km = store_distance$store_trip_roundtrip_km[store_distance$scenario == "low"],
+      store_trip_baseline_roundtrip_km = store_distance$store_trip_roundtrip_km[store_distance$scenario == "baseline"],
+      store_trip_high_roundtrip_km = store_distance$store_trip_roundtrip_km[store_distance$scenario == "high"],
+      home_delivery_km_per_order = round(home_delivery_km_per_order, 6),
+      interpretation_status = "exploratory_counterfactual_vehicle_km_first_pass_not_final_claim"
+    ) |>
+    dplyr::select(
+      scenario,
+      counterfactual_option,
+      source_column,
+      normalized_checked_allocation_pct,
+      fractional_allocation_weight,
+      fractional_allocation_pct,
+      raw_response_share_pct,
+      n_ccny_orders,
+      n_original_ccny_deliveries,
+      allocated_orders,
+      distance_km_per_counterfactual_order,
+      weighted_distance_km_per_ccny_order,
+      counterfactual_vehicle_km,
+      vehicle_km_per_original_ccny_delivery,
+      distance_basis,
+      distance_source,
+      delivery_equivalent_denominator_rule,
+      allocation_method,
+      first_pass_treatment,
+      pickup_point_count,
+      store_trip_low_roundtrip_km,
+      store_trip_baseline_roundtrip_km,
+      store_trip_high_roundtrip_km,
+      home_delivery_km_per_order,
+      ready_for_emissions_claim,
+      interpretation_status
+    )
+}
+
+build_counterfactual_store_trip_distance_audit <- function(pickup_context,
+                                                           config = codezero_config()) {
+  billingstad <- read_billingstad_coordinate(config)
+  routed_lookup <- pickup_point_ikea_billingstad_routed_distance_lookup()
+  audit <- pickup_context |>
+    dplyr::mutate(
+      latitude = vapply(coordinates, parse_pickup_latitude, numeric(1)),
+      longitude = vapply(coordinates, parse_pickup_longitude, numeric(1))
+    ) |>
+    dplyr::left_join(routed_lookup, by = "site_id") |>
+    dplyr::mutate(
+      pickup_point_name = trimws(name),
+      ikea_billingstad_address = billingstad$address,
+      ikea_billingstad_latitude = billingstad$latitude,
+      ikea_billingstad_longitude = billingstad$longitude,
+      store_trip_one_way_km = routed_roundtrip_km / 2,
+      store_trip_roundtrip_km = routed_roundtrip_km,
+      distance_method = "openrouteservice_driving_car_routed_roundtrip",
+      distance_provider = "openrouteservice",
+      route_profile = "driving-car",
+      route_retrieved_at = "2026-06-15",
+      origin_proxy_rule = "CCNY pickup point used as customer-origin proxy because exact home origins are unavailable and CCNY assumes nearby pickup catchments.",
+      postcode_not_used_reason = "Customer postcode centroids are coarser, require additional geocoding assumptions, and can imply false precision for this first-pass store-trip proxy.",
+      ready_for_emissions_claim = FALSE
+    )
+
+  if (any(is.na(audit$store_trip_roundtrip_km))) {
+    stop("Missing routed pickup-point to IKEA Billingstad distance for one or more pickup points.", call. = FALSE)
+  }
+
+  low_index <- which.min(audit$store_trip_roundtrip_km)
+  high_index <- which.max(audit$store_trip_roundtrip_km)
+  audit$scenario_role <- "included_in_baseline_mean"
+  audit$scenario_role[low_index] <- "low_shortest_routed_roundtrip"
+  audit$scenario_role[high_index] <- "high_longest_routed_roundtrip"
+  audit |>
+    dplyr::select(
+      site_id,
+      pickup_point_name,
+      coordinates,
+      latitude,
+      longitude,
+      ikea_billingstad_address,
+      ikea_billingstad_latitude,
+      ikea_billingstad_longitude,
+      store_trip_one_way_km,
+      store_trip_roundtrip_km,
+      routed_duration_min,
+      scenario_role,
+      distance_method,
+      distance_provider,
+      route_profile,
+      route_status,
+      route_retrieved_at,
+      origin_proxy_rule,
+      postcode_not_used_reason,
+      ready_for_emissions_claim
+    )
+}
+
+pickup_point_ikea_billingstad_routed_distance_lookup <- function() {
+  data.frame(
+    site_id = 1:10,
+    routed_roundtrip_km = c(
+      25.195,
+      40.661,
+      27.557,
+      50.679,
+      56.510,
+      37.427,
+      38.909,
+      42.685,
+      32.116,
+      34.542
+    ),
+    routed_duration_min = c(
+      38.84167,
+      57.84,
+      42.98,
+      79.64667,
+      90.425,
+      59.58333,
+      63.03167,
+      60.92833,
+      50.175,
+      54.25667
+    ),
+    route_status = "ok",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_store_trip_distance_sensitivity <- function(store_trip_distance_audit) {
+  site_distances <- store_trip_distance_audit |>
+    dplyr::filter(route_status == "ok")
+
+  if (nrow(site_distances) == 0) {
+    stop("No routed pickup-point distances for store-trip distance derivation.", call. = FALSE)
+  }
+
+  low_index <- which.min(site_distances$store_trip_roundtrip_km)
+  high_index <- which.max(site_distances$store_trip_roundtrip_km)
+  baseline_roundtrip <- mean(site_distances$store_trip_roundtrip_km, na.rm = TRUE)
+  baseline_one_way <- mean(site_distances$store_trip_one_way_km, na.rm = TRUE)
+
+  data.frame(
+    scenario = c("low", "baseline", "high"),
+    pickup_point_name = c(
+      trimws(site_distances$pickup_point_name[low_index]),
+      "mean_across_ccny_oslo_pickup_points",
+      trimws(site_distances$pickup_point_name[high_index])
+    ),
+    pickup_point_count = nrow(site_distances),
+    ikea_billingstad_address = site_distances$ikea_billingstad_address[low_index],
+    ikea_billingstad_latitude = site_distances$ikea_billingstad_latitude[low_index],
+    ikea_billingstad_longitude = site_distances$ikea_billingstad_longitude[low_index],
+    store_trip_one_way_km = round(c(
+      site_distances$store_trip_one_way_km[low_index],
+      baseline_one_way,
+      site_distances$store_trip_one_way_km[high_index]
+    ), 6),
+    store_trip_roundtrip_km = round(c(
+      site_distances$store_trip_roundtrip_km[low_index],
+      baseline_roundtrip,
+      site_distances$store_trip_roundtrip_km[high_index]
+    ), 6),
+    derivation_rule = c(
+      "shortest_pickup_point_to_ikea_billingstad_roundtrip",
+      "mean_pickup_point_to_ikea_billingstad_roundtrip",
+      "longest_pickup_point_to_ikea_billingstad_roundtrip"
+    ),
+    distance_method = "openrouteservice_driving_car_routed_roundtrip",
+    distance_provider = "openrouteservice",
+    route_profile = "driving-car",
+    ready_for_emissions_claim = FALSE,
+    stringsAsFactors = FALSE
+  )
+}
+
+read_billingstad_coordinate <- function(config = codezero_config()) {
+  path <- file.path(config$root, "data", "metadata", "ccny_geocoding_manual_overrides.csv")
+  overrides <- read.csv(path, check.names = FALSE)
+  row <- overrides[overrides$address == "Nesbruveien 40 1396 Billingstad, Norway", , drop = FALSE]
+  if (nrow(row) != 1) {
+    stop("Expected one Billingstad coordinate override in ", path, call. = FALSE)
+  }
+  data.frame(
+    address = row$address,
+    latitude = row$manual_latitude,
+    longitude = row$manual_longitude,
+    stringsAsFactors = FALSE
+  )
+}
+
+parse_pickup_latitude <- function(coordinates) {
+  parse_pickup_coordinate_pair(coordinates)$latitude
+}
+
+parse_pickup_longitude <- function(coordinates) {
+  parse_pickup_coordinate_pair(coordinates)$longitude
+}
+
+parse_pickup_coordinate_pair <- function(coordinates) {
+  text <- trimws(as.character(coordinates))
+  decimal_match <- regexec("^(-?[0-9.]+)\\s*,\\s*(-?[0-9.]+)$", text)
+  decimal_parts <- regmatches(text, decimal_match)[[1]]
+  if (length(decimal_parts) == 3) {
+    return(list(
+      latitude = as.numeric(decimal_parts[[2]]),
+      longitude = as.numeric(decimal_parts[[3]])
+    ))
+  }
+
+  dms_match <- regexec(
+    "([0-9]+)\u00B0([0-9]+)'([0-9.]+)\"([NS])\\s+([0-9]+)\u00B0([0-9]+)'([0-9.]+)\"([EW])",
+    text
+  )
+  dms_parts <- regmatches(text, dms_match)[[1]]
+  if (length(dms_parts) == 9) {
+    latitude <- dms_to_decimal(dms_parts[[2]], dms_parts[[3]], dms_parts[[4]], dms_parts[[5]])
+    longitude <- dms_to_decimal(dms_parts[[6]], dms_parts[[7]], dms_parts[[8]], dms_parts[[9]])
+    return(list(latitude = latitude, longitude = longitude))
+  }
+
+  list(latitude = NA_real_, longitude = NA_real_)
+}
+
+dms_to_decimal <- function(degrees, minutes, seconds, hemisphere) {
+  value <- as.numeric(degrees) + as.numeric(minutes) / 60 + as.numeric(seconds) / 3600
+  if (hemisphere %in% c("S", "W")) {
+    value <- -value
+  }
+  value
+}
+
+build_ccny_vs_counterfactual_vehicle_km_comparison <- function(ccny_first_pass_table,
+                                                               counterfactual_vehicle_km_table) {
+  counterfactual_totals <- counterfactual_vehicle_km_table |>
+    dplyr::filter(counterfactual_option == "Total counterfactual") |>
+    dplyr::select(
+      scenario,
+      n_ccny_orders,
+      counterfactual_vehicle_km,
+      counterfactual_vehicle_km_per_order = weighted_distance_km_per_ccny_order,
+      counterfactual_vehicle_km_per_original_ccny_delivery = vehicle_km_per_original_ccny_delivery,
+      store_trip_low_roundtrip_km,
+      store_trip_baseline_roundtrip_km,
+      store_trip_high_roundtrip_km,
+      home_delivery_km_per_order
+    )
+
+  ccny_first_pass_table |>
+    dplyr::select(
+      scenario,
+      n_ccny_orders,
+      ikea_ccny_route_km,
+      customer_pickup_vehicle_km = customer_pickup_car_km,
+      ccny_total_vehicle_km,
+      ccny_total_vehicle_km_per_order,
+      pickup_car_share_pct,
+      pickup_car_roundtrip_km,
+      ready_for_emissions_claim
+    ) |>
+    dplyr::left_join(counterfactual_totals, by = c("scenario", "n_ccny_orders")) |>
+    dplyr::mutate(
+      n_original_ccny_deliveries = n_ccny_orders,
+      ccny_vehicle_km_per_original_ccny_delivery = ccny_total_vehicle_km_per_order,
+      delivery_equivalent_denominator_rule = "Each original CCNY order/respondent is treated as one delivery-equivalent unit for counterfactual comparison.",
+      exploratory_delta_vehicle_km_ccny_minus_counterfactual = round(
+        ccny_total_vehicle_km - counterfactual_vehicle_km,
+        3
+      ),
+      exploratory_delta_vehicle_km_per_original_ccny_delivery = round(
+        ccny_vehicle_km_per_original_ccny_delivery -
+          counterfactual_vehicle_km_per_original_ccny_delivery,
+        6
+      ),
+      exploratory_delta_vehicle_km_per_order_ccny_minus_counterfactual = round(
+        ccny_total_vehicle_km_per_order - counterfactual_vehicle_km_per_order,
+        6
+      ),
+      ratio_ccny_to_counterfactual_vehicle_km = round(
+        ccny_total_vehicle_km / counterfactual_vehicle_km,
+        6
+      ),
+      comparison_scope = "oslo_pilot_scope_ccny_orders_with_fractional_survey_counterfactual_allocation",
+      comparison_status = "exploratory_vehicle_km_comparison_not_emissions_or_final_net_impact_claim",
+      ready_for_emissions_claim = FALSE
+    )
+}
+
+build_counterfactual_vehicle_km_first_pass_notes <- function(counterfactual_table,
+                                                            comparison_table,
+                                                            store_trip_distance_audit) {
+  totals <- counterfactual_table[counterfactual_table$counterfactual_option == "Total counterfactual", , drop = FALSE]
+  baseline <- totals[totals$scenario == "baseline", , drop = FALSE]
+  low <- totals[totals$scenario == "low", , drop = FALSE]
+  high <- totals[totals$scenario == "high", , drop = FALSE]
+  store_baseline <- counterfactual_table[
+    counterfactual_table$scenario == "baseline" &
+      counterfactual_table$counterfactual_option == "IKEA store trip",
+    ,
+    drop = FALSE
+  ]
+  home_baseline <- counterfactual_table[
+    counterfactual_table$scenario == "baseline" &
+      counterfactual_table$counterfactual_option == "Home delivery",
+    ,
+    drop = FALSE
+  ]
+  comparison_baseline <- comparison_table[comparison_table$scenario == "baseline", , drop = FALSE]
+  comparison_low <- comparison_table[comparison_table$scenario == "low", , drop = FALSE]
+  comparison_high <- comparison_table[comparison_table$scenario == "high", , drop = FALSE]
+  raw_checked_sum <- round(
+    sum(unique(counterfactual_table$raw_response_share_pct[!is.na(counterfactual_table$raw_response_share_pct)])),
+    1
+  )
+  fractional_sum <- round(
+    sum(counterfactual_table$fractional_allocation_pct[
+      counterfactual_table$scenario == "baseline" &
+        counterfactual_table$counterfactual_option != "Total counterfactual"
+    ], na.rm = TRUE),
+    6
+  )
+  shortest_site <- store_trip_distance_audit$pickup_point_name[
+    store_trip_distance_audit$scenario_role == "low_shortest_routed_roundtrip"
+  ]
+  longest_site <- store_trip_distance_audit$pickup_point_name[
+    store_trip_distance_audit$scenario_role == "high_longest_routed_roundtrip"
+  ]
+
+  c(
+    "# Counterfactual Vehicle-Km First Pass",
+    "",
+    "## Purpose",
+    "",
+    "This output estimates exploratory vehicle-km for what surveyed CCNY customers said they would have done without CCNY. It is not an emissions estimate and not a final net-impact claim.",
+    "",
+    "## Allocation Rule",
+    "",
+    "- Survey counterfactual choices are multiple-response checkboxes.",
+    "- This first pass uses respondent-level fractional allocation from `customer_travel_counterfactual_allocation_review.csv`.",
+    "- Each respondent contributes total weight 1 across selected options: one selected option gets 1, two selected options get 0.5 each, three selected options get 0.333 each, and so on.",
+    "- Raw checked response shares are retained for descriptive audit, but they are not used as the model allocation because they give more total influence to respondents who selected more options.",
+    paste0("- Raw checked response shares sum to ", raw_checked_sum, "%; fractional model allocation sums to ", fractional_sum, "%."),
+    "- The fractional allocation is a modelling convenience for exploratory arithmetic, not observed single-choice behavior.",
+    "",
+    "## Delivery-Equivalent Denominator",
+    "",
+    "- To compare CCNY with the without-CCNY situation, each survey respondent/original CCNY order is treated as one original CCNY delivery-equivalent unit.",
+    "- This does not mean every counterfactual option is literally a delivery. It means total vehicle-km is normalized to the same original CCNY demand unit so the result can be read like km per original CCNY delivery.",
+    "- The denominator is `n_original_ccny_deliveries = n_ccny_orders` from the operational CCNY route scope.",
+    "- The main comparison metric is `vehicle_km_per_original_ccny_delivery`.",
+    "",
+    "## Distance Rules",
+    "",
+    paste0("- Store-trip distance uses ", baseline$pickup_point_count, " CCNY Oslo pickup-point coordinates as customer-origin proxies and the manual Billingstad coordinate in `data/metadata/ccny_geocoding_manual_overrides.csv`."),
+    "- Pickup points are used as customer-origin proxies because the CCNY service assumes nearby pickup catchments and exact customer home origins are unavailable for this survey allocation.",
+    "- Customer postcodes are not used in this first pass because postcode centroids are coarser, require additional geocoding assumptions, and can imply false precision.",
+    paste0("- Store-trip low/baseline/high roundtrip distances are ", baseline$store_trip_low_roundtrip_km, "/", baseline$store_trip_baseline_roundtrip_km, "/", baseline$store_trip_high_roundtrip_km, " km."),
+    paste0("- Low is the shortest ORS routed roundtrip, from ", shortest_site, "; high is the longest ORS routed roundtrip, from ", longest_site, "; baseline is the mean routed roundtrip across all pickup points."),
+    "- Store-trip distances are OpenRouteService/OpenStreetMap `driving-car` routed roundtrip distances. They are ready for first-pass vehicle-km arithmetic, not for emissions claims.",
+    paste0("- Home-delivery equivalent is the existing home-delivery route km per order: ", home_baseline$home_delivery_km_per_order, " km/order."),
+    "- Post/parcel pickup, no IKEA purchase, and other are set to 0 km in this first pass.",
+    "",
+    "## Formula",
+    "",
+    "- `option_allocated_orders = N_ccny_orders * fractional_allocation_pct / 100`.",
+    "- `option_counterfactual_vehicle_km = option_allocated_orders * distance_km_per_counterfactual_order`.",
+    "- `total_counterfactual_vehicle_km = sum(option_counterfactual_vehicle_km)`.",
+    "- `vehicle_km_per_original_ccny_delivery = total_counterfactual_vehicle_km / n_original_ccny_deliveries`.",
+    "- `exploratory_delta_vehicle_km = ccny_total_vehicle_km - total_counterfactual_vehicle_km`.",
+    "- `exploratory_delta_vehicle_km_per_original_ccny_delivery = ccny_vehicle_km_per_original_ccny_delivery - counterfactual_vehicle_km_per_original_ccny_delivery`.",
+    "",
+    "## First-Pass Results",
+    "",
+    paste0("- Low counterfactual vehicle-km: ", low$counterfactual_vehicle_km, "."),
+    paste0("- Baseline counterfactual vehicle-km: ", baseline$counterfactual_vehicle_km, "."),
+    paste0("- High counterfactual vehicle-km: ", high$counterfactual_vehicle_km, "."),
+    paste0("- Low/baseline/high counterfactual vehicle-km per original CCNY delivery: ", low$vehicle_km_per_original_ccny_delivery, "/", baseline$vehicle_km_per_original_ccny_delivery, "/", high$vehicle_km_per_original_ccny_delivery, "."),
+    paste0("- CCNY low/baseline/high vehicle-km per original CCNY delivery: ", comparison_low$ccny_vehicle_km_per_original_ccny_delivery, "/", comparison_baseline$ccny_vehicle_km_per_original_ccny_delivery, "/", comparison_high$ccny_vehicle_km_per_original_ccny_delivery, "."),
+    paste0("- Low/baseline/high CCNY minus counterfactual vehicle-km per original CCNY delivery: ", comparison_low$exploratory_delta_vehicle_km_per_original_ccny_delivery, "/", comparison_baseline$exploratory_delta_vehicle_km_per_original_ccny_delivery, "/", comparison_high$exploratory_delta_vehicle_km_per_original_ccny_delivery, "."),
+    paste0("- Baseline store-trip component: ", store_baseline$counterfactual_vehicle_km, " vehicle-km."),
+    paste0("- Baseline home-delivery component: ", home_baseline$counterfactual_vehicle_km, " vehicle-km."),
+    paste0("- Baseline exploratory CCNY minus counterfactual vehicle-km difference: ", comparison_baseline$exploratory_delta_vehicle_km_ccny_minus_counterfactual, "."),
+    "",
+    "## Where Results Are",
+    "",
+    "- Decision-facing interpretation brief: `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`.",
+    "- Counterfactual vehicle-km table: `outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv`.",
+    "- CCNY versus counterfactual vehicle-km comparison: `outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv`.",
+    "- Pickup-point-to-IKEA routed distance audit: `outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_store_trip_distance_audit.csv`.",
+    "",
+    "## Guardrails",
+    "",
+    "- All rows are `ready_for_emissions_claim = FALSE`.",
+    "- The comparison file is a vehicle-km diagnostic only.",
+    "- Do not use these outputs as emissions estimates or final net-impact claims.",
+    "- The next step before claims is to review the routed pickup-point proxy against stronger customer-origin evidence and revisit zero-km treatment for post/parcel and other."
+  )
+}
+
+build_counterfactual_vehicle_km_interpretation_brief <- function(counterfactual_table,
+                                                                comparison_table,
+                                                                store_trip_distance_audit) {
+  total_rows <- counterfactual_table[
+    counterfactual_table$counterfactual_option == "Total counterfactual",
+    ,
+    drop = FALSE
+  ]
+  baseline_total <- total_rows[total_rows$scenario == "baseline", , drop = FALSE]
+  low_total <- total_rows[total_rows$scenario == "low", , drop = FALSE]
+  high_total <- total_rows[total_rows$scenario == "high", , drop = FALSE]
+  baseline_store <- counterfactual_table[
+    counterfactual_table$scenario == "baseline" &
+      counterfactual_table$counterfactual_option == "IKEA store trip",
+    ,
+    drop = FALSE
+  ]
+  baseline_home <- counterfactual_table[
+    counterfactual_table$scenario == "baseline" &
+      counterfactual_table$counterfactual_option == "Home delivery",
+    ,
+    drop = FALSE
+  ]
+  comparison_baseline <- comparison_table[comparison_table$scenario == "baseline", , drop = FALSE]
+  comparison_low <- comparison_table[comparison_table$scenario == "low", , drop = FALSE]
+  comparison_high <- comparison_table[comparison_table$scenario == "high", , drop = FALSE]
+  shortest_site <- store_trip_distance_audit$pickup_point_name[
+    store_trip_distance_audit$scenario_role == "low_shortest_routed_roundtrip"
+  ]
+  longest_site <- store_trip_distance_audit$pickup_point_name[
+    store_trip_distance_audit$scenario_role == "high_longest_routed_roundtrip"
+  ]
+
+  c(
+    "# Customer Behavior Counterfactual Vehicle-Km First Pass",
+    "",
+    "## Finding",
+    "",
+    paste0("- Baseline counterfactual vehicle-km per original CCNY delivery: ", baseline_total$vehicle_km_per_original_ccny_delivery, "."),
+    paste0("- Baseline CCNY vehicle-km per original CCNY delivery: ", comparison_baseline$ccny_vehicle_km_per_original_ccny_delivery, "."),
+    "- The counterfactual is higher than home delivery alone because the without-CCNY mix includes IKEA store trips as well as home delivery.",
+    paste0("- Baseline store-trip component: ", baseline_store$fractional_allocation_pct, "% fractional allocation * ", baseline_store$distance_km_per_counterfactual_order, " km routed roundtrip = ", baseline_store$vehicle_km_per_original_ccny_delivery, " vehicle-km per original CCNY delivery."),
+    paste0("- Baseline home-delivery component: ", baseline_home$fractional_allocation_pct, "% fractional allocation * ", baseline_home$distance_km_per_counterfactual_order, " km/order = ", baseline_home$vehicle_km_per_original_ccny_delivery, " vehicle-km per original CCNY delivery."),
+    paste0("- Baseline arithmetic: ", baseline_store$vehicle_km_per_original_ccny_delivery, " store-trip component + ", baseline_home$vehicle_km_per_original_ccny_delivery, " home-delivery component = ", baseline_total$vehicle_km_per_original_ccny_delivery, " vehicle-km per original CCNY delivery."),
+    "",
+    "## Method In Brief",
+    "",
+    "- Each original CCNY order/respondent is treated as one original CCNY delivery-equivalent unit, so the denominator matches the observed CCNY demand being compared.",
+    "- Survey counterfactual choices use respondent-level fractional allocation: each respondent contributes total weight 1 across the options they selected.",
+    "- Pickup points proxy customer origins because exact home origins are unavailable; IKEA store-trip distance uses OpenRouteService/OpenStreetMap routed driving roundtrips to IKEA Billingstad.",
+    paste0("- Low store-trip distance is the shortest routed roundtrip from ", shortest_site, "; baseline is the mean routed roundtrip across pickup points; high is the longest routed roundtrip from ", longest_site, "."),
+    "- Home delivery uses the existing home-delivery route km/order. Post/parcel pickup, no purchase, and other are set to 0 km in this first pass.",
+    "",
+    "## First-Pass Numbers",
+    "",
+    paste0("- Low/baseline/high counterfactual vehicle-km per original CCNY delivery: ", low_total$vehicle_km_per_original_ccny_delivery, "/", baseline_total$vehicle_km_per_original_ccny_delivery, "/", high_total$vehicle_km_per_original_ccny_delivery, "."),
+    paste0("- Low/baseline/high CCNY vehicle-km per original CCNY delivery: ", comparison_low$ccny_vehicle_km_per_original_ccny_delivery, "/", comparison_baseline$ccny_vehicle_km_per_original_ccny_delivery, "/", comparison_high$ccny_vehicle_km_per_original_ccny_delivery, "."),
+    paste0("- Baseline total counterfactual vehicle-km: ", baseline_total$counterfactual_vehicle_km, "."),
+    paste0("- Baseline total CCNY vehicle-km: ", comparison_baseline$ccny_total_vehicle_km, "."),
+    paste0("- Baseline CCNY minus counterfactual vehicle-km per original CCNY delivery: ", comparison_baseline$exploratory_delta_vehicle_km_per_original_ccny_delivery, "."),
+    "",
+    "## Guardrails",
+    "",
+    "- This brief interprets vehicle-km only. It does not estimate emissions and does not make a final net-impact claim.",
+    "- All related outputs remain `ready_for_emissions_claim = FALSE`.",
+    "- The store-trip result is sensitive to the pickup-point-as-origin proxy and routed roundtrip distance. The zero-km treatment for post/parcel, no purchase, and other also needs review before claims.",
+    "",
+    "## Where To Find Details",
+    "",
+    "- Counterfactual vehicle-km table: `outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv`.",
+    "- CCNY-vs-counterfactual comparison table: `outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv`.",
+    "- Routed pickup-point distance audit: `outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_store_trip_distance_audit.csv`.",
+    "- Detailed exploratory notes: `outputs/08_exploratory_analysis/customer_behavior/docs/counterfactual_vehicle_km_first_pass_notes.md`."
   )
 }
 
