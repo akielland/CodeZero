@@ -1,0 +1,46 @@
+"site_id_a","pickup_point_a","central_7_role_a","site_id_b","pickup_point_b","central_7_role_b","straight_line_distance_m","overlaps_at_250m_radius","overlaps_at_500m_radius","overlaps_at_1km_radius","overlaps_at_3km_radius"
+2,"Bjølsen","central_7_pickup_point",8,"Torshov","central_7_pickup_point",600,FALSE,TRUE,TRUE,TRUE
+3,"Frognerbadet parkering","central_7_pickup_point",9,"Majorstuen","central_7_pickup_point",1264,FALSE,FALSE,TRUE,TRUE
+6,"Grønland","central_7_pickup_point",10,"Stortorvet","central_7_pickup_point",1309,FALSE,FALSE,TRUE,TRUE
+7,"Grûnerløkka","central_7_pickup_point",10,"Stortorvet","central_7_pickup_point",1337,FALSE,FALSE,TRUE,TRUE
+6,"Grønland","central_7_pickup_point",7,"Grûnerløkka","central_7_pickup_point",1392,FALSE,FALSE,TRUE,TRUE
+7,"Grûnerløkka","central_7_pickup_point",8,"Torshov","central_7_pickup_point",1455,FALSE,FALSE,TRUE,TRUE
+9,"Majorstuen","central_7_pickup_point",10,"Stortorvet","central_7_pickup_point",1775,FALSE,FALSE,TRUE,TRUE
+2,"Bjølsen","central_7_pickup_point",7,"Grûnerløkka","central_7_pickup_point",1895,FALSE,FALSE,TRUE,TRUE
+7,"Grûnerløkka","central_7_pickup_point",9,"Majorstuen","central_7_pickup_point",2037,FALSE,FALSE,FALSE,TRUE
+2,"Bjølsen","central_7_pickup_point",9,"Majorstuen","central_7_pickup_point",2521,FALSE,FALSE,FALSE,TRUE
+8,"Torshov","central_7_pickup_point",9,"Majorstuen","central_7_pickup_point",2580,FALSE,FALSE,FALSE,TRUE
+4,"Hauketo stasjon parkering","excluded_from_central_7",5,"Rosenholm","excluded_from_central_7",2676,FALSE,FALSE,FALSE,TRUE
+3,"Frognerbadet parkering","central_7_pickup_point",10,"Stortorvet","central_7_pickup_point",2685,FALSE,FALSE,FALSE,TRUE
+8,"Torshov","central_7_pickup_point",10,"Stortorvet","central_7_pickup_point",2715,FALSE,FALSE,FALSE,TRUE
+6,"Grønland","central_7_pickup_point",8,"Torshov","central_7_pickup_point",2749,FALSE,FALSE,FALSE,TRUE
+6,"Grønland","central_7_pickup_point",9,"Majorstuen","central_7_pickup_point",2936,FALSE,FALSE,FALSE,TRUE
+2,"Bjølsen","central_7_pickup_point",10,"Stortorvet","central_7_pickup_point",3032,FALSE,FALSE,FALSE,TRUE
+2,"Bjølsen","central_7_pickup_point",6,"Grønland","central_7_pickup_point",3256,FALSE,FALSE,FALSE,TRUE
+3,"Frognerbadet parkering","central_7_pickup_point",7,"Grûnerløkka","central_7_pickup_point",3269,FALSE,FALSE,FALSE,TRUE
+2,"Bjølsen","central_7_pickup_point",3,"Frognerbadet parkering","central_7_pickup_point",3660,FALSE,FALSE,FALSE,TRUE
+3,"Frognerbadet parkering","central_7_pickup_point",8,"Torshov","central_7_pickup_point",3803,FALSE,FALSE,FALSE,TRUE
+1,"Ullern Idrettspark","excluded_from_central_7",3,"Frognerbadet parkering","central_7_pickup_point",3944,FALSE,FALSE,FALSE,TRUE
+3,"Frognerbadet parkering","central_7_pickup_point",6,"Grønland","central_7_pickup_point",3972,FALSE,FALSE,FALSE,TRUE
+1,"Ullern Idrettspark","excluded_from_central_7",9,"Majorstuen","central_7_pickup_point",5176,FALSE,FALSE,FALSE,TRUE
+1,"Ullern Idrettspark","excluded_from_central_7",10,"Stortorvet","central_7_pickup_point",6545,FALSE,FALSE,FALSE,FALSE
+1,"Ullern Idrettspark","excluded_from_central_7",7,"Grûnerløkka","central_7_pickup_point",7207,FALSE,FALSE,FALSE,FALSE
+1,"Ullern Idrettspark","excluded_from_central_7",2,"Bjølsen","central_7_pickup_point",7237,FALSE,FALSE,FALSE,FALSE
+4,"Hauketo stasjon parkering","excluded_from_central_7",6,"Grønland","central_7_pickup_point",7251,FALSE,FALSE,FALSE,FALSE
+1,"Ullern Idrettspark","excluded_from_central_7",8,"Torshov","central_7_pickup_point",7535,FALSE,FALSE,FALSE,FALSE
+1,"Ullern Idrettspark","excluded_from_central_7",6,"Grønland","central_7_pickup_point",7853,FALSE,FALSE,FALSE,FALSE
+4,"Hauketo stasjon parkering","excluded_from_central_7",10,"Stortorvet","central_7_pickup_point",7965,FALSE,FALSE,FALSE,FALSE
+4,"Hauketo stasjon parkering","excluded_from_central_7",7,"Grûnerløkka","central_7_pickup_point",8642,FALSE,FALSE,FALSE,FALSE
+4,"Hauketo stasjon parkering","excluded_from_central_7",9,"Majorstuen","central_7_pickup_point",9677,FALSE,FALSE,FALSE,FALSE
+5,"Rosenholm","excluded_from_central_7",6,"Grønland","central_7_pickup_point",9756,FALSE,FALSE,FALSE,FALSE
+4,"Hauketo stasjon parkering","excluded_from_central_7",8,"Torshov","central_7_pickup_point",9944,FALSE,FALSE,FALSE,FALSE
+3,"Frognerbadet parkering","central_7_pickup_point",4,"Hauketo stasjon parkering","excluded_from_central_7",10168,FALSE,FALSE,FALSE,FALSE
+5,"Rosenholm","excluded_from_central_7",10,"Stortorvet","central_7_pickup_point",10326,FALSE,FALSE,FALSE,FALSE
+2,"Bjølsen","central_7_pickup_point",4,"Hauketo stasjon parkering","excluded_from_central_7",10488,FALSE,FALSE,FALSE,FALSE
+5,"Rosenholm","excluded_from_central_7",7,"Grûnerløkka","central_7_pickup_point",11135,FALSE,FALSE,FALSE,FALSE
+5,"Rosenholm","excluded_from_central_7",9,"Majorstuen","central_7_pickup_point",11959,FALSE,FALSE,FALSE,FALSE
+3,"Frognerbadet parkering","central_7_pickup_point",5,"Rosenholm","excluded_from_central_7",12285,FALSE,FALSE,FALSE,FALSE
+5,"Rosenholm","excluded_from_central_7",8,"Torshov","central_7_pickup_point",12488,FALSE,FALSE,FALSE,FALSE
+2,"Bjølsen","central_7_pickup_point",5,"Rosenholm","excluded_from_central_7",13011,FALSE,FALSE,FALSE,FALSE
+1,"Ullern Idrettspark","excluded_from_central_7",4,"Hauketo stasjon parkering","excluded_from_central_7",13102,FALSE,FALSE,FALSE,FALSE
+1,"Ullern Idrettspark","excluded_from_central_7",5,"Rosenholm","excluded_from_central_7",14792,FALSE,FALSE,FALSE,FALSE

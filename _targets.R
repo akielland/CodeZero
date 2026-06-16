@@ -23,6 +23,7 @@ source("R/11_visualizations.R")
 source("R/12_report_helpers.R")
 source("R/13_exploratory_analysis.R")
 source("R/14_payload_comparability_exploration.R")
+source("R/15_pickup_area_coverage.R")
 
 tar_option_set(
   packages = c("dplyr", "ggplot2", "haven", "readr", "readxl", "stringr", "tidyr")
@@ -39,6 +40,7 @@ list(
   tar_target(exploratory_analysis, run_exploratory_analysis(operational_efficiency, config)),
   tar_target(payload_comparability, run_payload_comparability_exploration(analysis_tables, operational_efficiency, config)),
   tar_target(customer_behavior, customer_behavior_metrics(analysis_tables, config, operational_efficiency)),
+  tar_target(pickup_area_coverage, pickup_area_coverage_estimates(analysis_tables, customer_behavior, config)),
   tar_target(emissions_scenarios, emissions_scenarios(analysis_tables, config)),
   tar_target(implementation_improvements, implementation_improvements(analysis_tables, config)),
   tar_target(modeling_results, run_modeling(analysis_tables, config)),
