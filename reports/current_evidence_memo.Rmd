@@ -1,0 +1,196 @@
+---
+title: "CodeZero Current Evidence Memo"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+find_project_root <- function(start = getwd()) {
+  path <- normalizePath(start, mustWork = TRUE)
+  repeat {
+    if (file.exists(file.path(path, "README.md")) && file.exists(file.path(path, "R", "00_config.R"))) {
+      return(path)
+    }
+    parent <- dirname(path)
+    if (identical(parent, path)) {
+      stop("Could not find project root.", call. = FALSE)
+    }
+    path <- parent
+  }
+}
+
+project_root <- find_project_root()
+project_path <- function(...) file.path(project_root, ...)
+knitr::opts_knit$set(root.dir = project_root)
+
+fmt <- function(x, digits = 2) {
+  format(round(x, digits), big.mark = ",", nsmall = digits, trim = TRUE)
+}
+
+read_existing_csv <- function(path) {
+  full_path <- project_path(path)
+  if (!file.exists(full_path)) {
+    stop("Missing expected evidence file: ", path, call. = FALSE)
+  }
+  read.csv(full_path, stringsAsFactors = FALSE)
+}
+
+ops_summary <- read_existing_csv("outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv")
+ops_descriptive <- read_existing_csv("outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv")
+counterfactual_comparison <- read_existing_csv("outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv")
+pickup_coverage <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv")
+pickup_distances <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_pairwise_distances.csv")
+
+row_for <- function(data, ...) {
+  filters <- list(...)
+  keep <- rep(TRUE, nrow(data))
+  for (name in names(filters)) {
+    keep <- keep & data[[name]] == filters[[name]]
+  }
+  data[keep, , drop = FALSE][1, , drop = FALSE]
+}
+
+full_ccny <- row_for(ops_summary, scenario = "full_oslo_pilot_scope", delivery_mode = "ccny")
+full_home <- row_for(ops_summary, scenario = "full_oslo_pilot_scope", delivery_mode = "home_delivery")
+payload_ccny <- row_for(ops_summary, scenario = "payload_harmonized_scope", delivery_mode = "ccny")
+payload_home <- row_for(ops_summary, scenario = "payload_harmonized_scope", delivery_mode = "home_delivery")
+baseline_counterfactual <- row_for(counterfactual_comparison, scenario = "baseline")
+low_counterfactual <- row_for(counterfactual_comparison, scenario = "low")
+high_counterfactual <- row_for(counterfactual_comparison, scenario = "high")
+coverage_all_1km <- row_for(pickup_coverage, pickup_point_group = "all_10_pickup_points", catchment_radius_m = 1000)
+coverage_all_3km <- row_for(pickup_coverage, pickup_point_group = "all_10_pickup_points", catchment_radius_m = 3000)
+coverage_central_1km <- row_for(pickup_coverage, pickup_point_group = "central_7_pickup_points", catchment_radius_m = 1000)
+
+closest_pair <- pickup_distances[which.min(pickup_distances$straight_line_distance_m), , drop = FALSE]
+overlap_1km_count <- sum(pickup_distances$overlaps_at_1km_radius, na.rm = TRUE)
+overlap_3km_count <- sum(pickup_distances$overlaps_at_3km_radius, na.rm = TRUE)
+```
+
+# Purpose
+
+This memo records the current evidence state for the CodeZero CCNY evaluation. It is an interim orientation and decision-review document, not the final report.
+
+The project asks four linked questions:
+
+1. Does CCNY improve operational efficiency?
+2. Does CCNY plausibly reduce emissions and traffic?
+3. How do customers actually use and experience the service?
+4. What should be improved in future city implementations?
+
+# Current Lifecycle Status
+
+The descriptive evidence phase is mostly complete. Emissions and statistical modeling are not implemented yet.
+
+```{r lifecycle-table}
+lifecycle <- data.frame(
+  Area = c(
+    "Raw source inspection and cleaning",
+    "Operational efficiency",
+    "Payload harmonization",
+    "Customer behavior and counterfactual vehicle-km",
+    "Pickup area coverage",
+    "Emissions",
+    "Statistical modeling",
+    "Sensitivity and validation"
+  ),
+  Status = c(
+    "Implemented with audit outputs",
+    "Carry-forward descriptive finding",
+    "Carry-forward common-support finding",
+    "Exploratory first pass",
+    "Exploratory first pass",
+    "Not implemented",
+    "Not started",
+    "Not started"
+  )
+)
+knitr::kable(lifecycle)
+```
+
+# Carry-Forward Findings
+
+## Operational Efficiency
+
+CCNY uses substantially fewer route kilometres per delivery than home delivery in the observed Oslo/pilot-scope operation.
+
+- Full Oslo/pilot scope: CCNY has `r fmt(full_ccny$aggregate_km_per_delivery, 2)` route km per delivery across `r full_ccny$total_deliveries` deliveries; home delivery has `r fmt(full_home$aggregate_km_per_delivery, 2)` route km per delivery across `r full_home$total_deliveries` deliveries.
+- On this aggregate measure, home delivery is `r fmt(full_home$aggregate_km_per_delivery / full_ccny$aggregate_km_per_delivery, 2)` times higher than CCNY.
+
+## Payload-Harmonized Comparison
+
+The same direction holds after restricting the comparison to routes within observed CCNY payload common support under the `ccny_p95` rule.
+
+- Payload-harmonized scope: CCNY has `r fmt(payload_ccny$aggregate_km_per_delivery, 2)` route km per delivery across `r payload_ccny$total_deliveries` retained deliveries.
+- Payload-harmonized home delivery has `r fmt(payload_home$aggregate_km_per_delivery, 2)` route km per delivery across `r payload_home$total_deliveries` retained deliveries.
+- On this aggregate measure, home delivery is `r fmt(payload_home$aggregate_km_per_delivery / payload_ccny$aggregate_km_per_delivery, 2)` times higher than CCNY.
+
+This is a common-support descriptive comparison, not a formal weight-adjusted regression.
+
+# Exploratory Findings
+
+## Customer Behavior And Counterfactual Vehicle-Km
+
+The current counterfactual vehicle-km scenario compares observed CCNY vehicle-km with a first-pass without-CCNY scenario based on survey counterfactual choices.
+
+- Baseline CCNY vehicle-km per original CCNY delivery: `r fmt(baseline_counterfactual$ccny_total_vehicle_km_per_order, 2)`.
+- Baseline counterfactual vehicle-km per original CCNY delivery: `r fmt(baseline_counterfactual$counterfactual_vehicle_km_per_order, 2)`.
+- Low/baseline/high counterfactual vehicle-km per original CCNY delivery: `r fmt(low_counterfactual$counterfactual_vehicle_km_per_order, 2)` / `r fmt(baseline_counterfactual$counterfactual_vehicle_km_per_order, 2)` / `r fmt(high_counterfactual$counterfactual_vehicle_km_per_order, 2)`.
+- Baseline CCNY minus counterfactual vehicle-km per original CCNY delivery: `r fmt(baseline_counterfactual$exploratory_delta_vehicle_km_per_original_ccny_delivery, 2)`.
+
+This is vehicle-km arithmetic only. It is not an emissions estimate and not a final net-impact claim.
+
+## Pickup Area Coverage
+
+Pickup area coverage is currently estimated as straight-line circular catchments around pickup points, de-overlapped by grid-cell union.
+
+- All 10 pickup points, 1 km radius: `r fmt(coverage_all_1km$deoverlapped_union_area_km2, 3)` km2 after removing overlap.
+- All 10 pickup points, 3 km radius: `r fmt(coverage_all_3km$deoverlapped_union_area_km2, 3)` km2 after removing overlap.
+- Central 7 pickup points, 1 km radius: `r fmt(coverage_central_1km$deoverlapped_union_area_km2, 3)` km2 after removing overlap.
+- Closest pickup-point pair: `r closest_pair$pickup_point_a` and `r closest_pair$pickup_point_b`, about `r closest_pair$straight_line_distance_m` m apart.
+- Pickup-point pairs with overlapping catchments: `r overlap_1km_count` at 1 km radius and `r overlap_3km_count` at 3 km radius.
+
+This is not a walking-network service area and is not clipped to an official Oslo boundary.
+
+# Guardrails
+
+- No emissions estimate has been implemented.
+- No final net-impact claim should be made.
+- Counterfactual vehicle-km remains first-pass and assumption-sensitive.
+- Statistical modeling has not started.
+- Files under `ad_hoc/` are not authoritative analysis evidence.
+- Any result used for conclusions should be generated through the numbered `R/` pipeline and lifecycle `outputs/` structure.
+
+# Existing Decision Briefs
+
+- `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
+- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
+
+# Key Evidence Files
+
+```{r evidence-files}
+evidence_files <- data.frame(
+  File = c(
+    "outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv",
+    "outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md",
+    "vds/decision_log.md",
+    "vds/assumptions.yml"
+  )
+)
+knitr::kable(evidence_files)
+```
+
+# Recommended Next Work
+
+1. Implement emissions only after emission-factor assumptions and marginal-trip rules are explicitly approved.
+2. Start statistical analysis/modeling in the formal pipeline, using `R/10_modeling.R`, `outputs/09_statistical_analysis`, `outputs/10_predictive_modeling`, and `outputs/11_sensitivity_validation`.
+3. Convert exploratory vehicle-km scenarios into stability checks before using them in any claim-level result.
+4. Upgrade pickup-area coverage with official boundary clipping and network service areas before making access or placement claims.

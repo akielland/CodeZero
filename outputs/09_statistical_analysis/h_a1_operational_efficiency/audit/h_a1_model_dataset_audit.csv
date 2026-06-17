@@ -1,0 +1,3 @@
+"sample","source_rows","route_level_unique_keys","ccny_routes","home_delivery_routes","nonpositive_route_distance_rows","nonpositive_completed_delivery_rows","missing_avg_weight_per_delivery_rows","missing_max_delivery_weight_rows","missing_route_year_week_rows","eligible_for_log_model_rows","eligible_for_adjusted_model_rows","excluded_from_adjusted_model_rows"
+"full_oslo_pilot_scope",3265,3265,270,2995,66,0,0,9,0,3199,3192,73
+"payload_harmonized_ccny_p95",1313,1313,245,1068,15,0,0,0,0,1298,1298,15

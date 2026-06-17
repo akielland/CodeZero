@@ -70,10 +70,12 @@ Rscript run_analysis.R
 
 That loads the raw data and writes source, raw-quality, cleaning, harmonization, enrichment, feature, and analysis-ready outputs under `outputs/`.
 
-The first exploratory analysis can be run from the repo root:
+An early, non-canonical exploratory scan is archived under `ad_hoc/`. It can
+still be run from the repo root if you need to inspect the original orientation
+work:
 
 ```sh
-Rscript analysis/exploratory/initial_exploration.R
+Rscript ad_hoc/exploratory/initial_exploration.R
 ```
 
 It writes the current first-pass outputs to:
@@ -81,6 +83,10 @@ It writes the current first-pass outputs to:
 ```text
 outputs/08_exploratory_analysis/initial_exploration/
 ```
+
+Formal analysis should be promoted into the numbered `R/` pipeline and written
+through the lifecycle `outputs/` folders. Do not treat `ad_hoc/` as an
+authoritative analysis path.
 
 ## Pipeline Orchestration
 
@@ -103,3 +109,11 @@ reports/codezero_report.Rmd
 ```
 
 R Markdown is used first because it is available in the current environment.
+The current interim evidence memo is maintained at:
+
+```text
+reports/current_evidence_memo.Rmd
+outputs/13_reports/current_evidence_memo.md
+```
+
+New AI-agent chats should start by reading `AGENTS.md`.

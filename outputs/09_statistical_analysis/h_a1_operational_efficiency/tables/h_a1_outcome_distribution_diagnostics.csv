@@ -1,0 +1,7 @@
+"sample","delivery_mode_group","n","mean_km_per_completed_delivery","median_km_per_completed_delivery","p90_km_per_completed_delivery","p95_km_per_completed_delivery","p99_km_per_completed_delivery","max_km_per_completed_delivery","skewness_km_per_completed_delivery","skewness_log_km_per_completed_delivery"
+"full_oslo_pilot_scope","pooled",3199,28.524405,13.4,61.812,106.466,188.4106,5560.465,45.936397,0.568183
+"full_oslo_pilot_scope","ccny",270,8.579081,4.95025,28.099,29.4641,38.905,42.739,1.974354,0.644914
+"full_oslo_pilot_scope","home_delivery",2929,30.362998,14.34625,66.829333,110.73,204.9136,5560.465,44.162833,0.670192
+"payload_harmonized_ccny_p95","pooled",1298,31.074114,11.322333,76.0915,117.6685,186.3602,5560.465,32.757728,0.641472
+"payload_harmonized_ccny_p95","ccny",245,8.835353,4.95025,28.099,31.2682,38.905,42.739,1.901227,0.638194
+"payload_harmonized_ccny_p95","home_delivery",1053,36.248375,13.046667,90.228,126.438,190.7244,5560.465,29.639965,0.674093

@@ -24,4 +24,4 @@ renv/staging/
 Rplots.pdf
 
 # Node workspace link used only for the exploratory workbook builder
-analysis/js_work/node_modules
+ad_hoc/js_work/node_modules

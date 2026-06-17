@@ -34,7 +34,7 @@ test_that("core project folders exist", {
     "outputs/13_reports",
     "vds",
     "reports",
-    "analysis/exploratory"
+    "ad_hoc/exploratory"
   )
 
   expect_true(all(dir.exists(file.path(project_root, required_dirs))))
