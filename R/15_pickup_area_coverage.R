@@ -21,9 +21,61 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
   projected_sites <- project_pickup_area_sites(pickup_sites)
   coverage_table <- build_pickup_area_coverage_table(projected_sites, radii_m, grid_cell_size_m)
   pairwise_distances <- build_pickup_area_pairwise_distances(projected_sites)
+  operational_routes <- load_pickup_area_operational_route_inputs(config)
+  home_delivery_postcode_stops <- build_pickup_area_route_postcode_stops(
+    operational_routes$route_effort_by_mode[operational_routes$route_effort_by_mode$delivery_mode == "home_delivery", , drop = FALSE]
+  )
+  home_delivery_postcode_inventory <- build_pickup_area_home_delivery_postcode_inventory(home_delivery_postcode_stops)
+  postcode_centroid_outputs <- build_pickup_area_home_delivery_postcode_centroid_outputs(
+    config = config,
+    postcode_inventory = home_delivery_postcode_inventory,
+    projected_sites = projected_sites,
+    tables_dir = tables_dir
+  )
+  write.csv(
+    postcode_centroid_outputs$centroids,
+    postcode_centroid_outputs$centroid_path,
+    row.names = FALSE
+  )
+  write.csv(
+    postcode_centroid_outputs$audit,
+    postcode_centroid_outputs$audit_path,
+    row.names = FALSE
+  )
+  home_spatial_inputs <- load_pickup_area_home_delivery_spatial_inputs(
+    config,
+    generated_postcode_centroid_path = postcode_centroid_outputs$centroid_path
+  )
+  spatial_benchmark <- build_pickup_area_spatial_efficiency_benchmark(
+    projected_sites = projected_sites,
+    coverage_table = coverage_table,
+    operational_routes = operational_routes,
+    home_spatial_inputs = home_spatial_inputs,
+    home_delivery_postcode_stops = home_delivery_postcode_stops,
+    home_delivery_postcode_inventory = home_delivery_postcode_inventory,
+    benchmark_radii_m = c(1000, 3000),
+    area_unit_m2 = 30000
+  )
+  home_delivery_route_filtering_summary <- build_pickup_area_home_delivery_route_filtering_summary(
+    benchmark_table = spatial_benchmark$benchmark_table,
+    operational_routes = operational_routes,
+    area_unit_m2 = 30000
+  )
+  area_normalized_summary <- build_pickup_area_ccny_home_delivery_area_normalized_summary(
+    spatial_benchmark$benchmark_table
+  )
   coverage_notes <- build_pickup_area_coverage_notes(coverage_table, pairwise_distances)
+  spatial_benchmark_notes <- build_pickup_area_spatial_benchmark_notes(spatial_benchmark)
   placement_optimization_notes <- build_pickup_point_placement_optimization_notes()
   coverage_figure <- build_pickup_area_coverage_figure(coverage_table, figures_dir)
+  spatial_benchmark_figure <- build_pickup_area_spatial_benchmark_figure(
+    spatial_benchmark$benchmark_table,
+    figures_dir
+  )
+  home_delivery_route_filtering_figure <- build_pickup_area_home_delivery_route_filtering_figure(
+    home_delivery_route_filtering_summary,
+    figures_dir
+  )
   coverage_maps <- build_pickup_area_coverage_maps(
     projected_sites,
     radii_m = c(1000, 3000),
@@ -36,6 +88,11 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     file.path(analysis_ready_data_dir, "ccny_pickup_points_with_coordinates.csv"),
     row.names = FALSE
   )
+  osm_coverage_maps <- build_pickup_area_osm_coverage_maps(
+    config = config,
+    figures_dir = figures_dir,
+    cache_dir = file.path(coverage_dir, "cache", "osm_tiles")
+  )
   write.csv(
     coverage_table,
     file.path(tables_dir, "ccny_pickup_area_coverage.csv"),
@@ -46,9 +103,53 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     file.path(tables_dir, "ccny_pickup_area_pairwise_distances.csv"),
     row.names = FALSE
   )
+  write.csv(
+    spatial_benchmark$benchmark_table,
+    file.path(tables_dir, "ccny_home_delivery_area_normalized_benchmark.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    area_normalized_summary,
+    file.path(tables_dir, "ccny_home_delivery_area_normalized_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    home_delivery_route_filtering_summary,
+    file.path(tables_dir, "home_delivery_route_filtering_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    spatial_benchmark$home_delivery_route_spatial_audit,
+    file.path(tables_dir, "home_delivery_pickup_catchment_route_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    spatial_benchmark$home_delivery_geography_track_audit,
+    file.path(tables_dir, "home_delivery_geography_track_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    spatial_benchmark$home_delivery_postcode_inventory,
+    file.path(tables_dir, "home_delivery_postcode_inventory.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    postcode_centroid_outputs$centroids,
+    file.path(tables_dir, "home_delivery_postcode_centroids_kartverket.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    postcode_centroid_outputs$audit,
+    file.path(tables_dir, "home_delivery_postcode_polygon_geography_audit.csv"),
+    row.names = FALSE
+  )
   writeLines(
     coverage_notes,
     file.path(docs_dir, "ccny_pickup_area_coverage_notes.md")
+  )
+  writeLines(
+    spatial_benchmark_notes,
+    file.path(docs_dir, "ccny_home_delivery_area_normalized_benchmark_notes.md")
   )
   writeLines(
     placement_optimization_notes,
@@ -63,10 +164,50 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
       "- `outputs/07_analysis_ready/data/pickup_area_coverage/ccny_pickup_points_with_coordinates.csv`: one row per CCNY pickup point.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv`: gross and de-overlapped circular catchment areas.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_pairwise_distances.csv`: pairwise straight-line distances between pickup points.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_benchmark.csv`: CCNY and home-delivery distance/delivery/area benchmark table.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_summary.csv`: stakeholder-ready 8-row summary of CCNY versus filtered home delivery at 1 km and 3 km.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv`: simple summary of home-delivery routes inside the CCNY pickup catchment areas.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv`: home-delivery route counts by pickup-catchment spatial classification.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv`: availability audit for internal exact-coordinate and publishable postcode-centroid geography tracks.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_inventory.csv`: non-address inventory of home-delivery postcodes available for centroid matching.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv`: official Kartverket/Geonorge postcode-polygon centroid cache; no home addresses.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_polygon_geography_audit.csv`: audit for postcode-polygon centroid matching and missing postcodes.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_home_delivery_area_normalized_benchmark.png`: area-normalized benchmark figure for route km, deliveries, and km per delivery per 30,000 m2.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/home_delivery_route_filtering_summary.png`: simple stakeholder figure showing home-delivery route and delivery counts inside each CCNY catchment area.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_1km.png`: primary 1 km coverage map.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_3km.png`: 3 km sensitivity coverage map.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_all_10_1km.png`: stakeholder map with OpenStreetMap basemap, all 10 pickup points, 1 km radius.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_all_10_3km.png`: stakeholder map with OpenStreetMap basemap, all 10 pickup points, 3 km radius.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_central_7_1km.png`: stakeholder map with OpenStreetMap basemap, central 7 pickup points, 1 km radius.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_central_7_3km.png`: stakeholder map with OpenStreetMap basemap, central 7 pickup points, 3 km radius.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md`: interpretation caveats and next steps.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md`: methodology note for the CCNY/home-delivery distance, delivery, and area benchmark.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_point_placement_optimization_notes.md`: methodology note for interpreting overlap metrics and planning future pickup-point placement optimization.",
+      "",
+      "The area-normalized benchmark uses de-overlapped pickup catchment area as the shared area denominator. Home-delivery catchment filtering uses two privacy-aware geography tracks when local inputs are available: internal exact/geocoded stop coordinates and publishable postcode centroids. No generated benchmark output contains raw home addresses or exact home coordinates.",
+      "",
+      "The 8-row area-normalized summary is the simplest comparison table for stakeholders. CCNY route totals stay constant across area definitions because they are observed CCNY totals; home-delivery rows change because routes are filtered to the selected catchment area before calculating the benchmark.",
+      "",
+      "`km_per_delivery_per_km2` is the preferred cross-study comparison metric for km/delivery/area because km2 is a standard area unit. The 30,000 m2 columns are retained as a local readability scale, but compound values per 30,000 m2 can be very small.",
+      "",
+      "The simple route-filtering summary answers: which home-delivery routes are inside the CCNY pickup catchment areas? Postcode centroids are approximate, not exact home addresses. Mixed inside/outside routes are shown as sensitivity/audit rows and are not used in the primary comparison.",
+      "",
+      "The customer survey supports the 1 km versus 3 km interpretation through travel time plus pickup mode, not direct distance in kilometers. See `outputs/08_exploratory_analysis/customer_behavior/tables/survey_pickup_radius_support_summary.csv`, `survey_pickup_time_mode_radius_support.csv`, and `outputs/08_exploratory_analysis/customer_behavior/docs/survey_pickup_time_mode_radius_support_notes.md`. These mode-plus-time estimates are adjusted with first-pass city-circuity factors to produce straight-line-equivalent radius categories. They support 1 km as a conservative/local catchment and 3 km as an extended-access sensitivity; they are not exact customer distances and not walking-network catchments.",
+      "",
+      "If neither geography input is available, the benchmark still writes CCNY rows and an explicit home-delivery geography audit showing that home-delivery area-normalized rows are pending rather than estimated from fabricated coordinates.",
+      "",
+      "Home-delivery raw and feature tables already contain postcodes. The publishable benchmark needs a postcode-to-coordinate centroid lookup before those postcodes can be tested against the pickup catchment circles.",
+      "",
+      "Optional local geography inputs:",
+      "",
+      "- `data/raw/private_home_delivery_stop_coordinates.csv`: internal-only exact/geocoded delivery-stop coordinates. Expected columns include route key or route slug plus latitude and longitude.",
+      "- `data/raw/oslo_postcode_centroids.csv` or `data/metadata/oslo_postcode_centroids.csv`: publishable postcode centroid file. Expected columns include postcode plus latitude and longitude.",
+      "",
+      "When no manual postcode-centroid file exists, the pipeline can generate `home_delivery_postcode_centroids_kartverket.csv` from official Kartverket/Geonorge `Postnummerområder` polygons. It uses only the non-address postcode inventory, computes one polygon centroid per matched postcode, and caches results to avoid repeated WFS requests.",
+      "",
+      "Kartverket/Geonorge polygon centroids are approximate postcode representative points, not exact delivery-stop coordinates. Postbox-only postcodes or postcodes not returned by the polygon service are audited and not silently fabricated.",
+      "",
+      "OpenStreetMap stakeholder maps use cached raster tiles under `outputs/08_exploratory_analysis/pickup_area_coverage/cache/osm_tiles/` and include visible `© OpenStreetMap contributors` attribution.",
       "",
       "These outputs are not clipped to an official Oslo municipality boundary and should be treated as exploratory."
     ),
@@ -79,10 +220,22 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     pickup_sites = projected_sites,
     coverage_table = coverage_table,
     pairwise_distances = pairwise_distances,
+    area_normalized_benchmark = spatial_benchmark$benchmark_table,
+    area_normalized_summary = area_normalized_summary,
+    home_delivery_route_filtering_summary = home_delivery_route_filtering_summary,
+    home_delivery_route_spatial_audit = spatial_benchmark$home_delivery_route_spatial_audit,
+    home_delivery_geography_track_audit = spatial_benchmark$home_delivery_geography_track_audit,
+    home_delivery_postcode_inventory = spatial_benchmark$home_delivery_postcode_inventory,
+    home_delivery_postcode_centroids = postcode_centroid_outputs$centroids,
+    home_delivery_postcode_polygon_geography_audit = postcode_centroid_outputs$audit,
     coverage_notes = coverage_notes,
+    spatial_benchmark_notes = spatial_benchmark_notes,
     placement_optimization_notes = placement_optimization_notes,
     coverage_figure = coverage_figure,
+    spatial_benchmark_figure = spatial_benchmark_figure,
+    home_delivery_route_filtering_figure = home_delivery_route_filtering_figure,
     coverage_maps = coverage_maps,
+    osm_coverage_maps = osm_coverage_maps,
     output_dir = coverage_dir
   )
 }
@@ -283,6 +436,1660 @@ build_pickup_area_pairwise_distances <- function(projected_sites) {
     dplyr::arrange(straight_line_distance_m)
 }
 
+load_pickup_area_operational_route_inputs <- function(config) {
+  full_path <- file.path(
+    codezero_output_stage_dir(config, "analysis_ready", "data"),
+    "operational_efficiency",
+    "operational_efficiency_routes.csv"
+  )
+  payload_path <- file.path(
+    codezero_output_stage_dir(config, "analysis_ready", "data"),
+    "payload_harmonized",
+    "operational_efficiency_routes_payload_harmonized_ccny_p95.csv"
+  )
+  route_effort_path <- file.path(
+    codezero_output_stage_dir(config, "feature_engineering", "data"),
+    "route_effort_by_mode.csv"
+  )
+  if (!file.exists(full_path)) {
+    stop("Missing operational route table for spatial benchmark: ", full_path, call. = FALSE)
+  }
+  if (!file.exists(route_effort_path)) {
+    stop("Missing route effort table for home-delivery geography audit: ", route_effort_path, call. = FALSE)
+  }
+  inputs <- list(
+    full_oslo_pilot_scope = read.csv(full_path, check.names = FALSE),
+    route_effort_by_mode = read.csv(route_effort_path, check.names = FALSE)
+  )
+  if (file.exists(payload_path)) {
+    inputs$payload_harmonized_scope <- read.csv(payload_path, check.names = FALSE)
+  }
+  inputs
+}
+
+load_pickup_area_home_delivery_spatial_inputs <- function(config, generated_postcode_centroid_path = NULL) {
+  postcode_paths <- c(
+    file.path(config$raw_dir, "oslo_postcode_centroids.csv"),
+    file.path(config$root, "data", "metadata", "oslo_postcode_centroids.csv"),
+    generated_postcode_centroid_path
+  )
+  postcode_paths <- postcode_paths[!is.na(postcode_paths) & postcode_paths != ""]
+  exact_paths <- c(
+    file.path(config$raw_dir, "private_home_delivery_stop_coordinates.csv"),
+    file.path(config$raw_dir, "home_delivery_stop_coordinates.csv")
+  )
+
+  list(
+    publishable_postcode_centroid_first_pass = load_pickup_area_optional_coordinate_input(
+      paths = postcode_paths,
+      geography_track = "publishable_postcode_centroid_first_pass",
+      required_id = "postcode"
+    ),
+    internal_precision_not_for_public_address_disclosure = load_pickup_area_optional_coordinate_input(
+      paths = exact_paths,
+      geography_track = "internal_precision_not_for_public_address_disclosure",
+      required_id = NULL
+    )
+  )
+}
+
+build_pickup_area_home_delivery_postcode_centroid_outputs <- function(config,
+                                                                      postcode_inventory,
+                                                                      projected_sites,
+                                                                      tables_dir,
+                                                                      delay_seconds = 0.2) {
+  centroid_path <- file.path(tables_dir, "home_delivery_postcode_centroids_kartverket.csv")
+  audit_path <- file.path(tables_dir, "home_delivery_postcode_polygon_geography_audit.csv")
+  manual_paths <- c(
+    file.path(config$raw_dir, "oslo_postcode_centroids.csv"),
+    file.path(config$root, "data", "metadata", "oslo_postcode_centroids.csv")
+  )
+  manual_path <- manual_paths[file.exists(manual_paths)][1]
+  cached <- load_pickup_area_existing_postcode_centroid_cache(centroid_path)
+  deprecated_ors_path <- file.path(tables_dir, "home_delivery_postcode_centroids_ors.csv")
+  if (nrow(cached) == 0 && file.exists(deprecated_ors_path)) {
+    cached <- load_pickup_area_existing_postcode_centroid_cache(deprecated_ors_path)
+  }
+
+  if (!is.na(manual_path)) {
+    manual <- load_pickup_area_optional_coordinate_input(
+      paths = manual_path,
+      geography_track = "publishable_postcode_centroid_first_pass",
+      required_id = "postcode"
+    )
+    audit <- data.frame(
+      postcode = postcode_inventory$postcode,
+      poststed = NA_character_,
+      kommune = NA_character_,
+      latitude = NA_real_,
+      longitude = NA_real_,
+      status = "manual_centroid_file_available",
+      source = "manual_or_external_postcode_centroid_file",
+      datauttaksdato = NA_character_,
+      opphav = NA_character_,
+      centroid_method = "manual_or_external_postcode_centroid",
+      wfs_query = NA_character_,
+      polygon_vertex_count = NA_integer_,
+      polygon_area_m2 = NA_real_,
+      audit_message = NA_character_,
+      retrieved_at = NA_character_,
+      privacy_status = "postcode_only_no_home_address_or_exact_coordinate",
+      stringsAsFactors = FALSE
+    )
+    manual_centroids <- cached
+    if (isTRUE(manual$available)) {
+      audit <- dplyr::left_join(
+        audit[, setdiff(names(audit), c("latitude", "longitude")), drop = FALSE],
+        manual$data[, c("postcode", "latitude", "longitude"), drop = FALSE],
+        by = "postcode"
+      )
+      manual_centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, manual$data)
+      manual_centroids$coordinate_source <- "manual_or_external_postcode_centroid_file"
+      manual_centroids$source <- "manual_or_external_postcode_centroid_file"
+      manual_centroids$status <- "manual_centroid_file_available"
+      manual_centroids$geocode_status <- "manual_centroid_file_available"
+      manual_centroids$centroid_method <- "manual_or_external_postcode_centroid"
+      manual_centroids$privacy_status <- "postcode_only_no_home_address_or_exact_coordinate"
+    }
+    return(list(
+      centroid_path = manual_path,
+      audit_path = audit_path,
+      centroids = manual_centroids,
+      audit = audit
+    ))
+  }
+
+  if (nrow(postcode_inventory) == 0) {
+    empty <- empty_pickup_area_postcode_centroids()
+    return(list(
+      centroid_path = centroid_path,
+      audit_path = audit_path,
+      centroids = empty,
+      audit = empty_pickup_area_postcode_geocoding_audit(status = "no_home_delivery_postcodes_available")
+    ))
+  }
+
+  cached_has_all_needed <- nrow(cached) > 0 &&
+    all(postcode_inventory$postcode %in% cached$postcode[!is.na(cached$latitude) & !is.na(cached$longitude)])
+  if (cached_has_all_needed) {
+    centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, cached)
+    audit <- build_pickup_area_postcode_polygon_audit(
+      postcode_inventory,
+      centroids,
+      default_status = "cached_coordinate_available"
+    )
+    return(list(
+      centroid_path = centroid_path,
+      audit_path = audit_path,
+      centroids = centroids,
+      audit = audit
+    ))
+  }
+
+  if (identical(Sys.getenv("CODEZERO_DISABLE_KARTVERKET_POSTCODE_POLYGON_FETCH", unset = ""), "true")) {
+    centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, cached)
+    missing_coordinates <- is.na(centroids$latitude) | is.na(centroids$longitude)
+    missing_status <- missing_coordinates & (is.na(centroids$geocode_status) | centroids$geocode_status == "")
+    centroids$status[missing_status] <- "kartverket_postcode_polygon_fetch_disabled"
+    centroids$geocode_status[missing_status] <- "kartverket_postcode_polygon_fetch_disabled"
+    centroids$source[missing_coordinates] <- "kartverket_geonorge_postnummeromrader_wfs"
+    centroids$centroid_method[missing_coordinates] <- "official_postcode_polygon_centroid"
+    centroids$privacy_status[missing_coordinates] <- "postcode_only_no_home_address_or_exact_coordinate"
+    audit <- build_pickup_area_postcode_polygon_audit(
+      postcode_inventory,
+      centroids,
+      default_status = "kartverket_postcode_polygon_fetch_disabled"
+    )
+    return(list(
+      centroid_path = centroid_path,
+      audit_path = audit_path,
+      centroids = centroids,
+      audit = audit
+    ))
+  }
+
+  if (!requireNamespace("xml2", quietly = TRUE) || !requireNamespace("httr2", quietly = TRUE)) {
+    centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, cached)
+    missing_coordinates <- is.na(centroids$latitude) | is.na(centroids$longitude)
+    missing_status <- missing_coordinates & (is.na(centroids$geocode_status) | centroids$geocode_status == "")
+    centroids$status[missing_status] <- "kartverket_wfs_required_package_missing"
+    centroids$geocode_status[missing_status] <- "kartverket_wfs_required_package_missing"
+    centroids$source[missing_coordinates] <- "kartverket_geonorge_postnummeromrader_wfs"
+    centroids$centroid_method[missing_coordinates] <- "official_postcode_polygon_centroid"
+    centroids$privacy_status[missing_coordinates] <- "postcode_only_no_home_address_or_exact_coordinate"
+    audit <- build_pickup_area_postcode_polygon_audit(
+      postcode_inventory,
+      centroids,
+      default_status = "kartverket_wfs_required_package_missing"
+    )
+    return(list(
+      centroid_path = centroid_path,
+      audit_path = audit_path,
+      centroids = centroids,
+      audit = audit
+    ))
+  }
+
+  polygon_result <- tryCatch(
+    build_pickup_area_postcode_centroids_kartverket(
+      postcode_inventory = postcode_inventory,
+      cached = cached,
+      projected_sites = projected_sites
+    ),
+    error = function(err) {
+      list(error = conditionMessage(err))
+    }
+  )
+
+  if (!is.null(polygon_result$error)) {
+    centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, cached)
+    missing_coordinates <- is.na(centroids$latitude) | is.na(centroids$longitude)
+    missing_status <- missing_coordinates & (is.na(centroids$geocode_status) | centroids$geocode_status == "")
+    centroids$status[missing_status] <- "kartverket_wfs_request_failed"
+    centroids$geocode_status[missing_status] <- "kartverket_wfs_request_failed"
+    centroids$source[missing_coordinates] <- "kartverket_geonorge_postnummeromrader_wfs"
+    centroids$centroid_method[missing_coordinates] <- "official_postcode_polygon_centroid"
+    centroids$audit_message[missing_coordinates] <- polygon_result$error
+    centroids$privacy_status[missing_coordinates] <- "postcode_only_no_home_address_or_exact_coordinate"
+    audit <- build_pickup_area_postcode_polygon_audit(
+      postcode_inventory,
+      centroids,
+      default_status = "kartverket_wfs_request_failed"
+    )
+    audit$audit_message[is.na(audit$audit_message) | audit$audit_message == ""] <- polygon_result$error
+    return(list(
+      centroid_path = centroid_path,
+      audit_path = audit_path,
+      centroids = centroids,
+      audit = audit
+    ))
+  }
+
+  list(
+    centroid_path = centroid_path,
+    audit_path = audit_path,
+    centroids = polygon_result$centroids,
+    audit = polygon_result$audit
+  )
+}
+
+empty_pickup_area_postcode_centroids <- function() {
+  data.frame(
+    postcode = character(),
+    poststed = character(),
+    kommune = character(),
+    latitude = numeric(),
+    longitude = numeric(),
+    source = character(),
+    coordinate_source = character(),
+    status = character(),
+    centroid_method = character(),
+    datauttaksdato = character(),
+    opphav = character(),
+    wfs_query = character(),
+    polygon_vertex_count = integer(),
+    polygon_area_m2 = numeric(),
+    audit_message = character(),
+    retrieved_at = character(),
+    geocode_status = character(),
+    geocode_provider = character(),
+    geocode_query = character(),
+    ors_returned_label = character(),
+    geocode_error = character(),
+    geocoded_at = character(),
+    privacy_status = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+empty_pickup_area_postcode_geocoding_audit <- function(status) {
+  data.frame(
+    postcode = character(),
+    poststed = character(),
+    kommune = character(),
+    latitude = numeric(),
+    longitude = numeric(),
+    status = character(),
+    source = character(),
+    datauttaksdato = character(),
+    opphav = character(),
+    centroid_method = character(),
+    wfs_query = character(),
+    polygon_vertex_count = integer(),
+    polygon_area_m2 = numeric(),
+    audit_message = character(),
+    retrieved_at = character(),
+    geocode_query = character(),
+    geocode_status = character(),
+    geocode_provider = character(),
+    ors_returned_label = character(),
+    geocode_error = character(),
+    privacy_status = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+load_pickup_area_existing_postcode_centroid_cache <- function(path) {
+  if (!file.exists(path)) {
+    return(empty_pickup_area_postcode_centroids())
+  }
+  data <- read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+  names(data) <- make.names(names(data))
+  names(data) <- tolower(names(data))
+  names(data) <- gsub("\\.", "_", names(data))
+  data <- rename_pickup_area_coordinate_columns(data)
+  required <- c("postcode", "latitude", "longitude")
+  if (!all(required %in% names(data))) {
+    return(empty_pickup_area_postcode_centroids())
+  }
+  data$postcode <- format_pickup_area_postcode(data$postcode)
+  data$latitude <- suppressWarnings(as.numeric(data$latitude))
+  data$longitude <- suppressWarnings(as.numeric(data$longitude))
+  if ("polygon_vertex_count" %in% names(data)) {
+    data$polygon_vertex_count <- suppressWarnings(as.integer(data$polygon_vertex_count))
+  }
+  if ("polygon_area_m2" %in% names(data)) {
+    data$polygon_area_m2 <- suppressWarnings(as.numeric(data$polygon_area_m2))
+  }
+  if (!"status" %in% names(data) && "geocode_status" %in% names(data)) {
+    data$status <- data$geocode_status
+  }
+  if (!"geocode_status" %in% names(data) && "status" %in% names(data)) {
+    data$geocode_status <- data$status
+  }
+  if (!"source" %in% names(data) && "coordinate_source" %in% names(data)) {
+    data$source <- data$coordinate_source
+  }
+  if (!"coordinate_source" %in% names(data) && "source" %in% names(data)) {
+    data$coordinate_source <- data$source
+  }
+  if ("ors_returned_label" %in% names(data)) {
+    label_has_postcode <- mapply(
+      function(postcode, label) {
+        !is.na(postcode) && !is.na(label) && grepl(postcode, label, fixed = TRUE)
+      },
+      data$postcode,
+      data$ors_returned_label
+    )
+    openrouteservice_rows <- if ("geocode_provider" %in% names(data)) {
+      data$geocode_provider == "openrouteservice"
+    } else {
+      rep(FALSE, nrow(data))
+    }
+    invalid_broad_rows <- openrouteservice_rows & !label_has_postcode & !is.na(data$ors_returned_label) & data$ors_returned_label != ""
+    if (any(invalid_broad_rows, na.rm = TRUE)) {
+      data$latitude[invalid_broad_rows] <- NA_real_
+      data$longitude[invalid_broad_rows] <- NA_real_
+      data$geocode_status[invalid_broad_rows] <- "broad_result_without_postcode"
+      data$geocode_error[invalid_broad_rows] <- "ORS returned a broad label without the requested postcode."
+    }
+  }
+  for (column in setdiff(names(empty_pickup_area_postcode_centroids()), names(data))) {
+    data[[column]] <- NA_character_
+  }
+  if ("polygon_vertex_count" %in% names(data)) {
+    data$polygon_vertex_count <- suppressWarnings(as.integer(data$polygon_vertex_count))
+  }
+  if ("polygon_area_m2" %in% names(data)) {
+    data$polygon_area_m2 <- suppressWarnings(as.numeric(data$polygon_area_m2))
+  }
+  data[, names(empty_pickup_area_postcode_centroids()), drop = FALSE]
+}
+
+merge_pickup_area_postcode_centroid_cache <- function(postcode_inventory, cached) {
+  if (nrow(postcode_inventory) == 0) {
+    return(empty_pickup_area_postcode_centroids())
+  }
+  base <- data.frame(postcode = postcode_inventory$postcode, stringsAsFactors = FALSE)
+  merged <- dplyr::left_join(base, cached, by = "postcode")
+  for (column in setdiff(names(empty_pickup_area_postcode_centroids()), names(merged))) {
+    merged[[column]] <- NA_character_
+  }
+  merged$latitude <- suppressWarnings(as.numeric(merged$latitude))
+  merged$longitude <- suppressWarnings(as.numeric(merged$longitude))
+  merged$polygon_vertex_count <- suppressWarnings(as.integer(merged$polygon_vertex_count))
+  merged$polygon_area_m2 <- suppressWarnings(as.numeric(merged$polygon_area_m2))
+  merged[, names(empty_pickup_area_postcode_centroids()), drop = FALSE]
+}
+
+build_pickup_area_postcode_centroids_kartverket <- function(postcode_inventory,
+                                                            cached,
+                                                            projected_sites) {
+  centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, cached)
+  retryable_status <- is.na(centroids$status) |
+    centroids$status == "" |
+    centroids$status %in% c(
+      "kartverket_postcode_polygon_fetch_disabled",
+      "kartverket_wfs_request_failed",
+      "kartverket_wfs_required_package_missing",
+      "ors_api_key_missing",
+      "ors_postcode_geocoding_disabled",
+      "httr2_package_missing",
+      "broad_result_without_postcode",
+      "no_result",
+      "error"
+    )
+  needs_fetch <- (is.na(centroids$latitude) | is.na(centroids$longitude)) & retryable_status
+
+  if (!any(needs_fetch)) {
+    audit <- build_pickup_area_postcode_polygon_audit(
+      postcode_inventory,
+      centroids,
+      default_status = "cached_coordinate_available"
+    )
+    return(list(centroids = centroids, audit = audit))
+  }
+
+  wfs_query <- build_pickup_area_kartverket_postcode_wfs_query()
+  response <- httr2::request(wfs_query) |>
+    httr2::req_user_agent("CodeZero postcode polygon centroid lookup") |>
+    httr2::req_timeout(60) |>
+    httr2::req_perform()
+  xml_text <- httr2::resp_body_string(response)
+  features <- parse_pickup_area_kartverket_postcode_wfs(
+    xml_text = xml_text,
+    projected_sites = projected_sites
+  )
+  needed_postcodes <- unique(centroids$postcode[needs_fetch])
+  features <- features[features$postcode %in% needed_postcodes, , drop = FALSE]
+  features <- choose_pickup_area_preferred_postcode_features(features)
+
+  if (nrow(features) > 0) {
+    match_index <- match(centroids$postcode, features$postcode)
+    matched <- !is.na(match_index) & needs_fetch
+    source_columns <- intersect(
+      c(
+        "poststed", "kommune", "latitude", "longitude", "source", "coordinate_source",
+        "status", "centroid_method", "datauttaksdato", "opphav", "wfs_query",
+        "polygon_vertex_count", "polygon_area_m2", "audit_message", "retrieved_at",
+        "geocode_status", "geocode_provider", "geocode_query", "ors_returned_label",
+        "geocode_error", "geocoded_at", "privacy_status"
+      ),
+      names(centroids)
+    )
+    for (column in source_columns) {
+      if (column %in% names(features)) {
+        centroids[[column]][matched] <- features[[column]][match_index[matched]]
+      }
+    }
+  }
+
+  missing_coordinates <- needs_fetch & (is.na(centroids$latitude) | is.na(centroids$longitude))
+  centroids$status[missing_coordinates] <- "postcode_polygon_not_returned_by_kartverket_wfs"
+  centroids$geocode_status[missing_coordinates] <- "postcode_polygon_not_returned_by_kartverket_wfs"
+  centroids$source[missing_coordinates] <- "kartverket_geonorge_postnummeromrader_wfs"
+  centroids$coordinate_source[missing_coordinates] <- "kartverket_geonorge_postnummeromrader_wfs"
+  centroids$centroid_method[missing_coordinates] <- "official_postcode_polygon_centroid"
+  centroids$wfs_query[missing_coordinates] <- wfs_query
+  centroids$audit_message[missing_coordinates] <- "No matching official postcode polygon was returned for this postcode in the Oslo-area WFS extract."
+  centroids$retrieved_at[missing_coordinates] <- format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")
+  centroids$privacy_status[missing_coordinates] <- "postcode_only_no_home_address_or_exact_coordinate"
+
+  audit <- build_pickup_area_postcode_polygon_audit(
+    postcode_inventory,
+    centroids,
+    default_status = "postcode_polygon_not_returned_by_kartverket_wfs"
+  )
+  list(centroids = centroids, audit = audit)
+}
+
+build_pickup_area_kartverket_postcode_wfs_query <- function() {
+  base_url <- "https://wfs.geonorge.no/skwms1/wfs.postnummeromrader"
+  query <- paste0(
+    "service=WFS",
+    "&version=2.0.0",
+    "&request=GetFeature",
+    "&typeNames=app:Postnummeromr%C3%A5de",
+    "&srsName=EPSG:4258",
+    "&BBOX=10.45,59.78,11.00,60.16,EPSG:4258",
+    "&count=10000"
+  )
+  paste(base_url, query, sep = "?")
+}
+
+parse_pickup_area_kartverket_postcode_wfs <- function(xml_text, projected_sites) {
+  doc <- xml2::read_xml(xml_text)
+  feature_nodes <- xml2::xml_find_all(doc, ".//*[local-name()='Postnummerområde']")
+  if (length(feature_nodes) == 0) {
+    return(empty_pickup_area_postcode_centroids())
+  }
+  retrieved_at <- format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")
+  rows <- lapply(feature_nodes, function(feature_node) {
+    postcode <- xml2::xml_text(xml2::xml_find_first(feature_node, ".//*[local-name()='postnummer']"))
+    poststed <- xml2::xml_text(xml2::xml_find_first(feature_node, ".//*[local-name()='poststed']"))
+    kommune <- xml2::xml_text(xml2::xml_find_first(feature_node, ".//*[local-name()='kommune']"))
+    datauttaksdato <- xml2::xml_text(xml2::xml_find_first(feature_node, ".//*[local-name()='datauttaksdato']"))
+    opphav <- xml2::xml_text(xml2::xml_find_first(feature_node, ".//*[local-name()='opphav']"))
+    pos_lists <- xml2::xml_text(xml2::xml_find_all(feature_node, ".//*[local-name()='posList']"))
+    centroid <- centroid_pickup_area_gml_pos_lists(pos_lists, projected_sites)
+    status <- if (is.na(centroid$latitude) || is.na(centroid$longitude)) {
+      "postcode_polygon_centroid_failed"
+    } else {
+      "ok"
+    }
+    data.frame(
+      postcode = format_pickup_area_postcode(postcode),
+      poststed = poststed,
+      kommune = kommune,
+      latitude = centroid$latitude,
+      longitude = centroid$longitude,
+      source = "kartverket_geonorge_postnummeromrader_wfs",
+      coordinate_source = "kartverket_geonorge_postnummeromrader_wfs",
+      status = status,
+      centroid_method = "official_postcode_polygon_centroid",
+      datauttaksdato = datauttaksdato,
+      opphav = opphav,
+      wfs_query = build_pickup_area_kartverket_postcode_wfs_query(),
+      polygon_vertex_count = centroid$vertex_count,
+      polygon_area_m2 = centroid$area_m2,
+      audit_message = ifelse(status == "ok", NA_character_, "Could not compute centroid from returned GML polygon coordinates."),
+      retrieved_at = retrieved_at,
+      geocode_status = status,
+      geocode_provider = "kartverket_geonorge_postnummeromrader_wfs",
+      geocode_query = NA_character_,
+      ors_returned_label = NA_character_,
+      geocode_error = NA_character_,
+      geocoded_at = NA_character_,
+      privacy_status = "postcode_only_no_home_address_or_exact_coordinate",
+      stringsAsFactors = FALSE
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+centroid_pickup_area_gml_pos_lists <- function(pos_lists, projected_sites) {
+  rings <- lapply(pos_lists, function(pos_list) {
+    values <- suppressWarnings(as.numeric(strsplit(trimws(pos_list), "\\s+", perl = TRUE)[[1]]))
+    values <- values[!is.na(values)]
+    if (length(values) < 6 || length(values) %% 2 != 0) {
+      return(NULL)
+    }
+    coordinates <- matrix(values, ncol = 2, byrow = TRUE)
+    colnames(coordinates) <- c("longitude", "latitude")
+    coordinates
+  })
+  rings <- rings[!vapply(rings, is.null, logical(1))]
+  if (length(rings) == 0) {
+    return(data.frame(latitude = NA_real_, longitude = NA_real_, vertex_count = 0L, area_m2 = NA_real_))
+  }
+
+  centroids <- lapply(rings, function(ring) {
+    polygon_centroid_pickup_area_ring(ring, projected_sites)
+  })
+  centroid_table <- dplyr::bind_rows(centroids)
+  valid_area <- !is.na(centroid_table$area_m2) & centroid_table$area_m2 > 0
+  if (any(valid_area)) {
+    x_m <- stats::weighted.mean(centroid_table$x_m[valid_area], centroid_table$area_m2[valid_area])
+    y_m <- stats::weighted.mean(centroid_table$y_m[valid_area], centroid_table$area_m2[valid_area])
+  } else {
+    all_coordinates <- do.call(rbind, rings)
+    projected <- project_pickup_area_latlon(
+      data.frame(latitude = all_coordinates[, "latitude"], longitude = all_coordinates[, "longitude"]),
+      projected_sites
+    )
+    x_m <- mean(projected$x_m, na.rm = TRUE)
+    y_m <- mean(projected$y_m, na.rm = TRUE)
+  }
+  latlon <- inverse_project_pickup_area_xy(
+    x_m = x_m,
+    y_m = y_m,
+    projected_sites = projected_sites
+  )
+  data.frame(
+    latitude = latlon$latitude,
+    longitude = latlon$longitude,
+    vertex_count = sum(vapply(rings, nrow, integer(1))),
+    area_m2 = sum(centroid_table$area_m2, na.rm = TRUE),
+    stringsAsFactors = FALSE
+  )
+}
+
+polygon_centroid_pickup_area_ring <- function(ring, projected_sites) {
+  projected <- project_pickup_area_latlon(
+    data.frame(latitude = ring[, "latitude"], longitude = ring[, "longitude"]),
+    projected_sites
+  )
+  x <- projected$x_m
+  y <- projected$y_m
+  if (length(x) < 3 || any(is.na(x)) || any(is.na(y))) {
+    return(data.frame(x_m = mean(x, na.rm = TRUE), y_m = mean(y, na.rm = TRUE), area_m2 = NA_real_))
+  }
+  if (!identical(c(x[[1]], y[[1]]), c(x[[length(x)]], y[[length(y)]]))) {
+    x <- c(x, x[[1]])
+    y <- c(y, y[[1]])
+  }
+  cross <- x[-length(x)] * y[-1] - x[-1] * y[-length(y)]
+  signed_area <- sum(cross) / 2
+  if (is.na(signed_area) || abs(signed_area) < 1e-6) {
+    return(data.frame(x_m = mean(x, na.rm = TRUE), y_m = mean(y, na.rm = TRUE), area_m2 = 0))
+  }
+  data.frame(
+    x_m = sum((x[-length(x)] + x[-1]) * cross) / (6 * signed_area),
+    y_m = sum((y[-length(y)] + y[-1]) * cross) / (6 * signed_area),
+    area_m2 = abs(signed_area),
+    stringsAsFactors = FALSE
+  )
+}
+
+inverse_project_pickup_area_xy <- function(x_m, y_m, projected_sites) {
+  earth_radius_m <- 6371000
+  to_rad <- pi / 180
+  lat0 <- projected_sites$projection_origin_latitude[[1]]
+  lon0 <- projected_sites$projection_origin_longitude[[1]]
+  data.frame(
+    latitude = y_m / (earth_radius_m * to_rad) + lat0,
+    longitude = x_m / (earth_radius_m * to_rad * cos(lat0 * to_rad)) + lon0,
+    stringsAsFactors = FALSE
+  )
+}
+
+choose_pickup_area_preferred_postcode_features <- function(features) {
+  if (nrow(features) == 0) {
+    return(features)
+  }
+  features |>
+    dplyr::mutate(
+      oslo_priority = ifelse(kommune == "0301", 0L, 1L),
+      status_priority = ifelse(status == "ok", 0L, 1L)
+    ) |>
+    dplyr::arrange(postcode, oslo_priority, status_priority, dplyr::desc(polygon_area_m2)) |>
+    dplyr::group_by(postcode) |>
+    dplyr::slice(1) |>
+    dplyr::ungroup() |>
+    dplyr::select(-oslo_priority, -status_priority)
+}
+
+build_pickup_area_postcode_polygon_audit <- function(postcode_inventory,
+                                                     centroids,
+                                                     default_status) {
+  merged <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, centroids)
+  status <- dplyr::coalesce(merged$status, merged$geocode_status, default_status)
+  has_coordinates <- !is.na(merged$latitude) & !is.na(merged$longitude)
+  status <- ifelse(has_coordinates & status %in% c(default_status, NA_character_), "cached_coordinate_available", status)
+  data.frame(
+    postcode = merged$postcode,
+    poststed = merged$poststed,
+    kommune = merged$kommune,
+    latitude = merged$latitude,
+    longitude = merged$longitude,
+    status = status,
+    source = dplyr::coalesce(merged$source, "kartverket_geonorge_postnummeromrader_wfs"),
+    datauttaksdato = merged$datauttaksdato,
+    opphav = merged$opphav,
+    centroid_method = dplyr::coalesce(merged$centroid_method, "official_postcode_polygon_centroid"),
+    wfs_query = merged$wfs_query,
+    polygon_vertex_count = merged$polygon_vertex_count,
+    polygon_area_m2 = merged$polygon_area_m2,
+    audit_message = merged$audit_message,
+    retrieved_at = merged$retrieved_at,
+    geocode_query = merged$geocode_query,
+    geocode_status = status,
+    geocode_provider = dplyr::coalesce(merged$geocode_provider, "kartverket_geonorge_postnummeromrader_wfs"),
+    ors_returned_label = merged$ors_returned_label,
+    geocode_error = merged$geocode_error,
+    privacy_status = "postcode_only_no_home_address_or_exact_coordinate",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_postcode_centroid_missing_key_audit <- function(postcode_inventory,
+                                                                  cached,
+                                                                  status = "ors_api_key_missing") {
+  centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, cached)
+  missing_status <- ifelse(
+    is.na(centroids$geocode_status) | centroids$geocode_status == "",
+    status,
+    centroids$geocode_status
+  )
+  data.frame(
+    postcode = postcode_inventory$postcode,
+    geocode_query = paste(postcode_inventory$postcode, "Oslo, Norway"),
+    geocode_status = ifelse(!is.na(centroids$latitude) & !is.na(centroids$longitude), "cached_coordinate_available", missing_status),
+    geocode_provider = "openrouteservice",
+    latitude = centroids$latitude,
+    longitude = centroids$longitude,
+    ors_returned_label = centroids$ors_returned_label,
+    geocode_error = ifelse(!is.na(centroids$latitude) & !is.na(centroids$longitude), NA_character_, dplyr::coalesce(centroids$geocode_error, status)),
+    geocoded_at = centroids$geocoded_at,
+    privacy_status = "postcode_only_no_home_address_or_exact_coordinate",
+    stringsAsFactors = FALSE
+  )
+}
+
+geocode_pickup_area_postcodes_openrouteservice <- function(postcode_inventory,
+                                                           cached,
+                                                           api_key,
+                                                           delay_seconds = 0.2) {
+  centroids <- merge_pickup_area_postcode_centroid_cache(postcode_inventory, cached)
+  retryable_status <- is.na(centroids$geocode_status) |
+    centroids$geocode_status == "" |
+    centroids$geocode_status %in% c("ors_api_key_missing", "ors_postcode_geocoding_disabled", "httr2_package_missing")
+  needs_geocoding <- (is.na(centroids$latitude) | is.na(centroids$longitude)) & retryable_status
+  audit_rows <- vector("list", nrow(centroids))
+  geocoded_at <- format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")
+
+  for (i in seq_len(nrow(centroids))) {
+    postcode <- centroids$postcode[[i]]
+    query <- paste(postcode, "Oslo, Norway")
+    if (!needs_geocoding[[i]]) {
+      has_coordinates <- !is.na(centroids$latitude[[i]]) && !is.na(centroids$longitude[[i]])
+      audit_status <- if (has_coordinates) "cached_coordinate_available" else centroids$geocode_status[[i]]
+      audit_rows[[i]] <- data.frame(
+        postcode = postcode,
+        geocode_query = query,
+        geocode_status = audit_status,
+        geocode_provider = "openrouteservice",
+        latitude = centroids$latitude[[i]],
+        longitude = centroids$longitude[[i]],
+        ors_returned_label = centroids$ors_returned_label[[i]],
+        geocode_error = if (has_coordinates) NA_character_ else centroids$geocode_error[[i]],
+        geocoded_at = centroids$geocoded_at[[i]],
+        privacy_status = "postcode_only_no_home_address_or_exact_coordinate",
+        stringsAsFactors = FALSE
+      )
+      next
+    }
+
+    result <- tryCatch(
+      geocode_pickup_area_postcode_openrouteservice(query, api_key),
+      error = function(err) {
+        data.frame(
+          longitude = NA_real_,
+          latitude = NA_real_,
+          geocode_status = "error",
+          ors_returned_label = NA_character_,
+          geocode_error = conditionMessage(err),
+          stringsAsFactors = FALSE
+        )
+      }
+    )
+    centroids$latitude[[i]] <- result$latitude[[1]]
+    centroids$longitude[[i]] <- result$longitude[[1]]
+    centroids$coordinate_source[[i]] <- "openrouteservice_postcode_geocode"
+    centroids$geocode_status[[i]] <- result$geocode_status[[1]]
+    centroids$geocode_provider[[i]] <- "openrouteservice"
+    centroids$geocode_query[[i]] <- query
+    centroids$ors_returned_label[[i]] <- result$ors_returned_label[[1]]
+    centroids$geocode_error[[i]] <- result$geocode_error[[1]]
+    centroids$geocoded_at[[i]] <- geocoded_at
+    centroids$privacy_status[[i]] <- "postcode_only_no_home_address_or_exact_coordinate"
+    audit_rows[[i]] <- data.frame(
+      postcode = postcode,
+      geocode_query = query,
+      geocode_status = result$geocode_status[[1]],
+      geocode_provider = "openrouteservice",
+      latitude = result$latitude[[1]],
+      longitude = result$longitude[[1]],
+      ors_returned_label = result$ors_returned_label[[1]],
+      geocode_error = result$geocode_error[[1]],
+      geocoded_at = geocoded_at,
+      privacy_status = "postcode_only_no_home_address_or_exact_coordinate",
+      stringsAsFactors = FALSE
+    )
+    if (delay_seconds > 0 && i < nrow(centroids)) {
+      Sys.sleep(delay_seconds)
+    }
+  }
+
+  list(
+    centroids = centroids,
+    audit = dplyr::bind_rows(audit_rows)
+  )
+}
+
+geocode_pickup_area_postcode_openrouteservice <- function(query, api_key) {
+  requested_postcode <- regmatches(query, regexpr("[0-9]{4}", query))
+  response <- httr2::request("https://api.openrouteservice.org/geocode/search") |>
+    httr2::req_url_query(
+      api_key = api_key,
+      text = query,
+      size = 1,
+      `boundary.country` = "NO"
+    ) |>
+    httr2::req_user_agent("CodeZero postcode centroid geocoding") |>
+    httr2::req_perform()
+  parsed <- httr2::resp_body_json(response, simplifyVector = FALSE)
+  if (length(parsed$features) == 0) {
+    return(data.frame(
+      longitude = NA_real_,
+      latitude = NA_real_,
+      geocode_status = "no_result",
+      ors_returned_label = NA_character_,
+      geocode_error = NA_character_,
+      stringsAsFactors = FALSE
+    ))
+  }
+  feature <- parsed$features[[1]]
+  label <- if (!is.null(feature$properties$label)) feature$properties$label else NA_character_
+  if (length(requested_postcode) == 1 &&
+      !is.na(label) &&
+      !grepl(requested_postcode, label, fixed = TRUE)) {
+    return(data.frame(
+      longitude = NA_real_,
+      latitude = NA_real_,
+      geocode_status = "broad_result_without_postcode",
+      ors_returned_label = label,
+      geocode_error = "ORS returned a broad label without the requested postcode.",
+      stringsAsFactors = FALSE
+    ))
+  }
+  data.frame(
+    longitude = feature$geometry$coordinates[[1]],
+    latitude = feature$geometry$coordinates[[2]],
+    geocode_status = "ok",
+    ors_returned_label = label,
+    geocode_error = NA_character_,
+    stringsAsFactors = FALSE
+  )
+}
+
+load_pickup_area_optional_coordinate_input <- function(paths, geography_track, required_id = NULL) {
+  path <- paths[file.exists(paths)][1]
+  if (is.na(path)) {
+    return(list(
+      geography_track = geography_track,
+      available = FALSE,
+      path = NA_character_,
+      data = data.frame(),
+      status = "coordinate_input_file_not_found"
+    ))
+  }
+
+  data <- read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+  names(data) <- make.names(names(data))
+  names(data) <- tolower(names(data))
+  names(data) <- gsub("\\.", "_", names(data))
+  data <- rename_pickup_area_coordinate_columns(data)
+  required_columns <- c("latitude", "longitude")
+  if (!is.null(required_id)) {
+    required_columns <- c(required_id, required_columns)
+  }
+  missing_columns <- setdiff(required_columns, names(data))
+  if (length(missing_columns) > 0) {
+    return(list(
+      geography_track = geography_track,
+      available = FALSE,
+      path = path,
+      data = data.frame(),
+      status = paste0("coordinate_input_missing_columns_", paste(missing_columns, collapse = "_"))
+    ))
+  }
+
+  data$latitude <- suppressWarnings(as.numeric(data$latitude))
+  data$longitude <- suppressWarnings(as.numeric(data$longitude))
+  if ("postcode" %in% names(data)) {
+    data$postcode <- format_pickup_area_postcode(data$postcode)
+  }
+  usable_coordinate_rows <- sum(!is.na(data$latitude) & !is.na(data$longitude))
+  if (usable_coordinate_rows == 0) {
+    status <- if ("geocode_status" %in% names(data)) {
+      first_pickup_area_value(data$geocode_status)
+    } else {
+      "coordinate_input_no_usable_coordinate_rows"
+    }
+    return(list(
+      geography_track = geography_track,
+      available = FALSE,
+      path = path,
+      data = data.frame(),
+      status = status
+    ))
+  }
+  list(
+    geography_track = geography_track,
+    available = TRUE,
+    path = path,
+    data = data,
+    status = "coordinate_input_loaded"
+  )
+}
+
+rename_pickup_area_coordinate_columns <- function(data) {
+  latitude_candidates <- intersect(c("latitude", "lat", "y", "breddegrad"), names(data))
+  longitude_candidates <- intersect(c("longitude", "lon", "lng", "long", "x", "lengdegrad"), names(data))
+  postcode_candidates <- intersect(c("postcode", "post_code", "postal_code", "postnr", "postnummer", "zip"), names(data))
+  route_key_candidates <- intersect(c("route_key", "routekey"), names(data))
+  route_slug_candidates <- intersect(c("route_slug", "routeslug", "routeslugs"), names(data))
+
+  if (!"latitude" %in% names(data) && length(latitude_candidates) > 0) {
+    names(data)[names(data) == latitude_candidates[[1]]] <- "latitude"
+  }
+  if (!"longitude" %in% names(data) && length(longitude_candidates) > 0) {
+    names(data)[names(data) == longitude_candidates[[1]]] <- "longitude"
+  }
+  if (!"postcode" %in% names(data) && length(postcode_candidates) > 0) {
+    names(data)[names(data) == postcode_candidates[[1]]] <- "postcode"
+  }
+  if (!"route_key" %in% names(data) && length(route_key_candidates) > 0) {
+    names(data)[names(data) == route_key_candidates[[1]]] <- "route_key"
+  }
+  if (!"route_slug" %in% names(data) && length(route_slug_candidates) > 0) {
+    names(data)[names(data) == route_slug_candidates[[1]]] <- "route_slug"
+  }
+  data
+}
+
+build_pickup_area_spatial_efficiency_benchmark <- function(projected_sites,
+                                                           coverage_table,
+                                                           operational_routes,
+                                                           home_spatial_inputs,
+                                                           home_delivery_postcode_stops,
+                                                           home_delivery_postcode_inventory,
+                                                           benchmark_radii_m,
+                                                           area_unit_m2) {
+  route_scopes <- list(full_oslo_pilot_scope = operational_routes$full_oslo_pilot_scope)
+  if (!is.null(operational_routes$payload_harmonized_scope)) {
+    route_scopes$payload_harmonized_scope <- operational_routes$payload_harmonized_scope
+  }
+
+  benchmark_coverage <- coverage_table[
+    coverage_table$catchment_radius_m %in% benchmark_radii_m,
+    ,
+    drop = FALSE
+  ]
+  ccny_rows <- build_pickup_area_ccny_benchmark_rows(route_scopes, benchmark_coverage, area_unit_m2)
+  home_classifications <- build_pickup_area_home_delivery_classifications(
+    projected_sites = projected_sites,
+    route_effort_by_mode = operational_routes$route_effort_by_mode,
+    home_spatial_inputs = home_spatial_inputs,
+    home_delivery_postcode_stops = home_delivery_postcode_stops,
+    home_delivery_postcode_inventory = home_delivery_postcode_inventory,
+    benchmark_coverage = benchmark_coverage
+  )
+  home_rows <- build_pickup_area_home_delivery_benchmark_rows(
+    route_scopes = route_scopes,
+    benchmark_coverage = benchmark_coverage,
+    home_classifications = home_classifications,
+    area_unit_m2 = area_unit_m2
+  )
+  benchmark_table <- dplyr::bind_rows(ccny_rows, home_rows) |>
+    dplyr::arrange(
+      operational_scope,
+      pickup_point_group,
+      catchment_radius_m,
+      delivery_mode,
+      geography_track,
+      route_inclusion_rule
+    )
+
+  list(
+    benchmark_table = benchmark_table,
+    home_delivery_route_spatial_audit = home_classifications$route_spatial_audit,
+    home_delivery_geography_track_audit = home_classifications$geography_track_audit,
+    home_delivery_postcode_inventory = home_classifications$postcode_inventory
+  )
+}
+
+build_pickup_area_ccny_home_delivery_area_normalized_summary <- function(benchmark_table) {
+  keep <- benchmark_table$operational_scope == "full_oslo_pilot_scope" &
+    benchmark_table$catchment_radius_m %in% c(1000, 3000) &
+    (
+      benchmark_table$delivery_mode == "ccny" &
+        benchmark_table$geography_track == "ccny_pickup_catchment_reference" &
+        benchmark_table$route_inclusion_rule == "observed_ccny_routes_shared_area_denominator" |
+        benchmark_table$delivery_mode == "home_delivery" &
+          benchmark_table$geography_track == "publishable_postcode_centroid_first_pass" &
+          benchmark_table$route_inclusion_rule == "all_stops_inside_selected_catchment"
+    )
+  summary <- benchmark_table[keep, , drop = FALSE]
+  if (nrow(summary) == 0) {
+    return(empty_pickup_area_ccny_home_delivery_area_normalized_summary())
+  }
+  summary <- summary |>
+    dplyr::mutate(
+      delivery_mode_label = dplyr::recode(
+        delivery_mode,
+        ccny = "CCNY",
+        home_delivery = "Home delivery",
+        .default = delivery_mode
+      ),
+      pickup_point_group_label = dplyr::recode(
+        pickup_point_group,
+        all_10_pickup_points = "All 10 pickup points",
+        central_7_pickup_points = "Central 7 pickup points",
+        .default = pickup_point_group
+      ),
+      catchment_radius_label = paste0(catchment_radius_m / 1000, " km"),
+      reporting_role = dplyr::case_when(
+        delivery_mode == "ccny" ~ "observed_ccny_routes_shared_area_denominator",
+        delivery_mode == "home_delivery" ~ "filtered_home_delivery_all_stops_inside",
+        TRUE ~ route_inclusion_rule
+      )
+    ) |>
+    dplyr::arrange(
+      pickup_point_group,
+      catchment_radius_m,
+      delivery_mode
+    )
+  data.frame(
+    delivery_mode = summary$delivery_mode_label,
+    pickup_point_group = summary$pickup_point_group_label,
+    catchment_radius_m = summary$catchment_radius_m,
+    catchment_radius = summary$catchment_radius_label,
+    reporting_role = summary$reporting_role,
+    route_count = summary$route_count,
+    delivery_count = summary$delivery_count,
+    total_route_km = summary$total_route_km,
+    covered_area_km2 = summary$covered_area_km2,
+    km_per_delivery = summary$km_per_delivery,
+    route_km_per_km2 = summary$route_km_per_covered_km2,
+    deliveries_per_km2 = summary$deliveries_per_covered_km2,
+    km_per_delivery_per_km2 = summary$km_per_delivery_per_covered_km2,
+    route_km_per_30000m2 = summary$route_km_per_30000m2,
+    deliveries_per_30000m2 = summary$deliveries_per_30000m2,
+    km_per_delivery_per_30000m2 = summary$km_per_delivery_per_30000m2,
+    geography_note = dplyr::case_when(
+      summary$delivery_mode == "ccny" ~ "Observed CCNY route totals; area denominator changes by catchment definition.",
+      summary$delivery_mode == "home_delivery" ~ "Home-delivery routes filtered to all postcode-centroid stops inside the selected catchment.",
+      TRUE ~ NA_character_
+    ),
+    interpretation_status = "exploratory_area_normalized_summary_not_boundary_clipped",
+    stringsAsFactors = FALSE
+  )
+}
+
+empty_pickup_area_ccny_home_delivery_area_normalized_summary <- function() {
+  data.frame(
+    delivery_mode = character(),
+    pickup_point_group = character(),
+    catchment_radius_m = numeric(),
+    catchment_radius = character(),
+    reporting_role = character(),
+    route_count = integer(),
+    delivery_count = numeric(),
+    total_route_km = numeric(),
+    covered_area_km2 = numeric(),
+    km_per_delivery = numeric(),
+    route_km_per_km2 = numeric(),
+    deliveries_per_km2 = numeric(),
+    km_per_delivery_per_km2 = numeric(),
+    route_km_per_30000m2 = numeric(),
+    deliveries_per_30000m2 = numeric(),
+    km_per_delivery_per_30000m2 = numeric(),
+    geography_note = character(),
+    interpretation_status = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_home_delivery_route_filtering_summary <- function(benchmark_table,
+                                                                    operational_routes,
+                                                                    area_unit_m2 = 30000) {
+  publishable <- benchmark_table[
+    benchmark_table$delivery_mode == "home_delivery" &
+      benchmark_table$geography_track == "publishable_postcode_centroid_first_pass",
+    ,
+    drop = FALSE
+  ]
+  if (nrow(publishable) == 0) {
+    return(empty_pickup_area_home_delivery_route_filtering_summary())
+  }
+
+  scope_totals <- build_pickup_area_home_delivery_scope_totals(operational_routes)
+  primary <- publishable[
+    publishable$route_inclusion_rule == "all_stops_inside_selected_catchment",
+    ,
+    drop = FALSE
+  ]
+  any_inside <- publishable[
+    publishable$route_inclusion_rule == "any_stop_inside_selected_catchment",
+    ,
+    drop = FALSE
+  ]
+
+  primary_summary <- format_pickup_area_home_delivery_route_filtering_rows(
+    rows = primary,
+    scope_totals = scope_totals,
+    summary_route_inclusion_rule = "all_stops_inside_selected_catchment",
+    summary_classification = "primary_all_stops_inside",
+    primary_comparison_inclusion = TRUE
+  )
+
+  key_columns <- c("operational_scope", "pickup_point_group", "catchment_radius_m")
+  mixed <- dplyr::left_join(
+    any_inside,
+    primary[, c(key_columns, "route_count", "delivery_count", "total_route_km"), drop = FALSE],
+    by = key_columns,
+    suffix = c("_any", "_all")
+  )
+  if (nrow(mixed) > 0) {
+    mixed$route_count <- pmax(mixed$route_count_any - mixed$route_count_all, 0)
+    mixed$delivery_count <- pmax(mixed$delivery_count_any - mixed$delivery_count_all, 0)
+    mixed$total_route_km <- pmax(mixed$total_route_km_any - mixed$total_route_km_all, 0)
+    mixed$route_inclusion_rule <- "some_stops_inside_selected_catchment"
+    mixed$route_classification <- "some_stops_inside_selected_catchment"
+    mixed$route_km_per_30000m2 <- round(safe_pickup_area_ratio(mixed$total_route_km, mixed$covered_area_km2) * (area_unit_m2 / 1e6), 6)
+    mixed$deliveries_per_30000m2 <- round(safe_pickup_area_ratio(mixed$delivery_count, mixed$covered_area_km2) * (area_unit_m2 / 1e6), 6)
+  }
+  mixed_summary <- format_pickup_area_home_delivery_route_filtering_rows(
+    rows = mixed,
+    scope_totals = scope_totals,
+    summary_route_inclusion_rule = "some_stops_inside_selected_catchment",
+    summary_classification = "sensitivity_mixed_inside_outside_route",
+    primary_comparison_inclusion = FALSE
+  )
+
+  dplyr::bind_rows(primary_summary, mixed_summary) |>
+    dplyr::arrange(
+      operational_scope,
+      pickup_point_group,
+      catchment_radius_m,
+      dplyr::desc(primary_comparison_inclusion),
+      route_inclusion_rule
+    )
+}
+
+empty_pickup_area_home_delivery_route_filtering_summary <- function() {
+  data.frame(
+    operational_scope = character(),
+    geography_track = character(),
+    pickup_point_group = character(),
+    catchment_radius_m = numeric(),
+    area_definition = character(),
+    route_inclusion_rule = character(),
+    route_classification_summary = character(),
+    primary_comparison_inclusion = logical(),
+    route_count = integer(),
+    delivery_count = numeric(),
+    total_route_km = numeric(),
+    all_home_delivery_route_count = integer(),
+    all_home_delivery_delivery_count = numeric(),
+    share_of_all_home_delivery_routes = numeric(),
+    share_of_all_home_delivery_deliveries = numeric(),
+    covered_area_km2 = numeric(),
+    area_unit_m2 = numeric(),
+    route_km_per_30000m2 = numeric(),
+    deliveries_per_30000m2 = numeric(),
+    spatial_geography_status = character(),
+    privacy_status = character(),
+    interpretation_status = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_home_delivery_scope_totals <- function(operational_routes) {
+  route_scopes <- list(full_oslo_pilot_scope = operational_routes$full_oslo_pilot_scope)
+  if (!is.null(operational_routes$payload_harmonized_scope)) {
+    route_scopes$payload_harmonized_scope <- operational_routes$payload_harmonized_scope
+  }
+  rows <- lapply(names(route_scopes), function(scope_name) {
+    home_routes <- route_scopes[[scope_name]][route_scopes[[scope_name]]$delivery_mode == "home_delivery", , drop = FALSE]
+    summary <- summarize_pickup_area_routes(home_routes)
+    data.frame(
+      operational_scope = scope_name,
+      all_home_delivery_route_count = summary$route_count,
+      all_home_delivery_delivery_count = summary$delivery_count,
+      all_home_delivery_total_route_km = summary$total_route_km,
+      stringsAsFactors = FALSE
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+format_pickup_area_home_delivery_route_filtering_rows <- function(rows,
+                                                                  scope_totals,
+                                                                  summary_route_inclusion_rule,
+                                                                  summary_classification,
+                                                                  primary_comparison_inclusion) {
+  if (is.null(rows) || nrow(rows) == 0) {
+    return(empty_pickup_area_home_delivery_route_filtering_summary())
+  }
+  rows <- dplyr::left_join(rows, scope_totals, by = "operational_scope")
+  rows$route_count <- suppressWarnings(as.integer(rows$route_count))
+  rows$delivery_count <- suppressWarnings(as.numeric(rows$delivery_count))
+  rows$total_route_km <- suppressWarnings(as.numeric(rows$total_route_km))
+  rows$route_count[is.na(rows$route_count)] <- 0L
+  rows$delivery_count[is.na(rows$delivery_count)] <- 0
+  rows$total_route_km[is.na(rows$total_route_km)] <- 0
+  data.frame(
+    operational_scope = rows$operational_scope,
+    geography_track = rows$geography_track,
+    pickup_point_group = rows$pickup_point_group,
+    catchment_radius_m = rows$catchment_radius_m,
+    area_definition = paste0(rows$pickup_point_group, "_", rows$catchment_radius_m / 1000, "km"),
+    route_inclusion_rule = summary_route_inclusion_rule,
+    route_classification_summary = summary_classification,
+    primary_comparison_inclusion = primary_comparison_inclusion,
+    route_count = rows$route_count,
+    delivery_count = rows$delivery_count,
+    total_route_km = round(rows$total_route_km, 3),
+    all_home_delivery_route_count = rows$all_home_delivery_route_count,
+    all_home_delivery_delivery_count = rows$all_home_delivery_delivery_count,
+    share_of_all_home_delivery_routes = round(safe_pickup_area_ratio(rows$route_count, rows$all_home_delivery_route_count), 6),
+    share_of_all_home_delivery_deliveries = round(safe_pickup_area_ratio(rows$delivery_count, rows$all_home_delivery_delivery_count), 6),
+    covered_area_km2 = rows$covered_area_km2,
+    area_unit_m2 = rows$area_unit_m2,
+    route_km_per_30000m2 = rows$route_km_per_30000m2,
+    deliveries_per_30000m2 = rows$deliveries_per_30000m2,
+    spatial_geography_status = rows$spatial_geography_status,
+    privacy_status = "publishable_postcode_centroids_no_home_addresses",
+    interpretation_status = "exploratory_route_filtering_not_boundary_clipped",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_ccny_benchmark_rows <- function(route_scopes, benchmark_coverage, area_unit_m2) {
+  rows <- list()
+  row_index <- 1L
+  for (scope_name in names(route_scopes)) {
+    scope_routes <- route_scopes[[scope_name]]
+    ccny_routes <- scope_routes[scope_routes$delivery_mode == "ccny", , drop = FALSE]
+    route_summary <- summarize_pickup_area_routes(ccny_routes)
+    for (i in seq_len(nrow(benchmark_coverage))) {
+      rows[[row_index]] <- build_pickup_area_benchmark_row(
+        delivery_mode = "ccny",
+        operational_scope = scope_name,
+        geography_track = "ccny_pickup_catchment_reference",
+        pickup_point_group = benchmark_coverage$pickup_point_group[[i]],
+        catchment_radius_m = benchmark_coverage$catchment_radius_m[[i]],
+        route_inclusion_rule = "observed_ccny_routes_shared_area_denominator",
+        route_classification = "not_applicable_ccny_pickup_point_mode",
+        route_summary = route_summary,
+        covered_area_km2 = benchmark_coverage$deoverlapped_union_area_km2[[i]],
+        area_unit_m2 = area_unit_m2,
+        spatial_geography_status = "ccny_pickup_point_coordinates_available",
+        privacy_status = "no_home_address_geography_used"
+      )
+      row_index <- row_index + 1L
+    }
+  }
+  dplyr::bind_rows(rows)
+}
+
+build_pickup_area_home_delivery_classifications <- function(projected_sites,
+                                                           route_effort_by_mode,
+                                                           home_spatial_inputs,
+                                                           home_delivery_postcode_stops,
+                                                           home_delivery_postcode_inventory,
+                                                           benchmark_coverage) {
+  home_routes <- route_effort_by_mode[route_effort_by_mode$delivery_mode == "home_delivery", , drop = FALSE]
+  route_keys <- unique(home_routes$route_key)
+  postcode_stops <- home_delivery_postcode_stops
+  postcode_inventory <- home_delivery_postcode_inventory
+  track_audit <- build_pickup_area_geography_track_audit(home_spatial_inputs, home_routes, postcode_stops)
+  rows <- list()
+  row_index <- 1L
+  for (track_name in names(home_spatial_inputs)) {
+    track <- home_spatial_inputs[[track_name]]
+    input_status <- pickup_area_track_status_for_home_routes(track_name, track, postcode_stops)
+    points <- build_pickup_area_home_delivery_points(home_routes, track_name, track)
+    for (i in seq_len(nrow(benchmark_coverage))) {
+      group_sites <- pickup_area_group_definitions(projected_sites)[[benchmark_coverage$pickup_point_group[[i]]]]
+      classified_routes <- classify_pickup_area_home_routes_for_catchment(
+        route_keys = route_keys,
+        points = points,
+        group_sites = group_sites,
+        radius_m = benchmark_coverage$catchment_radius_m[[i]],
+        geography_track = track_name,
+        input_status = input_status
+      )
+      classified_routes$pickup_point_group <- benchmark_coverage$pickup_point_group[[i]]
+      classified_routes$catchment_radius_m <- benchmark_coverage$catchment_radius_m[[i]]
+      rows[[row_index]] <- classified_routes
+      row_index <- row_index + 1L
+    }
+  }
+  route_classifications <- dplyr::bind_rows(rows)
+  route_spatial_audit <- route_classifications |>
+    dplyr::group_by(geography_track, spatial_geography_status, pickup_point_group, catchment_radius_m, route_classification) |>
+    dplyr::summarise(
+      route_count = dplyr::n(),
+      edge_sensitive_route_count = sum(route_edge_sensitivity == "edge_sensitive_within_100m", na.rm = TRUE),
+      edge_sensitive_stop_proxy_count = sum(edge_sensitive_stop_proxy_count, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(geography_track, pickup_point_group, catchment_radius_m, route_classification)
+
+  list(
+    route_classifications = route_classifications,
+    route_spatial_audit = route_spatial_audit,
+    geography_track_audit = track_audit,
+    postcode_inventory = postcode_inventory
+  )
+}
+
+build_pickup_area_geography_track_audit <- function(home_spatial_inputs, home_routes, postcode_stops) {
+  rows <- lapply(names(home_spatial_inputs), function(track_name) {
+    track <- home_spatial_inputs[[track_name]]
+    data <- track$data
+    data_rows <- if (is.data.frame(data)) nrow(data) else 0L
+    usable_rows <- if (data_rows > 0 && all(c("latitude", "longitude") %in% names(data))) {
+      sum(!is.na(data$latitude) & !is.na(data$longitude))
+    } else {
+      0L
+    }
+    data.frame(
+      geography_track = track_name,
+      coordinate_input_status = pickup_area_track_status_for_home_routes(track_name, track, postcode_stops),
+      input_path = ifelse(is.na(track$path), NA_character_, track$path),
+      input_rows = data_rows,
+      usable_coordinate_rows = usable_rows,
+      home_delivery_routes_available = length(unique(home_routes$route_key)),
+      home_delivery_postcode_stop_proxies_available = nrow(postcode_stops),
+      unique_home_delivery_postcodes_available = length(unique(postcode_stops$postcode)),
+      privacy_status = dplyr::case_when(
+        track_name == "internal_precision_not_for_public_address_disclosure" ~
+          "internal_only_exact_coordinates_never_written_to_outputs",
+        track_name == "publishable_postcode_centroid_first_pass" ~
+          "publishable_postcode_centroids_no_home_addresses",
+        TRUE ~ "not_applicable"
+      ),
+      stringsAsFactors = FALSE
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+pickup_area_track_status_for_home_routes <- function(track_name, track, postcode_stops) {
+  if (track_name == "publishable_postcode_centroid_first_pass" &&
+      !isTRUE(track$available) &&
+      track$status == "coordinate_input_file_not_found" &&
+      nrow(postcode_stops) > 0) {
+    return("postcode_values_available_centroid_file_not_found")
+  }
+  track$status
+}
+
+build_pickup_area_home_delivery_points <- function(home_routes, track_name, track) {
+  if (!isTRUE(track$available)) {
+    return(data.frame(
+      route_key = character(),
+      route_slug = character(),
+      stop_proxy_id = character(),
+      latitude = numeric(),
+      longitude = numeric(),
+      geography_track = character(),
+      stop_proxy_grain = character(),
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  if (track_name == "publishable_postcode_centroid_first_pass") {
+    postcode_stops <- build_pickup_area_route_postcode_stops(home_routes)
+    if (nrow(postcode_stops) == 0) {
+      return(postcode_stops)
+    }
+    centroids <- track$data[, c("postcode", "latitude", "longitude"), drop = FALSE]
+    centroids <- centroids[!duplicated(centroids$postcode), , drop = FALSE]
+    points <- dplyr::left_join(postcode_stops, centroids, by = "postcode")
+    points$stop_proxy_id <- points$postcode
+    points$geography_track <- track_name
+    points$stop_proxy_grain <- "route_postcode_centroid"
+    return(points[, c("route_key", "route_slug", "stop_proxy_id", "latitude", "longitude", "geography_track", "stop_proxy_grain"), drop = FALSE])
+  }
+
+  exact <- track$data
+  if (!"route_key" %in% names(exact)) {
+    exact$route_key <- NA_character_
+  }
+  if (!"route_slug" %in% names(exact)) {
+    exact$route_slug <- NA_character_
+  }
+  if (all(is.na(exact$route_key)) && any(!is.na(exact$route_slug))) {
+    route_lookup <- unique(home_routes[, c("route_key", "route_slug"), drop = FALSE])
+    exact <- dplyr::left_join(
+      exact[, setdiff(names(exact), "route_key"), drop = FALSE],
+      route_lookup,
+      by = "route_slug"
+    )
+  }
+  if (!"stop_proxy_id" %in% names(exact)) {
+    exact$stop_proxy_id <- paste0("internal_stop_", seq_len(nrow(exact)))
+  }
+  exact$geography_track <- track_name
+  exact$stop_proxy_grain <- "internal_geocoded_delivery_stop"
+  exact[, c("route_key", "route_slug", "stop_proxy_id", "latitude", "longitude", "geography_track", "stop_proxy_grain"), drop = FALSE]
+}
+
+build_pickup_area_route_postcode_stops <- function(home_routes) {
+  rows <- lapply(seq_len(nrow(home_routes)), function(i) {
+    postcodes <- split_pickup_area_collapsed_values(home_routes$postcodes[[i]])
+    postcodes <- format_pickup_area_postcode(postcodes)
+    postcodes <- postcodes[!is.na(postcodes) & postcodes != ""]
+    postcodes <- unique(postcodes)
+    if (length(postcodes) == 0) {
+      return(data.frame())
+    }
+    data.frame(
+      route_key = home_routes$route_key[[i]],
+      route_slug = home_routes$route_slug[[i]],
+      postcode = postcodes,
+      stringsAsFactors = FALSE
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+build_pickup_area_home_delivery_postcode_inventory <- function(postcode_stops) {
+  if (nrow(postcode_stops) == 0) {
+    return(data.frame(
+      postcode = character(),
+      route_count_with_postcode = integer(),
+      stop_proxy_count = integer(),
+      postcode_source = character(),
+      privacy_status = character(),
+      stringsAsFactors = FALSE
+    ))
+  }
+  postcode_stops |>
+    dplyr::group_by(postcode) |>
+    dplyr::summarise(
+      route_count_with_postcode = dplyr::n_distinct(route_key),
+      stop_proxy_count = dplyr::n(),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      postcode_source = "home_delivery_route_effort_by_mode_postcodes",
+      privacy_status = "postcode_only_no_home_address_or_exact_coordinate"
+    ) |>
+    dplyr::arrange(postcode)
+}
+
+classify_pickup_area_home_routes_for_catchment <- function(route_keys,
+                                                           points,
+                                                           group_sites,
+                                                           radius_m,
+                                                           geography_track,
+                                                           input_status) {
+  if (nrow(points) == 0) {
+    return(data.frame(
+      route_key = route_keys,
+      geography_track = geography_track,
+      spatial_geography_status = input_status,
+      route_classification = "missing_or_ambiguous_stop_geography",
+      classified_stop_proxy_count = 0L,
+      inside_stop_proxy_count = 0L,
+      outside_stop_proxy_count = 0L,
+      missing_stop_proxy_count = 0L,
+      edge_sensitive_stop_proxy_count = 0L,
+      route_edge_sensitivity = "not_evaluated_missing_geography",
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  projected_points <- project_pickup_area_latlon(points, group_sites)
+  missing_point <- is.na(projected_points$x_m) | is.na(projected_points$y_m)
+  min_distance_m <- rep(Inf, nrow(projected_points))
+  for (i in seq_len(nrow(group_sites))) {
+    distance_m <- sqrt((projected_points$x_m - group_sites$x_m[[i]])^2 + (projected_points$y_m - group_sites$y_m[[i]])^2)
+    min_distance_m <- pmin(min_distance_m, distance_m)
+  }
+  projected_points$point_status <- dplyr::case_when(
+    missing_point ~ "missing_or_ambiguous_geography",
+    min_distance_m <= radius_m ~ "inside_selected_catchment",
+    TRUE ~ "outside_selected_catchment"
+  )
+  projected_points$edge_sensitive <- !missing_point & abs(min_distance_m - radius_m) <= 100
+
+  rows <- lapply(route_keys, function(route_key) {
+    route_points <- projected_points[projected_points$route_key == route_key, , drop = FALSE]
+    if (nrow(route_points) == 0) {
+      return(data.frame(
+        route_key = route_key,
+        geography_track = geography_track,
+        spatial_geography_status = input_status,
+        route_classification = "missing_or_ambiguous_stop_geography",
+        classified_stop_proxy_count = 0L,
+        inside_stop_proxy_count = 0L,
+        outside_stop_proxy_count = 0L,
+        missing_stop_proxy_count = 0L,
+        edge_sensitive_stop_proxy_count = 0L,
+        route_edge_sensitivity = "not_evaluated_missing_geography",
+        stringsAsFactors = FALSE
+      ))
+    }
+    inside_count <- sum(route_points$point_status == "inside_selected_catchment")
+    outside_count <- sum(route_points$point_status == "outside_selected_catchment")
+    missing_count <- sum(route_points$point_status == "missing_or_ambiguous_geography")
+    edge_count <- sum(route_points$edge_sensitive, na.rm = TRUE)
+    route_classification <- dplyr::case_when(
+      missing_count > 0 ~ "missing_or_ambiguous_stop_geography",
+      inside_count > 0 && outside_count == 0 ~ "all_stops_inside_selected_catchment",
+      inside_count > 0 && outside_count > 0 ~ "some_stops_inside_selected_catchment",
+      outside_count > 0 && inside_count == 0 ~ "no_stops_inside_selected_catchment",
+      TRUE ~ "missing_or_ambiguous_stop_geography"
+    )
+    route_edge_sensitivity <- ifelse(edge_count > 0, "edge_sensitive_within_100m", "not_edge_sensitive")
+    data.frame(
+      route_key = route_key,
+      geography_track = geography_track,
+      spatial_geography_status = input_status,
+      route_classification = route_classification,
+      classified_stop_proxy_count = nrow(route_points),
+      inside_stop_proxy_count = inside_count,
+      outside_stop_proxy_count = outside_count,
+      missing_stop_proxy_count = missing_count,
+      edge_sensitive_stop_proxy_count = edge_count,
+      route_edge_sensitivity = route_edge_sensitivity,
+      stringsAsFactors = FALSE
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+build_pickup_area_home_delivery_benchmark_rows <- function(route_scopes,
+                                                           benchmark_coverage,
+                                                           home_classifications,
+                                                           area_unit_m2) {
+  rows <- list()
+  row_index <- 1L
+  rules <- data.frame(
+    route_inclusion_rule = c("all_stops_inside_selected_catchment", "any_stop_inside_selected_catchment"),
+    included_classes = I(list(
+      "all_stops_inside_selected_catchment",
+      c("all_stops_inside_selected_catchment", "some_stops_inside_selected_catchment")
+    )),
+    stringsAsFactors = FALSE
+  )
+
+  for (scope_name in names(route_scopes)) {
+    scope_routes <- route_scopes[[scope_name]]
+    home_routes <- scope_routes[scope_routes$delivery_mode == "home_delivery", , drop = FALSE]
+    for (i in seq_len(nrow(benchmark_coverage))) {
+      for (track_name in unique(home_classifications$route_classifications$geography_track)) {
+        route_class <- home_classifications$route_classifications[
+          home_classifications$route_classifications$pickup_point_group == benchmark_coverage$pickup_point_group[[i]] &
+            home_classifications$route_classifications$catchment_radius_m == benchmark_coverage$catchment_radius_m[[i]] &
+            home_classifications$route_classifications$geography_track == track_name,
+          ,
+          drop = FALSE
+        ]
+        for (rule_index in seq_len(nrow(rules))) {
+          included_route_keys <- route_class$route_key[
+            route_class$route_classification %in% rules$included_classes[[rule_index]]
+          ]
+          included_routes <- home_routes[home_routes$route_key %in% included_route_keys, , drop = FALSE]
+          route_summary <- summarize_pickup_area_routes(included_routes)
+          status <- if (nrow(route_class) == 0) {
+            "coordinate_input_file_not_found"
+          } else {
+            first_pickup_area_value(route_class$spatial_geography_status)
+          }
+          rows[[row_index]] <- build_pickup_area_benchmark_row(
+            delivery_mode = "home_delivery",
+            operational_scope = scope_name,
+            geography_track = track_name,
+            pickup_point_group = benchmark_coverage$pickup_point_group[[i]],
+            catchment_radius_m = benchmark_coverage$catchment_radius_m[[i]],
+            route_inclusion_rule = rules$route_inclusion_rule[[rule_index]],
+            route_classification = rules$route_inclusion_rule[[rule_index]],
+            route_summary = route_summary,
+            covered_area_km2 = benchmark_coverage$deoverlapped_union_area_km2[[i]],
+            area_unit_m2 = area_unit_m2,
+            spatial_geography_status = status,
+            privacy_status = dplyr::case_when(
+              track_name == "internal_precision_not_for_public_address_disclosure" ~
+                "internal_only_exact_coordinates_not_written_to_outputs",
+              track_name == "publishable_postcode_centroid_first_pass" ~
+                "publishable_postcode_centroids_no_home_addresses",
+              TRUE ~ "not_applicable"
+            )
+          )
+          row_index <- row_index + 1L
+        }
+      }
+    }
+  }
+  dplyr::bind_rows(rows)
+}
+
+summarize_pickup_area_routes <- function(routes) {
+  data.frame(
+    route_count = nrow(routes),
+    delivery_count = sum(suppressWarnings(as.numeric(routes$completed_delivery_rows)), na.rm = TRUE),
+    total_route_km = sum(suppressWarnings(as.numeric(routes$route_distance_km)), na.rm = TRUE),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_benchmark_row <- function(delivery_mode,
+                                            operational_scope,
+                                            geography_track,
+                                            pickup_point_group,
+                                            catchment_radius_m,
+                                            route_inclusion_rule,
+                                            route_classification,
+                                            route_summary,
+                                            covered_area_km2,
+                                            area_unit_m2,
+                                            spatial_geography_status,
+                                            privacy_status) {
+  km_per_delivery <- safe_pickup_area_ratio(route_summary$total_route_km, route_summary$delivery_count)
+  route_km_per_covered_km2 <- safe_pickup_area_ratio(route_summary$total_route_km, covered_area_km2)
+  deliveries_per_covered_km2 <- safe_pickup_area_ratio(route_summary$delivery_count, covered_area_km2)
+  km_per_delivery_per_covered_km2 <- safe_pickup_area_ratio(km_per_delivery, covered_area_km2)
+  area_scale <- area_unit_m2 / 1e6
+  geography_available <- !(delivery_mode == "home_delivery" && spatial_geography_status != "coordinate_input_loaded")
+  delivery_count <- if (geography_available) route_summary$delivery_count else NA_real_
+  total_route_km <- if (geography_available) route_summary$total_route_km else NA_real_
+  km_per_delivery <- if (geography_available) km_per_delivery else NA_real_
+  route_km_per_covered_km2 <- if (geography_available) route_km_per_covered_km2 else NA_real_
+  deliveries_per_covered_km2 <- if (geography_available) deliveries_per_covered_km2 else NA_real_
+  km_per_delivery_per_covered_km2 <- if (geography_available) km_per_delivery_per_covered_km2 else NA_real_
+  data.frame(
+    delivery_mode = delivery_mode,
+    operational_scope = operational_scope,
+    geography_track = geography_track,
+    pickup_point_group = pickup_point_group,
+    catchment_radius_m = catchment_radius_m,
+    route_inclusion_rule = route_inclusion_rule,
+    route_classification = route_classification,
+    route_count = route_summary$route_count,
+    delivery_count = delivery_count,
+    total_route_km = round(total_route_km, 3),
+    covered_area_km2 = covered_area_km2,
+    covered_area_m2 = round(covered_area_km2 * 1e6, 0),
+    area_unit_m2 = area_unit_m2,
+    covered_area_units_30000m2 = round((covered_area_km2 * 1e6) / area_unit_m2, 3),
+    km_per_delivery = round(km_per_delivery, 6),
+    route_km_per_covered_km2 = round(route_km_per_covered_km2, 6),
+    deliveries_per_covered_km2 = round(deliveries_per_covered_km2, 6),
+    km_per_delivery_per_covered_km2 = round(km_per_delivery_per_covered_km2, 9),
+    route_km_per_30000m2 = round(route_km_per_covered_km2 * area_scale, 6),
+    deliveries_per_30000m2 = round(deliveries_per_covered_km2 * area_scale, 6),
+    km_per_delivery_per_30000m2 = round(km_per_delivery_per_covered_km2 * area_scale, 9),
+    spatial_geography_status = spatial_geography_status,
+    privacy_status = privacy_status,
+    interpretation_status = "exploratory_area_normalized_benchmark_not_boundary_clipped",
+    stringsAsFactors = FALSE
+  )
+}
+
+project_pickup_area_latlon <- function(points, projected_sites) {
+  earth_radius_m <- 6371000
+  to_rad <- pi / 180
+  lat0 <- projected_sites$projection_origin_latitude[[1]]
+  lon0 <- projected_sites$projection_origin_longitude[[1]]
+  points$x_m <- earth_radius_m * (points$longitude - lon0) * to_rad * cos(lat0 * to_rad)
+  points$y_m <- earth_radius_m * (points$latitude - lat0) * to_rad
+  points
+}
+
+split_pickup_area_collapsed_values <- function(value) {
+  if (length(value) == 0 || is.na(value) || trimws(as.character(value)) == "") {
+    return(character())
+  }
+  trimws(strsplit(as.character(value), "\\s*\\|\\s*", perl = TRUE)[[1]])
+}
+
+format_pickup_area_postcode <- function(postcode) {
+  raw <- gsub("[^0-9]", "", as.character(postcode))
+  raw[raw == ""] <- NA_character_
+  ifelse(is.na(raw), NA_character_, sprintf("%04d", suppressWarnings(as.integer(raw))))
+}
+
+safe_pickup_area_ratio <- function(numerator, denominator) {
+  ifelse(is.na(denominator) | denominator <= 0, NA_real_, numerator / denominator)
+}
+
+first_pickup_area_value <- function(x) {
+  x <- x[!is.na(x) & x != ""]
+  if (length(x) == 0) {
+    return(NA_character_)
+  }
+  x[[1]]
+}
+
 build_pickup_area_coverage_notes <- function(coverage_table, pairwise_distances) {
   all_10_1000 <- coverage_table[
     coverage_table$pickup_point_group == "all_10_pickup_points" &
@@ -353,6 +2160,90 @@ build_pickup_area_coverage_notes <- function(coverage_table, pairwise_distances)
     "## Next Step For A Stronger Claim",
     "",
     "Use an official Oslo boundary polygon and a walking-network isochrone source, then compute clipped service-area unions with `sf` or an equivalent GIS workflow."
+  )
+}
+
+build_pickup_area_spatial_benchmark_notes <- function(spatial_benchmark) {
+  benchmark <- spatial_benchmark$benchmark_table
+  geography_audit <- spatial_benchmark$home_delivery_geography_track_audit
+  publishable_status <- geography_audit$coordinate_input_status[
+    geography_audit$geography_track == "publishable_postcode_centroid_first_pass"
+  ]
+  internal_status <- geography_audit$coordinate_input_status[
+    geography_audit$geography_track == "internal_precision_not_for_public_address_disclosure"
+  ]
+  ccny_primary <- benchmark[
+    benchmark$delivery_mode == "ccny" &
+      benchmark$operational_scope == "full_oslo_pilot_scope" &
+      benchmark$pickup_point_group == "all_10_pickup_points" &
+      benchmark$catchment_radius_m == 1000,
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+
+  c(
+    "# CCNY And Home Delivery Area-Normalized Benchmark",
+    "",
+    "## Purpose",
+    "",
+    "This note documents the first benchmark framework that combines distance, delivery volume, and covered area. The goal is to make the Oslo CCNY results easier to compare with other pickup-point, parcel-locker, microhub, and urban delivery studies.",
+    "",
+    "The core benchmark is distance per delivery within a defined service footprint. The table also reports route kilometres per covered km2, deliveries per covered km2, and the same values rescaled to 30,000 m2.",
+    "",
+    "Plain `km_per_delivery` is retained in the table for operational context, but it does not change across 7 versus 10 pickup points or 1 km versus 3 km catchments because the route kilometres and delivery count are unchanged. Area-sensitive comparison should use `route_km_per_covered_km2`, `deliveries_per_covered_km2`, `km_per_delivery_per_covered_km2`, or their 30,000 m2 rescaled versions.",
+    "",
+    "## Current CCNY Primary Benchmark",
+    "",
+    paste0("- Primary catchment: all 10 pickup points, 1 km straight-line radius."),
+    paste0("- Covered area: ", ccny_primary$covered_area_km2, " km2, or ", ccny_primary$covered_area_units_30000m2, " units of 30,000 m2."),
+    paste0("- CCNY route km per delivery: ", ccny_primary$km_per_delivery, "."),
+    paste0("- CCNY route km per covered km2: ", ccny_primary$route_km_per_covered_km2, "."),
+    paste0("- CCNY deliveries per covered km2: ", ccny_primary$deliveries_per_covered_km2, "."),
+    "",
+    "## Home-Delivery Spatial Filtering",
+    "",
+    "Home delivery cannot be fairly area-normalized against the CCNY pickup footprint unless home-delivery routes are filtered to the same selected area coverage. The raw and feature data already contain home-delivery postcodes, which are sufficient as a non-address join key. The publishable track now uses official postcode polygon centroids before each postcode is tested against the pickup catchment circles.",
+    "",
+    "When no manual postcode-centroid file is available, the pipeline uses Kartverket/Geonorge `Postnummerområder` polygons from the official WFS service. It sends no IKEA home addresses: the only join key is the postcode inventory already present in the route feature data.",
+    "",
+    "Each matched `Postnummerområder` polygon is converted to the existing local Oslo metre projection, assigned a polygon centroid, and converted back to latitude/longitude for the reusable lookup. Postbox-only postcodes or postcodes not returned by the Oslo-area WFS extract are audited as missing rather than assigned fabricated coordinates.",
+    "",
+    "These postcode centroids are public, postcode-level representative points; they are not exact home-delivery coordinates.",
+    "",
+    "Routes with some stops inside and some stops outside the catchment are counted in the audit and in an `any_stop_inside_selected_catchment` sensitivity row, but the first implementation does not split route kilometres across individual stops.",
+    "",
+    "The route audit also reports edge-sensitive postcode classifications. A postcode centroid is edge-sensitive when it falls within 100 m of the selected catchment radius, because small centroid or address-location differences can flip the inside/outside classification.",
+    "",
+    "## Geography Tracks",
+    "",
+    paste0("- Publishable postcode-centroid track status: `", first_pickup_area_value(publishable_status), "`. This track is intended for public or stakeholder reporting because it avoids home-address disclosure."),
+    paste0("- Internal exact-coordinate track status: `", first_pickup_area_value(internal_status), "`. This track is internal only and is labelled `internal_precision_not_for_public_address_disclosure` when available."),
+    "",
+    "The privacy rule is that home addresses and exact home coordinates can be used only inside the local classification step and must not appear in generated outputs.",
+    "",
+    "The pipeline never writes raw home addresses, exact home coordinates, or address-level geocoding strings to the generated benchmark outputs. Exact/geocoded stop coordinates, if supplied locally, are used only for classification and are not exported.",
+    "",
+    "## Area Unit",
+    "",
+    "`30,000 m2` is a rescaling of the same area denominator, not a separate method. The internationally readable metric remains per km2; the 30,000 m2 version is included because it can be easier to discuss with stakeholders.",
+    "",
+    "## Caveats",
+    "",
+    "- The pickup catchments are straight-line circles, not walking-network service areas.",
+    "- Areas are not clipped to an official Oslo boundary.",
+    "- postcode polygon centroids are approximate: they can classify a route differently from exact delivery-stop coordinates, especially near the edge of a catchment.",
+    "- Home-delivery route distance is route-level. Without a separate allocation model, mixed inside/outside routes should not have their kilometres split across stops.",
+    "- If local postcode-centroid or internal coordinate inputs are missing, home-delivery area-normalized rows are written as pending/NA with an explicit geography status rather than inferred from fabricated coordinates.",
+    "",
+    "## Optional Local Inputs",
+    "",
+    "- `data/raw/private_home_delivery_stop_coordinates.csv`: internal-only exact/geocoded stop coordinates. Expected columns include route key or route slug plus latitude and longitude.",
+    "- `data/raw/oslo_postcode_centroids.csv` or `data/metadata/oslo_postcode_centroids.csv`: optional manual postcode centroid coordinates. Expected columns include postcode, latitude, and longitude. The existing home-delivery `PostCode` values can be matched to this lookup without publishing home addresses.",
+    "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv`: generated Kartverket/Geonorge official postcode polygon centroid cache.",
+    "",
+    "## Recommended Next Step",
+    "",
+    "Review the audited postcodes not returned by the official polygon service and decide whether they are postbox-only, outside the Oslo-area extract, or need a manual centroid override. If address-level geocoding is used internally, compare exact-coordinate and postcode-centroid classifications to quantify the proxy error before using postcode results in stakeholder material."
   )
 }
 
@@ -567,6 +2458,174 @@ build_pickup_area_coverage_figure <- function(coverage_table, figures_dir) {
   path
 }
 
+build_pickup_area_spatial_benchmark_figure <- function(benchmark_table, figures_dir) {
+  path <- file.path(figures_dir, "ccny_home_delivery_area_normalized_benchmark.png")
+  plot_data <- benchmark_table |>
+    dplyr::filter(
+      operational_scope == "full_oslo_pilot_scope",
+      catchment_radius_m %in% c(1000, 3000),
+      route_inclusion_rule %in% c(
+        "observed_ccny_routes_shared_area_denominator",
+        "all_stops_inside_selected_catchment"
+      ),
+      geography_track %in% c(
+        "ccny_pickup_catchment_reference",
+        "publishable_postcode_centroid_first_pass"
+      )
+    ) |>
+    dplyr::mutate(
+      delivery_mode_label = dplyr::recode(
+        delivery_mode,
+        ccny = "CCNY",
+        home_delivery = "Home delivery"
+      ),
+      catchment_label = paste0(
+        dplyr::recode(
+          pickup_point_group,
+          all_10_pickup_points = "All 10",
+          central_7_pickup_points = "Central 7"
+        ),
+        ", ",
+        catchment_radius_m / 1000,
+        " km"
+      )
+    ) |>
+    dplyr::select(
+      delivery_mode_label,
+      catchment_label,
+      route_km_per_30000m2,
+      deliveries_per_30000m2,
+      km_per_delivery_per_30000m2
+    ) |>
+    tidyr::pivot_longer(
+      cols = c(route_km_per_30000m2, deliveries_per_30000m2, km_per_delivery_per_30000m2),
+      names_to = "benchmark_metric",
+      values_to = "benchmark_value"
+    ) |>
+    dplyr::filter(!is.na(benchmark_value)) |>
+    dplyr::mutate(
+      benchmark_metric = dplyr::recode(
+        benchmark_metric,
+        route_km_per_30000m2 = "Route km per 30,000 m2",
+        deliveries_per_30000m2 = "Deliveries per 30,000 m2",
+        km_per_delivery_per_30000m2 = "Km per delivery per 30,000 m2"
+      )
+    )
+
+  if (nrow(plot_data) == 0) {
+    plot_data <- data.frame(
+      delivery_mode_label = "No available geography",
+      catchment_label = "Pending",
+      benchmark_metric = "Km per delivery per 30,000 m2",
+      benchmark_value = 0,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  figure <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = catchment_label, y = benchmark_value, fill = delivery_mode_label)
+  ) +
+    ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.75), width = 0.65) +
+    ggplot2::facet_wrap(~benchmark_metric, scales = "free_y") +
+    ggplot2::scale_fill_manual(values = c("CCNY" = "#0072B2", "Home delivery" = "#D55E00", "No available geography" = "#6C757D")) +
+    ggplot2::labs(
+      title = "Area-Normalized CCNY And Home-Delivery Benchmark",
+      subtitle = "Only area-sensitive metrics are plotted; home-delivery rows require postcode or internal coordinate inputs.",
+      x = NULL,
+      y = NULL,
+      fill = NULL
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      legend.position = "bottom",
+      panel.grid.minor = ggplot2::element_blank(),
+      axis.text.x = ggplot2::element_text(angle = 25, hjust = 1)
+    )
+  ggplot2::ggsave(path, figure, width = 9, height = 5.6, dpi = 160)
+  path
+}
+
+build_pickup_area_home_delivery_route_filtering_figure <- function(route_filtering_summary, figures_dir) {
+  path <- file.path(figures_dir, "home_delivery_route_filtering_summary.png")
+  plot_data <- route_filtering_summary |>
+    dplyr::filter(
+      operational_scope == "full_oslo_pilot_scope",
+      geography_track == "publishable_postcode_centroid_first_pass",
+      route_inclusion_rule == "all_stops_inside_selected_catchment",
+      primary_comparison_inclusion
+    ) |>
+    dplyr::mutate(
+      pickup_point_group_label = dplyr::recode(
+        pickup_point_group,
+        all_10_pickup_points = "All 10 pickup points",
+        central_7_pickup_points = "Central 7 pickup points",
+        .default = pickup_point_group
+      ),
+      catchment_label = paste0(catchment_radius_m / 1000, " km"),
+      area_label = paste(pickup_point_group_label, catchment_label, sep = "\n")
+    ) |>
+    tidyr::pivot_longer(
+      cols = c(route_count, delivery_count),
+      names_to = "count_metric",
+      values_to = "count_value"
+    ) |>
+    dplyr::mutate(
+      count_metric = dplyr::recode(
+        count_metric,
+        route_count = "Routes inside",
+        delivery_count = "Deliveries inside"
+      ),
+      area_label = factor(
+        area_label,
+        levels = c(
+          "All 10 pickup points\n1 km",
+          "All 10 pickup points\n3 km",
+          "Central 7 pickup points\n1 km",
+          "Central 7 pickup points\n3 km"
+        )
+      )
+    )
+
+  if (nrow(plot_data) == 0) {
+    grDevices::png(path, width = 1200, height = 700, res = 150)
+    graphics::plot.new()
+    graphics::text(0.5, 0.5, "No publishable home-delivery route filtering rows available")
+    grDevices::dev.off()
+    return(path)
+  }
+
+  figure <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = area_label, y = count_value, fill = catchment_label)
+  ) +
+    ggplot2::geom_col(width = 0.68, show.legend = FALSE) +
+    ggplot2::geom_text(
+      ggplot2::aes(label = scales::comma(count_value)),
+      vjust = -0.25,
+      size = 3.2
+    ) +
+    ggplot2::facet_wrap(~count_metric, scales = "free_y") +
+    ggplot2::scale_fill_manual(values = c("1 km" = "#2F6F73", "3 km" = "#9B6B2F")) +
+    ggplot2::labs(
+      title = "Home-Delivery Routes Inside CCNY Pickup Catchment Areas",
+      subtitle = "Primary rule: all postcode-centroid stops on the route fall inside the selected straight-line catchment.",
+      x = NULL,
+      y = NULL,
+      caption = "Postcode polygon centroids from Kartverket/Geonorge; not exact home coordinates; not clipped to Oslo boundary."
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(face = "bold"),
+      axis.text.x = ggplot2::element_text(size = 9),
+      panel.grid.major.x = ggplot2::element_blank()
+    ) +
+    ggplot2::expand_limits(y = max(plot_data$count_value, na.rm = TRUE) * 1.12)
+
+  ggplot2::ggsave(path, figure, width = 10, height = 5.8, dpi = 180)
+  path
+}
+
 pickup_area_central_excluded_names <- function() {
   c("Ullern Idrettspark", "Rosenholm", "Hauketo stasjon parkering")
 }
@@ -596,6 +2655,93 @@ build_pickup_area_coverage_maps <- function(projected_sites,
   })
   names(paths) <- paste0("radius_", radii_m, "m")
   unlist(paths)
+}
+
+build_pickup_area_osm_coverage_maps <- function(config, figures_dir, cache_dir) {
+  python <- find_pickup_area_python()
+  if (is.na(python) || python == "") {
+    stop(
+      paste(
+        "Could not find a Python runtime with requests and PIL.",
+        "Set CODEZERO_PYTHON to a Python executable that can import both packages."
+      ),
+      call. = FALSE
+    )
+  }
+  script_path <- file.path(config$root, "analysis", "python", "render_pickup_area_osm_maps.py")
+  if (!file.exists(script_path)) {
+    stop("Missing OSM map renderer: ", script_path, call. = FALSE)
+  }
+  sites_path <- file.path(
+    codezero_analysis_ready_topic_dir(config, "data", "pickup_area_coverage"),
+    "ccny_pickup_points_with_coordinates.csv"
+  )
+  if (!file.exists(sites_path)) {
+    stop("Missing pickup-point coordinate table for OSM map rendering: ", sites_path, call. = FALSE)
+  }
+
+  args <- c(
+    script_path,
+    "--sites", sites_path,
+    "--output-dir", figures_dir,
+    "--cache-dir", cache_dir,
+    "--zoom", "12"
+  )
+  status <- system2(python, args = args, stdout = TRUE, stderr = TRUE)
+  exit_status <- attr(status, "status")
+  if (!is.null(exit_status) && exit_status != 0) {
+    stop(
+      paste(
+        c("OSM basemap rendering failed.", status),
+        collapse = "\n"
+      ),
+      call. = FALSE
+    )
+  }
+
+  paths <- file.path(figures_dir, c(
+    "ccny_pickup_area_osm_map_all_10_1km.png",
+    "ccny_pickup_area_osm_map_all_10_3km.png",
+    "ccny_pickup_area_osm_map_central_7_1km.png",
+    "ccny_pickup_area_osm_map_central_7_3km.png"
+  ))
+  names(paths) <- c(
+    "all_10_1km",
+    "all_10_3km",
+    "central_7_1km",
+    "central_7_3km"
+  )
+  paths
+}
+
+find_pickup_area_python <- function() {
+  candidates <- unique(c(
+    Sys.getenv("CODEZERO_PYTHON", unset = NA_character_),
+    file.path(
+      Sys.getenv("HOME", unset = ""),
+      ".cache",
+      "codex-runtimes",
+      "codex-primary-runtime",
+      "dependencies",
+      "python",
+      "bin",
+      "python3"
+    ),
+    Sys.which("python3")
+  ))
+  candidates <- candidates[!is.na(candidates) & candidates != "" & file.exists(candidates)]
+  for (candidate in candidates) {
+    status <- suppressWarnings(system2(
+      candidate,
+      args = c("-c", shQuote("import requests; from PIL import Image")),
+      stdout = FALSE,
+      stderr = FALSE
+    ))
+    if (identical(status, 0L)) {
+      return(candidate)
+    }
+  }
+  NA_character_
 }
 
 build_pickup_area_coverage_map <- function(projected_sites, radius_m, grid_cell_size_m, figures_dir) {

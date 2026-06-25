@@ -17,6 +17,15 @@ project_root <- find_project_root()
 test_that("pickup area coverage estimates produce de-overlapped catchment areas", {
   source(file.path(project_root, "R", "00_config.R"))
   source(file.path(project_root, "R", "15_pickup_area_coverage.R"))
+  old_disable_kartverket <- Sys.getenv("CODEZERO_DISABLE_KARTVERKET_POSTCODE_POLYGON_FETCH", unset = NA_character_)
+  Sys.setenv(CODEZERO_DISABLE_KARTVERKET_POSTCODE_POLYGON_FETCH = "true")
+  on.exit({
+    if (is.na(old_disable_kartverket)) {
+      Sys.unsetenv("CODEZERO_DISABLE_KARTVERKET_POSTCODE_POLYGON_FETCH")
+    } else {
+      Sys.setenv(CODEZERO_DISABLE_KARTVERKET_POSTCODE_POLYGON_FETCH = old_disable_kartverket)
+    }
+  }, add = TRUE)
 
   cfg <- codezero_config(project_root)
   pickup_context <- read.csv(
@@ -33,11 +42,26 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "outputs/07_analysis_ready/docs/pickup_area_coverage/README.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_pairwise_distances.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_benchmark.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_summary.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_inventory.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_polygon_geography_audit.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_point_placement_optimization_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_coverage_by_radius.png",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_home_delivery_area_normalized_benchmark.png",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/home_delivery_route_filtering_summary.png",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_1km.png",
-    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_3km.png"
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_3km.png",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_all_10_1km.png",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_all_10_3km.png",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_central_7_1km.png",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_central_7_3km.png"
   )
   excluded_from_central <- c("Ullern Idrettspark", "Rosenholm", "Hauketo stasjon parkering")
   coverage_notes <- readLines(
@@ -54,6 +78,68 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   )
   coverage_readme <- readLines(
     file.path(project_root, "outputs/07_analysis_ready/docs/pickup_area_coverage/README.md")
+  )
+  spatial_benchmark_notes <- readLines(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md"
+    )
+  )
+  spatial_benchmark <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_benchmark.csv"
+    ),
+    check.names = FALSE
+  )
+  route_filtering_summary <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv"
+    ),
+    check.names = FALSE
+  )
+  area_normalized_summary <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_summary.csv"
+    ),
+    check.names = FALSE
+  )
+  home_route_audit <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv"
+    ),
+    check.names = FALSE
+  )
+  geography_track_audit <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv"
+    ),
+    check.names = FALSE
+  )
+  postcode_inventory <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_inventory.csv"
+    ),
+    check.names = FALSE
+  )
+  postcode_centroids <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv"
+    ),
+    check.names = FALSE
+  )
+  postcode_polygon_audit <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_polygon_geography_audit.csv"
+    ),
+    check.names = FALSE
   )
 
   expect_true(all(file.exists(file.path(project_root, expected_outputs))))
@@ -102,6 +188,26 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("Each covered cell is counted once", coverage_notes, fixed = TRUE)))
   expect_true(any(grepl("official Oslo boundary polygon", coverage_notes, fixed = TRUE)))
   expect_true(any(grepl("ccny_pickup_point_placement_optimization_notes.md", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_home_delivery_area_normalized_benchmark.csv", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_home_delivery_area_normalized_summary.csv", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("CCNY route totals stay constant across area definitions", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("km_per_delivery_per_km2", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("preferred cross-study comparison metric", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("travel time plus pickup mode", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("survey_pickup_radius_support_summary.csv", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("survey_pickup_time_mode_radius_support_notes.md", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("straight-line-equivalent radius categories", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("conservative/local catchment", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("not walking-network catchments", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("home_delivery_route_filtering_summary.csv", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("home_delivery_route_filtering_summary.png", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("which home-delivery routes are inside the CCNY pickup catchment areas", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("Mixed inside/outside routes are shown as sensitivity/audit rows", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_home_delivery_area_normalized_benchmark_notes.md", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("OpenStreetMap", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("© OpenStreetMap contributors", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("cache/osm_tiles", coverage_readme, fixed = TRUE)))
+  expect_true(all(file.info(file.path(project_root, expected_outputs))$size > 0))
   expect_true(any(grepl("gross area", optimization_notes, fixed = TRUE)))
   expect_true(any(grepl("de-overlapped union area", optimization_notes, fixed = TRUE)))
   expect_true(any(grepl("overlap removed", optimization_notes, fixed = TRUE)))
@@ -111,4 +217,158 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("capacity", optimization_notes, fixed = TRUE)))
   expect_true(any(grepl("Oslo boundary", optimization_notes, fixed = TRUE)))
   expect_true(any(grepl("walking-network distance", optimization_notes, fixed = TRUE)))
+  expect_true(all(c("ccny", "home_delivery") %in% spatial_benchmark$delivery_mode))
+  expect_true(all(c("all_10_pickup_points", "central_7_pickup_points") %in% spatial_benchmark$pickup_point_group))
+  expect_true(all(c(1000, 3000) %in% spatial_benchmark$catchment_radius_m))
+  expect_true(all(spatial_benchmark$area_unit_m2 == 30000))
+  expect_true(all(c(
+    "internal_precision_not_for_public_address_disclosure",
+    "publishable_postcode_centroid_first_pass"
+  ) %in% spatial_benchmark$geography_track))
+  expect_equal(nrow(area_normalized_summary), 8)
+  expect_true(all(c("CCNY", "Home delivery") %in% area_normalized_summary$delivery_mode))
+  expect_true(all(c("All 10 pickup points", "Central 7 pickup points") %in% area_normalized_summary$pickup_point_group))
+  expect_true(all(c(1000, 3000) %in% area_normalized_summary$catchment_radius_m))
+  expect_true(all(c(
+    "delivery_mode",
+    "pickup_point_group",
+    "catchment_radius_m",
+    "route_count",
+    "delivery_count",
+    "total_route_km",
+    "covered_area_km2",
+    "km_per_delivery",
+    "route_km_per_km2",
+    "deliveries_per_km2",
+    "km_per_delivery_per_km2",
+    "route_km_per_30000m2",
+    "deliveries_per_30000m2",
+    "km_per_delivery_per_30000m2"
+  ) %in% names(area_normalized_summary)))
+  expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId|latitude|longitude", names(area_normalized_summary), ignore.case = TRUE)))
+  summary_key <- paste(
+    ifelse(area_normalized_summary$delivery_mode == "CCNY", "ccny", "home_delivery"),
+    ifelse(area_normalized_summary$pickup_point_group == "All 10 pickup points", "all_10_pickup_points", "central_7_pickup_points"),
+    area_normalized_summary$catchment_radius_m
+  )
+  benchmark_comparable <- spatial_benchmark[
+    spatial_benchmark$operational_scope == "full_oslo_pilot_scope" &
+      (
+        spatial_benchmark$delivery_mode == "ccny" &
+          spatial_benchmark$route_inclusion_rule == "observed_ccny_routes_shared_area_denominator" |
+          spatial_benchmark$delivery_mode == "home_delivery" &
+            spatial_benchmark$route_inclusion_rule == "all_stops_inside_selected_catchment" &
+            spatial_benchmark$geography_track == "publishable_postcode_centroid_first_pass"
+      ),
+    ,
+    drop = FALSE
+  ]
+  benchmark_key <- paste(benchmark_comparable$delivery_mode, benchmark_comparable$pickup_point_group, benchmark_comparable$catchment_radius_m)
+  expect_equal(area_normalized_summary$route_count[match(benchmark_key, summary_key)], benchmark_comparable$route_count)
+  expect_equal(area_normalized_summary$delivery_count[match(benchmark_key, summary_key)], benchmark_comparable$delivery_count)
+  expect_equal(area_normalized_summary$total_route_km[match(benchmark_key, summary_key)], benchmark_comparable$total_route_km)
+  expect_equal(area_normalized_summary$route_km_per_km2[match(benchmark_key, summary_key)], benchmark_comparable$route_km_per_covered_km2)
+  expect_equal(area_normalized_summary$deliveries_per_km2[match(benchmark_key, summary_key)], benchmark_comparable$deliveries_per_covered_km2)
+  expect_equal(area_normalized_summary$km_per_delivery_per_km2[match(benchmark_key, summary_key)], benchmark_comparable$km_per_delivery_per_covered_km2)
+  expect_gt(nrow(route_filtering_summary), 0)
+  expect_true(all(c(
+    "operational_scope",
+    "pickup_point_group",
+    "catchment_radius_m",
+    "route_inclusion_rule",
+    "route_count",
+    "delivery_count",
+    "total_route_km",
+    "share_of_all_home_delivery_routes",
+    "share_of_all_home_delivery_deliveries",
+    "covered_area_km2",
+    "route_km_per_30000m2",
+    "deliveries_per_30000m2"
+  ) %in% names(route_filtering_summary)))
+  expect_true(all(c("all_10_pickup_points", "central_7_pickup_points") %in% route_filtering_summary$pickup_point_group))
+  expect_true(all(c(1000, 3000) %in% route_filtering_summary$catchment_radius_m))
+  expect_true(any(route_filtering_summary$route_inclusion_rule == "all_stops_inside_selected_catchment"))
+  expect_true(any(route_filtering_summary$route_inclusion_rule == "some_stops_inside_selected_catchment"))
+  expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId|latitude|longitude", names(route_filtering_summary), ignore.case = TRUE)))
+  summary_primary <- route_filtering_summary[
+    route_filtering_summary$route_inclusion_rule == "all_stops_inside_selected_catchment" &
+      route_filtering_summary$geography_track == "publishable_postcode_centroid_first_pass",
+    ,
+    drop = FALSE
+  ]
+  benchmark_primary <- spatial_benchmark[
+    spatial_benchmark$delivery_mode == "home_delivery" &
+      spatial_benchmark$route_inclusion_rule == "all_stops_inside_selected_catchment" &
+      spatial_benchmark$geography_track == "publishable_postcode_centroid_first_pass",
+    ,
+    drop = FALSE
+  ]
+  summary_key <- paste(summary_primary$operational_scope, summary_primary$pickup_point_group, summary_primary$catchment_radius_m)
+  benchmark_key <- paste(benchmark_primary$operational_scope, benchmark_primary$pickup_point_group, benchmark_primary$catchment_radius_m)
+  expect_equal(summary_primary$route_count[match(benchmark_key, summary_key)], benchmark_primary$route_count)
+  expect_equal(summary_primary$delivery_count[match(benchmark_key, summary_key)], benchmark_primary$delivery_count)
+  primary_home <- spatial_benchmark[
+    spatial_benchmark$delivery_mode == "home_delivery" &
+      spatial_benchmark$route_inclusion_rule == "all_stops_inside_selected_catchment",
+    ,
+    drop = FALSE
+  ]
+  expect_true(all(primary_home$route_classification == "all_stops_inside_selected_catchment"))
+  expect_true(any(home_route_audit$route_classification == "missing_or_ambiguous_stop_geography"))
+  expect_true(any(home_route_audit$spatial_geography_status %in% c(
+    "postcode_values_available_centroid_file_not_found",
+    "ors_api_key_missing",
+    "ors_postcode_geocoding_disabled",
+    "broad_result_without_postcode",
+    "kartverket_postcode_polygon_fetch_disabled",
+    "postcode_polygon_not_returned_by_kartverket_wfs",
+    "coordinate_input_loaded"
+  )))
+  expect_true(all(c(
+    "internal_precision_not_for_public_address_disclosure",
+    "publishable_postcode_centroid_first_pass"
+  ) %in% geography_track_audit$geography_track))
+  expect_true(nrow(postcode_inventory) > 0)
+  expect_true(all(c("postcode", "route_count_with_postcode", "stop_proxy_count") %in% names(postcode_inventory)))
+  expect_false(any(grepl("Address", names(postcode_inventory), ignore.case = TRUE)))
+  expect_false(any(grepl("latitude|longitude", names(postcode_inventory), ignore.case = TRUE)))
+  expect_true(any(geography_track_audit$coordinate_input_status %in% c(
+    "postcode_values_available_centroid_file_not_found",
+    "ors_api_key_missing",
+    "ors_postcode_geocoding_disabled",
+    "broad_result_without_postcode",
+    "kartverket_postcode_polygon_fetch_disabled",
+    "postcode_polygon_not_returned_by_kartverket_wfs",
+    "coordinate_input_loaded"
+  )))
+  expect_true(all(c("postcode", "latitude", "longitude", "source", "centroid_method", "status") %in% names(postcode_centroids)))
+  expect_true(all(c("postcode", "latitude", "longitude", "source", "centroid_method", "status") %in% names(postcode_polygon_audit)))
+  expect_true(any(postcode_polygon_audit$status %in% c(
+    "kartverket_postcode_polygon_fetch_disabled",
+    "postcode_polygon_not_returned_by_kartverket_wfs",
+    "cached_coordinate_available",
+    "ok"
+  )))
+  expect_true(any(postcode_centroids$source == "kartverket_geonorge_postnummeromrader_wfs", na.rm = TRUE))
+  expect_true(any(postcode_centroids$centroid_method == "official_postcode_polygon_centroid", na.rm = TRUE))
+  if (any(!is.na(postcode_centroids$latitude) & !is.na(postcode_centroids$longitude))) {
+    expect_true(any(!is.na(spatial_benchmark$delivery_count[spatial_benchmark$delivery_mode == "home_delivery"])))
+  }
+  expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId", names(postcode_centroids), ignore.case = TRUE)))
+  expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId", names(postcode_polygon_audit), ignore.case = TRUE)))
+  expect_true(any(grepl("privacy", spatial_benchmark_notes, ignore.case = TRUE)))
+  expect_true(any(grepl("postcode centroids", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("raw and feature data already contain home-delivery postcodes", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("Kartverket/Geonorge", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("Postnummerområder", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("postcode polygon centroids", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("edge-sensitive", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("straight-line circles", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("Oslo boundary", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("30,000 m2", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("Plain `km_per_delivery` is retained in the table", spatial_benchmark_notes, fixed = TRUE)))
+  expect_false(any(grepl("Address", names(spatial_benchmark), ignore.case = TRUE)))
+  expect_false(any(grepl("latitude|longitude", names(spatial_benchmark), ignore.case = TRUE)))
+  expect_false(any(grepl("Address", names(home_route_audit), ignore.case = TRUE)))
+  expect_false(any(grepl("latitude|longitude", names(home_route_audit), ignore.case = TRUE)))
 })

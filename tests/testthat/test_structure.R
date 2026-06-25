@@ -125,8 +125,14 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
     "outputs/07_analysis_ready/docs/customer_behavior/customer_travel_arithmetic_notes.md",
     "outputs/08_exploratory_analysis/customer_behavior/docs/survey_source_quality_memo.md",
     "outputs/08_exploratory_analysis/customer_behavior/docs/survey_theme_descriptive_notes.md",
+    "outputs/08_exploratory_analysis/customer_behavior/docs/survey_pickup_time_mode_radius_support_notes.md",
     "outputs/08_exploratory_analysis/customer_behavior/tables/survey_theme_distributions.csv",
     "outputs/08_exploratory_analysis/customer_behavior/tables/survey_car_access_pickup_mode_crosstab.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/survey_pickup_time_mode_radius_support.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/tables/survey_pickup_radius_support_summary.csv",
+    "outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_time_mode_radius_support_unadjusted.png",
+    "outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_time_mode_radius_support.png",
+    "outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_radius_support_adjustment_comparison.png",
     "outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_choice_summary.csv",
     "outputs/08_exploratory_analysis/customer_behavior/tables/survey_driver_transport_reconciliation.csv",
     "outputs/08_exploratory_analysis/customer_behavior/tables/ccny_customer_pickup_vehicle_km_first_pass.csv",
@@ -146,6 +152,9 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
   respondent_themes <- customer_behavior$survey_respondent_themes
   checkbox_long <- customer_behavior$survey_checkbox_long
   theme_distributions <- customer_behavior$survey_theme_distributions
+  radius_support <- customer_behavior$survey_pickup_time_mode_radius_support
+  radius_support_summary <- customer_behavior$survey_pickup_radius_support_summary
+  radius_support_data <- customer_behavior$survey_pickup_radius_support_data
   counterfactual <- customer_behavior$counterfactual_choice_summary
   reconciliation <- customer_behavior$survey_driver_transport_reconciliation
   scenario_inputs <- customer_behavior$customer_travel_scenario_inputs
@@ -163,6 +172,18 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
     file.path(
       project_root,
       "outputs/08_exploratory_analysis/customer_behavior/docs/counterfactual_vehicle_km_first_pass_notes.md"
+    )
+  )
+  customer_behavior_notes <- readLines(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/customer_behavior/docs/customer_behavior_descriptive_notes.md"
+    )
+  )
+  radius_support_notes <- readLines(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/customer_behavior/docs/survey_pickup_time_mode_radius_support_notes.md"
     )
   )
   counterfactual_brief <- readLines(
@@ -205,6 +226,84 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
     "environmental_belief_choice_motives",
     "demographics_car_access"
   ) %in% theme_distributions$theme))
+  expect_gt(nrow(radius_support), 0)
+  expect_gt(nrow(radius_support_summary), 0)
+  expect_true(all(c(
+    "mode_group",
+    "travel_time_bin",
+    "radius_support_category",
+    "circuity_factor",
+    "estimated_path_distance_midpoint_km",
+    "straight_line_equivalent_midpoint_km",
+    "unadjusted_path_radius_category",
+    "straight_line_equivalent_radius_category",
+    "n",
+    "pct_of_answered",
+    "boundary_sensitive_n"
+  ) %in% names(radius_support)))
+  expect_true(all(c("within_1km", "between_1_and_3km", "above_3km") %in% radius_support_summary$radius_support_category))
+  answered_travel_time_n <- sum(!is.na(respondent_themes$pickup_travel_time) & respondent_themes$pickup_travel_time != "")
+  expect_equal(sum(radius_support_summary$n), answered_travel_time_n)
+  expect_equal(sum(radius_support$n), answered_travel_time_n)
+  expect_equal(
+    radius_support_data$mode_group[
+      radius_support_data$pickup_used_any_car == 1 &
+        radius_support_data$pickup_used_walk == 1
+    ],
+    rep(
+      "car",
+      sum(
+        radius_support_data$pickup_used_any_car == 1 &
+          radius_support_data$pickup_used_walk == 1
+      )
+    )
+  )
+  expect_equal(
+    radius_support_data$mode_group[
+      radius_support_data$pickup_used_any_car != 1 &
+        radius_support_data$pickup_used_public_transport == 1 &
+        radius_support_data$pickup_used_walk == 1
+    ],
+    rep(
+      "public_transport",
+      sum(
+        radius_support_data$pickup_used_any_car != 1 &
+          radius_support_data$pickup_used_public_transport == 1 &
+          radius_support_data$pickup_used_walk == 1
+      )
+    )
+  )
+  private_columns <- c("email", "ip", "customer", "address", "order", "shipment", "latitude", "longitude", "lat", "lon")
+  expect_false(any(grepl(paste(private_columns, collapse = "|"), names(radius_support), ignore.case = TRUE)))
+  expect_false(any(grepl(paste(private_columns, collapse = "|"), names(radius_support_summary), ignore.case = TRUE)))
+  expect_true(all(radius_support$radius_support_category == radius_support$straight_line_equivalent_radius_category))
+  complete_radius_rows <- !is.na(radius_support$straight_line_equivalent_midpoint_km)
+  expect_equal(
+    radius_support$straight_line_equivalent_radius_category[complete_radius_rows],
+    classify_survey_pickup_radius_support(radius_support$straight_line_equivalent_midpoint_km[complete_radius_rows])
+  )
+  expect_equal(
+    radius_support$straight_line_equivalent_midpoint_km[complete_radius_rows],
+    round(radius_support$estimated_path_distance_midpoint_km[complete_radius_rows] / radius_support$circuity_factor[complete_radius_rows], 6)
+  )
+  expect_true(any(radius_support$unadjusted_path_radius_category != radius_support$straight_line_equivalent_radius_category))
+  expect_true(any(radius_support$boundary_sensitive_n > 0))
+  expect_true(file.info(file.path(project_root, "outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_time_mode_radius_support_unadjusted.png"))$size > 0)
+  expect_true(file.info(file.path(project_root, "outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_time_mode_radius_support.png"))$size > 0)
+  expect_true(file.info(file.path(project_root, "outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_radius_support_adjustment_comparison.png"))$size > 0)
+  expect_true(any(grepl("travel time", customer_behavior_notes, fixed = TRUE)))
+  expect_true(any(grepl("not direct distance in kilometers", customer_behavior_notes, fixed = TRUE)))
+  expect_true(any(grepl("mode-plus-time", customer_behavior_notes, fixed = TRUE)))
+  expect_true(any(grepl("not walking-network catchments", customer_behavior_notes, fixed = TRUE)))
+  expect_true(any(grepl("boundary-sensitive", customer_behavior_notes, fixed = TRUE)))
+  expect_true(any(grepl("estimated one-way travel-path distance proxy", radius_support_notes, fixed = TRUE)))
+  expect_true(any(grepl("straight-line-equivalent estimate", radius_support_notes, fixed = TRUE)))
+  expect_true(any(grepl("straight_line_equivalent_km = estimated_path_distance_km / circuity_factor", radius_support_notes, fixed = TRUE)))
+  expect_true(any(grepl("1 km straight-line walking catchment can correspond to about 1.2 km", radius_support_notes, fixed = TRUE)))
+  expect_true(any(grepl("not model the actual street network", radius_support_notes, fixed = TRUE)))
+  expect_true(any(grepl("survey_pickup_time_mode_radius_support_unadjusted.png", radius_support_notes, fixed = TRUE)))
+  expect_true(any(grepl("survey_pickup_radius_support_adjustment_comparison.png", radius_support_notes, fixed = TRUE)))
+  expect_true(any(grepl("walking-network, cycling-network, public-transport, and driving", radius_support_notes, fixed = TRUE)))
   expect_true(all(c("IKEA store trip", "Home delivery") %in% counterfactual$counterfactual_option))
   expect_true(all(c("walk", "bicycle", "walk_or_bicycle", "car_any_fuel", "unknown", "not_picked_up") %in% reconciliation$transport_comparison))
   expect_true(all(c(

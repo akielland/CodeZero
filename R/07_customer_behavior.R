@@ -43,6 +43,16 @@ customer_behavior_metrics <- function(analysis_tables,
   survey_checkbox_denominator_audit <- build_customer_survey_checkbox_denominator_audit(survey)
   survey_theme_distributions <- build_customer_survey_theme_distributions(survey_respondent_themes)
   survey_car_access_pickup_mode <- build_survey_car_access_pickup_mode(survey_respondent_themes)
+  survey_pickup_radius_support_data <- build_survey_pickup_time_mode_radius_support_data(survey_respondent_themes)
+  survey_pickup_time_mode_radius_support <- build_survey_pickup_time_mode_radius_support(
+    survey_pickup_radius_support_data
+  )
+  survey_pickup_radius_support_summary <- build_survey_pickup_radius_support_summary(
+    survey_pickup_radius_support_data
+  )
+  survey_pickup_radius_support_notes <- build_survey_pickup_time_mode_radius_support_notes(
+    survey_pickup_radius_support_summary
+  )
   counterfactual_choice_summary <- build_counterfactual_choice_summary(survey_respondent_themes)
   pickup_summary <- build_pickup_context_summary(pickup_context)
   pickup_sites <- build_pickup_context_site_table(pickup_context)
@@ -160,6 +170,7 @@ customer_behavior_metrics <- function(analysis_tables,
     survey_overview,
     survey_single_choice,
     survey_checkboxes,
+    survey_pickup_radius_support_summary,
     pickup_summary,
     driver_summary
   )
@@ -168,6 +179,18 @@ customer_behavior_metrics <- function(analysis_tables,
     survey_checkboxes,
     pickup_sites,
     driver_summary,
+    figures_dir
+  )
+  survey_pickup_radius_support_figure <- build_survey_pickup_time_mode_radius_support_figure(
+    survey_pickup_time_mode_radius_support,
+    figures_dir
+  )
+  survey_pickup_radius_support_unadjusted_figure <- build_survey_pickup_time_mode_radius_support_unadjusted_figure(
+    survey_pickup_time_mode_radius_support,
+    figures_dir
+  )
+  survey_pickup_radius_support_adjustment_figure <- build_survey_pickup_radius_support_adjustment_figure(
+    survey_pickup_radius_support_data,
     figures_dir
   )
   pickup_point_figures <- build_pickup_point_comparison_figures(
@@ -182,6 +205,16 @@ customer_behavior_metrics <- function(analysis_tables,
   write.csv(survey_checkboxes, file.path(tables_dir, "survey_checkbox_distributions.csv"), row.names = FALSE)
   write.csv(survey_theme_distributions, file.path(tables_dir, "survey_theme_distributions.csv"), row.names = FALSE)
   write.csv(survey_car_access_pickup_mode, file.path(tables_dir, "survey_car_access_pickup_mode_crosstab.csv"), row.names = FALSE)
+  write.csv(
+    survey_pickup_time_mode_radius_support,
+    file.path(tables_dir, "survey_pickup_time_mode_radius_support.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    survey_pickup_radius_support_summary,
+    file.path(tables_dir, "survey_pickup_radius_support_summary.csv"),
+    row.names = FALSE
+  )
   write.csv(counterfactual_choice_summary, file.path(tables_dir, "counterfactual_choice_summary.csv"), row.names = FALSE)
   write.csv(survey_driver_transport_reconciliation, file.path(tables_dir, "survey_driver_transport_reconciliation.csv"), row.names = FALSE)
   write.csv(pickup_summary, file.path(tables_dir, "pickup_context_summary.csv"), row.names = FALSE)
@@ -323,6 +356,10 @@ customer_behavior_metrics <- function(analysis_tables,
   writeLines(survey_source_quality_memo, file.path(docs_dir, "survey_source_quality_memo.md"))
   writeLines(survey_theme_notes, file.path(docs_dir, "survey_theme_descriptive_notes.md"))
   writeLines(
+    survey_pickup_radius_support_notes,
+    file.path(docs_dir, "survey_pickup_time_mode_radius_support_notes.md")
+  )
+  writeLines(
     ccny_customer_pickup_vehicle_km_first_pass_notes,
     file.path(docs_dir, "ccny_customer_pickup_vehicle_km_first_pass_notes.md")
   )
@@ -351,6 +388,13 @@ customer_behavior_metrics <- function(analysis_tables,
     survey_checkbox_denominator_audit = survey_checkbox_denominator_audit,
     survey_theme_distributions = survey_theme_distributions,
     survey_car_access_pickup_mode = survey_car_access_pickup_mode,
+    survey_pickup_time_mode_radius_support = survey_pickup_time_mode_radius_support,
+    survey_pickup_radius_support_summary = survey_pickup_radius_support_summary,
+    survey_pickup_radius_support_data = survey_pickup_radius_support_data,
+    survey_pickup_radius_support_figure = survey_pickup_radius_support_figure,
+    survey_pickup_radius_support_unadjusted_figure = survey_pickup_radius_support_unadjusted_figure,
+    survey_pickup_radius_support_adjustment_figure = survey_pickup_radius_support_adjustment_figure,
+    survey_pickup_radius_support_notes = survey_pickup_radius_support_notes,
     counterfactual_choice_summary = counterfactual_choice_summary,
     survey_driver_transport_reconciliation = survey_driver_transport_reconciliation,
     customer_travel_scenario_inputs = customer_travel_scenario_inputs,
@@ -756,6 +800,331 @@ build_survey_car_access_pickup_mode <- function(themes) {
   })) |>
     dplyr::select(pickup_mode, car_access_group, n_mode_used, denominator, pct) |>
     dplyr::arrange(pickup_mode, car_access_group)
+}
+
+build_survey_pickup_time_mode_radius_support_data <- function(themes) {
+  time_bins <- survey_pickup_travel_time_bins()
+  answered_travel_time <- !is.na(themes$pickup_travel_time) & themes$pickup_travel_time != ""
+
+  data <- themes |>
+    dplyr::mutate(
+      mode_group = classify_survey_pickup_mode_group(
+        pickup_used_any_car,
+        pickup_used_public_transport,
+        pickup_used_bicycle,
+        pickup_used_walk,
+        pickup_used_other_or_not_relevant
+      ),
+      travel_time_bin = dplyr::if_else(answered_travel_time, pickup_travel_time, "missing_or_ambiguous")
+    ) |>
+    dplyr::left_join(time_bins, by = "travel_time_bin") |>
+    dplyr::mutate(
+      mode_speed_kmh = survey_pickup_mode_speed_kmh(mode_group),
+      circuity_factor = survey_pickup_mode_circuity_factor(mode_group),
+      estimated_path_distance_midpoint_km = round(mode_speed_kmh * time_midpoint_min / 60, 6),
+      estimated_path_distance_lower_km = round(mode_speed_kmh * time_lower_min / 60, 6),
+      estimated_path_distance_upper_km = round(mode_speed_kmh * time_upper_min / 60, 6),
+      straight_line_equivalent_midpoint_km = round(estimated_path_distance_midpoint_km / circuity_factor, 6),
+      straight_line_equivalent_lower_km = round(estimated_path_distance_lower_km / circuity_factor, 6),
+      straight_line_equivalent_upper_km = round(estimated_path_distance_upper_km / circuity_factor, 6),
+      unadjusted_path_radius_category = classify_survey_pickup_radius_support(estimated_path_distance_midpoint_km),
+      straight_line_equivalent_radius_category = classify_survey_pickup_radius_support(straight_line_equivalent_midpoint_km),
+      lower_straight_line_equivalent_radius_category = classify_survey_pickup_radius_support(straight_line_equivalent_lower_km),
+      upper_straight_line_equivalent_radius_category = classify_survey_pickup_radius_support(straight_line_equivalent_upper_km),
+      open_ended_time_bin = !is.na(open_ended_time_bin) & open_ended_time_bin,
+      stable_category = !open_ended_time_bin &
+        !is.na(straight_line_equivalent_radius_category) &
+        straight_line_equivalent_radius_category == lower_straight_line_equivalent_radius_category &
+        straight_line_equivalent_radius_category == upper_straight_line_equivalent_radius_category,
+      boundary_sensitive = !stable_category & !is.na(straight_line_equivalent_radius_category),
+      answered_travel_time = answered_travel_time,
+      unadjusted_path_radius_category = dplyr::if_else(
+        answered_travel_time & !is.na(unadjusted_path_radius_category),
+        unadjusted_path_radius_category,
+        "missing_or_ambiguous"
+      ),
+      straight_line_equivalent_radius_category = dplyr::if_else(
+        answered_travel_time & !is.na(straight_line_equivalent_radius_category),
+        straight_line_equivalent_radius_category,
+        "missing_or_ambiguous"
+      ),
+      radius_support_category = straight_line_equivalent_radius_category
+    )
+
+  data$open_ended_time_bin[is.na(data$open_ended_time_bin)] <- FALSE
+  data$stable_category[is.na(data$stable_category)] <- FALSE
+  data$boundary_sensitive[is.na(data$boundary_sensitive)] <- FALSE
+  data
+}
+
+build_survey_pickup_time_mode_radius_support <- function(radius_support_data) {
+  answered <- radius_support_data |>
+    dplyr::filter(answered_travel_time)
+  denominator <- nrow(answered)
+  if (denominator == 0) {
+    return(data.frame(
+      mode_group = character(),
+      travel_time_bin = character(),
+      radius_support_category = character(),
+      circuity_factor = numeric(),
+      estimated_path_distance_midpoint_km = numeric(),
+      straight_line_equivalent_midpoint_km = numeric(),
+      unadjusted_path_radius_category = character(),
+      straight_line_equivalent_radius_category = character(),
+      n = integer(),
+      pct_of_answered = numeric(),
+      boundary_sensitive_n = integer(),
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  answered |>
+    dplyr::group_by(
+      mode_group,
+      travel_time_bin,
+      radius_support_category,
+      circuity_factor,
+      estimated_path_distance_midpoint_km,
+      straight_line_equivalent_midpoint_km,
+      unadjusted_path_radius_category,
+      straight_line_equivalent_radius_category
+    ) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      pct_of_answered = round(100 * n / denominator, 1),
+      boundary_sensitive_n = sum(boundary_sensitive, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::arrange(
+      match(mode_group, c("car", "public_transport", "bicycle_or_micromobility", "walk", "missing_or_ambiguous")),
+      match(travel_time_bin, survey_pickup_travel_time_bins()$travel_time_bin),
+      match(radius_support_category, survey_pickup_radius_support_levels())
+    )
+}
+
+build_survey_pickup_radius_support_summary <- function(radius_support_data) {
+  answered <- radius_support_data |>
+    dplyr::filter(answered_travel_time)
+  denominator <- nrow(answered)
+  if (denominator == 0) {
+    return(data.frame(
+      radius_support_category = character(),
+      n = integer(),
+      pct_of_answered = numeric(),
+      boundary_sensitive_n = integer(),
+      stable_category_n = integer(),
+      interpretation = character(),
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  answered |>
+    dplyr::group_by(radius_support_category) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      pct_of_answered = round(100 * n / denominator, 1),
+      boundary_sensitive_n = sum(boundary_sensitive, na.rm = TRUE),
+      stable_category_n = sum(stable_category, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      interpretation = dplyr::case_when(
+        radius_support_category == "within_1km" ~ "Supports the conservative local 1 km catchment.",
+        radius_support_category == "between_1_and_3km" ~ "Supports retaining 3 km as an extended-access sensitivity.",
+        radius_support_category == "above_3km" ~ "Suggests some reported trips exceed the 3 km straight-line sensitivity.",
+        TRUE ~ "Travel time or mode is missing or ambiguous."
+      )
+    ) |>
+    dplyr::arrange(match(radius_support_category, survey_pickup_radius_support_levels()))
+}
+
+build_survey_pickup_time_mode_radius_support_notes <- function(radius_support_summary) {
+  pct <- function(category) {
+    value <- radius_support_summary$pct_of_answered[radius_support_summary$radius_support_category == category]
+    if (length(value) == 0 || is.na(value[[1]])) {
+      return(0)
+    }
+    value[[1]]
+  }
+  n <- function(category) {
+    value <- radius_support_summary$n[radius_support_summary$radius_support_category == category]
+    if (length(value) == 0 || is.na(value[[1]])) {
+      return(0)
+    }
+    value[[1]]
+  }
+
+  c(
+    "# Survey Pickup Time-Plus-Mode Radius Support Notes",
+    "",
+    "## Purpose",
+    "",
+    "This note documents how the survey travel-time and transport-mode answers are converted into broad support categories for the 1 km and 3 km pickup catchment discussion.",
+    "",
+    "The output is interpretive evidence for choosing and explaining catchment radii. It is not an observed customer-address distance, not an emissions estimate, and not a claim-ready access measure.",
+    "",
+    "## Source Inputs",
+    "",
+    "- Respondent-level survey table: `outputs/07_analysis_ready/data/customer_behavior/customer_survey_respondent_themes.csv`.",
+    "- Travel-time field: `pickup_travel_time`, from the survey question asking respondents to estimate travel time to the pickup point.",
+    "- Pickup-mode fields: car, public transport, bicycle/e-bike/micromobility, walk, and other/not relevant flags.",
+    "",
+    "The survey asks for time, not kilometers. The distance categories are therefore estimated from time plus mode assumptions.",
+    "",
+    "## Mode Precedence",
+    "",
+    "Some respondents selected more than one mode. The analysis assigns one dominant mode using this precedence:",
+    "",
+    "1. any car",
+    "2. public transport",
+    "3. bicycle/e-bike/micromobility",
+    "4. walk",
+    "5. missing or ambiguous",
+    "",
+    "This precedence is intentionally conservative for distance because motorized modes generally imply a wider feasible catchment than walking.",
+    "",
+    "## Time, Speed, And Circuity Assumptions",
+    "",
+    "Each travel-time bin is converted to a midpoint. The midpoint is multiplied by a mode-specific effective path speed:",
+    "",
+    "- walk: 4.8 km/h",
+    "- bicycle/e-bike/micromobility: 12 km/h",
+    "- public transport: 12 km/h effective speed, including waiting and transfer friction",
+    "- car: 20 km/h urban effective speed",
+    "",
+    "The resulting value is an estimated one-way travel-path distance proxy. This is the distance a person might move through streets, paths, or transit, not the direct straight-line distance used by the circular catchment maps.",
+    "",
+    "To compare the survey proxy with straight-line catchment circles, the method then applies a first-pass city-circuity correction:",
+    "",
+    "`straight_line_equivalent_km = estimated_path_distance_km / circuity_factor`",
+    "",
+    "The first-pass circuity factors are:",
+    "",
+    "- walk: 1.2",
+    "- bicycle/e-bike/micromobility: 1.2",
+    "- public transport: 1.35",
+    "- car: 1.35",
+    "",
+    "For example, a 1 km straight-line walking catchment can correspond to about 1.2 km of actual walking path when the walking circuity factor is 1.2. A respondent with an estimated walking path of 1.2 km is therefore still consistent with being inside a 1 km straight-line pickup circle.",
+    "",
+    "## Radius Categories",
+    "",
+    "The headline radius category uses the straight-line-equivalent midpoint distance:",
+    "",
+    "- `within_1km` when the straight-line-equivalent midpoint estimate is <= 1 km",
+    "- `between_1_and_3km` when the straight-line-equivalent midpoint estimate is > 1 km and <= 3 km",
+    "- `above_3km` when the straight-line-equivalent midpoint estimate is > 3 km",
+    "- `missing_or_ambiguous` when travel time or mode is not usable",
+    "",
+    "The unadjusted path-distance category is kept in `survey_pickup_time_mode_radius_support.csv` as an audit field named `unadjusted_path_radius_category`.",
+    "",
+    "The current summary among respondents with answered travel-time bins is:",
+    "",
+    paste0("- within 1 km: ", n("within_1km"), " respondents, ", pct("within_1km"), "%."),
+    paste0("- 1-3 km: ", n("between_1_and_3km"), " respondents, ", pct("between_1_and_3km"), "%."),
+    paste0("- above 3 km: ", n("above_3km"), " respondents, ", pct("above_3km"), "%."),
+    paste0("- missing or ambiguous: ", n("missing_or_ambiguous"), " respondents, ", pct("missing_or_ambiguous"), "%."),
+    "",
+    "## Straight-Line Versus City Movement",
+    "",
+    "The first calculation is not a straight-line distance. It is an effective travel-path distance proxy inferred from time and mode. The headline category then converts that proxy to a straight-line-equivalent estimate using the circuity factor.",
+    "",
+    "The pickup-area maps and area tables use straight-line circular radii around pickup points. Those circles are simple geographic catchments, not walking, cycling, public-transport, or driving service areas.",
+    "",
+    "The circuity correction is a simple first-pass adjustment. It does not model the actual street network, intersections, barriers, gradients, public-transport routes, waiting time, parking/search time, or route choice.",
+    "",
+    "Because city travel paths are usually longer than straight-line distance, the straight-line-equivalent category is more comparable to the 1 km and 3 km circles than the raw path-distance proxy. It is still approximate and should not be treated as a routed-network result.",
+    "",
+    "## Boundary Sensitivity",
+    "",
+    "The analysis also checks whether the lower, midpoint, and upper ends of each time bin would fall in the same straight-line-equivalent radius category. If they do not, the row is marked as boundary sensitive.",
+    "",
+    "Boundary-sensitive rows should not be over-interpreted. They are useful for showing that the broad time bins create uncertainty near the 1 km and 3 km thresholds.",
+    "",
+    "## Interpretation For 1 km Versus 3 km",
+    "",
+    "- Use 1 km as the conservative/local catchment in headline reporting.",
+    "- Keep 3 km as an extended-access sensitivity because a meaningful share of respondents report mode-plus-time combinations consistent with distances beyond 1 km.",
+    "- Do not choose 3 km as the only headline radius without stronger address-level or network-distance evidence.",
+    "",
+    "## Future Upgrade",
+    "",
+    "A stronger version would replace this time-plus-mode proxy and simple circuity correction with network-distance or isochrone analysis. For example, walking-network, cycling-network, public-transport, and driving travel-time surfaces could be estimated from official network data or OpenStreetMap-derived routing. That would make the access estimate more comparable to actual movement in Oslo than straight-line circles.",
+    "",
+    "## Outputs",
+    "",
+    "- `outputs/08_exploratory_analysis/customer_behavior/tables/survey_pickup_radius_support_summary.csv`",
+    "- `outputs/08_exploratory_analysis/customer_behavior/tables/survey_pickup_time_mode_radius_support.csv`",
+    "- `outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_time_mode_radius_support_unadjusted.png`",
+    "- `outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_time_mode_radius_support.png`: adjusted straight-line-equivalent mode-by-radius chart.",
+    "- `outputs/08_exploratory_analysis/customer_behavior/figures/survey_pickup_radius_support_adjustment_comparison.png`"
+  )
+}
+
+classify_survey_pickup_mode_group <- function(any_car,
+                                              public_transport,
+                                              bicycle,
+                                              walk,
+                                              other_or_not_relevant) {
+  dplyr::case_when(
+    any_car == 1 ~ "car",
+    public_transport == 1 ~ "public_transport",
+    bicycle == 1 ~ "bicycle_or_micromobility",
+    walk == 1 ~ "walk",
+    other_or_not_relevant == 1 ~ "missing_or_ambiguous",
+    TRUE ~ "missing_or_ambiguous"
+  )
+}
+
+survey_pickup_mode_speed_kmh <- function(mode_group) {
+  dplyr::case_when(
+    mode_group == "walk" ~ 4.8,
+    mode_group == "bicycle_or_micromobility" ~ 12,
+    mode_group == "public_transport" ~ 12,
+    mode_group == "car" ~ 20,
+    TRUE ~ NA_real_
+  )
+}
+
+survey_pickup_mode_circuity_factor <- function(mode_group) {
+  dplyr::case_when(
+    mode_group == "walk" ~ 1.2,
+    mode_group == "bicycle_or_micromobility" ~ 1.2,
+    mode_group == "public_transport" ~ 1.35,
+    mode_group == "car" ~ 1.35,
+    TRUE ~ NA_real_
+  )
+}
+
+survey_pickup_travel_time_bins <- function() {
+  data.frame(
+    travel_time_bin = c(
+      "Under 5 minutter",
+      "6 - 10 minutter",
+      "11-20 minutter",
+      "21 - 30 minutter",
+      "41 - 60 minutter",
+      "Mer enn 60 minutter"
+    ),
+    time_lower_min = c(0, 6, 11, 21, 41, 60),
+    time_midpoint_min = c(2.5, 8, 15.5, 25.5, 50.5, 75),
+    time_upper_min = c(5, 10, 20, 30, 60, NA_real_),
+    open_ended_time_bin = c(FALSE, FALSE, FALSE, FALSE, FALSE, TRUE),
+    stringsAsFactors = FALSE
+  )
+}
+
+classify_survey_pickup_radius_support <- function(distance_km) {
+  dplyr::case_when(
+    is.na(distance_km) ~ NA_character_,
+    distance_km <= 1 ~ "within_1km",
+    distance_km <= 3 ~ "between_1_and_3km",
+    TRUE ~ "above_3km"
+  )
+}
+
+survey_pickup_radius_support_levels <- function() {
+  c("within_1km", "between_1_and_3km", "above_3km", "missing_or_ambiguous")
 }
 
 build_counterfactual_choice_summary <- function(themes) {
@@ -3279,6 +3648,7 @@ safe_max_date <- function(x) {
 build_customer_behavior_descriptive_notes <- function(survey_overview,
                                                       survey_single_choice,
                                                       survey_checkboxes,
+                                                      survey_pickup_radius_support_summary,
                                                       pickup_summary,
                                                       driver_summary) {
   responses <- survey_overview$value[survey_overview$metric == "responses"]
@@ -3294,6 +3664,9 @@ build_customer_behavior_descriptive_notes <- function(survey_overview,
   driver_cycled <- driver_summary$pct_of_orders[driver_summary$metric == "cycled"]
   driver_car <- driver_summary$pct_of_orders[driver_summary$metric == "drove_car"]
   driver_orders <- driver_summary$total_orders[driver_summary$metric == "orders"]
+  radius_within_1km <- radius_support_pct(survey_pickup_radius_support_summary, "within_1km")
+  radius_between_1_and_3km <- radius_support_pct(survey_pickup_radius_support_summary, "between_1_and_3km")
+  radius_above_3km <- radius_support_pct(survey_pickup_radius_support_summary, "above_3km")
 
   c(
     "# Customer Behavior Descriptive Notes",
@@ -3310,6 +3683,7 @@ build_customer_behavior_descriptive_notes <- function(survey_overview,
     paste0("- Net promoter score from the 0-10 recommendation question is ", nps, "."),
     paste0("- ", alternative_store, "% said they would otherwise have gone to an IKEA store."),
     paste0("- ", walked, "% reported walking to the pickup point; ", fossil_car, "% reported using a fossil car."),
+    paste0("- Survey time-plus-mode support estimates, after city-circuity adjustment to straight-line equivalent distance, ", radius_within_1km, "% within 1 km, ", radius_between_1_and_3km, "% between 1 and 3 km, and ", radius_above_3km, "% above 3 km among respondents with an answered travel-time bin."),
     paste0("- Pickup points are close to public transport in the context file: median closest PT distance is ", pt_median, " meters."),
     paste0("- Driver observations cover ", driver_orders, " observed orders and record ", driver_walked, "% walking, ", driver_cycled, "% cycling, and ", driver_car, "% car."),
     "",
@@ -3318,6 +3692,10 @@ build_customer_behavior_descriptive_notes <- function(survey_overview,
     "- `survey_response_overview.csv`",
     "- `survey_single_choice_distributions.csv`",
     "- `survey_checkbox_distributions.csv`",
+    "- `survey_pickup_time_mode_radius_support.csv`",
+    "- `survey_pickup_radius_support_summary.csv`",
+    "- `survey_pickup_time_mode_radius_support_unadjusted.png`",
+    "- `survey_pickup_radius_support_adjustment_comparison.png`",
     "- `pickup_context_summary.csv`",
     "- `pickup_context_sites.csv`",
     "- `driver_observation_summary.csv`",
@@ -3326,9 +3704,145 @@ build_customer_behavior_descriptive_notes <- function(survey_overview,
     "## Caveats",
     "",
     "- Survey percentages are descriptive and use all 141 survey rows as the denominator for checkbox questions.",
+    "- The survey contains reported travel time to the pickup point, not direct distance in kilometers; mode-plus-time radius support uses assumed effective speeds and first-pass city-circuity factors to classify broad 1 km and 3 km straight-line-equivalent support categories.",
+    "- The radius-support categories are exploratory evidence for treating 1 km as conservative/local and 3 km as extended-access sensitivity; they are not exact customer distances, not observed address distances, and not walking-network catchments.",
+    "- Broad travel-time bins can cross the 1 km or 3 km threshold, so boundary-sensitive classifications should be interpreted cautiously.",
     "- Driver-observation percentages use the aggregated order count as denominator and should be treated as observed pickup behavior, not a complete survey substitute.",
     "- Pickup-point context is site-level context and is not yet joined to individual survey respondents."
   )
+}
+
+radius_support_pct <- function(summary, category) {
+  value <- summary$pct_of_answered[summary$radius_support_category == category]
+  if (length(value) == 0 || is.na(value[[1]])) {
+    return(0)
+  }
+  value[[1]]
+}
+
+build_survey_pickup_time_mode_radius_support_figure <- function(radius_support, figures_dir) {
+  path <- file.path(figures_dir, "survey_pickup_time_mode_radius_support.png")
+  plot_data <- radius_support |>
+    dplyr::filter(radius_support_category != "missing_or_ambiguous") |>
+    dplyr::group_by(mode_group, radius_support_category) |>
+    dplyr::summarise(n = sum(n), .groups = "drop") |>
+    dplyr::mutate(
+      mode_group = factor(
+        mode_group,
+        levels = c("walk", "bicycle_or_micromobility", "public_transport", "car", "missing_or_ambiguous"),
+        labels = c("Walk", "Bicycle/micromobility", "Public transport", "Car", "Missing/ambiguous")
+      ),
+      radius_support_category = factor(
+        radius_support_category,
+        levels = c("within_1km", "between_1_and_3km", "above_3km"),
+        labels = c("Within 1 km", "1-3 km", "Above 3 km")
+      )
+    )
+
+  ggplot2::ggplot(plot_data, ggplot2::aes(x = mode_group, y = n, fill = radius_support_category)) +
+    ggplot2::geom_col(width = 0.72) +
+    ggplot2::coord_flip() +
+    ggplot2::scale_fill_manual(values = c("Within 1 km" = "#4f7f54", "1-3 km" = "#d08b35", "Above 3 km" = "#8f4f2f")) +
+    ggplot2::labs(
+      x = NULL,
+      y = "Survey respondents",
+      fill = "Catchment radius category",
+      title = "Survey time-plus-mode radius support, straight-line equivalent",
+      subtitle = "Same mode-by-radius chart; time-plus-mode path estimates are divided by mode-specific city-circuity factors."
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(legend.position = "bottom")
+  ggplot2::ggsave(path, width = 8, height = 4.8, dpi = 160)
+
+  path
+}
+
+build_survey_pickup_time_mode_radius_support_unadjusted_figure <- function(radius_support, figures_dir) {
+  path <- file.path(figures_dir, "survey_pickup_time_mode_radius_support_unadjusted.png")
+  plot_data <- radius_support |>
+    dplyr::filter(unadjusted_path_radius_category != "missing_or_ambiguous") |>
+    dplyr::group_by(mode_group, unadjusted_path_radius_category) |>
+    dplyr::summarise(n = sum(n), .groups = "drop") |>
+    dplyr::mutate(
+      mode_group = factor(
+        mode_group,
+        levels = c("walk", "bicycle_or_micromobility", "public_transport", "car", "missing_or_ambiguous"),
+        labels = c("Walk", "Bicycle/micromobility", "Public transport", "Car", "Missing/ambiguous")
+      ),
+      radius_support_category = factor(
+        unadjusted_path_radius_category,
+        levels = c("within_1km", "between_1_and_3km", "above_3km"),
+        labels = c("Within 1 km", "1-3 km", "Above 3 km")
+      )
+    )
+
+  ggplot2::ggplot(plot_data, ggplot2::aes(x = mode_group, y = n, fill = radius_support_category)) +
+    ggplot2::geom_col(width = 0.72) +
+    ggplot2::coord_flip() +
+    ggplot2::scale_fill_manual(values = c("Within 1 km" = "#4f7f54", "1-3 km" = "#d08b35", "Above 3 km" = "#8f4f2f")) +
+    ggplot2::labs(
+      x = NULL,
+      y = "Survey respondents",
+      fill = "Catchment radius category",
+      title = "Survey time-plus-mode radius support, path distance proxy",
+      subtitle = "Same mode-by-radius chart before city-circuity adjustment; categories use time midpoint times mode speed."
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(legend.position = "bottom")
+  ggplot2::ggsave(path, width = 8, height = 4.8, dpi = 160)
+
+  path
+}
+
+build_survey_pickup_radius_support_adjustment_figure <- function(radius_support_data, figures_dir) {
+  path <- file.path(figures_dir, "survey_pickup_radius_support_adjustment_comparison.png")
+  answered <- radius_support_data |>
+    dplyr::filter(answered_travel_time)
+  denominator <- nrow(answered)
+
+  category_levels <- survey_pickup_radius_support_levels()
+  category_labels <- c("Within 1 km", "1-3 km", "Above 3 km", "Missing/ambiguous")
+
+  build_counts <- function(column, distance_basis) {
+    counts <- as.data.frame(table(factor(answered[[column]], levels = category_levels)), stringsAsFactors = FALSE)
+    names(counts) <- c("radius_support_category", "n")
+    counts$distance_basis <- distance_basis
+    counts$pct_of_answered <- if (denominator > 0) round(100 * counts$n / denominator, 1) else NA_real_
+    counts
+  }
+
+  plot_data <- dplyr::bind_rows(
+    build_counts("unadjusted_path_radius_category", "Path distance proxy"),
+    build_counts("straight_line_equivalent_radius_category", "Straight-line equivalent")
+  ) |>
+    dplyr::mutate(
+      radius_support_category = factor(radius_support_category, levels = category_levels, labels = category_labels),
+      distance_basis = factor(distance_basis, levels = c("Path distance proxy", "Straight-line equivalent"))
+    )
+
+  dodge <- ggplot2::position_dodge(width = 0.72)
+  ggplot2::ggplot(plot_data, ggplot2::aes(x = radius_support_category, y = pct_of_answered, fill = distance_basis)) +
+    ggplot2::geom_col(position = dodge, width = 0.64) +
+    ggplot2::geom_text(
+      ggplot2::aes(label = paste0(pct_of_answered, "%")),
+      position = dodge,
+      vjust = -0.35,
+      size = 3.1
+    ) +
+    ggplot2::scale_fill_manual(values = c("Path distance proxy" = "#8f4f2f", "Straight-line equivalent" = "#4f7f54")) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.12))) +
+    ggplot2::labs(
+      x = NULL,
+      y = "Percent of answered travel-time respondents",
+      fill = NULL,
+      title = "City-circuity adjustment shifts survey radius support",
+      subtitle = "Straight-line-equivalent categories are more comparable to 1 km and 3 km circular catchments."
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(legend.position = "bottom")
+  ggplot2::ggsave(path, width = 8.5, height = 4.8, dpi = 160)
+
+  path
 }
 
 build_customer_behavior_figures <- function(survey_single_choice,
@@ -3664,6 +4178,11 @@ build_pickup_point_comparison_notes <- function(pickup_point_comparison,
     dplyr::slice(1)
 
   c(
+    "---",
+    "output:",
+    "  pdf_document: default",
+    "  html_document: default",
+    "---",
     "# Pickup-Point Comparison Notes",
     "",
     "## Purpose",

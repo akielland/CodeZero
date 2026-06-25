@@ -1,0 +1,5 @@
+"radius_support_category","n","pct_of_answered","boundary_sensitive_n","stable_category_n","interpretation"
+"within_1km",69,49.3,17,52,"Supports the conservative local 1 km catchment."
+"between_1_and_3km",45,32.1,25,20,"Supports retaining 3 km as an extended-access sensitivity."
+"above_3km",22,15.7,12,10,"Suggests some reported trips exceed the 3 km straight-line sensitivity."
+"missing_or_ambiguous",4,2.9,0,0,"Travel time or mode is missing or ambiguous."

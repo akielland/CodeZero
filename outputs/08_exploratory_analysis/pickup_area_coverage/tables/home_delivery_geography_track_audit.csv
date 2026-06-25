@@ -1,0 +1,3 @@
+"geography_track","coordinate_input_status","input_path","input_rows","usable_coordinate_rows","home_delivery_routes_available","home_delivery_postcode_stop_proxies_available","unique_home_delivery_postcodes_available","privacy_status"
+"publishable_postcode_centroid_first_pass","coordinate_input_loaded","/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv",486,439,3405,23331,486,"publishable_postcode_centroids_no_home_addresses"
+"internal_precision_not_for_public_address_disclosure","coordinate_input_file_not_found",NA,0,0,3405,23331,486,"internal_only_exact_coordinates_never_written_to_outputs"
