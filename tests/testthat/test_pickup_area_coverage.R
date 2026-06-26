@@ -44,6 +44,8 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_pairwise_distances.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_benchmark.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_summary.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_customer_pickup_vehicle_km_area_sensitivity.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_point_route_audit.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv",
@@ -52,9 +54,11 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_polygon_geography_audit.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_point_placement_optimization_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_coverage_by_radius.png",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_home_delivery_area_normalized_benchmark.png",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_customer_pickup_vehicle_km_area_sensitivity.png",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/home_delivery_route_filtering_summary.png",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_1km.png",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_3km.png",
@@ -85,6 +89,12 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
       "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md"
     )
   )
+  area_benchmark_interpretation_notes <- readLines(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md"
+    )
+  )
   spatial_benchmark <- read.csv(
     file.path(
       project_root,
@@ -103,6 +113,20 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     file.path(
       project_root,
       "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_summary.csv"
+    ),
+    check.names = FALSE
+  )
+  customer_car_sensitivity <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_customer_pickup_vehicle_km_area_sensitivity.csv"
+    ),
+    check.names = FALSE
+  )
+  ccny_route_audit <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_point_route_audit.csv"
     ),
     check.names = FALSE
   )
@@ -190,7 +214,15 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("ccny_pickup_point_placement_optimization_notes.md", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("ccny_home_delivery_area_normalized_benchmark.csv", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("ccny_home_delivery_area_normalized_summary.csv", coverage_readme, fixed = TRUE)))
-  expect_true(any(grepl("CCNY route totals stay constant across area definitions", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_customer_pickup_vehicle_km_area_sensitivity.csv", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_customer_pickup_vehicle_km_area_sensitivity.png", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_pickup_point_route_audit.csv", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("catchment_average_distance_sensitivity", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("CCNY central-7 rows include only routes where all CCNY pickup stops are in the central 7", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("Mixed central/excluded CCNY routes are audited and not partially allocated", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("Customer pickup car-km is handled in a separate exploratory sensitivity table", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("above3_tail_sensitivity", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("not an emissions claim", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("km_per_delivery_per_km2", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("preferred cross-study comparison metric", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("travel time plus pickup mode", coverage_readme, fixed = TRUE)))
@@ -204,6 +236,7 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("which home-delivery routes are inside the CCNY pickup catchment areas", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("Mixed inside/outside routes are shown as sensitivity/audit rows", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("ccny_home_delivery_area_normalized_benchmark_notes.md", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_area_benchmark_methodology_and_interpretation.md", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("OpenStreetMap", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("© OpenStreetMap contributors", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("cache/osm_tiles", coverage_readme, fixed = TRUE)))
@@ -229,6 +262,29 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(all(c("CCNY", "Home delivery") %in% area_normalized_summary$delivery_mode))
   expect_true(all(c("All 10 pickup points", "Central 7 pickup points") %in% area_normalized_summary$pickup_point_group))
   expect_true(all(c(1000, 3000) %in% area_normalized_summary$catchment_radius_m))
+  ccny_summary <- area_normalized_summary[area_normalized_summary$delivery_mode == "CCNY", , drop = FALSE]
+  ccny_all_10_1km <- ccny_summary[
+    ccny_summary$pickup_point_group == "All 10 pickup points" &
+      ccny_summary$catchment_radius_m == 1000,
+    ,
+    drop = FALSE
+  ]
+  ccny_central_7_1km <- ccny_summary[
+    ccny_summary$pickup_point_group == "Central 7 pickup points" &
+      ccny_summary$catchment_radius_m == 1000,
+    ,
+    drop = FALSE
+  ]
+  expect_lt(ccny_central_7_1km$route_count, ccny_all_10_1km$route_count)
+  expect_lt(ccny_central_7_1km$delivery_count, ccny_all_10_1km$delivery_count)
+  expect_lt(ccny_central_7_1km$total_route_km, ccny_all_10_1km$total_route_km)
+  expect_true(any(ccny_route_audit$route_classification == "mixed_central_7_and_excluded"))
+  expect_true(any(
+    ccny_route_audit$pickup_point_group == "central_7_pickup_points" &
+      ccny_route_audit$route_classification == "mixed_central_7_and_excluded" &
+      !ccny_route_audit$primary_comparison_inclusion
+  ))
+  expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId|latitude|longitude", names(ccny_route_audit), ignore.case = TRUE)))
   expect_true(all(c(
     "delivery_mode",
     "pickup_point_group",
@@ -255,7 +311,10 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     spatial_benchmark$operational_scope == "full_oslo_pilot_scope" &
       (
         spatial_benchmark$delivery_mode == "ccny" &
-          spatial_benchmark$route_inclusion_rule == "observed_ccny_routes_shared_area_denominator" |
+          spatial_benchmark$route_inclusion_rule %in% c(
+            "observed_ccny_routes_all_10_pickup_points",
+            "all_ccny_pickup_stops_in_central_7"
+          ) |
           spatial_benchmark$delivery_mode == "home_delivery" &
             spatial_benchmark$route_inclusion_rule == "all_stops_inside_selected_catchment" &
             spatial_benchmark$geography_track == "publishable_postcode_centroid_first_pass"
@@ -367,8 +426,116 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("Oslo boundary", spatial_benchmark_notes, fixed = TRUE)))
   expect_true(any(grepl("30,000 m2", spatial_benchmark_notes, fixed = TRUE)))
   expect_true(any(grepl("Plain `km_per_delivery` is retained in the table", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("route-only", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("Customer pickup car-km", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("above3_tail_sensitivity", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("not a new 5 km catchment", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("emissions estimates", spatial_benchmark_notes, fixed = TRUE)))
+  expect_true(any(grepl("Data Sources Used", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("No generated benchmark output contains raw home addresses", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("Key Route-Only Values", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("Customer Pickup Car-Km Sensitivity", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("above_3km", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("not as a final net-impact or emissions claim", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("does not overturn the broad route-efficiency pattern", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("Raw Data To Final Values: Calculation Lineage", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("var101", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("var109", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("var86", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("var88", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("customer_travel_assumption_review.csv", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("customer_travel_assumption_decisions.csv", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("ccny_customer_pickup_vehicle_km_first_pass.csv", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("customer_pickup_car_trips", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("customer_pickup_car_km", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("effective_marginal_trip_factor", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("covered_area_km2", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("above3_tail_sensitivity", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("Worked Example: All 10 Pickup Points, 1 Km, Baseline", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("manual `1/3/6 km`", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("2/3 * catchment_radius", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("car_circuity_factor", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("1.8 km", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("5.4 km", area_benchmark_interpretation_notes, fixed = TRUE)))
   expect_false(any(grepl("Address", names(spatial_benchmark), ignore.case = TRUE)))
   expect_false(any(grepl("latitude|longitude", names(spatial_benchmark), ignore.case = TRUE)))
   expect_false(any(grepl("Address", names(home_route_audit), ignore.case = TRUE)))
   expect_false(any(grepl("latitude|longitude", names(home_route_audit), ignore.case = TRUE)))
+  expect_gt(nrow(customer_car_sensitivity), 0)
+  expect_equal(nrow(customer_car_sensitivity), 24)
+  expect_true(all(c("all_10_pickup_points", "central_7_pickup_points") %in% customer_car_sensitivity$pickup_point_group))
+  expect_true(all(c(1000, 3000) %in% customer_car_sensitivity$catchment_radius_m))
+  expect_true(all(c(
+    "route_only",
+    "low",
+    "baseline",
+    "catchment_average_distance_sensitivity",
+    "high",
+    "above3_tail_sensitivity"
+  ) %in% customer_car_sensitivity$customer_car_scenario))
+  expect_true(all(c(
+    "completed_delivery_count",
+    "unique_order_count",
+    "total_vehicle_km_per_completed_delivery",
+    "total_vehicle_km_per_unique_order",
+    "customer_pickup_car_km_per_unique_order",
+    "total_vehicle_km_per_km2",
+    "total_vehicle_km_per_30000m2"
+  ) %in% names(customer_car_sensitivity)))
+  sensitivity_key <- paste(
+    customer_car_sensitivity$pickup_point_group,
+    customer_car_sensitivity$catchment_radius_m,
+    customer_car_sensitivity$customer_car_scenario
+  )
+  route_only_key <- paste("all_10_pickup_points", 1000, "route_only")
+  baseline_key <- paste("all_10_pickup_points", 1000, "baseline")
+  catchment_1km_key <- paste("all_10_pickup_points", 1000, "catchment_average_distance_sensitivity")
+  catchment_3km_key <- paste("all_10_pickup_points", 3000, "catchment_average_distance_sensitivity")
+  central_catchment_1km_key <- paste("central_7_pickup_points", 1000, "catchment_average_distance_sensitivity")
+  central_catchment_3km_key <- paste("central_7_pickup_points", 3000, "catchment_average_distance_sensitivity")
+  above3_key <- paste("all_10_pickup_points", 1000, "above3_tail_sensitivity")
+  central_route_only_key <- paste("central_7_pickup_points", 1000, "route_only")
+  expect_gt(
+    customer_car_sensitivity$total_vehicle_km[match(baseline_key, sensitivity_key)],
+    customer_car_sensitivity$total_vehicle_km[match(route_only_key, sensitivity_key)]
+  )
+  expect_gt(
+    customer_car_sensitivity$total_vehicle_km[match(above3_key, sensitivity_key)],
+    customer_car_sensitivity$total_vehicle_km[match(route_only_key, sensitivity_key)]
+  )
+  expect_false(any(is.na(match(
+    c(catchment_1km_key, catchment_3km_key, central_catchment_1km_key, central_catchment_3km_key),
+    sensitivity_key
+  ))))
+  expect_equal(
+    customer_car_sensitivity$customer_pickup_car_roundtrip_km[match(catchment_1km_key, sensitivity_key)],
+    1.8
+  )
+  expect_equal(
+    customer_car_sensitivity$customer_pickup_car_roundtrip_km[match(catchment_3km_key, sensitivity_key)],
+    5.4
+  )
+  expect_equal(
+    customer_car_sensitivity$customer_pickup_car_roundtrip_km[match(central_catchment_1km_key, sensitivity_key)],
+    1.8
+  )
+  expect_equal(
+    customer_car_sensitivity$customer_pickup_car_roundtrip_km[match(central_catchment_3km_key, sensitivity_key)],
+    5.4
+  )
+  expect_gt(
+    customer_car_sensitivity$total_vehicle_km[match(catchment_1km_key, sensitivity_key)],
+    customer_car_sensitivity$total_vehicle_km[match(route_only_key, sensitivity_key)]
+  )
+  expect_equal(
+    customer_car_sensitivity$route_count[match(central_route_only_key, sensitivity_key)],
+    ccny_central_7_1km$route_count
+  )
+  expect_equal(
+    customer_car_sensitivity$completed_delivery_count[match(central_route_only_key, sensitivity_key)],
+    ccny_central_7_1km$delivery_count
+  )
+  expect_true(any(customer_car_sensitivity$above3_car_respondent_count > 0))
+  expect_true(all(!customer_car_sensitivity$ready_for_emissions_claim))
+  expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId|latitude|longitude", names(customer_car_sensitivity), ignore.case = TRUE)))
 })

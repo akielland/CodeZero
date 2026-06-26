@@ -6,7 +6,15 @@ This note documents the first benchmark framework that combines distance, delive
 
 The core benchmark is distance per delivery within a defined service footprint. The table also reports route kilometres per covered km2, deliveries per covered km2, and the same values rescaled to 30,000 m2.
 
-Plain `km_per_delivery` is retained in the table for operational context, but it does not change across 7 versus 10 pickup points or 1 km versus 3 km catchments because the route kilometres and delivery count are unchanged. Area-sensitive comparison should use `route_km_per_covered_km2`, `deliveries_per_covered_km2`, `km_per_delivery_per_covered_km2`, or their 30,000 m2 rescaled versions.
+Plain `km_per_delivery` is retained in the table for operational context. It does not change across 1 km versus 3 km radii within the same pickup-point group because the selected CCNY route kilometres and delivery count are unchanged by radius. It can differ between all 10 and central 7 because central-7 CCNY rows now filter to routes where all pickup stops are in the central 7. Area-sensitive comparison should use `route_km_per_covered_km2`, `deliveries_per_covered_km2`, `km_per_delivery_per_covered_km2`, or their 30,000 m2 rescaled versions.
+
+The current CCNY/home-delivery area-normalized benchmark is route-only: it includes IKEA route kilometres, not customer travel to collect CCNY orders. Customer pickup car-km is therefore reported separately in `ccny_customer_pickup_vehicle_km_area_sensitivity.csv` and should be treated as an exploratory sensitivity layer.
+
+The customer-car sensitivity table keeps completed delivery rows as the area-benchmark delivery denominator, but uses unique orders to estimate customer pickup car trips. It reports both completed-delivery and unique-order denominators so the two grains are not hidden.
+
+The `above3_tail_sensitivity` row is based on survey car-mode travel-time rows classified as `above_3km` after the straight-line-equivalent circuity adjustment. It is an upper-tail vehicle-km sensitivity, not a new 5 km catchment and not a replacement for the 1 km/3 km headline structure.
+
+None of the customer-pickup sensitivity rows are emissions estimates or claim-ready net-impact results.
 
 ## Current CCNY Primary Benchmark
 
@@ -15,6 +23,12 @@ Plain `km_per_delivery` is retained in the table for operational context, but it
 - CCNY route km per delivery: 4.34726.
 - CCNY route km per covered km2: 374.952452.
 - CCNY deliveries per covered km2: 86.250286.
+
+## CCNY Pickup-Point Group Filtering
+
+For all-10 CCNY rows, the numerator is the observed CCNY route set in the selected operational scope. For central-7 CCNY rows, the numerator is restricted to routes where every classified CCNY pickup stop belongs to the central 7 pickup points.
+
+Routes that mix central-7 and excluded pickup stops are audited in `ccny_pickup_point_route_audit.csv` and are not partially allocated in this first implementation. This mirrors the conservative home-delivery headline rule, where mixed inside/outside routes are not used in the primary comparison.
 
 ## Home-Delivery Spatial Filtering
 

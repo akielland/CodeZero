@@ -64,12 +64,29 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
   area_normalized_summary <- build_pickup_area_ccny_home_delivery_area_normalized_summary(
     spatial_benchmark$benchmark_table
   )
+  ccny_customer_pickup_vehicle_km_area_sensitivity <- build_pickup_area_ccny_customer_pickup_vehicle_km_area_sensitivity(
+    coverage_table = coverage_table,
+    operational_routes = operational_routes,
+    customer_behavior = customer_behavior,
+    config = config,
+    benchmark_radii_m = c(1000, 3000),
+    area_unit_m2 = 30000
+  )
   coverage_notes <- build_pickup_area_coverage_notes(coverage_table, pairwise_distances)
   spatial_benchmark_notes <- build_pickup_area_spatial_benchmark_notes(spatial_benchmark)
+  area_benchmark_interpretation_notes <- build_pickup_area_benchmark_interpretation_notes(
+    area_normalized_summary = area_normalized_summary,
+    customer_car_sensitivity = ccny_customer_pickup_vehicle_km_area_sensitivity,
+    ccny_route_audit = spatial_benchmark$ccny_pickup_point_route_audit
+  )
   placement_optimization_notes <- build_pickup_point_placement_optimization_notes()
   coverage_figure <- build_pickup_area_coverage_figure(coverage_table, figures_dir)
   spatial_benchmark_figure <- build_pickup_area_spatial_benchmark_figure(
     spatial_benchmark$benchmark_table,
+    figures_dir
+  )
+  ccny_customer_pickup_vehicle_km_area_sensitivity_figure <- build_pickup_area_ccny_customer_pickup_vehicle_km_area_sensitivity_figure(
+    ccny_customer_pickup_vehicle_km_area_sensitivity,
     figures_dir
   )
   home_delivery_route_filtering_figure <- build_pickup_area_home_delivery_route_filtering_figure(
@@ -114,8 +131,18 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     row.names = FALSE
   )
   write.csv(
+    ccny_customer_pickup_vehicle_km_area_sensitivity,
+    file.path(tables_dir, "ccny_customer_pickup_vehicle_km_area_sensitivity.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     home_delivery_route_filtering_summary,
     file.path(tables_dir, "home_delivery_route_filtering_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    spatial_benchmark$ccny_pickup_point_route_audit,
+    file.path(tables_dir, "ccny_pickup_point_route_audit.csv"),
     row.names = FALSE
   )
   write.csv(
@@ -152,6 +179,10 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     file.path(docs_dir, "ccny_home_delivery_area_normalized_benchmark_notes.md")
   )
   writeLines(
+    area_benchmark_interpretation_notes,
+    file.path(docs_dir, "ccny_area_benchmark_methodology_and_interpretation.md")
+  )
+  writeLines(
     placement_optimization_notes,
     file.path(docs_dir, "ccny_pickup_point_placement_optimization_notes.md")
   )
@@ -166,6 +197,8 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_pairwise_distances.csv`: pairwise straight-line distances between pickup points.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_benchmark.csv`: CCNY and home-delivery distance/delivery/area benchmark table.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_home_delivery_area_normalized_summary.csv`: stakeholder-ready 8-row summary of CCNY versus filtered home delivery at 1 km and 3 km.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_customer_pickup_vehicle_km_area_sensitivity.csv`: exploratory CCNY route-plus-customer-pickup-car-km sensitivity table; the route-only benchmark is unchanged.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_point_route_audit.csv`: audit of CCNY route inclusion by pickup-point group, including central-only, mixed, and excluded pickup-point routes.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv`: simple summary of home-delivery routes inside the CCNY pickup catchment areas.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv`: home-delivery route counts by pickup-catchment spatial classification.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv`: availability audit for internal exact-coordinate and publishable postcode-centroid geography tracks.",
@@ -173,6 +206,7 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv`: official Kartverket/Geonorge postcode-polygon centroid cache; no home addresses.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_polygon_geography_audit.csv`: audit for postcode-polygon centroid matching and missing postcodes.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_home_delivery_area_normalized_benchmark.png`: area-normalized benchmark figure for route km, deliveries, and km per delivery per 30,000 m2.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_customer_pickup_vehicle_km_area_sensitivity.png`: exploratory figure comparing route-only CCNY km with route-plus-customer-pickup-car-km sensitivity scenarios.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/home_delivery_route_filtering_summary.png`: simple stakeholder figure showing home-delivery route and delivery counts inside each CCNY catchment area.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_1km.png`: primary 1 km coverage map.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_map_3km.png`: 3 km sensitivity coverage map.",
@@ -182,11 +216,14 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_osm_map_central_7_3km.png`: stakeholder map with OpenStreetMap basemap, central 7 pickup points, 3 km radius.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md`: interpretation caveats and next steps.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md`: methodology note for the CCNY/home-delivery distance, delivery, and area benchmark.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md`: plain-language explanation of data sources, assumptions, values, and cautious conclusions for the area-normalized benchmark and customer pickup car-km sensitivity.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_point_placement_optimization_notes.md`: methodology note for interpreting overlap metrics and planning future pickup-point placement optimization.",
       "",
       "The area-normalized benchmark uses de-overlapped pickup catchment area as the shared area denominator. Home-delivery catchment filtering uses two privacy-aware geography tracks when local inputs are available: internal exact/geocoded stop coordinates and publishable postcode centroids. No generated benchmark output contains raw home addresses or exact home coordinates.",
       "",
-      "The 8-row area-normalized summary is the simplest comparison table for stakeholders. CCNY route totals stay constant across area definitions because they are observed CCNY totals; home-delivery rows change because routes are filtered to the selected catchment area before calculating the benchmark.",
+      "The 8-row area-normalized summary is the simplest comparison table for stakeholders. CCNY all-10 rows use all observed CCNY routes, while CCNY central-7 rows include only routes where all CCNY pickup stops are in the central 7 pickup-point group. Mixed central/excluded CCNY routes are audited and not partially allocated. Home-delivery rows change because routes are filtered to the selected catchment area before calculating the benchmark.",
+      "",
+      "The route-only area-normalized summary is not replaced by customer travel assumptions. Customer pickup car-km is handled in a separate exploratory sensitivity table. That table keeps the existing low/baseline/high customer car assumptions, adds a `catchment_average_distance_sensitivity` row derived from the selected 1 km or 3 km radius, and includes an `above3_tail_sensitivity` row based on survey car-mode responses classified as `above_3km`. It is vehicle-km arithmetic only, not an emissions claim.",
       "",
       "`km_per_delivery_per_km2` is the preferred cross-study comparison metric for km/delivery/area because km2 is a standard area unit. The 30,000 m2 columns are retained as a local readability scale, but compound values per 30,000 m2 can be very small.",
       "",
@@ -222,6 +259,8 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     pairwise_distances = pairwise_distances,
     area_normalized_benchmark = spatial_benchmark$benchmark_table,
     area_normalized_summary = area_normalized_summary,
+    ccny_customer_pickup_vehicle_km_area_sensitivity = ccny_customer_pickup_vehicle_km_area_sensitivity,
+    ccny_pickup_point_route_audit = spatial_benchmark$ccny_pickup_point_route_audit,
     home_delivery_route_filtering_summary = home_delivery_route_filtering_summary,
     home_delivery_route_spatial_audit = spatial_benchmark$home_delivery_route_spatial_audit,
     home_delivery_geography_track_audit = spatial_benchmark$home_delivery_geography_track_audit,
@@ -230,9 +269,11 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     home_delivery_postcode_polygon_geography_audit = postcode_centroid_outputs$audit,
     coverage_notes = coverage_notes,
     spatial_benchmark_notes = spatial_benchmark_notes,
+    area_benchmark_interpretation_notes = area_benchmark_interpretation_notes,
     placement_optimization_notes = placement_optimization_notes,
     coverage_figure = coverage_figure,
     spatial_benchmark_figure = spatial_benchmark_figure,
+    ccny_customer_pickup_vehicle_km_area_sensitivity_figure = ccny_customer_pickup_vehicle_km_area_sensitivity_figure,
     home_delivery_route_filtering_figure = home_delivery_route_filtering_figure,
     coverage_maps = coverage_maps,
     osm_coverage_maps = osm_coverage_maps,
@@ -451,6 +492,10 @@ load_pickup_area_operational_route_inputs <- function(config) {
     codezero_output_stage_dir(config, "feature_engineering", "data"),
     "route_effort_by_mode.csv"
   )
+  ccny_route_summary_path <- file.path(
+    codezero_output_stage_dir(config, "feature_engineering", "data"),
+    "ccny_route_summary.csv"
+  )
   if (!file.exists(full_path)) {
     stop("Missing operational route table for spatial benchmark: ", full_path, call. = FALSE)
   }
@@ -459,7 +504,12 @@ load_pickup_area_operational_route_inputs <- function(config) {
   }
   inputs <- list(
     full_oslo_pilot_scope = read.csv(full_path, check.names = FALSE),
-    route_effort_by_mode = read.csv(route_effort_path, check.names = FALSE)
+    route_effort_by_mode = read.csv(route_effort_path, check.names = FALSE),
+    ccny_route_summary = if (file.exists(ccny_route_summary_path)) {
+      read.csv(ccny_route_summary_path, check.names = FALSE)
+    } else {
+      empty_pickup_area_ccny_route_group_classifications()
+    }
   )
   if (file.exists(payload_path)) {
     inputs$payload_harmonized_scope <- read.csv(payload_path, check.names = FALSE)
@@ -1347,7 +1397,19 @@ build_pickup_area_spatial_efficiency_benchmark <- function(projected_sites,
     ,
     drop = FALSE
   ]
-  ccny_rows <- build_pickup_area_ccny_benchmark_rows(route_scopes, benchmark_coverage, area_unit_m2)
+  ccny_route_group_classifications <- build_pickup_area_ccny_route_group_classifications(
+    operational_routes$ccny_route_summary
+  )
+  ccny_rows <- build_pickup_area_ccny_benchmark_rows(
+    route_scopes,
+    benchmark_coverage,
+    area_unit_m2,
+    ccny_route_group_classifications
+  )
+  ccny_route_group_audit <- build_pickup_area_ccny_route_group_audit(
+    route_scopes,
+    ccny_route_group_classifications
+  )
   home_classifications <- build_pickup_area_home_delivery_classifications(
     projected_sites = projected_sites,
     route_effort_by_mode = operational_routes$route_effort_by_mode,
@@ -1374,6 +1436,7 @@ build_pickup_area_spatial_efficiency_benchmark <- function(projected_sites,
 
   list(
     benchmark_table = benchmark_table,
+    ccny_pickup_point_route_audit = ccny_route_group_audit,
     home_delivery_route_spatial_audit = home_classifications$route_spatial_audit,
     home_delivery_geography_track_audit = home_classifications$geography_track_audit,
     home_delivery_postcode_inventory = home_classifications$postcode_inventory
@@ -1386,7 +1449,10 @@ build_pickup_area_ccny_home_delivery_area_normalized_summary <- function(benchma
     (
       benchmark_table$delivery_mode == "ccny" &
         benchmark_table$geography_track == "ccny_pickup_catchment_reference" &
-        benchmark_table$route_inclusion_rule == "observed_ccny_routes_shared_area_denominator" |
+        benchmark_table$route_inclusion_rule %in% c(
+          "observed_ccny_routes_all_10_pickup_points",
+          "all_ccny_pickup_stops_in_central_7"
+        ) |
         benchmark_table$delivery_mode == "home_delivery" &
           benchmark_table$geography_track == "publishable_postcode_centroid_first_pass" &
           benchmark_table$route_inclusion_rule == "all_stops_inside_selected_catchment"
@@ -1411,7 +1477,10 @@ build_pickup_area_ccny_home_delivery_area_normalized_summary <- function(benchma
       ),
       catchment_radius_label = paste0(catchment_radius_m / 1000, " km"),
       reporting_role = dplyr::case_when(
-        delivery_mode == "ccny" ~ "observed_ccny_routes_shared_area_denominator",
+        delivery_mode == "ccny" & pickup_point_group == "all_10_pickup_points" ~
+          "observed_ccny_routes_all_10_pickup_points",
+        delivery_mode == "ccny" & pickup_point_group == "central_7_pickup_points" ~
+          "all_ccny_pickup_stops_in_central_7",
         delivery_mode == "home_delivery" ~ "filtered_home_delivery_all_stops_inside",
         TRUE ~ route_inclusion_rule
       )
@@ -1439,7 +1508,10 @@ build_pickup_area_ccny_home_delivery_area_normalized_summary <- function(benchma
     deliveries_per_30000m2 = summary$deliveries_per_30000m2,
     km_per_delivery_per_30000m2 = summary$km_per_delivery_per_30000m2,
     geography_note = dplyr::case_when(
-      summary$delivery_mode == "ccny" ~ "Observed CCNY route totals; area denominator changes by catchment definition.",
+      summary$delivery_mode == "ccny" & summary$pickup_point_group == "all_10_pickup_points" ~
+        "Observed CCNY route totals for all 10 pickup points.",
+      summary$delivery_mode == "ccny" & summary$pickup_point_group == "central_7_pickup_points" ~
+        "Observed CCNY routes where all pickup stops are in the central 7; mixed central/excluded routes are audited but not partially allocated.",
       summary$delivery_mode == "home_delivery" ~ "Home-delivery routes filtered to all postcode-centroid stops inside the selected catchment.",
       TRUE ~ NA_character_
     ),
@@ -1468,6 +1540,375 @@ empty_pickup_area_ccny_home_delivery_area_normalized_summary <- function() {
     km_per_delivery_per_30000m2 = numeric(),
     geography_note = character(),
     interpretation_status = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_ccny_customer_pickup_vehicle_km_area_sensitivity <- function(coverage_table,
+                                                                               operational_routes,
+                                                                               customer_behavior,
+                                                                               config,
+                                                                               benchmark_radii_m,
+                                                                               area_unit_m2) {
+  scenario_inputs <- build_pickup_area_customer_pickup_car_sensitivity_scenarios(customer_behavior, config)
+  if (nrow(scenario_inputs) == 0) {
+    return(empty_pickup_area_ccny_customer_pickup_vehicle_km_area_sensitivity())
+  }
+
+  benchmark_coverage <- coverage_table[
+    coverage_table$catchment_radius_m %in% benchmark_radii_m &
+      coverage_table$pickup_point_group %in% c("all_10_pickup_points", "central_7_pickup_points"),
+    ,
+    drop = FALSE
+  ]
+  route_scopes <- list(full_oslo_pilot_scope = operational_routes$full_oslo_pilot_scope)
+  ccny_route_group_classifications <- build_pickup_area_ccny_route_group_classifications(
+    operational_routes$ccny_route_summary
+  )
+  rows <- list()
+  row_index <- 1L
+
+  for (scope_name in names(route_scopes)) {
+    ccny_routes <- route_scopes[[scope_name]][route_scopes[[scope_name]]$delivery_mode == "ccny", , drop = FALSE]
+    ccny_routes <- attach_pickup_area_ccny_route_group_classification(
+      ccny_routes,
+      ccny_route_group_classifications
+    )
+    for (i in seq_len(nrow(benchmark_coverage))) {
+      pickup_point_group <- benchmark_coverage$pickup_point_group[[i]]
+      included_routes <- filter_pickup_area_ccny_routes_for_pickup_point_group(ccny_routes, pickup_point_group)
+      route_summary <- summarize_pickup_area_routes_with_unique_orders(included_routes)
+      covered_area_km2 <- benchmark_coverage$deoverlapped_union_area_km2[[i]]
+      coverage_scenarios <- add_pickup_area_catchment_average_distance_scenario(
+        scenario_inputs,
+        benchmark_coverage$catchment_radius_m[[i]]
+      )
+
+      for (scenario_index in seq_len(nrow(coverage_scenarios))) {
+        scenario <- coverage_scenarios[scenario_index, , drop = FALSE]
+        customer_pickup_car_trips <- route_summary$unique_order_count * scenario$customer_pickup_car_share_pct / 100
+        customer_pickup_car_km <- customer_pickup_car_trips *
+          scenario$customer_pickup_car_roundtrip_km *
+          scenario$effective_marginal_trip_factor
+        total_vehicle_km <- route_summary$total_route_km + customer_pickup_car_km
+        rows[[row_index]] <- data.frame(
+          operational_scope = scope_name,
+          pickup_point_group = pickup_point_group,
+          catchment_radius_m = benchmark_coverage$catchment_radius_m[[i]],
+          catchment_radius = paste0(benchmark_coverage$catchment_radius_m[[i]] / 1000, " km"),
+          customer_car_scenario = scenario$customer_car_scenario,
+          customer_car_scenario_label = scenario$customer_car_scenario_label,
+          scenario_role = scenario$scenario_role,
+          route_count = route_summary$route_count,
+          completed_delivery_count = route_summary$completed_delivery_count,
+          unique_order_count = route_summary$unique_order_count,
+          ikea_route_km = round(route_summary$total_route_km, 3),
+          customer_pickup_car_share_pct = scenario$customer_pickup_car_share_pct,
+          customer_pickup_car_roundtrip_km = scenario$customer_pickup_car_roundtrip_km,
+          effective_marginal_trip_factor = scenario$effective_marginal_trip_factor,
+          customer_pickup_car_trips = round(customer_pickup_car_trips, 3),
+          customer_pickup_car_km = round(customer_pickup_car_km, 3),
+          total_vehicle_km = round(total_vehicle_km, 3),
+          covered_area_km2 = covered_area_km2,
+          area_unit_m2 = area_unit_m2,
+          route_km_per_completed_delivery = round(
+            safe_pickup_area_ratio(route_summary$total_route_km, route_summary$completed_delivery_count),
+            6
+          ),
+          total_vehicle_km_per_completed_delivery = round(
+            safe_pickup_area_ratio(total_vehicle_km, route_summary$completed_delivery_count),
+            6
+          ),
+          total_vehicle_km_per_unique_order = round(
+            safe_pickup_area_ratio(total_vehicle_km, route_summary$unique_order_count),
+            6
+          ),
+          customer_pickup_car_km_per_unique_order = round(
+            safe_pickup_area_ratio(customer_pickup_car_km, route_summary$unique_order_count),
+            6
+          ),
+          total_vehicle_km_per_km2 = round(safe_pickup_area_ratio(total_vehicle_km, covered_area_km2), 6),
+          total_vehicle_km_per_30000m2 = round(
+            safe_pickup_area_ratio(total_vehicle_km, covered_area_km2) * (area_unit_m2 / 1e6),
+            6
+          ),
+          total_vehicle_km_per_completed_delivery_per_km2 = round(
+            safe_pickup_area_ratio(
+              safe_pickup_area_ratio(total_vehicle_km, route_summary$completed_delivery_count),
+              covered_area_km2
+            ),
+            9
+          ),
+          above3_car_respondent_count = scenario$above3_car_respondent_count,
+          above3_car_share_basis = scenario$above3_car_share_basis,
+          sensitivity_status = scenario$sensitivity_status,
+          ready_for_emissions_claim = FALSE,
+          interpretation_status = "exploratory_vehicle_km_sensitivity_not_emissions_claim",
+          stringsAsFactors = FALSE
+        )
+        row_index <- row_index + 1L
+      }
+    }
+  }
+
+  dplyr::bind_rows(rows) |>
+    dplyr::arrange(
+      operational_scope,
+      pickup_point_group,
+      catchment_radius_m,
+      match(customer_car_scenario, c(
+        "route_only",
+        "low",
+        "baseline",
+        "catchment_average_distance_sensitivity",
+        "high",
+        "above3_tail_sensitivity"
+      ))
+    )
+}
+
+empty_pickup_area_ccny_customer_pickup_vehicle_km_area_sensitivity <- function() {
+  data.frame(
+    operational_scope = character(),
+    pickup_point_group = character(),
+    catchment_radius_m = numeric(),
+    catchment_radius = character(),
+    customer_car_scenario = character(),
+    customer_car_scenario_label = character(),
+    scenario_role = character(),
+    route_count = integer(),
+    completed_delivery_count = numeric(),
+    unique_order_count = numeric(),
+    ikea_route_km = numeric(),
+    customer_pickup_car_share_pct = numeric(),
+    customer_pickup_car_roundtrip_km = numeric(),
+    effective_marginal_trip_factor = numeric(),
+    customer_pickup_car_trips = numeric(),
+    customer_pickup_car_km = numeric(),
+    total_vehicle_km = numeric(),
+    covered_area_km2 = numeric(),
+    area_unit_m2 = numeric(),
+    route_km_per_completed_delivery = numeric(),
+    total_vehicle_km_per_completed_delivery = numeric(),
+    total_vehicle_km_per_unique_order = numeric(),
+    customer_pickup_car_km_per_unique_order = numeric(),
+    total_vehicle_km_per_km2 = numeric(),
+    total_vehicle_km_per_30000m2 = numeric(),
+    total_vehicle_km_per_completed_delivery_per_km2 = numeric(),
+    above3_car_respondent_count = numeric(),
+    above3_car_share_basis = character(),
+    sensitivity_status = character(),
+    ready_for_emissions_claim = logical(),
+    interpretation_status = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_customer_pickup_car_sensitivity_scenarios <- function(customer_behavior, config) {
+  first_pass <- load_pickup_area_ccny_customer_pickup_vehicle_km_first_pass(customer_behavior, config)
+  survey_radius_support <- load_pickup_area_survey_pickup_time_mode_radius_support(customer_behavior, config)
+  if (nrow(first_pass) == 0) {
+    return(empty_pickup_area_customer_pickup_car_sensitivity_scenarios())
+  }
+
+  scenario_rows <- first_pass[
+    first_pass$scenario %in% c("low", "baseline", "high"),
+    ,
+    drop = FALSE
+  ]
+  scenario_rows <- scenario_rows[match(c("low", "baseline", "high"), scenario_rows$scenario), , drop = FALSE]
+  scenario_rows <- scenario_rows[!is.na(scenario_rows$scenario), , drop = FALSE]
+  baseline_marginal_factor <- first_pickup_area_numeric(
+    first_pass$effective_marginal_trip_factor[first_pass$scenario == "baseline"]
+  )
+  if (is.na(baseline_marginal_factor)) {
+    baseline_marginal_factor <- first_pickup_area_numeric(first_pass$effective_marginal_trip_factor)
+  }
+
+  route_only <- data.frame(
+    customer_car_scenario = "route_only",
+    customer_car_scenario_label = "Route only",
+    scenario_role = "route_only_benchmark",
+    customer_pickup_car_share_pct = 0,
+    customer_pickup_car_roundtrip_km = 0,
+    effective_marginal_trip_factor = ifelse(is.na(baseline_marginal_factor), 0, baseline_marginal_factor),
+    above3_car_respondent_count = 0,
+    above3_car_share_basis = "not_applicable_route_only",
+    sensitivity_status = "route_only_current_area_benchmark",
+    stringsAsFactors = FALSE
+  )
+  low_high <- data.frame(
+    customer_car_scenario = scenario_rows$scenario,
+    customer_car_scenario_label = dplyr::recode(
+      scenario_rows$scenario,
+      low = "Low customer car-km",
+      baseline = "Baseline customer car-km",
+      high = "High customer car-km",
+      .default = scenario_rows$scenario
+    ),
+    scenario_role = "existing_customer_pickup_car_assumption",
+    customer_pickup_car_share_pct = scenario_rows$pickup_car_share_pct,
+    customer_pickup_car_roundtrip_km = scenario_rows$pickup_car_roundtrip_km,
+    effective_marginal_trip_factor = scenario_rows$effective_marginal_trip_factor,
+    above3_car_respondent_count = 0,
+    above3_car_share_basis = "not_applicable_existing_low_baseline_high_scenario",
+    sensitivity_status = "exploratory_existing_customer_car_scenario_not_emissions_claim",
+    stringsAsFactors = FALSE
+  )
+  above3 <- build_pickup_area_above3_tail_customer_car_scenario(
+    survey_radius_support,
+    baseline_marginal_factor
+  )
+
+  dplyr::bind_rows(route_only, low_high, above3)
+}
+
+add_pickup_area_catchment_average_distance_scenario <- function(scenario_inputs,
+                                                               catchment_radius_m,
+                                                               car_circuity_factor = 1.35) {
+  baseline <- scenario_inputs[
+    scenario_inputs$customer_car_scenario == "baseline",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  if (nrow(baseline) == 0 || is.na(catchment_radius_m)) {
+    return(scenario_inputs)
+  }
+
+  catchment_radius_km <- catchment_radius_m / 1000
+  average_one_way_straight_line_km <- (2 / 3) * catchment_radius_km
+  catchment_roundtrip_km <- 2 * average_one_way_straight_line_km * car_circuity_factor
+  catchment_scenario <- data.frame(
+    customer_car_scenario = "catchment_average_distance_sensitivity",
+    customer_car_scenario_label = "Catchment-average distance",
+    scenario_role = "catchment_average_distance_sensitivity",
+    customer_pickup_car_share_pct = baseline$customer_pickup_car_share_pct,
+    customer_pickup_car_roundtrip_km = round(catchment_roundtrip_km, 6),
+    effective_marginal_trip_factor = baseline$effective_marginal_trip_factor,
+    above3_car_respondent_count = 0,
+    above3_car_share_basis = paste0(
+      "not_applicable_catchment_average_distance_",
+      "average_one_way_straight_line_2_over_3_radius_car_circuity_factor_",
+      car_circuity_factor
+    ),
+    sensitivity_status = "exploratory_catchment_average_distance_sensitivity_not_emissions_claim",
+    stringsAsFactors = FALSE
+  )
+
+  dplyr::bind_rows(scenario_inputs, catchment_scenario)
+}
+
+empty_pickup_area_customer_pickup_car_sensitivity_scenarios <- function() {
+  data.frame(
+    customer_car_scenario = character(),
+    customer_car_scenario_label = character(),
+    scenario_role = character(),
+    customer_pickup_car_share_pct = numeric(),
+    customer_pickup_car_roundtrip_km = numeric(),
+    effective_marginal_trip_factor = numeric(),
+    above3_car_respondent_count = numeric(),
+    above3_car_share_basis = character(),
+    sensitivity_status = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_pickup_area_above3_tail_customer_car_scenario <- function(survey_radius_support,
+                                                               baseline_marginal_factor) {
+  if (nrow(survey_radius_support) == 0) {
+    return(data.frame(
+      customer_car_scenario = "above3_tail_sensitivity",
+      customer_car_scenario_label = "Above-3km car tail",
+      scenario_role = "above3_survey_tail_sensitivity",
+      customer_pickup_car_share_pct = 0,
+      customer_pickup_car_roundtrip_km = 0,
+      effective_marginal_trip_factor = ifelse(is.na(baseline_marginal_factor), 0, baseline_marginal_factor),
+      above3_car_respondent_count = 0,
+      above3_car_share_basis = "survey_radius_support_missing",
+      sensitivity_status = "pending_missing_survey_time_mode_radius_support",
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  denominator <- sum(suppressWarnings(as.numeric(survey_radius_support$n)), na.rm = TRUE)
+  above3_car <- survey_radius_support[
+    survey_radius_support$mode_group == "car" &
+      survey_radius_support$straight_line_equivalent_radius_category == "above_3km",
+    ,
+    drop = FALSE
+  ]
+  above3_n <- sum(suppressWarnings(as.numeric(above3_car$n)), na.rm = TRUE)
+  weighted_one_way_path_km <- safe_pickup_area_ratio(
+    sum(
+      suppressWarnings(as.numeric(above3_car$n)) *
+        suppressWarnings(as.numeric(above3_car$estimated_path_distance_midpoint_km)),
+      na.rm = TRUE
+    ),
+    above3_n
+  )
+  data.frame(
+    customer_car_scenario = "above3_tail_sensitivity",
+    customer_car_scenario_label = "Above-3km car tail",
+    scenario_role = "above3_survey_tail_sensitivity",
+    customer_pickup_car_share_pct = round(100 * safe_pickup_area_ratio(above3_n, denominator), 6),
+    customer_pickup_car_roundtrip_km = round(2 * weighted_one_way_path_km, 6),
+    effective_marginal_trip_factor = ifelse(is.na(baseline_marginal_factor), 0, baseline_marginal_factor),
+    above3_car_respondent_count = above3_n,
+    above3_car_share_basis = "car_mode_rows_with_straight_line_equivalent_radius_category_above_3km_as_share_of_answered_time_mode_rows",
+    sensitivity_status = "exploratory_above3_tail_vehicle_km_sensitivity_not_headline_catchment",
+    stringsAsFactors = FALSE
+  )
+}
+
+load_pickup_area_ccny_customer_pickup_vehicle_km_first_pass <- function(customer_behavior, config) {
+  if (!is.null(customer_behavior) && !is.null(customer_behavior$ccny_customer_pickup_vehicle_km_first_pass)) {
+    return(customer_behavior$ccny_customer_pickup_vehicle_km_first_pass)
+  }
+  path <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "customer_behavior",
+    "tables",
+    "ccny_customer_pickup_vehicle_km_first_pass.csv"
+  )
+  if (!file.exists(path)) {
+    return(data.frame())
+  }
+  read.csv(path, check.names = FALSE)
+}
+
+load_pickup_area_survey_pickup_time_mode_radius_support <- function(customer_behavior, config) {
+  if (!is.null(customer_behavior) && !is.null(customer_behavior$survey_pickup_time_mode_radius_support)) {
+    return(customer_behavior$survey_pickup_time_mode_radius_support)
+  }
+  path <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "customer_behavior",
+    "tables",
+    "survey_pickup_time_mode_radius_support.csv"
+  )
+  if (!file.exists(path)) {
+    return(data.frame())
+  }
+  read.csv(path, check.names = FALSE)
+}
+
+filter_pickup_area_ccny_routes_for_pickup_point_group <- function(ccny_routes, pickup_point_group) {
+  if (pickup_point_group == "central_7_pickup_points") {
+    return(ccny_routes[
+      ccny_routes$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7",
+      ,
+      drop = FALSE
+    ])
+  }
+  ccny_routes
+}
+
+summarize_pickup_area_routes_with_unique_orders <- function(routes) {
+  data.frame(
+    route_count = nrow(routes),
+    completed_delivery_count = sum(suppressWarnings(as.numeric(routes$completed_delivery_rows)), na.rm = TRUE),
+    unique_order_count = sum(suppressWarnings(as.numeric(routes$unique_orders)), na.rm = TRUE),
+    total_route_km = sum(suppressWarnings(as.numeric(routes$route_distance_km)), na.rm = TRUE),
     stringsAsFactors = FALSE
   )
 }
@@ -1628,29 +2069,238 @@ format_pickup_area_home_delivery_route_filtering_rows <- function(rows,
   )
 }
 
-build_pickup_area_ccny_benchmark_rows <- function(route_scopes, benchmark_coverage, area_unit_m2) {
+build_pickup_area_ccny_benchmark_rows <- function(route_scopes,
+                                                 benchmark_coverage,
+                                                 area_unit_m2,
+                                                 ccny_route_group_classifications) {
   rows <- list()
   row_index <- 1L
   for (scope_name in names(route_scopes)) {
     scope_routes <- route_scopes[[scope_name]]
     ccny_routes <- scope_routes[scope_routes$delivery_mode == "ccny", , drop = FALSE]
-    route_summary <- summarize_pickup_area_routes(ccny_routes)
+    ccny_routes <- attach_pickup_area_ccny_route_group_classification(
+      ccny_routes,
+      ccny_route_group_classifications
+    )
     for (i in seq_len(nrow(benchmark_coverage))) {
+      pickup_point_group <- benchmark_coverage$pickup_point_group[[i]]
+      if (pickup_point_group == "central_7_pickup_points") {
+        included_routes <- ccny_routes[
+          ccny_routes$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7",
+          ,
+          drop = FALSE
+        ]
+        route_inclusion_rule <- "all_ccny_pickup_stops_in_central_7"
+        route_classification <- "all_pickup_stops_in_central_7"
+      } else {
+        included_routes <- ccny_routes
+        route_inclusion_rule <- "observed_ccny_routes_all_10_pickup_points"
+        route_classification <- "observed_all_10_ccny_routes"
+      }
+      route_summary <- summarize_pickup_area_routes(included_routes)
       rows[[row_index]] <- build_pickup_area_benchmark_row(
         delivery_mode = "ccny",
         operational_scope = scope_name,
         geography_track = "ccny_pickup_catchment_reference",
-        pickup_point_group = benchmark_coverage$pickup_point_group[[i]],
+        pickup_point_group = pickup_point_group,
         catchment_radius_m = benchmark_coverage$catchment_radius_m[[i]],
-        route_inclusion_rule = "observed_ccny_routes_shared_area_denominator",
-        route_classification = "not_applicable_ccny_pickup_point_mode",
+        route_inclusion_rule = route_inclusion_rule,
+        route_classification = route_classification,
         route_summary = route_summary,
         covered_area_km2 = benchmark_coverage$deoverlapped_union_area_km2[[i]],
         area_unit_m2 = area_unit_m2,
-        spatial_geography_status = "ccny_pickup_point_coordinates_available",
+        spatial_geography_status = "ccny_pickup_point_group_classification_available",
         privacy_status = "no_home_address_geography_used"
       )
       row_index <- row_index + 1L
+    }
+  }
+  dplyr::bind_rows(rows)
+}
+
+attach_pickup_area_ccny_route_group_classification <- function(ccny_routes,
+                                                              ccny_route_group_classifications) {
+  if (nrow(ccny_routes) == 0) {
+    ccny_routes$ccny_pickup_point_group_classification <- character()
+    return(ccny_routes)
+  }
+  if (is.null(ccny_route_group_classifications) || nrow(ccny_route_group_classifications) == 0) {
+    ccny_routes$ccny_pickup_point_group_classification <- "missing_or_unknown_pickup_point"
+    return(ccny_routes)
+  }
+  dplyr::left_join(
+    ccny_routes,
+    ccny_route_group_classifications[, c(
+      "route_key",
+      "ccny_pickup_point_group_classification",
+      "ccny_pickup_point_count",
+      "ccny_central_pickup_point_count",
+      "ccny_excluded_pickup_point_count",
+      "ccny_unknown_pickup_point_count"
+    ), drop = FALSE],
+    by = "route_key"
+  ) |>
+    dplyr::mutate(
+      ccny_pickup_point_group_classification = dplyr::if_else(
+        is.na(ccny_pickup_point_group_classification),
+        "missing_or_unknown_pickup_point",
+        ccny_pickup_point_group_classification
+      )
+    )
+}
+
+build_pickup_area_ccny_route_group_classifications <- function(ccny_route_summary) {
+  if (is.null(ccny_route_summary) || nrow(ccny_route_summary) == 0) {
+    return(empty_pickup_area_ccny_route_group_classifications())
+  }
+  if (!all(c("ccny_route_id", "collection_addresses_raw") %in% names(ccny_route_summary))) {
+    return(empty_pickup_area_ccny_route_group_classifications())
+  }
+
+  route_rows <- lapply(seq_len(nrow(ccny_route_summary)), function(i) {
+    addresses <- split_pickup_area_collapsed_values(ccny_route_summary$collection_addresses_raw[[i]])
+    if (length(addresses) == 0) {
+      addresses <- NA_character_
+    }
+    classified <- lapply(addresses, classify_pickup_area_ccny_collection_address)
+    classified <- dplyr::bind_rows(classified)
+    data.frame(
+      route_key = ccny_route_summary$ccny_route_id[[i]],
+      ccny_pickup_point_count = length(addresses),
+      ccny_central_pickup_point_count = sum(classified$included_in_central_7 %in% TRUE, na.rm = TRUE),
+      ccny_excluded_pickup_point_count = sum(classified$included_in_central_7 %in% FALSE, na.rm = TRUE),
+      ccny_unknown_pickup_point_count = sum(is.na(classified$included_in_central_7)),
+      ccny_pickup_point_names = paste(sort(unique(classified$pickup_point_name[!is.na(classified$pickup_point_name)])), collapse = " | "),
+      ccny_pickup_point_match_status = paste(sort(unique(classified$match_status)), collapse = " | "),
+      stringsAsFactors = FALSE
+    )
+  })
+
+  dplyr::bind_rows(route_rows) |>
+    dplyr::mutate(
+      ccny_pickup_point_group_classification = dplyr::case_when(
+        ccny_unknown_pickup_point_count > 0 ~ "missing_or_unknown_pickup_point",
+        ccny_excluded_pickup_point_count == 0 ~ "all_pickup_stops_in_central_7",
+        ccny_central_pickup_point_count == 0 ~ "no_pickup_stops_in_central_7",
+        TRUE ~ "mixed_central_7_and_excluded"
+      )
+    )
+}
+
+empty_pickup_area_ccny_route_group_classifications <- function() {
+  data.frame(
+    route_key = character(),
+    ccny_pickup_point_count = integer(),
+    ccny_central_pickup_point_count = integer(),
+    ccny_excluded_pickup_point_count = integer(),
+    ccny_unknown_pickup_point_count = integer(),
+    ccny_pickup_point_names = character(),
+    ccny_pickup_point_match_status = character(),
+    ccny_pickup_point_group_classification = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+classify_pickup_area_ccny_collection_address <- function(address) {
+  normalized <- normalize_pickup_area_ccny_collection_address(address)
+  matched <- function(name, included_in_central_7, status = "matched_ccny_pickup_point") {
+    data.frame(
+      pickup_point_name = name,
+      included_in_central_7 = included_in_central_7,
+      match_status = status,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  if (is.na(normalized) || normalized == "") {
+    return(matched(NA_character_, NA, "missing_collection_address"))
+  }
+  if (grepl("lysehagan", normalized)) {
+    return(matched("Ullern Idrettspark", FALSE))
+  }
+  if (grepl("holmliaveien", normalized)) {
+    return(matched("Rosenholm", FALSE))
+  }
+  if (grepl("nedre prinsdals|jernbanesvingen", normalized)) {
+    return(matched("Hauketo stasjon parkering", FALSE, "matched_or_related_excluded_pickup_point"))
+  }
+  if (grepl("bjolsen|bjolsengata", normalized)) {
+    return(matched("Bjølsen", TRUE))
+  }
+  if (grepl("middelthuns", normalized)) {
+    return(matched("Frognerbadet parkering", TRUE))
+  }
+  if (grepl("hollendergata", normalized)) {
+    return(matched("Grønland", TRUE))
+  }
+  if (grepl("sofienberggata", normalized)) {
+    return(matched("Grûnerløkka", TRUE))
+  }
+  if (grepl("vogts", normalized)) {
+    return(matched("Torshov", TRUE))
+  }
+  if (grepl("bogstadveien", normalized)) {
+    return(matched("Majorstuen", TRUE))
+  }
+  if (grepl("stortorvet|mollergata", normalized)) {
+    return(matched("Stortorvet", TRUE))
+  }
+  matched(NA_character_, NA, "unmatched_collection_address")
+}
+
+normalize_pickup_area_ccny_collection_address <- function(address) {
+  value <- trimws(as.character(address))
+  if (length(value) == 0 || is.na(value) || value == "") {
+    return(NA_character_)
+  }
+  value <- iconv(value, to = "ASCII//TRANSLIT")
+  tolower(value)
+}
+
+build_pickup_area_ccny_route_group_audit <- function(route_scopes,
+                                                     ccny_route_group_classifications) {
+  rows <- list()
+  row_index <- 1L
+  for (scope_name in names(route_scopes)) {
+    scope_routes <- route_scopes[[scope_name]]
+    ccny_routes <- scope_routes[scope_routes$delivery_mode == "ccny", , drop = FALSE]
+    ccny_routes <- attach_pickup_area_ccny_route_group_classification(
+      ccny_routes,
+      ccny_route_group_classifications
+    )
+    for (pickup_point_group in c("all_10_pickup_points", "central_7_pickup_points")) {
+      ccny_routes$primary_comparison_inclusion <- if (pickup_point_group == "all_10_pickup_points") {
+        TRUE
+      } else {
+        ccny_routes$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7"
+      }
+      grouped <- ccny_routes |>
+        dplyr::group_by(ccny_pickup_point_group_classification, primary_comparison_inclusion) |>
+        dplyr::summarise(
+          route_count = dplyr::n(),
+          delivery_count = sum(suppressWarnings(as.numeric(completed_delivery_rows)), na.rm = TRUE),
+          total_route_km = sum(suppressWarnings(as.numeric(route_distance_km)), na.rm = TRUE),
+          .groups = "drop"
+        )
+      for (i in seq_len(nrow(grouped))) {
+        rows[[row_index]] <- data.frame(
+          operational_scope = scope_name,
+          pickup_point_group = pickup_point_group,
+          route_inclusion_rule = if (pickup_point_group == "all_10_pickup_points") {
+            "observed_ccny_routes_all_10_pickup_points"
+          } else {
+            "all_ccny_pickup_stops_in_central_7"
+          },
+          route_classification = grouped$ccny_pickup_point_group_classification[[i]],
+          primary_comparison_inclusion = grouped$primary_comparison_inclusion[[i]],
+          route_count = grouped$route_count[[i]],
+          delivery_count = grouped$delivery_count[[i]],
+          total_route_km = round(grouped$total_route_km[[i]], 3),
+          interpretation_status = "ccny_pickup_point_group_route_audit_no_partial_route_km_allocation",
+          stringsAsFactors = FALSE
+        )
+        row_index <- row_index + 1L
+      }
     }
   }
   dplyr::bind_rows(rows)
@@ -2090,6 +2740,15 @@ first_pickup_area_value <- function(x) {
   x[[1]]
 }
 
+first_pickup_area_numeric <- function(x) {
+  x <- suppressWarnings(as.numeric(x))
+  x <- x[!is.na(x)]
+  if (length(x) == 0) {
+    return(NA_real_)
+  }
+  x[[1]]
+}
+
 build_pickup_area_coverage_notes <- function(coverage_table, pairwise_distances) {
   all_10_1000 <- coverage_table[
     coverage_table$pickup_point_group == "all_10_pickup_points" &
@@ -2190,7 +2849,15 @@ build_pickup_area_spatial_benchmark_notes <- function(spatial_benchmark) {
     "",
     "The core benchmark is distance per delivery within a defined service footprint. The table also reports route kilometres per covered km2, deliveries per covered km2, and the same values rescaled to 30,000 m2.",
     "",
-    "Plain `km_per_delivery` is retained in the table for operational context, but it does not change across 7 versus 10 pickup points or 1 km versus 3 km catchments because the route kilometres and delivery count are unchanged. Area-sensitive comparison should use `route_km_per_covered_km2`, `deliveries_per_covered_km2`, `km_per_delivery_per_covered_km2`, or their 30,000 m2 rescaled versions.",
+    "Plain `km_per_delivery` is retained in the table for operational context. It does not change across 1 km versus 3 km radii within the same pickup-point group because the selected CCNY route kilometres and delivery count are unchanged by radius. It can differ between all 10 and central 7 because central-7 CCNY rows now filter to routes where all pickup stops are in the central 7. Area-sensitive comparison should use `route_km_per_covered_km2`, `deliveries_per_covered_km2`, `km_per_delivery_per_covered_km2`, or their 30,000 m2 rescaled versions.",
+    "",
+    "The current CCNY/home-delivery area-normalized benchmark is route-only: it includes IKEA route kilometres, not customer travel to collect CCNY orders. Customer pickup car-km is therefore reported separately in `ccny_customer_pickup_vehicle_km_area_sensitivity.csv` and should be treated as an exploratory sensitivity layer.",
+    "",
+    "The customer-car sensitivity table keeps completed delivery rows as the area-benchmark delivery denominator, but uses unique orders to estimate customer pickup car trips. It reports both completed-delivery and unique-order denominators so the two grains are not hidden.",
+    "",
+    "The `above3_tail_sensitivity` row is based on survey car-mode travel-time rows classified as `above_3km` after the straight-line-equivalent circuity adjustment. It is an upper-tail vehicle-km sensitivity, not a new 5 km catchment and not a replacement for the 1 km/3 km headline structure.",
+    "",
+    "None of the customer-pickup sensitivity rows are emissions estimates or claim-ready net-impact results.",
     "",
     "## Current CCNY Primary Benchmark",
     "",
@@ -2199,6 +2866,12 @@ build_pickup_area_spatial_benchmark_notes <- function(spatial_benchmark) {
     paste0("- CCNY route km per delivery: ", ccny_primary$km_per_delivery, "."),
     paste0("- CCNY route km per covered km2: ", ccny_primary$route_km_per_covered_km2, "."),
     paste0("- CCNY deliveries per covered km2: ", ccny_primary$deliveries_per_covered_km2, "."),
+    "",
+    "## CCNY Pickup-Point Group Filtering",
+    "",
+    "For all-10 CCNY rows, the numerator is the observed CCNY route set in the selected operational scope. For central-7 CCNY rows, the numerator is restricted to routes where every classified CCNY pickup stop belongs to the central 7 pickup points.",
+    "",
+    "Routes that mix central-7 and excluded pickup stops are audited in `ccny_pickup_point_route_audit.csv` and are not partially allocated in this first implementation. This mirrors the conservative home-delivery headline rule, where mixed inside/outside routes are not used in the primary comparison.",
     "",
     "## Home-Delivery Spatial Filtering",
     "",
@@ -2244,6 +2917,222 @@ build_pickup_area_spatial_benchmark_notes <- function(spatial_benchmark) {
     "## Recommended Next Step",
     "",
     "Review the audited postcodes not returned by the official polygon service and decide whether they are postbox-only, outside the Oslo-area extract, or need a manual centroid override. If address-level geocoding is used internally, compare exact-coordinate and postcode-centroid classifications to quantify the proxy error before using postcode results in stakeholder material."
+  )
+}
+
+build_pickup_area_benchmark_interpretation_notes <- function(area_normalized_summary,
+                                                            customer_car_sensitivity,
+                                                            ccny_route_audit) {
+  row_for <- function(data, delivery_mode = NULL, pickup_point_group = NULL, radius = NULL, scenario = NULL) {
+    keep <- rep(TRUE, nrow(data))
+    if (!is.null(delivery_mode)) {
+      keep <- keep & data$delivery_mode == delivery_mode
+    }
+    if (!is.null(pickup_point_group)) {
+      keep <- keep & data$pickup_point_group == pickup_point_group
+    }
+    if (!is.null(radius)) {
+      keep <- keep & data$catchment_radius_m == radius
+    }
+    if (!is.null(scenario)) {
+      keep <- keep & data$customer_car_scenario == scenario
+    }
+    data[keep, , drop = FALSE][1, , drop = FALSE]
+  }
+  fmt <- function(x, digits = 3) {
+    if (length(x) == 0 || is.na(x[[1]])) {
+      return("NA")
+    }
+    format(round(as.numeric(x[[1]]), digits), nsmall = digits, trim = TRUE)
+  }
+  fmt0 <- function(x) {
+    if (length(x) == 0 || is.na(x[[1]])) {
+      return("NA")
+    }
+    format(round(as.numeric(x[[1]]), 0), big.mark = ",", trim = TRUE)
+  }
+
+  all10_ccny_1km <- row_for(area_normalized_summary, "CCNY", "All 10 pickup points", 1000)
+  all10_home_1km <- row_for(area_normalized_summary, "Home delivery", "All 10 pickup points", 1000)
+  all10_ccny_3km <- row_for(area_normalized_summary, "CCNY", "All 10 pickup points", 3000)
+  all10_home_3km <- row_for(area_normalized_summary, "Home delivery", "All 10 pickup points", 3000)
+  central_ccny_1km <- row_for(area_normalized_summary, "CCNY", "Central 7 pickup points", 1000)
+  central_home_1km <- row_for(area_normalized_summary, "Home delivery", "Central 7 pickup points", 1000)
+  all10_route_only <- row_for(customer_car_sensitivity, pickup_point_group = "all_10_pickup_points", radius = 1000, scenario = "route_only")
+  all10_low <- row_for(customer_car_sensitivity, pickup_point_group = "all_10_pickup_points", radius = 1000, scenario = "low")
+  all10_baseline <- row_for(customer_car_sensitivity, pickup_point_group = "all_10_pickup_points", radius = 1000, scenario = "baseline")
+  all10_catchment_1km <- row_for(customer_car_sensitivity, pickup_point_group = "all_10_pickup_points", radius = 1000, scenario = "catchment_average_distance_sensitivity")
+  all10_catchment_3km <- row_for(customer_car_sensitivity, pickup_point_group = "all_10_pickup_points", radius = 3000, scenario = "catchment_average_distance_sensitivity")
+  all10_high <- row_for(customer_car_sensitivity, pickup_point_group = "all_10_pickup_points", radius = 1000, scenario = "high")
+  all10_above3 <- row_for(customer_car_sensitivity, pickup_point_group = "all_10_pickup_points", radius = 1000, scenario = "above3_tail_sensitivity")
+  central_route_only <- row_for(customer_car_sensitivity, pickup_point_group = "central_7_pickup_points", radius = 1000, scenario = "route_only")
+  central_baseline <- row_for(customer_car_sensitivity, pickup_point_group = "central_7_pickup_points", radius = 1000, scenario = "baseline")
+  central_above3 <- row_for(customer_car_sensitivity, pickup_point_group = "central_7_pickup_points", radius = 1000, scenario = "above3_tail_sensitivity")
+  mixed_routes <- ccny_route_audit[
+    ccny_route_audit$operational_scope == "full_oslo_pilot_scope" &
+      ccny_route_audit$pickup_point_group == "central_7_pickup_points" &
+      ccny_route_audit$route_classification == "mixed_central_7_and_excluded",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  excluded_routes <- ccny_route_audit[
+    ccny_route_audit$operational_scope == "full_oslo_pilot_scope" &
+      ccny_route_audit$pickup_point_group == "central_7_pickup_points" &
+      ccny_route_audit$route_classification == "no_pickup_stops_in_central_7",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+
+  c(
+    "# CCNY Area Benchmark: Methodology, Values, And Cautious Interpretation",
+    "",
+    "## Purpose",
+    "",
+    "This note explains the current area-normalized CCNY benchmark in plain language. The analysis combines operational route data, pickup-point geography, home-delivery postcode geography, customer survey evidence, and first-pass customer pickup car-km assumptions.",
+    "",
+    "The output is exploratory decision support. It helps compare CCNY and home delivery within the same pickup-area footprints, but it is not an emissions estimate, not a causal model, and not a final net-impact claim.",
+    "",
+    "## Data Sources Used",
+    "",
+    "- CCNY operational route data: route counts, completed delivery rows, unique orders, and route kilometres.",
+    "- CCNY pickup-point geography: the 10 pickup-point coordinates and the central-7 grouping.",
+    "- Home-delivery operational route data: route counts, completed delivery rows, postcodes, and route kilometres.",
+    "- Kartverket/Geonorge postcode polygons: public postcode-level representative points for filtering home-delivery routes without publishing home addresses.",
+    "- Customer survey time-plus-mode table: support for 1 km, 3 km, and `above_3km` pickup-distance interpretation.",
+    "- Existing customer pickup car-km assumptions: low, baseline, and high car-share and roundtrip-distance scenarios.",
+    "",
+    "No generated benchmark output contains raw home addresses, customer names, order IDs, shipment IDs, exact home coordinates, or address-level geocoding strings.",
+    "",
+    "## What The Main Area Benchmark Does",
+    "",
+    "The main table `ccny_home_delivery_area_normalized_summary.csv` is route-only. It compares IKEA route kilometres and deliveries against the same de-overlapped pickup catchment area.",
+    "",
+    "The current catchment definitions are:",
+    "",
+    "- all 10 pickup points, 1 km radius",
+    "- all 10 pickup points, 3 km radius",
+    "- central 7 pickup points, 1 km radius",
+    "- central 7 pickup points, 3 km radius",
+    "",
+    "For CCNY, all-10 rows use all observed CCNY routes. Central-7 rows include only routes where all CCNY pickup stops are in the central 7. Mixed central/excluded routes are audited and not partially allocated.",
+    "",
+    paste0("- Central-7 CCNY retained routes: ", fmt0(central_ccny_1km$route_count), " routes and ", fmt0(central_ccny_1km$delivery_count), " completed delivery rows."),
+    paste0("- Mixed central/excluded CCNY routes excluded from the central-7 headline row: ", fmt0(mixed_routes$route_count), " routes, ", fmt0(mixed_routes$delivery_count), " deliveries, and ", fmt(mixed_routes$total_route_km, 3), " route km."),
+    paste0("- Fully excluded pickup-point routes outside central 7: ", fmt0(excluded_routes$route_count), " routes, ", fmt0(excluded_routes$delivery_count), " deliveries, and ", fmt(excluded_routes$total_route_km, 3), " route km."),
+    "",
+    "For home delivery, routes are filtered with publishable postcode-polygon centroids. The primary rule includes only routes where all classified stop-proxy postcodes are inside the selected CCNY catchment. Mixed inside/outside routes are audit/sensitivity context, not the headline comparison.",
+    "",
+    "## Key Route-Only Values",
+    "",
+    paste0("- All 10, 1 km: CCNY has ", fmt(all10_ccny_1km$km_per_delivery, 3), " route km per delivery; filtered home delivery has ", fmt(all10_home_1km$km_per_delivery, 3), "."),
+    paste0("- All 10, 3 km: CCNY has ", fmt(all10_ccny_3km$km_per_delivery, 3), " route km per delivery; filtered home delivery has ", fmt(all10_home_3km$km_per_delivery, 3), "."),
+    paste0("- Central 7, 1 km: CCNY has ", fmt(central_ccny_1km$km_per_delivery, 3), " route km per delivery; filtered home delivery has ", fmt(central_home_1km$km_per_delivery, 3), "."),
+    paste0("- All 10, 1 km area-normalized route km: CCNY has ", fmt(all10_ccny_1km$route_km_per_km2, 3), " route km per km2; filtered home delivery has ", fmt(all10_home_1km$route_km_per_km2, 3), "."),
+    paste0("- Central 7, 1 km area-normalized route km: CCNY has ", fmt(central_ccny_1km$route_km_per_km2, 3), " route km per km2; filtered home delivery has ", fmt(central_home_1km$route_km_per_km2, 3), "."),
+    "",
+    "These values support the same broad operational pattern as earlier work: CCNY uses substantially fewer route kilometres per delivery than comparable filtered home-delivery routes. Area normalization does not remove that pattern.",
+    "",
+    "## Customer Pickup Car-Km Sensitivity",
+    "",
+    "The route-only benchmark does not include customers travelling to collect from CCNY. Because this matters, the pipeline writes a separate table, `ccny_customer_pickup_vehicle_km_area_sensitivity.csv`.",
+    "",
+    "This sensitivity uses unique orders to estimate customer pickup car trips, because customer pickup travel is order/customer-facing. It also keeps completed delivery rows as the area-benchmark delivery denominator, so both grains are visible.",
+    "",
+    "## Raw Data To Final Values: Calculation Lineage",
+    "",
+    "The customer pickup car-km sensitivity is built from aggregate operational route data, cleaned survey fields, driver-observation reconciliation, and explicit assumption-decision tables. It does not use respondent-level addresses or exact customer coordinates.",
+    "",
+    "| Source dataset or table | Raw field or survey variable | Original survey question text where relevant | Cleaned or derived field | Calculation role | Final output column affected |",
+    "|---|---|---|---|---|---|",
+    "| `operational_efficiency_routes.csv` / route summaries | route identifiers, delivery rows, unique orders, route distance | Not survey data | `route_count`, `completed_delivery_count`, `unique_order_count`, `ikea_route_km` | Observed CCNY route numerator and denominators | `route_count`, `completed_delivery_count`, `unique_order_count`, `ikea_route_km` |",
+    "| `ccny_pickup_area_coverage.csv` | pickup-point coordinates and 25 m catchment grid | Not survey data | de-overlapped straight-line catchment area | Shared area denominator | `covered_area_km2`, `total_vehicle_km_per_km2`, `total_vehicle_km_per_30000m2` |",
+    "| Customer survey via `customer_survey_respondent_themes.csv` | `var101` checkbox group | Da du skulle hente varene dine, hvilke(t) transportmiddel ble brukt for å komme til hentestedet? Sett flere kryss hvis du brukte mer enn ett transportmiddel | `pickup_used_fossil_car`, `pickup_used_electric_car`, `pickup_used_any_car`, public transport, bicycle, and walk flags | Defines pickup mode evidence and car-mode subset | `customer_pickup_car_share_pct`, `above3_car_respondent_count` |",
+    "| Customer survey via `customer_survey_respondent_themes.csv` | `var109` | Kan du anslå omtrent reisetid til hentestedet? | `pickup_travel_time` | Combined with mode speed and circuity to classify straight-line-equivalent radius support | `above3_tail_sensitivity`, `above3_car_share_basis` |",
+    "| Customer survey via `customer_survey_respondent_themes.csv` | `var86` | Var hentingen en egen tur eller kombinert tur med andre ærend? | `pickup_trip_type`, `own_trip_share`, `combined_trip_share` | Determines how much customer travel is marginal rather than part of another trip | `effective_marginal_trip_factor` |",
+    "| Customer survey via `customer_survey_respondent_themes.csv` | `var88` | Du svarte at du kombinerte turen med andre ærend Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet? | `combined_trip_extra_time` | Separates combined trips with no extra travel from combined trips with extra travel | `effective_marginal_trip_factor` |",
+    "| `customer_travel_assumption_review.csv` | survey and driver-observation reconciliation | Not a survey question; derived review table | `pickup_any_car_share`, low/baseline/high car-share inputs | Supplies low, baseline, and high car-share assumptions | `customer_pickup_car_share_pct` |",
+    "| `customer_travel_assumption_decisions.csv` | `d_pickup_car_roundtrip`, `marginal_trip_factor_own_trip`, `marginal_trip_factor_combined_no_extra`, `marginal_trip_factor_combined_extra_time` | Not survey data; explicit assumption decisions | pickup car roundtrip range and marginal-trip allocation factors | Supplies distance and allocation assumptions | `customer_pickup_car_roundtrip_km`, `effective_marginal_trip_factor` |",
+    "| `ccny_customer_pickup_vehicle_km_first_pass.csv` | low, baseline, high scenario rows | Not survey data; generated first-pass scenario table | scenario inputs reused by area benchmark | Carries reviewed customer car-km assumptions into the area table | `customer_car_scenario`, `customer_pickup_car_km`, `total_vehicle_km` |",
+    "| `survey_pickup_time_mode_radius_support.csv` | mode plus travel-time groups | Derived from `var101` and `var109` | `straight_line_equivalent_radius_category`, `estimated_path_distance_midpoint_km` | Builds the above-3km car tail scenario | `above3_tail_sensitivity`, `above3_car_respondent_count` |",
+    "",
+    "## Customer Pickup Car-Km Scenario Arithmetic",
+    "",
+    "The same arithmetic is used for all customer-car scenarios in `ccny_customer_pickup_vehicle_km_area_sensitivity.csv`:",
+    "",
+    "```text",
+    "customer_pickup_car_trips = unique_order_count * customer_pickup_car_share_pct / 100",
+    "customer_pickup_car_km = customer_pickup_car_trips * customer_pickup_car_roundtrip_km * effective_marginal_trip_factor",
+    "total_vehicle_km = ikea_route_km + customer_pickup_car_km",
+    "total_vehicle_km_per_completed_delivery = total_vehicle_km / completed_delivery_count",
+    "total_vehicle_km_per_km2 = total_vehicle_km / covered_area_km2",
+    "```",
+    "",
+    "`effective_marginal_trip_factor` adjusts for whether a pickup trip was a separate customer journey or part of another journey. In the current first-pass assumptions, own pickup trips count as 1, combined trips with no extra time count as 0, and combined trips with extra time count as 0.5. The resulting aggregate factor is inherited from `ccny_customer_pickup_vehicle_km_first_pass.csv`.",
+    "",
+    "The original `low`, `baseline`, and `high` rows use manual first-pass `1/3/6 km` roundtrip assumptions from `customer_travel_assumption_decisions.csv`. Those rows are kept unchanged for audit continuity.",
+    "",
+    "The `catchment_average_distance_sensitivity` row is added as a safer area-linked sensitivity. It does not replace the manual `1/3/6 km` assumptions. It derives the customer pickup car roundtrip distance from the selected catchment radius:",
+    "",
+    "```text",
+    "average one-way straight-line distance inside circle = 2/3 * catchment_radius",
+    "catchment-derived car roundtrip path distance = 2 * average one-way straight-line distance * car_circuity_factor",
+    "car_circuity_factor = 1.35",
+    "```",
+    "",
+    paste0("- For a 1 km radius: `2 * (2/3 * 1) * 1.35 = ", fmt(all10_catchment_1km$customer_pickup_car_roundtrip_km, 1), " km` roundtrip."),
+    paste0("- For a 3 km radius: `2 * (2/3 * 3) * 1.35 = ", fmt(all10_catchment_3km$customer_pickup_car_roundtrip_km, 1), " km` roundtrip."),
+    "",
+    "This catchment-derived row assumes customers are roughly distributed inside the circular pickup catchment. It is still exploratory because the catchments are straight-line circles, not routed street-network service areas.",
+    "",
+    "| Scenario | Calculation meaning |",
+    "|---|---|",
+    "| `route_only` | Adds no customer pickup car-km. `customer_pickup_car_share_pct = 0`, `customer_pickup_car_roundtrip_km = 0`, and `total_vehicle_km = ikea_route_km`. |",
+    paste0("| `low` | Uses low customer-car assumptions: ", fmt(all10_low$customer_pickup_car_share_pct, 1), "% pickup car share and ", fmt(all10_low$customer_pickup_car_roundtrip_km, 1), " km roundtrip pickup distance. |"),
+    paste0("| `baseline` | Uses the midpoint/default customer-car assumptions: ", fmt(all10_baseline$customer_pickup_car_share_pct, 1), "% pickup car share and ", fmt(all10_baseline$customer_pickup_car_roundtrip_km, 1), " km roundtrip pickup distance. |"),
+    paste0("| `catchment_average_distance_sensitivity` | Uses the baseline customer-car share and marginal-trip factor, but derives roundtrip distance from the selected radius: ", fmt(all10_catchment_1km$customer_pickup_car_roundtrip_km, 1), " km for 1 km catchments and ", fmt(all10_catchment_3km$customer_pickup_car_roundtrip_km, 1), " km for 3 km catchments. |"),
+    paste0("| `high` | Uses high customer-car assumptions: ", fmt(all10_high$customer_pickup_car_share_pct, 1), "% pickup car share and ", fmt(all10_high$customer_pickup_car_roundtrip_km, 1), " km roundtrip pickup distance. |"),
+    paste0("| `above3_tail_sensitivity` | Uses survey car-mode rows classified as `above_3km`: ", fmt0(all10_above3$above3_car_respondent_count), " respondents, ", fmt(all10_above3$customer_pickup_car_share_pct, 3), "% of answered time-plus-mode rows, and ", fmt(all10_above3$customer_pickup_car_roundtrip_km, 3), " km roundtrip path-distance proxy. It is a tail sensitivity, not a new catchment radius. |"),
+    "",
+    "## Worked Example: All 10 Pickup Points, 1 Km, Baseline",
+    "",
+    paste0("- Inputs: ", fmt0(all10_baseline$unique_order_count), " unique orders, ", fmt(all10_baseline$customer_pickup_car_share_pct, 1), "% pickup car share, ", fmt(all10_baseline$customer_pickup_car_roundtrip_km, 1), " km roundtrip, and effective marginal-trip factor ", fmt(all10_baseline$effective_marginal_trip_factor, 6), "."),
+    paste0("- Customer pickup car trips: ", fmt0(all10_baseline$unique_order_count), " * ", fmt(all10_baseline$customer_pickup_car_share_pct, 1), "% = ", fmt(all10_baseline$customer_pickup_car_trips, 3), " car pickup trips."),
+    paste0("- Customer pickup car-km: ", fmt(all10_baseline$customer_pickup_car_trips, 3), " * ", fmt(all10_baseline$customer_pickup_car_roundtrip_km, 1), " * ", fmt(all10_baseline$effective_marginal_trip_factor, 6), " = ", fmt(all10_baseline$customer_pickup_car_km, 3), " vehicle-km."),
+    paste0("- Total vehicle-km: ", fmt(all10_baseline$ikea_route_km, 3), " IKEA route-km + ", fmt(all10_baseline$customer_pickup_car_km, 3), " customer pickup car-km = ", fmt(all10_baseline$total_vehicle_km, 3), " vehicle-km."),
+    paste0("- Per completed delivery: ", fmt(all10_baseline$total_vehicle_km, 3), " / ", fmt0(all10_baseline$completed_delivery_count), " = ", fmt(all10_baseline$total_vehicle_km_per_completed_delivery, 3), " vehicle-km per completed delivery."),
+    paste0("- Per covered km2: ", fmt(all10_baseline$total_vehicle_km, 3), " / ", fmt(all10_baseline$covered_area_km2, 3), " = ", fmt(all10_baseline$total_vehicle_km_per_km2, 3), " vehicle-km per covered km2."),
+    "",
+    paste0("- All 10, 1 km route-only: ", fmt(all10_route_only$total_vehicle_km_per_completed_delivery, 3), " vehicle km per completed delivery."),
+    paste0("- All 10, 1 km baseline customer-car sensitivity: ", fmt(all10_baseline$total_vehicle_km_per_completed_delivery, 3), " vehicle km per completed delivery."),
+    paste0("- All 10, 1 km `above3_tail_sensitivity`: ", fmt(all10_above3$total_vehicle_km_per_completed_delivery, 3), " vehicle km per completed delivery."),
+    paste0("- Central 7, 1 km route-only: ", fmt(central_route_only$total_vehicle_km_per_completed_delivery, 3), " vehicle km per completed delivery."),
+    paste0("- Central 7, 1 km baseline customer-car sensitivity: ", fmt(central_baseline$total_vehicle_km_per_completed_delivery, 3), " vehicle km per completed delivery."),
+    paste0("- Central 7, 1 km `above3_tail_sensitivity`: ", fmt(central_above3$total_vehicle_km_per_completed_delivery, 3), " vehicle km per completed delivery."),
+    "",
+    "The `above3_tail_sensitivity` is deliberately not a new headline radius. It uses survey car-mode rows classified as `above_3km` after the time-plus-mode and circuity adjustment. In the current table, it is based on 15 car-mode above-3km respondents.",
+    "",
+    "## Interpretation",
+    "",
+    "- The strongest current comparison remains route-only CCNY versus filtered home delivery, because both sides use observed operational route kilometres.",
+    "- Customer pickup car-km increases CCNY vehicle-km, but in the current sensitivity rows it does not erase the route-km-per-delivery advantage relative to filtered home delivery.",
+    "- The 1 km radius remains the conservative/local catchment. The 3 km radius remains an extended-access sensitivity. The `above_3km` survey evidence should be treated as tail risk and uncertainty around customer access, not as proof that the service area should be expanded to 5 km.",
+    "- Central-7 results are now cleaner than earlier drafts because the CCNY numerator is filtered to central-7 routes instead of dividing all-10 operations by central-7 area.",
+    "- Area-normalized values are useful for comparison across contexts, but they are sensitive to the straight-line catchment assumption and the lack of Oslo-boundary clipping.",
+    "",
+    "## Main Caveats",
+    "",
+    "- Pickup catchments are straight-line circles, not walking-network or driving-network service areas.",
+    "- Catchments are not clipped to an official Oslo boundary.",
+    "- Home-delivery geography uses postcode-polygon centroids, not exact home locations.",
+    "- Customer pickup car-km uses survey and scenario assumptions, not observed respondent-level routes from home to pickup point.",
+    "- Public transport, walking, cycling, and combined-trip behavior are simplified in the vehicle-km sensitivity.",
+    "- No emissions factors are applied, so none of these outputs should be described as emissions reductions.",
+    "",
+    "## Current Practical Conclusion",
+    "",
+    "The area-normalized benchmark strengthens the descriptive finding that CCNY is operationally route-km efficient relative to filtered home delivery in the Oslo/pilot scope. The customer pickup car-km sensitivity is important because CCNY transfers some movement from IKEA vans to customers, especially car users and above-3km tail cases. Under the current assumptions, that added customer car-km raises CCNY vehicle-km but does not overturn the broad route-efficiency pattern.",
+    "",
+    "The result should be presented as exploratory evidence with transparent assumptions, not as a final net-impact or emissions claim."
   )
 }
 
@@ -2465,7 +3354,8 @@ build_pickup_area_spatial_benchmark_figure <- function(benchmark_table, figures_
       operational_scope == "full_oslo_pilot_scope",
       catchment_radius_m %in% c(1000, 3000),
       route_inclusion_rule %in% c(
-        "observed_ccny_routes_shared_area_denominator",
+        "observed_ccny_routes_all_10_pickup_points",
+        "all_ccny_pickup_stops_in_central_7",
         "all_stops_inside_selected_catchment"
       ),
       geography_track %in% c(
@@ -2543,6 +3433,88 @@ build_pickup_area_spatial_benchmark_figure <- function(benchmark_table, figures_
       axis.text.x = ggplot2::element_text(angle = 25, hjust = 1)
     )
   ggplot2::ggsave(path, figure, width = 9, height = 5.6, dpi = 160)
+  path
+}
+
+build_pickup_area_ccny_customer_pickup_vehicle_km_area_sensitivity_figure <- function(sensitivity_table,
+                                                                                     figures_dir) {
+  path <- file.path(figures_dir, "ccny_customer_pickup_vehicle_km_area_sensitivity.png")
+  plot_data <- sensitivity_table |>
+    dplyr::filter(
+      operational_scope == "full_oslo_pilot_scope",
+      customer_car_scenario %in% c("route_only", "baseline", "high", "above3_tail_sensitivity")
+    ) |>
+    dplyr::mutate(
+      pickup_point_group_label = dplyr::recode(
+        pickup_point_group,
+        all_10_pickup_points = "All 10",
+        central_7_pickup_points = "Central 7",
+        .default = pickup_point_group
+      ),
+      area_label = paste0(pickup_point_group_label, ", ", catchment_radius),
+      customer_car_scenario_label = factor(
+        customer_car_scenario_label,
+        levels = c("Route only", "Baseline customer car-km", "High customer car-km", "Above-3km car tail")
+      )
+    ) |>
+    dplyr::select(
+      area_label,
+      customer_car_scenario_label,
+      total_vehicle_km_per_completed_delivery,
+      total_vehicle_km_per_km2
+    ) |>
+    tidyr::pivot_longer(
+      cols = c(total_vehicle_km_per_completed_delivery, total_vehicle_km_per_km2),
+      names_to = "metric",
+      values_to = "value"
+    ) |>
+    dplyr::mutate(
+      metric = dplyr::recode(
+        metric,
+        total_vehicle_km_per_completed_delivery = "Vehicle km per completed delivery",
+        total_vehicle_km_per_km2 = "Vehicle km per covered km2"
+      )
+    )
+
+  if (nrow(plot_data) == 0) {
+    plot_data <- data.frame(
+      area_label = "Pending",
+      customer_car_scenario_label = "Route only",
+      metric = "Vehicle km per completed delivery",
+      value = 0,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  figure <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = area_label, y = value, fill = customer_car_scenario_label)
+  ) +
+    ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.78), width = 0.68) +
+    ggplot2::facet_wrap(~metric, scales = "free_y") +
+    ggplot2::scale_fill_manual(
+      values = c(
+        "Route only" = "#0072B2",
+        "Baseline customer car-km" = "#009E73",
+        "High customer car-km" = "#D55E00",
+        "Above-3km car tail" = "#CC79A7"
+      ),
+      drop = FALSE
+    ) +
+    ggplot2::labs(
+      title = "CCNY Area Benchmark With Customer Pickup Car-Km Sensitivity",
+      subtitle = "Exploratory vehicle-km only; route-only benchmark remains the headline area-normalized table.",
+      x = NULL,
+      y = NULL,
+      fill = NULL
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      legend.position = "bottom",
+      panel.grid.minor = ggplot2::element_blank(),
+      axis.text.x = ggplot2::element_text(angle = 25, hjust = 1)
+    )
+  ggplot2::ggsave(path, figure, width = 9.5, height = 5.8, dpi = 160)
   path
 }
 
