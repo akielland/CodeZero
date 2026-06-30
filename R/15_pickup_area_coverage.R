@@ -151,6 +151,11 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     row.names = FALSE
   )
   write.csv(
+    spatial_benchmark$home_delivery_route_classifications,
+    file.path(tables_dir, "home_delivery_pickup_catchment_route_classifications.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     spatial_benchmark$home_delivery_geography_track_audit,
     file.path(tables_dir, "home_delivery_geography_track_audit.csv"),
     row.names = FALSE
@@ -201,6 +206,7 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_point_route_audit.csv`: audit of CCNY route inclusion by pickup-point group, including central-only, mixed, and excluded pickup-point routes.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv`: simple summary of home-delivery routes inside the CCNY pickup catchment areas.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv`: home-delivery route counts by pickup-catchment spatial classification.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_classifications.csv`: route-level home-delivery pickup-catchment classification without addresses or coordinates.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv`: availability audit for internal exact-coordinate and publishable postcode-centroid geography tracks.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_inventory.csv`: non-address inventory of home-delivery postcodes available for centroid matching.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv`: official Kartverket/Geonorge postcode-polygon centroid cache; no home addresses.",
@@ -263,6 +269,7 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     ccny_pickup_point_route_audit = spatial_benchmark$ccny_pickup_point_route_audit,
     home_delivery_route_filtering_summary = home_delivery_route_filtering_summary,
     home_delivery_route_spatial_audit = spatial_benchmark$home_delivery_route_spatial_audit,
+    home_delivery_route_classifications = spatial_benchmark$home_delivery_route_classifications,
     home_delivery_geography_track_audit = spatial_benchmark$home_delivery_geography_track_audit,
     home_delivery_postcode_inventory = spatial_benchmark$home_delivery_postcode_inventory,
     home_delivery_postcode_centroids = postcode_centroid_outputs$centroids,
@@ -1437,6 +1444,7 @@ build_pickup_area_spatial_efficiency_benchmark <- function(projected_sites,
   list(
     benchmark_table = benchmark_table,
     ccny_pickup_point_route_audit = ccny_route_group_audit,
+    home_delivery_route_classifications = home_classifications$route_classifications,
     home_delivery_route_spatial_audit = home_classifications$route_spatial_audit,
     home_delivery_geography_track_audit = home_classifications$geography_track_audit,
     home_delivery_postcode_inventory = home_classifications$postcode_inventory

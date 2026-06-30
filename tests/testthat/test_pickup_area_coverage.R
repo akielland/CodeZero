@@ -48,6 +48,7 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_point_route_audit.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_classifications.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_inventory.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv",
@@ -134,6 +135,13 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     file.path(
       project_root,
       "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv"
+    ),
+    check.names = FALSE
+  )
+  home_route_classifications <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_classifications.csv"
     ),
     check.names = FALSE
   )
@@ -233,6 +241,7 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("not walking-network catchments", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("home_delivery_route_filtering_summary.csv", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("home_delivery_route_filtering_summary.png", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("home_delivery_pickup_catchment_route_classifications.csv", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("which home-delivery routes are inside the CCNY pickup catchment areas", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("Mixed inside/outside routes are shown as sensitivity/audit rows", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("ccny_home_delivery_area_normalized_benchmark_notes.md", coverage_readme, fixed = TRUE)))
@@ -374,6 +383,15 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   ]
   expect_true(all(primary_home$route_classification == "all_stops_inside_selected_catchment"))
   expect_true(any(home_route_audit$route_classification == "missing_or_ambiguous_stop_geography"))
+  expect_gt(nrow(home_route_classifications), 0)
+  expect_true("route_key" %in% names(home_route_classifications))
+  expect_true(any(
+    home_route_classifications$geography_track == "publishable_postcode_centroid_first_pass" &
+      home_route_classifications$pickup_point_group == "central_7_pickup_points" &
+      home_route_classifications$catchment_radius_m == 3000 &
+      home_route_classifications$route_classification == "all_stops_inside_selected_catchment"
+  ))
+  expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId|coordinate|latitude|longitude", names(home_route_classifications), ignore.case = TRUE)))
   expect_true(any(home_route_audit$spatial_geography_status %in% c(
     "postcode_values_available_centroid_file_not_found",
     "ors_api_key_missing",

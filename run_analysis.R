@@ -17,6 +17,7 @@ source("R/11_visualizations.R")
 source("R/13_exploratory_analysis.R")
 source("R/14_payload_comparability_exploration.R")
 source("R/15_pickup_area_coverage.R")
+source("R/16_delivery_time_diagnostic.R")
 
 config <- codezero_config()
 
@@ -31,6 +32,7 @@ payload_comparability <- run_payload_comparability_exploration(analysis_tables, 
 modeling_results <- run_modeling(analysis_tables, payload_comparability, config)
 customer_behavior <- customer_behavior_metrics(analysis_tables, config, operational_efficiency)
 pickup_area_coverage <- pickup_area_coverage_estimates(analysis_tables, customer_behavior, config)
+delivery_time <- delivery_time_diagnostic(analysis_tables, config)
 visualizations <- build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)
 raw_profiles$source_profile
 
@@ -67,6 +69,8 @@ cat("- customer_behavior$survey_checkbox_distributions\n")
 cat("- customer_behavior$driver_observation_summary\n\n")
 cat("- pickup_area_coverage$coverage_table\n")
 cat("- pickup_area_coverage$pairwise_distances\n\n")
+cat("- delivery_time$home_delivery_route_time_diagnostic\n")
+cat("- delivery_time$home_delivery_pickup_return_feasibility_summary\n\n")
 cat("- visualizations$ccny_route_distance_validation\n\n")
 
 cat("Example next commands in RStudio:\n")

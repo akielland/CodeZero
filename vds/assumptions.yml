@@ -7,6 +7,30 @@ distance:
   ccny_current_distance_match: "CCNY route distance can currently be matched to customer orders by RouteSlug for Oct-Jan."
   store_trip_model_status: "First-pass counterfactual vehicle-km scenario implemented using CCNY Oslo pickup-point coordinates as origin proxies to IKEA Billingstad; still not ready for emissions or final net-impact claims."
 
+delivery_time:
+  home_delivery_pickup_return_status: "Exploratory diagnostic only; Pickup-to-Return elapsed time is not yet approved as a primary route-duration estimator."
+  home_delivery_pickup_return_rule: "Evaluate route duration candidate as last Return ActualArrival minus first Pickup ActualArrival for home-delivery routes with at least one completed delivery."
+  home_delivery_primary_estimator_checks:
+    - "Pickup and Return ActualArrival timestamps must both be present."
+    - "Pickup-to-Return elapsed time must be positive and plausible."
+    - "Return should occur after all delivery stops and be final by timestamp and stop number."
+    - "Relationship with summed stop-level ActualTotalTime and completed delivery count must be interpretable."
+  public_output_privacy_rule: "Delivery-time diagnostic outputs must not include raw home addresses or exact home coordinates."
+  home_delivery_central7_3km_area_time_status: "Exploratory home-delivery-only estimate; not a CCNY comparison and not a final delivery-time model."
+  home_delivery_central7_3km_area_rule:
+    pickup_point_group: "central_7_pickup_points"
+    catchment_radius_m: 3000
+    geography_track: "publishable_postcode_centroid_first_pass"
+    route_inclusion_rule: "all_stops_inside_selected_catchment"
+    operational_scope: "full_oslo_pilot_scope"
+  home_delivery_central7_3km_time_rule: "Primary estimate uses only routes with strict_primary_candidate == TRUE; area routes without strict Pickup-to-Return evidence remain in the coverage/audit denominator."
+  home_delivery_central7_3km_DX_interpretation:
+    default_D_completed_deliveries: "Use the full observed central-7 / 3 km area delivery denominator from the operational-efficiency route table."
+    default_X_area_km2: "Use the covered_area_km2 value from the existing pickup-area benchmark."
+    formula: "estimated_vehicle_minutes = aggregate_minutes_per_completed_delivery * D"
+    interpretation: "This is vehicle/driver time, not wall-clock completion time. X describes delivery density and does not independently change time without a routing model."
+    wall_clock_rule: "Do not estimate calendar completion time without an explicit number_of_parallel_vehicles assumption."
+
 survey:
   checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."
   counterfactual_use: "Survey responses describe what customers say they would have done without CCNY."

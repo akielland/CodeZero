@@ -11,6 +11,7 @@ The analysis-ready site table stores parsed latitude/longitude and local project
 - `outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_point_route_audit.csv`: audit of CCNY route inclusion by pickup-point group, including central-only, mixed, and excluded pickup-point routes.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv`: simple summary of home-delivery routes inside the CCNY pickup catchment areas.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv`: home-delivery route counts by pickup-catchment spatial classification.
+- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_classifications.csv`: route-level home-delivery pickup-catchment classification without addresses or coordinates.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv`: availability audit for internal exact-coordinate and publishable postcode-centroid geography tracks.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_inventory.csv`: non-address inventory of home-delivery postcodes available for centroid matching.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv`: official Kartverket/Geonorge postcode-polygon centroid cache; no home addresses.

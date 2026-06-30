@@ -1,0 +1,16 @@
+"metric","description","route_count","route_share","completed_delivery_count","completed_delivery_share","value"
+"valid_pickup_return_pair","Has Pickup and Return ActualArrival with positive elapsed time",1673,0.491192,11738,0.473708,NA
+"missing_pickup_actual_arrival","Missing Pickup ActualArrival",1436,0.421609,10904,0.44005,NA
+"missing_return_actual_arrival","Missing Return ActualArrival",1530,0.449207,11314,0.456596,NA
+"multiple_pickup_actual_arrivals","Multiple Pickup ActualArrival values",1178,0.34586,8272,0.333831,NA
+"return_not_final_by_stop_number","Return is not final stop number",1585,0.465355,11846,0.478066,NA
+"return_not_final_by_actual_arrival","Return is not final ActualArrival timestamp",1606,0.471521,12028,0.485411,NA
+"return_before_last_delivery_actual_arrival","Return timestamp is before the last delivery timestamp",70,0.020552,654,0.026393,NA
+"nonpositive_pickup_to_return_elapsed","Pickup-to-Return elapsed time is nonpositive",3,0.000881,27,0.00109,NA
+"unusually_long_pickup_to_return_elapsed","Pickup-to-Return elapsed time is over 12 hours",21,0.006166,136,0.005489,NA
+"strict_primary_candidate","Passes all first-pass primary estimator checks",1605,0.471227,11173,0.450906,NA
+"all_routes","All home-delivery routes with route slug",3406,1,24779,1,3406
+"valid_pickup_return_median_elapsed_min","Median Pickup-to-Return elapsed minutes among valid pairs",1673,0.491192,NA,NA,331.383333333333
+"valid_pickup_return_p95_elapsed_min","95th percentile Pickup-to-Return elapsed minutes among valid pairs",1673,0.491192,NA,NA,431.43
+"valid_pickup_return_median_ratio_to_completed_stop_time","Median ratio of Pickup-to-Return elapsed time to summed completed stop time among valid pairs",1673,0.491192,NA,NA,1.17065950081982
+"valid_pickup_return_median_minutes_per_completed_delivery","Median Pickup-to-Return minutes per completed delivery among valid pairs",1673,0.491192,NA,NA,47.502380952381
