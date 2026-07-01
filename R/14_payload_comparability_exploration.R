@@ -9,11 +9,14 @@ run_payload_comparability_exploration <- function(analysis_tables,
   analysis_ready_data_dir <- codezero_output_stage_dir(config, "analysis_ready", "data")
   analysis_ready_audit_dir <- codezero_output_stage_dir(config, "analysis_ready", "audit")
   analysis_ready_docs_dir <- codezero_output_stage_dir(config, "analysis_ready", "docs")
+  operational_efficiency_audit_dir <- codezero_analysis_ready_topic_dir(config, "audit", "operational_efficiency")
   payload_comparability_data_dir <- file.path(analysis_ready_data_dir, "payload_comparability")
   payload_comparability_audit_dir <- file.path(analysis_ready_audit_dir, "payload_comparability")
   payload_harmonized_data_dir <- file.path(analysis_ready_data_dir, "payload_harmonized")
   payload_harmonized_audit_dir <- file.path(analysis_ready_audit_dir, "payload_harmonized")
   payload_harmonized_docs_dir <- file.path(analysis_ready_docs_dir, "payload_harmonized")
+  exploratory_root_tables_dir <- codezero_output_stage_dir(config, "exploratory_analysis", "tables")
+  exploratory_root_docs_dir <- codezero_output_stage_dir(config, "exploratory_analysis", "docs")
   exploratory_payload_dir <- file.path(codezero_output_stage_dir(config, "exploratory_analysis"), "payload_comparability")
   exploratory_tables_dir <- file.path(exploratory_payload_dir, "tables")
   exploratory_figures_dir <- file.path(exploratory_payload_dir, "figures")
@@ -49,6 +52,23 @@ run_payload_comparability_exploration <- function(analysis_tables,
   harmonized_mode_comparison <- build_payload_harmonized_mode_comparison(
     route_payload_features,
     harmonized$payload_harmonized_routes
+  )
+  vehicle_load_factor_over_capacity_audit <- build_vehicle_load_factor_over_capacity_audit(route_payload_features)
+  vehicle_load_factor_summary_payload_harmonized <- build_vehicle_load_factor_summary(
+    harmonized$payload_harmonized_routes,
+    scenario = paste0("payload_harmonized_", harmonization_rule)
+  )
+  vehicle_load_factor_notes <- build_vehicle_load_factor_notes(
+    build_vehicle_load_factor_summary(route_payload_features, scenario = "full_scoped_routes"),
+    build_vehicle_load_factor_summary(
+      route_payload_features |>
+        dplyr::filter(!load_factor_over_capacity),
+      scenario = "full_scoped_routes_excluding_over_capacity"
+    ),
+    vehicle_load_factor_summary_payload_harmonized,
+    vehicle_load_factor_over_capacity_audit,
+    harmonized$rule_row,
+    harmonization_rule = harmonization_rule
   )
   decision_descriptive_summary <- build_operational_efficiency_decision_descriptive_summary(
     scoped_delivery_rows,
@@ -158,6 +178,16 @@ run_payload_comparability_exploration <- function(analysis_tables,
     row.names = FALSE
   )
   write.csv(
+    vehicle_load_factor_summary_payload_harmonized,
+    file.path(exploratory_root_tables_dir, paste0("vehicle_load_factor_summary_payload_harmonized_", harmonization_rule, ".csv")),
+    row.names = FALSE
+  )
+  write.csv(
+    vehicle_load_factor_over_capacity_audit,
+    file.path(operational_efficiency_audit_dir, "vehicle_load_factor_over_capacity_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     decision_descriptive_summary,
     file.path(decision_tables_dir, paste0("operational_efficiency_descriptive_summary_", harmonization_rule, ".csv")),
     row.names = FALSE
@@ -174,6 +204,10 @@ run_payload_comparability_exploration <- function(analysis_tables,
     milestone_brief,
     file.path(decision_briefs_dir, paste0("operational_efficiency_payload_harmonized_milestone_", harmonization_rule, ".md"))
   )
+  writeLines(
+    vehicle_load_factor_notes,
+    file.path(exploratory_root_docs_dir, "vehicle_load_factor_service_efficiency_notes.md")
+  )
 
   list(
     purpose = "Exploratory payload comparability analysis for route-efficiency comparisons.",
@@ -188,6 +222,9 @@ run_payload_comparability_exploration <- function(analysis_tables,
     payload_harmonized_routes = harmonized$payload_harmonized_routes,
     payload_harmonization_audit = harmonized$harmonization_audit,
     payload_harmonized_mode_comparison = harmonized_mode_comparison,
+    vehicle_load_factor_summary_payload_harmonized = vehicle_load_factor_summary_payload_harmonized,
+    vehicle_load_factor_over_capacity_audit = vehicle_load_factor_over_capacity_audit,
+    vehicle_load_factor_notes = vehicle_load_factor_notes,
     decision_descriptive_summary = decision_descriptive_summary,
     harmonization_rule = harmonized$rule_row,
     notes = notes,
@@ -318,7 +355,8 @@ build_route_payload_features <- function(scoped_routes, scoped_delivery_rows) {
       ),
       payload_weight_matches_route_total = abs(total_weight_kg - payload_total_weight_kg) < 0.0001,
       payload_volume_matches_route_total = abs(total_volume_m3 - payload_total_volume_m3) < 0.000001
-    )
+    ) |>
+    add_vehicle_load_factor_fields()
 }
 
 build_payload_route_join_audit <- function(shipments, scoped_delivery_rows, scoped_routes) {
@@ -604,6 +642,11 @@ build_payload_harmonized_routes <- function(route_payload_features,
       route_distance_km,
       total_weight_kg,
       total_volume_m3,
+      vehicle_capacity_kg,
+      loaded_tonnes,
+      load_factor,
+      load_factor_at_or_above_75pct,
+      load_factor_over_capacity,
       payload_delivery_rows,
       payload_max_delivery_weight_kg,
       payload_max_delivery_volume_m3,
@@ -1346,6 +1389,212 @@ build_payload_comparability_figures <- function(scoped_delivery_rows,
     delivery_volume_distribution = delivery_volume_path,
     route_max_weight_distribution = route_max_weight_path
   )
+}
+
+build_vehicle_load_factor_over_capacity_audit <- function(route_payload_features,
+                                                          capacity_kg = vehicle_load_capacity_kg()) {
+  route_payload_features |>
+    add_vehicle_load_factor_fields(capacity_kg = capacity_kg) |>
+    dplyr::filter(load_factor_over_capacity) |>
+    dplyr::mutate(
+      over_capacity_excess_kg = total_weight_kg - capacity_kg,
+      over_capacity_excess_tonnes = over_capacity_excess_kg / 1000,
+      over_capacity_driver = dplyr::case_when(
+        !is.na(payload_max_delivery_weight_kg) & payload_max_delivery_weight_kg > capacity_kg ~ "single_delivery_over_capacity",
+        !is.na(payload_max_delivery_weight_kg) & payload_max_delivery_weight_kg <= capacity_kg ~ "cumulative_route_load_over_capacity",
+        TRUE ~ "missing_single_delivery_weight"
+      ),
+      payload_total_match_status = dplyr::case_when(
+        !is.na(payload_weight_matches_route_total) & payload_weight_matches_route_total ~ "route_total_matches_delivery_payload",
+        !is.na(payload_weight_matches_route_total) & !payload_weight_matches_route_total ~ "route_total_differs_from_delivery_payload",
+        TRUE ~ "payload_match_not_available"
+      )
+    ) |>
+    dplyr::select(
+      delivery_mode,
+      route_key,
+      route_slug,
+      route_id,
+      route_date,
+      vehicle_name,
+      vehicle_class,
+      fuel_type,
+      completed_delivery_rows,
+      unique_orders,
+      unique_shipments,
+      vehicle_capacity_kg,
+      total_weight_kg,
+      loaded_tonnes,
+      load_factor,
+      over_capacity_excess_kg,
+      over_capacity_excess_tonnes,
+      payload_max_delivery_weight_kg,
+      payload_total_weight_kg,
+      payload_deliveries_with_weight,
+      payload_delivery_rows,
+      payload_weight_matches_route_total,
+      payload_total_match_status,
+      over_capacity_driver
+    ) |>
+    dplyr::arrange(delivery_mode, dplyr::desc(total_weight_kg), route_date, route_key)
+}
+
+build_vehicle_load_factor_notes <- function(full_summary,
+                                            conservative_summary,
+                                            payload_harmonized_summary,
+                                            over_capacity_audit,
+                                            harmonization_rule_row,
+                                            harmonization_rule = "ccny_p95") {
+  full_ccny <- vehicle_load_summary_row(full_summary, "ccny")
+  full_home <- vehicle_load_summary_row(full_summary, "home_delivery")
+  conservative_ccny <- vehicle_load_summary_row(conservative_summary, "ccny")
+  conservative_home <- vehicle_load_summary_row(conservative_summary, "home_delivery")
+  payload_ccny <- vehicle_load_summary_row(payload_harmonized_summary, "ccny")
+  payload_home <- vehicle_load_summary_row(payload_harmonized_summary, "home_delivery")
+  overload_class_summary <- over_capacity_audit |>
+    dplyr::group_by(delivery_mode, over_capacity_driver) |>
+    dplyr::summarise(routes = dplyr::n(), .groups = "drop") |>
+    dplyr::arrange(delivery_mode, over_capacity_driver)
+  overload_class_lines <- if (nrow(overload_class_summary) == 0) {
+    "- No over-capacity routes were found."
+  } else {
+    paste0(
+      "- ",
+      overload_class_summary$delivery_mode,
+      ", ",
+      overload_class_summary$over_capacity_driver,
+      ": ",
+      overload_class_summary$routes,
+      " routes."
+    )
+  }
+
+  c(
+    "# Vehicle Load-Factor Service-Efficiency Notes",
+    "",
+    "## Purpose",
+    "",
+    "This note adds a route-departure load-utilization view to the operational-efficiency analysis. It answers how heavily delivery vehicles were loaded when departing for delivery routes, using route rows as vehicle departures.",
+    "",
+    "This is service-efficiency evidence only. It is not an emissions estimate and does not support a final net-impact claim.",
+    "",
+    "## Definitions",
+    "",
+    "- One row in the scoped operational-efficiency route table is treated as one vehicle departure.",
+    "- All vehicles are assigned the same maximum carrying capacity: 950 kg.",
+    "- `loaded_tonnes = total_weight_kg / 1000`.",
+    "- `load_factor = total_weight_kg / 950`.",
+    "- The 75% threshold is 712.5 kg.",
+    "- `load_factor_at_or_above_75pct` is true when `total_weight_kg >= 712.5`.",
+    "- `load_factor_over_capacity` is true when `total_weight_kg > 950`.",
+    "",
+    "## Payload-Harmonized Scope",
+    "",
+    paste0(
+      "The existing `",
+      harmonization_rule,
+      "` payload-harmonized dataset removes routes whose maximum single delivery is outside CCNY common support: weight > ",
+      vehicle_fmt_number(harmonization_rule_row$weight_threshold_kg, 3),
+      " kg or volume > ",
+      vehicle_fmt_number(harmonization_rule_row$volume_threshold_m3, 6),
+      " m3."
+    ),
+    "",
+    "This is not a global removal of the largest weights. It is a route-level common-support rule using both maximum single-delivery weight and maximum single-delivery volume.",
+    "",
+    "## Main Results: Full Scoped Routes",
+    "",
+    paste0(
+      "- CCNY route departures at or above 75% load factor: ",
+      vehicle_count_share(full_ccny$at_or_above_75_capacity_routes, full_ccny$route_departures, full_ccny$share_at_or_above_75_capacity),
+      ". Over-capacity routes: ",
+      vehicle_count_share(full_ccny$over_capacity_routes, full_ccny$route_departures, full_ccny$share_over_capacity),
+      "."
+    ),
+    paste0(
+      "- Home-delivery route departures at or above 75% load factor: ",
+      vehicle_count_share(full_home$at_or_above_75_capacity_routes, full_home$route_departures, full_home$share_at_or_above_75_capacity),
+      ". Over-capacity routes: ",
+      vehicle_count_share(full_home$over_capacity_routes, full_home$route_departures, full_home$share_over_capacity),
+      "."
+    ),
+    paste0(
+      "- Mean loaded tonnes per route departure: CCNY ",
+      vehicle_fmt_number(full_ccny$mean_loaded_tonnes_per_departure, 3),
+      "; home delivery ",
+      vehicle_fmt_number(full_home$mean_loaded_tonnes_per_departure, 3),
+      "."
+    ),
+    "",
+    "## Conservative Result Excluding Over-Capacity Routes",
+    "",
+    paste0(
+      "- CCNY route departures at or above 75% load factor: ",
+      vehicle_count_share(conservative_ccny$at_or_above_75_capacity_routes, conservative_ccny$route_departures, conservative_ccny$share_at_or_above_75_capacity),
+      "."
+    ),
+    paste0(
+      "- Home-delivery route departures at or above 75% load factor: ",
+      vehicle_count_share(conservative_home$at_or_above_75_capacity_routes, conservative_home$route_departures, conservative_home$share_at_or_above_75_capacity),
+      "."
+    ),
+    "",
+    "## Payload-Harmonized Result",
+    "",
+    paste0(
+      "- Payload-harmonized `",
+      harmonization_rule,
+      "` over-capacity routes: CCNY ",
+      vehicle_count_share(payload_ccny$over_capacity_routes, payload_ccny$route_departures, payload_ccny$share_over_capacity),
+      "; home delivery ",
+      vehicle_count_share(payload_home$over_capacity_routes, payload_home$route_departures, payload_home$share_over_capacity),
+      "."
+    ),
+    paste0(
+      "- Payload-harmonized `",
+      harmonization_rule,
+      "` route departures at or above 75% load factor: CCNY ",
+      vehicle_count_share(payload_ccny$at_or_above_75_capacity_routes, payload_ccny$route_departures, payload_ccny$share_at_or_above_75_capacity),
+      "; home delivery ",
+      vehicle_count_share(payload_home$at_or_above_75_capacity_routes, payload_home$route_departures, payload_home$share_at_or_above_75_capacity),
+      "."
+    ),
+    "",
+    "## Why Some Routes Exceed 950 kg",
+    "",
+    "Routes above 950 kg are retained in the main result because they are observed route payload totals under the shared capacity assumption. They are audited separately and excluded only in the conservative sensitivity.",
+    "",
+    overload_class_lines,
+    "",
+    "The audit distinguishes routes where one delivery alone exceeds 950 kg from routes where several deliveries cumulatively exceed 950 kg. It also records whether the route total matches delivery-row payload totals.",
+    "",
+    "## Output Files",
+    "",
+    "- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary.csv`",
+    "- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary_excluding_over_capacity.csv`",
+    paste0("- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary_payload_harmonized_", harmonization_rule, ".csv`"),
+    "- `outputs/07_analysis_ready/audit/operational_efficiency/vehicle_load_factor_over_capacity_audit.csv`"
+  )
+}
+
+vehicle_load_summary_row <- function(summary, delivery_mode) {
+  row <- summary[summary$delivery_mode == delivery_mode, , drop = FALSE]
+  if (nrow(row) == 0) {
+    stop("Missing vehicle load-factor summary row for delivery_mode = ", delivery_mode, call. = FALSE)
+  }
+  row[1, , drop = FALSE]
+}
+
+vehicle_fmt_number <- function(x, digits = 2) {
+  format(round(as.numeric(x), digits), nsmall = digits, trim = TRUE, scientific = FALSE)
+}
+
+vehicle_fmt_share <- function(x) {
+  paste0(vehicle_fmt_number(100 * as.numeric(x), 2), "%")
+}
+
+vehicle_count_share <- function(count, total, share) {
+  paste0(as.integer(count), " / ", as.integer(total), " (", vehicle_fmt_share(share), ")")
 }
 
 classify_payload_weight_band <- function(weight_kg) {

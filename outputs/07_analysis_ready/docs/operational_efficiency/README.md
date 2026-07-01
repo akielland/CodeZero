@@ -44,11 +44,16 @@
   - Current rows: 4
 - `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`: vehicle/fuel mix by delivery mode.
   - Current rows: 6
+- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary.csv`: route-departure load-factor summary using the 950 kg capacity assumption.
+  - Current rows: 2
+- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary_excluding_over_capacity.csv`: conservative load-factor summary excluding route departures above 950 kg.
+  - Current rows: 2
 
 ## Notes
 
 - `outputs/05_external_enrichment/docs/ccny_route_distance_notes.md`: notes specific to CCNY route-distance construction.
 - `outputs/08_exploratory_analysis/docs/operational_efficiency_notes.md`: notes for the broader CCNY versus home-delivery operational-efficiency layer.
+- `outputs/08_exploratory_analysis/docs/vehicle_load_factor_service_efficiency_notes.md`: load-factor method and results, created after payload harmonization is available.
 
 ## Current Data Rules
 
@@ -59,6 +64,7 @@
 - `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv` is the preferred starting point for route-level analysis and keeps only `pilot_scope_status == "in_pilot_scope"`.
 - The Oslo/pilot-scope rule is conservative: every route stop with available geography must classify as Oslo/pilot scope; any route with one or more out-of-scope stops is excluded from the primary table but kept in `operational_efficiency_routes_all.csv` and the scope audit.
 - `route_effort_by_mode.csv` is the fuller feature table with extra audit-oriented fields.
+- Vehicle load factor uses `total_weight_kg / 950`; the 75% load threshold is 712.5 kg, and over-capacity routes remain in the main result but are excluded in the conservative sensitivity table.
 - `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` remain the main files for route-distance validation and address-level tracing.
 - `ccny_unique_route_patterns.csv` flags current distance reliability by within-pattern range: `single_observation` for one route-day, `missing_current_distance` when no current distance exists, `low_within_pattern_variability` for 0-10 km range, `moderate_within_pattern_variability` for >10-25 km range, and `high_within_pattern_variability` for >25 km range.
 

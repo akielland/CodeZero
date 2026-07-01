@@ -56,6 +56,7 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md",
+    "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_efficiency_results_summary.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_point_placement_optimization_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_pickup_area_coverage_by_radius.png",
     "outputs/08_exploratory_analysis/pickup_area_coverage/figures/ccny_home_delivery_area_normalized_benchmark.png",
@@ -94,6 +95,12 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     file.path(
       project_root,
       "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md"
+    )
+  )
+  area_efficiency_results_summary <- readLines(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_efficiency_results_summary.md"
     )
   )
   spatial_benchmark <- read.csv(
@@ -246,6 +253,7 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("Mixed inside/outside routes are shown as sensitivity/audit rows", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("ccny_home_delivery_area_normalized_benchmark_notes.md", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("ccny_area_benchmark_methodology_and_interpretation.md", coverage_readme, fixed = TRUE)))
+  expect_true(any(grepl("ccny_home_delivery_area_efficiency_results_summary.md", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("OpenStreetMap", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("© OpenStreetMap contributors", coverage_readme, fixed = TRUE)))
   expect_true(any(grepl("cache/osm_tiles", coverage_readme, fixed = TRUE)))
@@ -300,6 +308,7 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "catchment_radius_m",
     "route_count",
     "delivery_count",
+    "deliveries_per_route",
     "total_route_km",
     "covered_area_km2",
     "km_per_delivery",
@@ -310,6 +319,10 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "deliveries_per_30000m2",
     "km_per_delivery_per_30000m2"
   ) %in% names(area_normalized_summary)))
+  expect_equal(
+    area_normalized_summary$deliveries_per_route,
+    round(area_normalized_summary$delivery_count / area_normalized_summary$route_count, 6)
+  )
   expect_false(any(grepl("Address|CustomerName|ShipmentId|OrderId|latitude|longitude", names(area_normalized_summary), ignore.case = TRUE)))
   summary_key <- paste(
     ifelse(area_normalized_summary$delivery_mode == "CCNY", "ccny", "home_delivery"),
@@ -475,6 +488,16 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   expect_true(any(grepl("car_circuity_factor", area_benchmark_interpretation_notes, fixed = TRUE)))
   expect_true(any(grepl("1.8 km", area_benchmark_interpretation_notes, fixed = TRUE)))
   expect_true(any(grepl("5.4 km", area_benchmark_interpretation_notes, fixed = TRUE)))
+  expect_true(any(grepl("deliveries per tour", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("route km per km2", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("km per delivery", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("all 10 pickup points", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("central 7 pickup points", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("1 km", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("3 km", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("postcode centroids", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("straight-line catchments", area_efficiency_results_summary, fixed = TRUE)))
+  expect_true(any(grepl("not emissions", area_efficiency_results_summary, fixed = TRUE)))
   expect_false(any(grepl("Address", names(spatial_benchmark), ignore.case = TRUE)))
   expect_false(any(grepl("latitude|longitude", names(spatial_benchmark), ignore.case = TRUE)))
   expect_false(any(grepl("Address", names(home_route_audit), ignore.case = TRUE)))

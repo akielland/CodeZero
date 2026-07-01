@@ -53,21 +53,27 @@ test_that("home-delivery Pickup-to-Return diagnostic writes expected outputs", {
     "outputs/08_exploratory_analysis/delivery_time/tables/home_delivery_pickup_return_feasibility_summary.csv",
     "outputs/08_exploratory_analysis/delivery_time/tables/home_delivery_time_by_area.csv",
     "outputs/08_exploratory_analysis/delivery_time/tables/home_delivery_time_by_area_route_detail.csv",
+    "outputs/08_exploratory_analysis/delivery_time/tables/ccny_route_time_diagnostic.csv",
+    "outputs/08_exploratory_analysis/delivery_time/tables/delivery_company_time_comparison_central7.csv",
     "outputs/08_exploratory_analysis/delivery_time/docs/home_delivery_pickup_return_time_diagnostic_notes.md",
     "outputs/08_exploratory_analysis/delivery_time/docs/home_delivery_time_by_area_notes.md",
+    "outputs/08_exploratory_analysis/delivery_time/docs/delivery_company_time_comparison_central7_notes.md",
     "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_stop_type_sequence_examples.png",
     "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_pickup_return_coverage.png",
     "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_pickup_return_duration_distribution.png",
     "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_pickup_return_vs_stop_time_sum.png",
     "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_pickup_return_vs_delivery_count.png",
     "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_time_by_area_filter_waterfall.png",
-    "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_time_per_delivery_central7_3km.png"
+    "outputs/08_exploratory_analysis/delivery_time/figures/home_delivery_time_per_delivery_central7_3km.png",
+    "outputs/08_exploratory_analysis/delivery_time/figures/delivery_company_minutes_per_delivery_central7.png"
   )
 
   diagnostic <- result$home_delivery_route_time_diagnostic
   feasibility <- result$home_delivery_pickup_return_feasibility_summary
   area_summary <- result$home_delivery_time_by_area
   area_detail <- result$home_delivery_time_by_area_route_detail
+  ccny_diagnostic <- result$ccny_route_time_diagnostic
+  delivery_company_comparison <- result$delivery_company_time_comparison_central7
   notes <- readLines(
     file.path(
       project_root,
@@ -78,6 +84,12 @@ test_that("home-delivery Pickup-to-Return diagnostic writes expected outputs", {
     file.path(
       project_root,
       "outputs/08_exploratory_analysis/delivery_time/docs/home_delivery_time_by_area_notes.md"
+    )
+  )
+  delivery_company_notes <- readLines(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/delivery_time/docs/delivery_company_time_comparison_central7_notes.md"
     )
   )
 
@@ -166,4 +178,93 @@ test_that("home-delivery Pickup-to-Return diagnostic writes expected outputs", {
   expect_true(any(grepl("vehicle/driver time, not wall-clock completion time", area_notes, fixed = TRUE)))
   expect_true(any(grepl("estimated_vehicle_minutes = aggregate_minutes_per_completed_delivery * D", area_notes, fixed = TRUE)))
   expect_true(any(grepl("clock_hours = driver_hours / number_of_parallel_vehicles", area_notes, fixed = TRUE)))
+
+  expect_gt(nrow(ccny_diagnostic), 0)
+  expect_true(all(c(
+    "route_key",
+    "first_route_start",
+    "last_route_end",
+    "ccny_route_elapsed_min",
+    "valid_route_start_end_pair",
+    "ccny_pickup_point_group_classification"
+  ) %in% names(ccny_diagnostic)))
+  expect_false(any(grepl("address|phone|coordinate|latitude|longitude", names(ccny_diagnostic), ignore.case = TRUE)))
+
+  operational_routes <- read.csv(
+    file.path(
+      project_root,
+      "outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv"
+    ),
+    check.names = FALSE
+  )
+  ccny_operational_route_keys <- operational_routes$route_key[operational_routes$delivery_mode == "ccny"]
+  ccny_primary_routes <- ccny_diagnostic[
+    ccny_diagnostic$route_key %in% ccny_operational_route_keys &
+      ccny_diagnostic$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7",
+    ,
+    drop = FALSE
+  ]
+  expect_gt(nrow(ccny_primary_routes), 0)
+  expect_true(all(!is.na(ccny_primary_routes$first_route_start)))
+  expect_true(all(!is.na(ccny_primary_routes$last_route_end)))
+  expected_elapsed <- as.numeric(difftime(
+    as.POSIXct(ccny_primary_routes$last_route_end, tz = "Europe/Oslo"),
+    as.POSIXct(ccny_primary_routes$first_route_start, tz = "Europe/Oslo"),
+    units = "mins"
+  ))
+  expect_equal(ccny_primary_routes$ccny_route_elapsed_min, expected_elapsed, tolerance = 1e-6)
+  expect_true(all(ccny_primary_routes$valid_route_start_end_pair))
+  expect_true(all(ccny_primary_routes$ccny_route_elapsed_min > 0))
+  expect_true(all(ccny_primary_routes$ccny_route_elapsed_min <= 720))
+
+  expect_equal(nrow(delivery_company_comparison), 2)
+  expect_true(all(c("home_delivery", "ccny") %in% delivery_company_comparison$delivery_mode))
+  expect_true(all(c("metric_unit", "area_normalization_status", "area_context_km2") %in% names(delivery_company_comparison)))
+  expect_true(all(delivery_company_comparison$metric_unit == "vehicle_minutes_per_completed_delivery"))
+  expect_true(all(delivery_company_comparison$area_normalization_status == "not_area_normalized"))
+  expect_true(all(delivery_company_comparison$area_context_km2 == area_summary$covered_area_km2))
+  expect_true(all(!delivery_company_comparison$customer_time_included))
+  expect_true(any(delivery_company_comparison$time_metric_source == "ccny_RouteStart_to_ccny_RouteEnd"))
+  expect_false(any(grepl("address|phone|coordinate|latitude|longitude", names(delivery_company_comparison), ignore.case = TRUE)))
+  ccny_comparison <- delivery_company_comparison[
+    delivery_company_comparison$delivery_mode == "ccny",
+    ,
+    drop = FALSE
+  ]
+  ccny_route_audit <- read.csv(
+    file.path(
+      project_root,
+      "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_point_route_audit.csv"
+    ),
+    check.names = FALSE
+  )
+  ccny_central7_audit <- ccny_route_audit[
+    ccny_route_audit$operational_scope == "full_oslo_pilot_scope" &
+      ccny_route_audit$pickup_point_group == "central_7_pickup_points" &
+      ccny_route_audit$route_inclusion_rule == "all_ccny_pickup_stops_in_central_7" &
+      ccny_route_audit$route_classification == "all_pickup_stops_in_central_7" &
+      ccny_route_audit$primary_comparison_inclusion,
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  expect_equal(ccny_comparison$route_count_before_time_filter, ccny_central7_audit$route_count)
+  expect_equal(ccny_comparison$completed_deliveries_before_time_filter, ccny_central7_audit$delivery_count)
+  expect_true(ccny_comparison$route_count_reconciles_to_benchmark)
+  expect_true(ccny_comparison$delivery_count_reconciles_to_benchmark)
+  expect_equal(
+    ccny_comparison$aggregate_minutes_per_completed_delivery,
+    round(
+      ccny_comparison$total_delivery_company_vehicle_minutes /
+        ccny_comparison$completed_deliveries_with_delivery_company_time,
+      6
+    )
+  )
+  expect_true(any(grepl("Customer pickup travel time", delivery_company_notes, fixed = TRUE)))
+  expect_true(any(grepl("ccny_RouteStart` and `ccny_RouteEnd", delivery_company_notes, fixed = TRUE)))
+  expect_true(any(grepl("customer time is excluded", delivery_company_notes, ignore.case = TRUE)))
+  expect_true(any(grepl("Measurement Unit", delivery_company_notes, fixed = TRUE)))
+  expect_true(any(grepl("total_delivery_company_vehicle_minutes / completed_deliveries_with_delivery_company_time", delivery_company_notes, fixed = TRUE)))
+  expect_true(any(grepl("not square kilometres", delivery_company_notes, fixed = TRUE)))
+  expect_true(any(grepl("not minutes per km2", delivery_company_notes, fixed = TRUE)))
+  expect_true(any(grepl("delivery_company_vehicle_minutes_per_km2", delivery_company_notes, fixed = TRUE)))
 })

@@ -20,6 +20,14 @@ delivery_time_diagnostic <- function(analysis_tables = NULL, config = codezero_c
     figures_dir = figures_dir,
     docs_dir = docs_dir
   )
+  ccny_time_outputs <- build_ccny_delivery_company_time_outputs(
+    shipments = shipments,
+    home_area_summary = area_time_outputs$summary,
+    config = config,
+    tables_dir = tables_dir,
+    figures_dir = figures_dir,
+    docs_dir = docs_dir
+  )
   sequence_examples <- select_home_delivery_sequence_examples(route_diagnostic, home_rows)
   notes <- build_home_delivery_time_diagnostic_notes(route_diagnostic, feasibility_summary)
 
@@ -52,6 +60,8 @@ delivery_time_diagnostic <- function(analysis_tables = NULL, config = codezero_c
     home_delivery_pickup_return_feasibility_summary = feasibility_summary,
     home_delivery_time_by_area = area_time_outputs$summary,
     home_delivery_time_by_area_route_detail = area_time_outputs$route_detail,
+    ccny_route_time_diagnostic = ccny_time_outputs$route_diagnostic,
+    delivery_company_time_comparison_central7 = ccny_time_outputs$comparison_summary,
     home_delivery_sequence_examples = sequence_examples,
     notes = notes,
     figures = figures,
@@ -161,6 +171,551 @@ load_delivery_time_route_filtering_summary <- function(config) {
     return(data.frame())
   }
   read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+}
+
+load_delivery_time_ccny_pickup_point_route_audit <- function(config) {
+  path <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "pickup_area_coverage",
+    "tables",
+    "ccny_pickup_point_route_audit.csv"
+  )
+  if (!file.exists(path)) {
+    return(data.frame())
+  }
+  read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+}
+
+build_ccny_delivery_company_time_outputs <- function(shipments,
+                                                     home_area_summary,
+                                                     config,
+                                                     tables_dir,
+                                                     figures_dir,
+                                                     docs_dir) {
+  operational_routes <- load_delivery_time_operational_routes(config)
+  ccny_route_audit <- load_delivery_time_ccny_pickup_point_route_audit(config)
+  ccny_rows <- prepare_ccny_delivery_time_rows(shipments)
+  ccny_route_diagnostic <- build_ccny_route_time_diagnostic(ccny_rows)
+  ccny_route_detail <- build_ccny_delivery_company_central7_route_detail(
+    ccny_route_diagnostic = ccny_route_diagnostic,
+    operational_routes = operational_routes
+  )
+  comparison_summary <- build_delivery_company_time_comparison_central7(
+    home_area_summary = home_area_summary,
+    ccny_route_detail = ccny_route_detail,
+    ccny_route_audit = ccny_route_audit
+  )
+  comparison_notes <- build_delivery_company_time_comparison_central7_notes(comparison_summary)
+
+  write.csv(
+    ccny_route_diagnostic,
+    file.path(tables_dir, "ccny_route_time_diagnostic.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    comparison_summary,
+    file.path(tables_dir, "delivery_company_time_comparison_central7.csv"),
+    row.names = FALSE
+  )
+  writeLines(
+    comparison_notes,
+    file.path(docs_dir, "delivery_company_time_comparison_central7_notes.md")
+  )
+  build_delivery_company_minutes_per_delivery_central7_figure(
+    comparison_summary,
+    file.path(figures_dir, "delivery_company_minutes_per_delivery_central7.png")
+  )
+
+  list(
+    route_diagnostic = ccny_route_diagnostic,
+    central7_route_detail = ccny_route_detail,
+    comparison_summary = comparison_summary,
+    notes = comparison_notes
+  )
+}
+
+prepare_ccny_delivery_time_rows <- function(shipments) {
+  required_columns <- c(
+    "delivery_mode",
+    "route_slug",
+    "status",
+    "ccny_StopType",
+    "ccny_ShipmentId",
+    "ccny_RouteStart",
+    "ccny_RouteEnd",
+    "ccny_Address",
+    "ccny_source_week_label",
+    "ccny_source_week_num",
+    "ccny_ccny_block_id"
+  )
+  missing_columns <- setdiff(required_columns, names(shipments))
+  if (length(missing_columns) > 0) {
+    stop("Shipment table is missing required CCNY columns: ", paste(missing_columns, collapse = ", "), call. = FALSE)
+  }
+
+  ccny <- shipments[
+    shipments$delivery_mode == "ccny" &
+      !is.na(shipments$route_slug) &
+      shipments$route_slug != "",
+    ,
+    drop = FALSE
+  ]
+  data.frame(
+    route_key = paste(ccny$ccny_source_week_label, ccny$ccny_ccny_block_id, ccny$route_slug, sep = ":"),
+    route_slug = as.character(ccny$route_slug),
+    source_week_label = as.character(ccny$ccny_source_week_label),
+    source_week_num = suppressWarnings(as.integer(ccny$ccny_source_week_num)),
+    ccny_block_id = suppressWarnings(as.integer(ccny$ccny_ccny_block_id)),
+    stop_type = as.character(ccny$ccny_StopType),
+    status = as.character(ccny$status),
+    shipment_id = as.character(ccny$ccny_ShipmentId),
+    route_start = as.POSIXct(ccny$ccny_RouteStart, tz = "Europe/Oslo"),
+    route_end = as.POSIXct(ccny$ccny_RouteEnd, tz = "Europe/Oslo"),
+    pickup_address_proxy = as.character(ccny$ccny_Address),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_ccny_route_time_diagnostic <- function(ccny_rows) {
+  if (nrow(ccny_rows) == 0) {
+    return(data.frame())
+  }
+  route_keys <- unique(ccny_rows$route_key)
+  route_rows <- lapply(route_keys, function(route_key_value) {
+    route_rows <- ccny_rows[ccny_rows$route_key == route_key_value, , drop = FALSE]
+    route_starts <- unique(route_rows$route_start[!is.na(route_rows$route_start)])
+    route_ends <- unique(route_rows$route_end[!is.na(route_rows$route_end)])
+    first_start <- if (length(route_starts) == 0) as.POSIXct(NA) else min(route_starts, na.rm = TRUE)
+    last_end <- if (length(route_ends) == 0) as.POSIXct(NA) else max(route_ends, na.rm = TRUE)
+    elapsed_min <- as.numeric(difftime(last_end, first_start, units = "mins"))
+    pickup_classification <- classify_ccny_route_pickup_point_group(route_rows$pickup_address_proxy)
+
+    data.frame(
+      route_key = route_key_value,
+      route_slug = route_rows$route_slug[[1]],
+      route_date = as.character(as.Date(first_start)),
+      source_week_label = route_rows$source_week_label[[1]],
+      source_week_num = route_rows$source_week_num[[1]],
+      ccny_block_id = route_rows$ccny_block_id[[1]],
+      ccny_row_count = nrow(route_rows),
+      completed_delivery_count = sum(
+        route_rows$status == "Completed" &
+          route_rows$stop_type == "Delivery" &
+          !is.na(route_rows$shipment_id) &
+          route_rows$shipment_id != "",
+        na.rm = TRUE
+      ),
+      route_start_timestamp_count = length(route_starts),
+      route_end_timestamp_count = length(route_ends),
+      first_route_start = as.character(first_start),
+      last_route_end = as.character(last_end),
+      ccny_route_elapsed_min = elapsed_min,
+      missing_route_start = length(route_starts) == 0,
+      missing_route_end = length(route_ends) == 0,
+      multiple_route_starts = length(route_starts) > 1,
+      multiple_route_ends = length(route_ends) > 1,
+      nonpositive_route_elapsed = !is.na(elapsed_min) & elapsed_min <= 0,
+      unusually_long_route_elapsed = !is.na(elapsed_min) & elapsed_min > 720,
+      valid_route_start_end_pair = length(route_starts) > 0 &
+        length(route_ends) > 0 &
+        !is.na(elapsed_min) &
+        elapsed_min > 0,
+      ccny_pickup_point_group_classification = pickup_classification$ccny_pickup_point_group_classification,
+      ccny_pickup_point_count = pickup_classification$ccny_pickup_point_count,
+      ccny_central_pickup_point_count = pickup_classification$ccny_central_pickup_point_count,
+      ccny_excluded_pickup_point_count = pickup_classification$ccny_excluded_pickup_point_count,
+      ccny_unknown_pickup_point_count = pickup_classification$ccny_unknown_pickup_point_count,
+      ccny_pickup_point_names = pickup_classification$ccny_pickup_point_names,
+      ccny_pickup_point_match_status = pickup_classification$ccny_pickup_point_match_status,
+      stringsAsFactors = FALSE
+    )
+  })
+
+  dplyr::bind_rows(route_rows)
+}
+
+classify_ccny_route_pickup_point_group <- function(addresses) {
+  address_values <- unique(addresses[!is.na(addresses) & addresses != ""])
+  if (length(address_values) == 0) {
+    address_values <- NA_character_
+  }
+  classified <- dplyr::bind_rows(lapply(address_values, classify_ccny_pickup_point_address_for_delivery_time))
+  central_count <- sum(classified$included_in_central_7 %in% TRUE, na.rm = TRUE)
+  excluded_count <- sum(classified$included_in_central_7 %in% FALSE, na.rm = TRUE)
+  unknown_count <- sum(is.na(classified$included_in_central_7))
+  route_classification <- dplyr::case_when(
+    unknown_count > 0 ~ "missing_or_unknown_pickup_point",
+    excluded_count == 0 ~ "all_pickup_stops_in_central_7",
+    central_count == 0 ~ "no_pickup_stops_in_central_7",
+    TRUE ~ "mixed_central_7_and_excluded"
+  )
+  data.frame(
+    ccny_pickup_point_count = length(address_values),
+    ccny_central_pickup_point_count = central_count,
+    ccny_excluded_pickup_point_count = excluded_count,
+    ccny_unknown_pickup_point_count = unknown_count,
+    ccny_pickup_point_names = paste(sort(unique(classified$pickup_point_name[!is.na(classified$pickup_point_name)])), collapse = " | "),
+    ccny_pickup_point_match_status = paste(sort(unique(classified$match_status)), collapse = " | "),
+    ccny_pickup_point_group_classification = route_classification,
+    stringsAsFactors = FALSE
+  )
+}
+
+classify_ccny_pickup_point_address_for_delivery_time <- function(address) {
+  normalized <- normalize_ccny_pickup_point_address_for_delivery_time(address)
+  matched <- function(name, included_in_central_7, status = "matched_ccny_pickup_point") {
+    data.frame(
+      pickup_point_name = name,
+      included_in_central_7 = included_in_central_7,
+      match_status = status,
+      stringsAsFactors = FALSE
+    )
+  }
+  if (is.na(normalized) || normalized == "") {
+    return(matched(NA_character_, NA, "missing_collection_address"))
+  }
+  if (grepl("lysehagan", normalized)) {
+    return(matched("Ullern Idrettspark", FALSE))
+  }
+  if (grepl("holmliaveien", normalized)) {
+    return(matched("Rosenholm", FALSE))
+  }
+  if (grepl("nedre prinsdals|jernbanesvingen", normalized)) {
+    return(matched("Hauketo stasjon parkering", FALSE, "matched_or_related_excluded_pickup_point"))
+  }
+  if (grepl("bjolsen|bjolsengata", normalized)) {
+    return(matched("Bjølsen", TRUE))
+  }
+  if (grepl("middelthuns", normalized)) {
+    return(matched("Frognerbadet parkering", TRUE))
+  }
+  if (grepl("hollendergata", normalized)) {
+    return(matched("Grønland", TRUE))
+  }
+  if (grepl("sofienberggata", normalized)) {
+    return(matched("Grûnerløkka", TRUE))
+  }
+  if (grepl("vogts", normalized)) {
+    return(matched("Torshov", TRUE))
+  }
+  if (grepl("bogstadveien", normalized)) {
+    return(matched("Majorstuen", TRUE))
+  }
+  if (grepl("stortorvet|mollergata", normalized)) {
+    return(matched("Stortorvet", TRUE))
+  }
+  matched(NA_character_, NA, "unmatched_collection_address")
+}
+
+normalize_ccny_pickup_point_address_for_delivery_time <- function(address) {
+  value <- trimws(as.character(address))
+  if (length(value) == 0 || is.na(value) || value == "") {
+    return(NA_character_)
+  }
+  value <- iconv(value, to = "ASCII//TRANSLIT")
+  tolower(value)
+}
+
+build_ccny_delivery_company_central7_route_detail <- function(ccny_route_diagnostic,
+                                                              operational_routes) {
+  ccny_operational_columns <- intersect(
+    c(
+      "route_key",
+      "route_slug",
+      "route_date",
+      "completed_delivery_rows",
+      "vehicle_type",
+      "vehicle_name",
+      "vehicle_class",
+      "fuel_type"
+    ),
+    names(operational_routes)
+  )
+  ccny_operational_routes <- operational_routes[
+    operational_routes$delivery_mode == "ccny",
+    ccny_operational_columns,
+    drop = FALSE
+  ]
+  names(ccny_operational_routes)[names(ccny_operational_routes) == "completed_delivery_rows"] <- "operational_completed_delivery_rows"
+  detail <- dplyr::left_join(
+    ccny_operational_routes,
+    ccny_route_diagnostic,
+    by = "route_key",
+    suffix = c("_operational", "_diagnostic")
+  )
+  detail <- detail[
+    detail$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7",
+    ,
+    drop = FALSE
+  ]
+  detail$primary_time_route <- isTRUE_vector(detail$valid_route_start_end_pair) &
+    !isTRUE_vector(detail$nonpositive_route_elapsed) &
+    !isTRUE_vector(detail$unusually_long_route_elapsed)
+  detail$ccny_route_min_per_completed_delivery <- safe_divide(
+    detail$ccny_route_elapsed_min,
+    detail$operational_completed_delivery_rows
+  )
+
+  keep_columns <- c(
+    "route_key",
+    "route_slug",
+    "route_slug_operational",
+    "route_date",
+    "route_date_operational",
+    "operational_completed_delivery_rows",
+    "vehicle_type",
+    "vehicle_name",
+    "vehicle_class",
+    "fuel_type",
+    "source_week_label",
+    "source_week_num",
+    "ccny_block_id",
+    "ccny_row_count",
+    "completed_delivery_count",
+    "first_route_start",
+    "last_route_end",
+    "route_start_timestamp_count",
+    "route_end_timestamp_count",
+    "ccny_route_elapsed_min",
+    "ccny_route_min_per_completed_delivery",
+    "valid_route_start_end_pair",
+    "missing_route_start",
+    "missing_route_end",
+    "multiple_route_starts",
+    "multiple_route_ends",
+    "nonpositive_route_elapsed",
+    "unusually_long_route_elapsed",
+    "primary_time_route",
+    "ccny_pickup_point_group_classification",
+    "ccny_pickup_point_count",
+    "ccny_central_pickup_point_count",
+    "ccny_excluded_pickup_point_count",
+    "ccny_unknown_pickup_point_count",
+    "ccny_pickup_point_names",
+    "ccny_pickup_point_match_status"
+  )
+  keep_columns <- intersect(keep_columns, names(detail))
+  detail <- detail[, keep_columns, drop = FALSE]
+  names(detail)[names(detail) == "route_slug_operational"] <- "route_slug"
+  names(detail)[names(detail) == "route_date_operational"] <- "route_date"
+  detail <- detail[, !duplicated(names(detail)), drop = FALSE]
+  detail
+}
+
+build_delivery_company_time_comparison_central7 <- function(home_area_summary,
+                                                            ccny_route_detail,
+                                                            ccny_route_audit) {
+  home_row <- home_area_summary[1, , drop = FALSE]
+  ccny_primary <- ccny_route_detail[isTRUE_vector(ccny_route_detail$primary_time_route), , drop = FALSE]
+  ccny_benchmark_row <- find_delivery_time_ccny_central7_audit_row(ccny_route_audit)
+  ccny_route_count <- nrow(ccny_route_detail)
+  ccny_delivery_count <- sum(ccny_route_detail$operational_completed_delivery_rows, na.rm = TRUE)
+  ccny_timed_route_count <- nrow(ccny_primary)
+  ccny_timed_delivery_count <- sum(ccny_primary$operational_completed_delivery_rows, na.rm = TRUE)
+  ccny_total_minutes <- sum(ccny_primary$ccny_route_elapsed_min, na.rm = TRUE)
+
+  comparison <- data.frame(
+    delivery_mode = c("home_delivery", "ccny"),
+    comparison_scope = c(
+      "central_7_pickup_points_3km_all_home_stops_inside",
+      "central_7_pickup_points_all_ccny_pickup_stops"
+    ),
+    time_metric = c(
+      "strict_pickup_to_return_elapsed",
+      "route_start_to_route_end_elapsed"
+    ),
+    time_metric_source = c(
+      "home_delivery_first_pickup_actual_arrival_to_last_return_actual_arrival",
+      "ccny_RouteStart_to_ccny_RouteEnd"
+    ),
+    time_filter_rule = c(
+      "strict_primary_candidate",
+      "valid_positive_route_start_end_pair"
+    ),
+    metric_unit = c(
+      "vehicle_minutes_per_completed_delivery",
+      "vehicle_minutes_per_completed_delivery"
+    ),
+    area_normalization_status = c(
+      "not_area_normalized",
+      "not_area_normalized"
+    ),
+    area_context_km2 = c(
+      home_row$covered_area_km2,
+      home_row$covered_area_km2
+    ),
+    customer_time_included = c(FALSE, FALSE),
+    route_count_before_time_filter = c(
+      home_row$area_route_count_before_time_filter,
+      ccny_route_count
+    ),
+    completed_deliveries_before_time_filter = c(
+      home_row$area_delivery_count_before_time_filter,
+      ccny_delivery_count
+    ),
+    routes_with_delivery_company_time = c(
+      home_row$routes_with_strict_pickup_return_time,
+      ccny_timed_route_count
+    ),
+    completed_deliveries_with_delivery_company_time = c(
+      home_row$completed_deliveries_on_strict_time_routes,
+      ccny_timed_delivery_count
+    ),
+    time_route_coverage_share = c(
+      home_row$strict_time_route_coverage_share,
+      round(safe_divide(ccny_timed_route_count, ccny_route_count), 6)
+    ),
+    total_delivery_company_vehicle_minutes = c(
+      home_row$total_pickup_to_return_minutes,
+      round(ccny_total_minutes, 6)
+    ),
+    aggregate_minutes_per_completed_delivery = c(
+      home_row$aggregate_minutes_per_completed_delivery,
+      round(safe_divide(ccny_total_minutes, ccny_timed_delivery_count), 6)
+    ),
+    median_route_minutes_per_completed_delivery = c(
+      home_row$median_route_minutes_per_completed_delivery,
+      round(stats::median(ccny_primary$ccny_route_min_per_completed_delivery, na.rm = TRUE), 6)
+    ),
+    median_route_elapsed_minutes = c(
+      home_row$median_route_elapsed_minutes,
+      round(stats::median(ccny_primary$ccny_route_elapsed_min, na.rm = TRUE), 6)
+    ),
+    unique_vehicle_name_count_scope = c(
+      home_row$unique_vehicle_name_count_area,
+      count_unique_nonmissing(ccny_route_detail$vehicle_name)
+    ),
+    unique_vehicle_name_count_timed = c(
+      home_row$unique_vehicle_name_count_strict_time,
+      count_unique_nonmissing(ccny_primary$vehicle_name)
+    ),
+    benchmark_route_count = c(
+      home_row$benchmark_route_count,
+      ifelse(nrow(ccny_benchmark_row) == 0, NA_integer_, ccny_benchmark_row$route_count[[1]])
+    ),
+    benchmark_delivery_count = c(
+      home_row$benchmark_delivery_count,
+      ifelse(nrow(ccny_benchmark_row) == 0, NA_integer_, ccny_benchmark_row$delivery_count[[1]])
+    ),
+    route_count_reconciles_to_benchmark = c(
+      home_row$route_count_reconciles_to_pickup_area_benchmark,
+      ifelse(nrow(ccny_benchmark_row) == 0, NA, ccny_route_count == ccny_benchmark_row$route_count[[1]])
+    ),
+    delivery_count_reconciles_to_benchmark = c(
+      home_row$delivery_count_reconciles_to_pickup_area_benchmark,
+      ifelse(nrow(ccny_benchmark_row) == 0, NA, ccny_delivery_count == ccny_benchmark_row$delivery_count[[1]])
+    ),
+    interpretation_status = c(
+      "exploratory_home_delivery_strict_time_subset",
+      "exploratory_ccny_delivery_company_route_elapsed_time"
+    ),
+    stringsAsFactors = FALSE
+  )
+  comparison
+}
+
+find_delivery_time_ccny_central7_audit_row <- function(ccny_route_audit) {
+  if (nrow(ccny_route_audit) == 0) {
+    return(ccny_route_audit)
+  }
+  ccny_route_audit[
+    ccny_route_audit$operational_scope == "full_oslo_pilot_scope" &
+      ccny_route_audit$pickup_point_group == "central_7_pickup_points" &
+      ccny_route_audit$route_inclusion_rule == "all_ccny_pickup_stops_in_central_7" &
+      ccny_route_audit$route_classification == "all_pickup_stops_in_central_7" &
+      ccny_route_audit$primary_comparison_inclusion,
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+}
+
+count_unique_nonmissing <- function(x) {
+  if (is.null(x)) {
+    return(NA_integer_)
+  }
+  values <- x[!is.na(x) & x != ""]
+  length(unique(values))
+}
+
+build_delivery_company_time_comparison_central7_notes <- function(comparison_summary) {
+  home_row <- comparison_summary[comparison_summary$delivery_mode == "home_delivery", , drop = FALSE][1, , drop = FALSE]
+  ccny_row <- comparison_summary[comparison_summary$delivery_mode == "ccny", , drop = FALSE][1, , drop = FALSE]
+  c(
+    "# Delivery-Company Time Comparison: Central-7 Scope",
+    "",
+    "## Purpose",
+    "",
+    "This exploratory comparison adds CCNY delivery-company route time to the existing home-delivery central-7 time estimate. Customer pickup travel time, customer waiting time, and customer time burden are not included.",
+    "",
+    "## Why RouteStart And RouteEnd Are Used For CCNY",
+    "",
+    "`ccny_RouteStart` and `ccny_RouteEnd` are route-level CCNY timestamps repeated on the CCNY stop rows. The diagnostic groups rows to the operational route key, uses the earliest RouteStart and latest RouteEnd, and calculates elapsed minutes as `ccny_RouteEnd - ccny_RouteStart`.",
+    "",
+    "The first-pass checks flag missing starts/ends, multiple starts/ends, nonpositive elapsed time, and elapsed time over 12 hours. In the primary central-7 comparison, only valid positive RouteStart-to-RouteEnd pairs are used.",
+    "",
+    "## Comparison Scope",
+    "",
+    "The primary CCNY scope is central-7 only: routes where all CCNY pickup stops are in the central 7 pickup-point group. This matches the area logic used for the home-delivery central-7 / 3 km benchmark more closely than using all CCNY routes.",
+    "",
+    "The operational-efficiency route table remains the authoritative route denominator. The CCNY RouteStart/RouteEnd diagnostic is joined onto that route table before summarising.",
+    "",
+    "## How The Metrics Differ",
+    "",
+    "Home delivery uses strict Pickup-to-Return elapsed time from the home-delivery timestamp diagnostic, and only a subset of area routes passes that strict time screen.",
+    "",
+    "CCNY uses RouteStart-to-RouteEnd elapsed time for central-7 operational routes. This is also delivery-company elapsed route-window time, but it comes from CCNY route-level fields rather than home-delivery stop-type evidence.",
+    "",
+    "Both rows should be read as delivery-company time. Neither row includes customer pickup travel time or customer waiting time.",
+    "",
+    "## Measurement Unit",
+    "",
+    "The headline unit is `vehicle minutes / completed delivery`. The formula is `total_delivery_company_vehicle_minutes / completed_deliveries_with_delivery_company_time`.",
+    "",
+    paste0("The denominator is completed deliveries, not square kilometres. The central-7 / 3 km area is the comparison context. For home delivery, the estimate is inside the full ", round(home_row$area_context_km2, 3), " km2 central-7 / 3 km area. For CCNY, the estimate uses central-7 route scope aligned to that same comparison context."),
+    "",
+    "This metric is not minutes per km2. A per-km2 time metric would need a separate column, for example `delivery_company_vehicle_minutes_per_km2`.",
+    "",
+    "## Results",
+    "",
+    paste0("- Home delivery: ", home_row$routes_with_delivery_company_time, " timed routes, ", home_row$completed_deliveries_with_delivery_company_time, " timed deliveries, ", round(home_row$aggregate_minutes_per_completed_delivery, 2), " delivery-company minutes per completed delivery."),
+    paste0("- CCNY central-7: ", ccny_row$routes_with_delivery_company_time, " timed routes, ", ccny_row$completed_deliveries_with_delivery_company_time, " timed deliveries, ", round(ccny_row$aggregate_minutes_per_completed_delivery, 2), " delivery-company minutes per completed delivery."),
+    paste0("- Home-delivery time coverage: ", round(100 * home_row$time_route_coverage_share, 1), "% of selected area route records."),
+    paste0("- CCNY time coverage: ", round(100 * ccny_row$time_route_coverage_share, 1), "% of selected central-7 route records."),
+    "",
+    "## Guardrails",
+    "",
+    "- This is exploratory.",
+    "- This is delivery-company time only.",
+    "- Customer time is excluded.",
+    "- No emissions or final net-impact claims are made.",
+    "- Public outputs avoid customer addresses, phone numbers, exact coordinates, latitude, and longitude."
+  )
+}
+
+build_delivery_company_minutes_per_delivery_central7_figure <- function(comparison_summary, path) {
+  plot_data <- comparison_summary
+  plot_data$delivery_mode_label <- ifelse(plot_data$delivery_mode == "ccny", "CCNY central-7", "Home delivery\ncentral-7 / 3 km")
+  p <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = delivery_mode_label, y = aggregate_minutes_per_completed_delivery, fill = delivery_mode_label)
+  ) +
+    ggplot2::geom_col(width = 0.58) +
+    ggplot2::geom_text(
+      ggplot2::aes(label = round(aggregate_minutes_per_completed_delivery, 1)),
+      vjust = -0.35,
+      size = 3.7
+    ) +
+    ggplot2::scale_fill_manual(values = c(`CCNY central-7` = "#4f8f6b", `Home delivery\ncentral-7 / 3 km` = "#3b6f8f")) +
+    ggplot2::labs(
+      title = "Delivery-Company Minutes Per Completed Delivery",
+      subtitle = "Central-7 scope; customer time excluded.",
+      x = NULL,
+      y = "Vehicle minutes per completed delivery, not per km2"
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(legend.position = "none", panel.grid.major.x = ggplot2::element_blank())
+
+  ggplot2::ggsave(path, p, width = 7, height = 5, dpi = 160)
 }
 
 build_home_delivery_time_by_area_route_detail <- function(route_diagnostic,

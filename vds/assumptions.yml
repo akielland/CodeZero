@@ -7,6 +7,19 @@ distance:
   ccny_current_distance_match: "CCNY route distance can currently be matched to customer orders by RouteSlug for Oct-Jan."
   store_trip_model_status: "First-pass counterfactual vehicle-km scenario implemented using CCNY Oslo pickup-point coordinates as origin proxies to IKEA Billingstad; still not ready for emissions or final net-impact claims."
 
+service_efficiency:
+  vehicle_load_factor:
+    status: "Exploratory route-departure load-utilization metric."
+    vehicle_capacity_kg: 950
+    denominator_rule: "One scoped operational-efficiency route row is treated as one vehicle departure."
+    loaded_tonnes_rule: "loaded_tonnes = total_weight_kg / 1000."
+    load_factor_rule: "load_factor = total_weight_kg / 950."
+    seventy_five_percent_threshold_kg: 712.5
+    threshold_rule: "A route departure is counted at or above 75% load factor when total_weight_kg >= 712.5."
+    over_capacity_rule: "Routes with total_weight_kg > 950 are retained in the main load-factor result, audited separately, and excluded only in the conservative sensitivity."
+    payload_harmonized_scope_rule: "The ccny_p95 payload-harmonized dataset removes routes whose maximum single delivery is outside CCNY common support: weight > 224.864 kg or volume > 1.236699 m3; this is not a global removal of the largest weights."
+    ready_for_emissions_or_net_impact_claim: false
+
 delivery_time:
   home_delivery_pickup_return_status: "Exploratory diagnostic only; Pickup-to-Return elapsed time is not yet approved as a primary route-duration estimator."
   home_delivery_pickup_return_rule: "Evaluate route duration candidate as last Return ActualArrival minus first Pickup ActualArrival for home-delivery routes with at least one completed delivery."
@@ -30,6 +43,12 @@ delivery_time:
     formula: "estimated_vehicle_minutes = aggregate_minutes_per_completed_delivery * D"
     interpretation: "This is vehicle/driver time, not wall-clock completion time. X describes delivery density and does not independently change time without a routing model."
     wall_clock_rule: "Do not estimate calendar completion time without an explicit number_of_parallel_vehicles assumption."
+  ccny_central7_delivery_company_time:
+    status: "Exploratory delivery-company-only comparison; customer pickup travel time and customer waiting time are excluded."
+    primary_scope: "Routes in the operational-efficiency route table where all CCNY pickup stops are in the central_7_pickup_points group."
+    time_rule: "Use ccny_RouteEnd minus ccny_RouteStart in minutes."
+    denominator_rule: "Use completed deliveries from the operational-efficiency route table after joining RouteStart/RouteEnd diagnostics by route_key."
+    ready_for_emissions_or_net_impact_claim: false
 
 survey:
   checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."

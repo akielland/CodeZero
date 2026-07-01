@@ -79,6 +79,7 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     customer_car_sensitivity = ccny_customer_pickup_vehicle_km_area_sensitivity,
     ccny_route_audit = spatial_benchmark$ccny_pickup_point_route_audit
   )
+  area_efficiency_results_summary <- build_pickup_area_efficiency_results_summary(area_normalized_summary)
   placement_optimization_notes <- build_pickup_point_placement_optimization_notes()
   coverage_figure <- build_pickup_area_coverage_figure(coverage_table, figures_dir)
   spatial_benchmark_figure <- build_pickup_area_spatial_benchmark_figure(
@@ -188,6 +189,10 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     file.path(docs_dir, "ccny_area_benchmark_methodology_and_interpretation.md")
   )
   writeLines(
+    area_efficiency_results_summary,
+    file.path(docs_dir, "ccny_home_delivery_area_efficiency_results_summary.md")
+  )
+  writeLines(
     placement_optimization_notes,
     file.path(docs_dir, "ccny_pickup_point_placement_optimization_notes.md")
   )
@@ -223,6 +228,7 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md`: interpretation caveats and next steps.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md`: methodology note for the CCNY/home-delivery distance, delivery, and area benchmark.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md`: plain-language explanation of data sources, assumptions, values, and cautious conclusions for the area-normalized benchmark and customer pickup car-km sensitivity.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_efficiency_results_summary.md`: stakeholder-readable results summary for route-only CCNY versus filtered home delivery efficiency by area definition.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_point_placement_optimization_notes.md`: methodology note for interpreting overlap metrics and planning future pickup-point placement optimization.",
       "",
       "The area-normalized benchmark uses de-overlapped pickup catchment area as the shared area denominator. Home-delivery catchment filtering uses two privacy-aware geography tracks when local inputs are available: internal exact/geocoded stop coordinates and publishable postcode centroids. No generated benchmark output contains raw home addresses or exact home coordinates.",
@@ -277,6 +283,7 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     coverage_notes = coverage_notes,
     spatial_benchmark_notes = spatial_benchmark_notes,
     area_benchmark_interpretation_notes = area_benchmark_interpretation_notes,
+    area_efficiency_results_summary = area_efficiency_results_summary,
     placement_optimization_notes = placement_optimization_notes,
     coverage_figure = coverage_figure,
     spatial_benchmark_figure = spatial_benchmark_figure,
@@ -1506,6 +1513,7 @@ build_pickup_area_ccny_home_delivery_area_normalized_summary <- function(benchma
     reporting_role = summary$reporting_role,
     route_count = summary$route_count,
     delivery_count = summary$delivery_count,
+    deliveries_per_route = round(safe_pickup_area_ratio(summary$delivery_count, summary$route_count), 6),
     total_route_km = summary$total_route_km,
     covered_area_km2 = summary$covered_area_km2,
     km_per_delivery = summary$km_per_delivery,
@@ -1537,6 +1545,7 @@ empty_pickup_area_ccny_home_delivery_area_normalized_summary <- function() {
     reporting_role = character(),
     route_count = integer(),
     delivery_count = numeric(),
+    deliveries_per_route = numeric(),
     total_route_km = numeric(),
     covered_area_km2 = numeric(),
     km_per_delivery = numeric(),
@@ -2925,6 +2934,121 @@ build_pickup_area_spatial_benchmark_notes <- function(spatial_benchmark) {
     "## Recommended Next Step",
     "",
     "Review the audited postcodes not returned by the official polygon service and decide whether they are postbox-only, outside the Oslo-area extract, or need a manual centroid override. If address-level geocoding is used internally, compare exact-coordinate and postcode-centroid classifications to quantify the proxy error before using postcode results in stakeholder material."
+  )
+}
+
+build_pickup_area_efficiency_results_summary <- function(area_normalized_summary) {
+  fmt <- function(x, digits = 3) {
+    if (length(x) == 0 || is.na(x[[1]])) {
+      return("NA")
+    }
+    format(round(as.numeric(x[[1]]), digits), nsmall = digits, trim = TRUE)
+  }
+  fmt0 <- function(x) {
+    if (length(x) == 0 || is.na(x[[1]])) {
+      return("NA")
+    }
+    format(round(as.numeric(x[[1]]), 0), big.mark = ",", trim = TRUE)
+  }
+  row_for <- function(data, delivery_mode, pickup_point_group, radius) {
+    data[
+      data$delivery_mode == delivery_mode &
+        data$pickup_point_group == pickup_point_group &
+        data$catchment_radius_m == radius,
+      ,
+      drop = FALSE
+    ][1, , drop = FALSE]
+  }
+  value_sentence <- function(group_label, radius_m) {
+    ccny <- row_for(area_normalized_summary, "CCNY", group_label, radius_m)
+    home <- row_for(area_normalized_summary, "Home delivery", group_label, radius_m)
+    paste0(
+      "- ", group_label, ", ", radius_m / 1000, " km: CCNY has ",
+      fmt(ccny$km_per_delivery, 3), " km per delivery and ",
+      fmt(ccny$deliveries_per_route, 2), " deliveries per tour; filtered home delivery has ",
+      fmt(home$km_per_delivery, 3), " km per delivery and ",
+      fmt(home$deliveries_per_route, 2), " deliveries per tour."
+    )
+  }
+  if (nrow(area_normalized_summary) == 0) {
+    return(c(
+      "# CCNY vs Home Delivery Area Efficiency Results Summary",
+      "",
+      "No area-normalized summary rows were available when this note was generated."
+    ))
+  }
+
+  table_rows <- apply(area_normalized_summary, 1, function(row) {
+    paste(
+      "|",
+      row[["delivery_mode"]],
+      "|",
+      row[["pickup_point_group"]],
+      "|",
+      row[["catchment_radius"]],
+      "|",
+      fmt0(row[["route_count"]]),
+      "|",
+      fmt0(row[["delivery_count"]]),
+      "|",
+      fmt(row[["deliveries_per_route"]], 2),
+      "|",
+      fmt(row[["total_route_km"]], 3),
+      "|",
+      fmt(row[["covered_area_km2"]], 3),
+      "|",
+      fmt(row[["km_per_delivery"]], 3),
+      "|",
+      fmt(row[["route_km_per_km2"]], 3),
+      "|",
+      fmt(row[["deliveries_per_km2"]], 3),
+      "|",
+      fmt(row[["km_per_delivery_per_km2"]], 6),
+      "|"
+    )
+  })
+
+  c(
+    "# CCNY vs Home Delivery Area Efficiency Results Summary",
+    "",
+    "## What This Table Answers",
+    "",
+    "This note summarizes the route-only efficiency comparison between CCNY and filtered home delivery. It asks how much travelled route distance is needed to complete deliveries inside the same pickup-area footprint.",
+    "",
+    "The four area definitions are all 10 pickup points with a 1 km catchment, all 10 pickup points with a 3 km catchment, central 7 pickup points with a 1 km catchment, and central 7 pickup points with a 3 km catchment.",
+    "",
+    "For CCNY, `route_count` is treated as tours. For home delivery, `route_count` is also treated as tours after filtering to routes where all postcode-centroid stops are inside the selected catchment. `deliveries_per_route` is therefore the average number of deliveries per tour.",
+    "",
+    "## Main Route-Only Results",
+    "",
+    "| Delivery mode | Pickup-point group | Radius | Routes/tours | Deliveries | Deliveries per tour | Route km | Covered km2 | Km per delivery | Route km per km2 | Deliveries per km2 | Km per delivery per km2 |",
+    "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    table_rows,
+    "",
+    "## Result Highlights",
+    "",
+    value_sentence("All 10 pickup points", 1000),
+    value_sentence("All 10 pickup points", 3000),
+    value_sentence("Central 7 pickup points", 1000),
+    value_sentence("Central 7 pickup points", 3000),
+    "",
+    "Across these route-only comparisons, CCNY has lower km per delivery than filtered home delivery. CCNY also has higher deliveries per tour in the current area definitions, which is another route-efficiency indicator.",
+    "",
+    "## How To Read The Efficiency Measures",
+    "",
+    "- `km per delivery`: total route km divided by completed deliveries. Lower values mean less route distance per delivery.",
+    "- `deliveries per tour`: completed deliveries divided by routes/tours. Higher values mean more deliveries are completed per tour.",
+    "- `route km per km2`: total route km divided by covered area. This shows route effort relative to the size of the service footprint.",
+    "- `deliveries per km2`: completed deliveries divided by covered area. This shows delivery density inside the selected footprint.",
+    "- `km per delivery per km2`: km per delivery divided by covered area. This is the compact distance/delivery/area benchmark.",
+    "",
+    "## Caveats",
+    "",
+    "- This is a route-only benchmark. Customer travel to collect CCNY orders is reported separately in `ccny_customer_pickup_vehicle_km_area_sensitivity.csv`.",
+    "- Home-delivery filtering uses publishable postcode centroids, not exact home addresses.",
+    "- Pickup catchments are straight-line catchments, not walking-network or driving-network service areas.",
+    "- Catchments are not clipped to an official Oslo boundary.",
+    "- The output is exploratory decision support, not emissions modelling and not a final net-impact claim."
   )
 }
 

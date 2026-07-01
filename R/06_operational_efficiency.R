@@ -40,6 +40,7 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     route_effort_by_mode,
     ccny_simple$ccny_route_summary
   )
+  route_effort_by_mode <- add_vehicle_load_factor_fields(route_effort_by_mode)
   route_effort_by_mode <- add_route_pilot_scope_flags(route_effort_by_mode)
   pilot_scope_audit <- build_operational_efficiency_pilot_scope_audit(route_effort_by_mode)
   scoped_route_effort <- route_effort_by_mode |>
@@ -49,10 +50,21 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
   duplicate_shipment_audit <- build_primary_shipment_duplicate_audit(shipments)
   distance_efficiency_by_mode <- build_distance_efficiency_by_mode(scoped_route_effort)
   vehicle_fuel_mix_by_mode <- build_vehicle_fuel_mix_by_mode(scoped_route_effort)
+  vehicle_load_factor_summary <- build_vehicle_load_factor_summary(
+    scoped_route_effort,
+    scenario = "full_scoped_routes"
+  )
+  vehicle_load_factor_summary_excluding_over_capacity <- build_vehicle_load_factor_summary(
+    scoped_route_effort |>
+      dplyr::filter(!load_factor_over_capacity),
+    scenario = "full_scoped_routes_excluding_over_capacity"
+  )
   notes <- build_operational_efficiency_notes(
     scoped_route_effort,
     distance_efficiency_by_mode,
-    vehicle_fuel_mix_by_mode
+    vehicle_fuel_mix_by_mode,
+    vehicle_load_factor_summary,
+    vehicle_load_factor_summary_excluding_over_capacity
   )
 
   write.csv(
@@ -88,6 +100,16 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
   write.csv(
     vehicle_fuel_mix_by_mode,
     file.path(exploratory_tables_dir, "vehicle_fuel_mix_by_mode.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    vehicle_load_factor_summary,
+    file.path(exploratory_tables_dir, "vehicle_load_factor_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    vehicle_load_factor_summary_excluding_over_capacity,
+    file.path(exploratory_tables_dir, "vehicle_load_factor_summary_excluding_over_capacity.csv"),
     row.names = FALSE
   )
   write.csv(
@@ -142,6 +164,8 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     route_effort_by_mode,
     distance_efficiency_by_mode,
     vehicle_fuel_mix_by_mode,
+    vehicle_load_factor_summary,
+    vehicle_load_factor_summary_excluding_over_capacity,
     ccny_like_distance_evidence
   )
   writeLines(output_readme, file.path(analysis_ready_docs_dir, "README.md"))
@@ -166,6 +190,8 @@ operational_efficiency_metrics <- function(analysis_tables, config = codezero_co
     duplicate_shipment_id_audit = duplicate_shipment_audit,
     distance_efficiency_by_mode = distance_efficiency_by_mode,
     vehicle_fuel_mix_by_mode = vehicle_fuel_mix_by_mode,
+    vehicle_load_factor_summary = vehicle_load_factor_summary,
+    vehicle_load_factor_summary_excluding_over_capacity = vehicle_load_factor_summary_excluding_over_capacity,
     ccny_like_home_route_distance_evidence = ccny_like_distance_evidence,
     operational_efficiency_notes = notes,
     output_dir = analysis_ready_data_dir
@@ -1348,6 +1374,11 @@ build_operational_efficiency_analysis_master <- function(route_effort_by_mode) {
       fuel_type,
       total_weight_kg,
       total_volume_m3,
+      vehicle_capacity_kg,
+      loaded_tonnes,
+      load_factor,
+      load_factor_at_or_above_75pct,
+      load_factor_over_capacity,
       km_per_completed_delivery,
       km_per_order,
       km_per_shipment,
@@ -1399,6 +1430,8 @@ build_operational_efficiency_output_readme <- function(
   route_effort_by_mode,
   distance_efficiency_by_mode,
   vehicle_fuel_mix_by_mode,
+  vehicle_load_factor_summary,
+  vehicle_load_factor_summary_excluding_over_capacity,
   ccny_like_distance_evidence
 ) {
   c(
@@ -1448,11 +1481,16 @@ build_operational_efficiency_output_readme <- function(
     paste0("  - Current rows: ", nrow(distance_efficiency_by_mode)),
     "- `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`: vehicle/fuel mix by delivery mode.",
     paste0("  - Current rows: ", nrow(vehicle_fuel_mix_by_mode)),
+    "- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary.csv`: route-departure load-factor summary using the 950 kg capacity assumption.",
+    paste0("  - Current rows: ", nrow(vehicle_load_factor_summary)),
+    "- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary_excluding_over_capacity.csv`: conservative load-factor summary excluding route departures above 950 kg.",
+    paste0("  - Current rows: ", nrow(vehicle_load_factor_summary_excluding_over_capacity)),
     "",
     "## Notes",
     "",
     "- `outputs/05_external_enrichment/docs/ccny_route_distance_notes.md`: notes specific to CCNY route-distance construction.",
     "- `outputs/08_exploratory_analysis/docs/operational_efficiency_notes.md`: notes for the broader CCNY versus home-delivery operational-efficiency layer.",
+    "- `outputs/08_exploratory_analysis/docs/vehicle_load_factor_service_efficiency_notes.md`: load-factor method and results, created after payload harmonization is available.",
     "",
     "## Current Data Rules",
     "",
@@ -1463,6 +1501,7 @@ build_operational_efficiency_output_readme <- function(
     "- `outputs/07_analysis_ready/data/operational_efficiency/operational_efficiency_routes.csv` is the preferred starting point for route-level analysis and keeps only `pilot_scope_status == \"in_pilot_scope\"`.",
     "- The Oslo/pilot-scope rule is conservative: every route stop with available geography must classify as Oslo/pilot scope; any route with one or more out-of-scope stops is excluded from the primary table but kept in `operational_efficiency_routes_all.csv` and the scope audit.",
     "- `route_effort_by_mode.csv` is the fuller feature table with extra audit-oriented fields.",
+    "- Vehicle load factor uses `total_weight_kg / 950`; the 75% load threshold is 712.5 kg, and over-capacity routes remain in the main result but are excluded in the conservative sensitivity table.",
     "- `ccny_route_summary.csv` and `ccny_route_google_distance_inputs.csv` remain the main files for route-distance validation and address-level tracing.",
     "- `ccny_unique_route_patterns.csv` flags current distance reliability by within-pattern range: `single_observation` for one route-day, `missing_current_distance` when no current distance exists, `low_within_pattern_variability` for 0-10 km range, `moderate_within_pattern_variability` for >10-25 km range, and `high_within_pattern_variability` for >25 km range.",
     "",
@@ -1709,7 +1748,87 @@ build_vehicle_fuel_mix_by_mode <- function(route_effort_by_mode) {
     dplyr::arrange(delivery_mode, dplyr::desc(route_km), fuel_type, vehicle_type)
 }
 
-build_operational_efficiency_notes <- function(route_effort_by_mode, distance_efficiency_by_mode, vehicle_fuel_mix_by_mode) {
+vehicle_load_capacity_kg <- function() {
+  950
+}
+
+vehicle_load_factor_threshold <- function() {
+  0.75
+}
+
+vehicle_load_factor_threshold_kg <- function(capacity_kg = vehicle_load_capacity_kg()) {
+  capacity_kg * vehicle_load_factor_threshold()
+}
+
+add_vehicle_load_factor_fields <- function(routes, capacity_kg = vehicle_load_capacity_kg()) {
+  routes |>
+    dplyr::mutate(
+      vehicle_capacity_kg = capacity_kg,
+      loaded_tonnes = total_weight_kg / 1000,
+      load_factor = safe_divide(total_weight_kg, vehicle_capacity_kg),
+      load_factor_at_or_above_75pct = total_weight_kg >= vehicle_load_factor_threshold_kg(capacity_kg),
+      load_factor_over_capacity = total_weight_kg > vehicle_capacity_kg
+    )
+}
+
+build_vehicle_load_factor_summary <- function(routes,
+                                              scenario,
+                                              capacity_kg = vehicle_load_capacity_kg()) {
+  routes |>
+    add_vehicle_load_factor_fields(capacity_kg = capacity_kg) |>
+    dplyr::group_by(delivery_mode) |>
+    dplyr::summarise(
+      scenario = scenario,
+      vehicle_capacity_kg = capacity_kg,
+      load_factor_threshold = vehicle_load_factor_threshold(),
+      load_factor_threshold_kg = vehicle_load_factor_threshold_kg(capacity_kg),
+      route_departures = dplyr::n(),
+      completed_deliveries = sum(completed_delivery_rows, na.rm = TRUE),
+      total_loaded_tonnes = round(sum(loaded_tonnes, na.rm = TRUE), 6),
+      mean_loaded_tonnes_per_departure = round(mean(loaded_tonnes, na.rm = TRUE), 6),
+      median_loaded_tonnes_per_departure = round(stats::median(loaded_tonnes, na.rm = TRUE), 6),
+      mean_load_factor = round(mean(load_factor, na.rm = TRUE), 6),
+      median_load_factor = round(stats::median(load_factor, na.rm = TRUE), 6),
+      p75_load_factor = round(stats::quantile(load_factor, 0.75, na.rm = TRUE, names = FALSE), 6),
+      p90_load_factor = round(stats::quantile(load_factor, 0.90, na.rm = TRUE, names = FALSE), 6),
+      p95_load_factor = round(stats::quantile(load_factor, 0.95, na.rm = TRUE, names = FALSE), 6),
+      max_load_factor = round(max(load_factor, na.rm = TRUE), 6),
+      at_or_above_75_capacity_routes = sum(load_factor_at_or_above_75pct, na.rm = TRUE),
+      share_at_or_above_75_capacity = round(safe_divide(at_or_above_75_capacity_routes, route_departures), 6),
+      over_capacity_routes = sum(load_factor_over_capacity, na.rm = TRUE),
+      share_over_capacity = round(safe_divide(over_capacity_routes, route_departures), 6),
+      .groups = "drop"
+    ) |>
+    dplyr::select(
+      scenario,
+      delivery_mode,
+      vehicle_capacity_kg,
+      load_factor_threshold,
+      load_factor_threshold_kg,
+      route_departures,
+      completed_deliveries,
+      total_loaded_tonnes,
+      mean_loaded_tonnes_per_departure,
+      median_loaded_tonnes_per_departure,
+      mean_load_factor,
+      median_load_factor,
+      p75_load_factor,
+      p90_load_factor,
+      p95_load_factor,
+      max_load_factor,
+      at_or_above_75_capacity_routes,
+      share_at_or_above_75_capacity,
+      over_capacity_routes,
+      share_over_capacity
+    ) |>
+    dplyr::arrange(scenario, delivery_mode)
+}
+
+build_operational_efficiency_notes <- function(route_effort_by_mode,
+                                               distance_efficiency_by_mode,
+                                               vehicle_fuel_mix_by_mode,
+                                               vehicle_load_factor_summary,
+                                               vehicle_load_factor_summary_excluding_over_capacity) {
   ccny <- route_effort_by_mode[route_effort_by_mode$delivery_mode == "ccny", ]
   home <- route_effort_by_mode[route_effort_by_mode$delivery_mode == "home_delivery", ]
 
@@ -1738,6 +1857,17 @@ build_operational_efficiency_notes <- function(route_effort_by_mode, distance_ef
     paste0("- Home delivery routes: ", nrow(home)),
     paste0("- Home delivery routes with observed route distance: ", sum(home$route_distance_is_observed, na.rm = TRUE)),
     "",
+    "## Vehicle Load-Factor Metric",
+    "",
+    "- Vehicle load factor uses a fixed assumed carrying capacity of 950 kg for every route departure.",
+    "- One row in the scoped operational-efficiency route table is treated as one vehicle departure.",
+    "- `loaded_tonnes` is `total_weight_kg / 1000`.",
+    "- `load_factor` is `total_weight_kg / 950`.",
+    "- The 75% load threshold is 712.5 kg.",
+    "- Routes above 950 kg are retained in the main result, flagged as over capacity, and excluded only in the conservative sensitivity table.",
+    paste0("- Main load-factor summary rows: ", nrow(vehicle_load_factor_summary)),
+    paste0("- Conservative load-factor summary rows: ", nrow(vehicle_load_factor_summary_excluding_over_capacity)),
+    "",
     "## Outputs",
     "",
     "- `outputs/06_feature_engineering/data/route_effort_by_mode.csv`",
@@ -1746,6 +1876,8 @@ build_operational_efficiency_notes <- function(route_effort_by_mode, distance_ef
     "- `outputs/07_analysis_ready/audit/operational_efficiency/operational_efficiency_pilot_scope_audit.csv`",
     "- `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`",
     "- `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`",
+    "- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary.csv`",
+    "- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary_excluding_over_capacity.csv`",
     "- `outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv`"
   )
 }

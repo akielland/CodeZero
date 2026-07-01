@@ -22,6 +22,17 @@
 - Home delivery routes: 2995
 - Home delivery routes with observed route distance: 2995
 
+## Vehicle Load-Factor Metric
+
+- Vehicle load factor uses a fixed assumed carrying capacity of 950 kg for every route departure.
+- One row in the scoped operational-efficiency route table is treated as one vehicle departure.
+- `loaded_tonnes` is `total_weight_kg / 1000`.
+- `load_factor` is `total_weight_kg / 950`.
+- The 75% load threshold is 712.5 kg.
+- Routes above 950 kg are retained in the main result, flagged as over capacity, and excluded only in the conservative sensitivity table.
+- Main load-factor summary rows: 2
+- Conservative load-factor summary rows: 2
+
 ## Outputs
 
 - `outputs/06_feature_engineering/data/route_effort_by_mode.csv`
@@ -30,4 +41,6 @@
 - `outputs/07_analysis_ready/audit/operational_efficiency/operational_efficiency_pilot_scope_audit.csv`
 - `outputs/08_exploratory_analysis/tables/distance_efficiency_by_mode.csv`
 - `outputs/08_exploratory_analysis/tables/vehicle_fuel_mix_by_mode.csv`
+- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary.csv`
+- `outputs/08_exploratory_analysis/tables/vehicle_load_factor_summary_excluding_over_capacity.csv`
 - `outputs/05_external_enrichment/audit/ccny_like_home_route_distance_evidence.csv`

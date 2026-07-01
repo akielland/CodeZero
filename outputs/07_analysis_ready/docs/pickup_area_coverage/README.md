@@ -28,6 +28,7 @@ The analysis-ready site table stores parsed latitude/longitude and local project
 - `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md`: interpretation caveats and next steps.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_normalized_benchmark_notes.md`: methodology note for the CCNY/home-delivery distance, delivery, and area benchmark.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md`: plain-language explanation of data sources, assumptions, values, and cautious conclusions for the area-normalized benchmark and customer pickup car-km sensitivity.
+- `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_home_delivery_area_efficiency_results_summary.md`: stakeholder-readable results summary for route-only CCNY versus filtered home delivery efficiency by area definition.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_point_placement_optimization_notes.md`: methodology note for interpreting overlap metrics and planning future pickup-point placement optimization.
 
 The area-normalized benchmark uses de-overlapped pickup catchment area as the shared area denominator. Home-delivery catchment filtering uses two privacy-aware geography tracks when local inputs are available: internal exact/geocoded stop coordinates and publishable postcode centroids. No generated benchmark output contains raw home addresses or exact home coordinates.
