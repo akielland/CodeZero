@@ -1,7 +1,7 @@
 "source","path","exists"
-"ccny_orders_path","/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/data/raw/Code Zero Ordre data (Okt 2025-April 2026).xlsx",TRUE
-"home_delivery_dir","/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/data/raw/Hjemmelevering Okt 2025-April 2026",TRUE
-"route_orders_path","/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/data/raw/RouteOrders_okt 2025-Jan 2026.xlsx",TRUE
-"survey_path","/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/data/raw/survey.sav",TRUE
-"pickup_context_path","/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/data/raw/Pick up point context.csv",TRUE
-"driver_observations_path","/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/data/raw/Sjåfør registrering av kunder CCNY Code Zero (Oct 2025- April 2026).xlsx",TRUE
+"ccny_orders_path","./data/raw/Code Zero Ordre data (Okt 2025-April 2026).xlsx",TRUE
+"home_delivery_dir","./data/raw/Hjemmelevering Okt 2025-April 2026",TRUE
+"route_orders_path","./data/raw/RouteOrders_okt 2025-Jan 2026.xlsx",TRUE
+"survey_path","./data/raw/survey.sav",TRUE
+"pickup_context_path","./data/raw/Pick up point context.csv",TRUE
+"driver_observations_path","./data/raw/Sjåfør registrering av kunder CCNY Code Zero (Oct 2025- April 2026).xlsx",TRUE

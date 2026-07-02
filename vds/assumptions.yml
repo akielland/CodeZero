@@ -49,6 +49,15 @@ delivery_time:
     time_rule: "Use ccny_RouteEnd minus ccny_RouteStart in minutes."
     denominator_rule: "Use completed deliveries from the operational-efficiency route table after joining RouteStart/RouteEnd diagnostics by route_key."
     ready_for_emissions_or_net_impact_claim: false
+  driver_units:
+    home_delivery_central7_3km_status: "Exploratory observed driver-unit proxy using raw home_Driver."
+    home_delivery_driver_source: "home_Driver from the harmonized home-delivery rows, carried to route level as driver_id."
+    home_delivery_weekly_rule: "Count distinct driver_id values per observed ISO week in the central_7_pickup_points / 3 km all-stops-inside area; sum weekly distinct counts rather than dividing full-period distinct drivers by weeks."
+    ccny_central7_status: "Exploratory assumed driver-unit scenario; CCNY row-level driver IDs are unavailable."
+    ccny_assumed_driver_units_per_week: 2
+    ccny_assumption_source: "Project information that 2 drivers were used for the central-7 CCNY pilot group."
+    ccny_weekly_rule: "Assign 2 assumed driver units to each observed CCNY week with central-7 routes."
+    ready_for_final_staffing_claim: false
 
 survey:
   checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."
@@ -94,10 +103,45 @@ survey:
   other_counterfactual_first_pass_rule: "Set other counterfactual to 0 km in the first pass pending text review."
 
 emissions:
-  status: "Not yet implemented."
+  status: "First-pass delivery-van GHG and PM scenarios implemented for CCNY and home delivery."
+  delivery_van_first_pass:
+    output_table: "outputs/12_decision_outputs/tables/electric_van_ghg_by_mode.csv"
+    assumptions_table: "outputs/12_decision_outputs/tables/electric_van_ghg_assumptions.csv"
+    route_detail_table: "outputs/12_decision_outputs/tables/electric_van_ghg_route_detail.csv"
+    brief: "outputs/12_decision_outputs/briefs/electric_van_ghg_first_pass.md"
+    fleet_classification_rule: "Treat all pilot delivery vans as electric using analyst_override_all_pilot_vans_electric, because project/operator information says the pilot used electric vans even though source route fuel tags are inconsistent."
+    headline_scope: "full_oslo_pilot_scope"
+    sensitivity_scope: "payload_harmonized_scope"
+    baseline_electric_van_energy_kwh_per_km: 0.40
+    winter_load_sensitivity_electric_van_energy_kwh_per_km: 0.50
+    baseline_grid_factor_gco2e_per_kwh: 11.85
+    baseline_grid_factor_source: "NVE 2024 klimadeklarasjon for fysisk levert strøm."
+    grid_factor_sensitivity_gco2e_per_kwh: 15
+    grid_factor_sensitivity_source: "NVE 2023 klimadeklarasjon for fysisk levert strøm."
+    tailpipe_gco2e_per_km: 0
+    fossil_comparator_gco2_per_km: 146
+    fossil_comparator_rule: "Retain 146 g/km only as fossil-vehicle context; do not apply it to electric delivery vans."
+    nve_klimadeklarasjon_rule: "Use NVE klimadeklarasjon for the headline because it represents location-based physical electricity."
+    nve_varedeklarasjon_rule: "Do not use NVE varedeklarasjon as the headline because it is market/residual accounting and does not describe physical electricity in the socket."
+    ready_for_final_net_impact_claim: false
+  delivery_van_pm_first_pass:
+    output_table: "outputs/12_decision_outputs/tables/delivery_van_pm_by_scope_mode.csv"
+    assumptions_table: "outputs/12_decision_outputs/tables/delivery_van_pm_assumptions.csv"
+    brief: "outputs/12_decision_outputs/briefs/delivery_van_pm_first_pass.md"
+    factor_source_status: "Provisional user-provided SSB van PM factors; exact SSB source table/link still needs to be attached."
+    low_freely_driving_pm_g_per_km: 0.02
+    baseline_midpoint_pm_g_per_km: 0.025
+    high_50kmh_pm_g_per_km: 0.03
+    factor_definition_rule: "Do not describe the PM factors as tailpipe-only or total PM until the exact SSB source definition is confirmed."
+    headline_scope: "full_oslo_pilot_scope"
+    sensitivity_scopes:
+      - "payload_harmonized_scope using the ccny_p95 route-level common-support rule"
+      - "central7_3km_catchment_scope using central_7_pickup_points, 3000 m, CCNY all pickup stops in central 7, and home delivery all publishable postcode-centroid stop proxies inside the catchment"
+    formula: "pm_g_per_delivery = total_route_km * pm_g_per_km / completed_deliveries."
+    customer_travel_rule: "Customer pickup travel and without-CCNY counterfactual emissions are not included."
+    central7_3km_geography_rule: "Treat the central 7 / 3 km sample as exploratory postcode-centroid catchment filtering, not exact home-address geography or walking-network service areas."
+    ready_for_final_net_impact_claim: false
   required_assumptions:
-    - diesel_van_emission_factor
-    - electric_van_energy_or_emission_factor
     - fossil_car_emission_factor
     - electric_car_emission_factor
     - public_transport_allocation

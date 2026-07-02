@@ -9,6 +9,12 @@ The analysis is designed to answer four linked questions:
 3. How do customers actually use and experience the service?
 4. What should be improved in future city implementations?
 
+## Start Here
+
+If the repository feels large, start with `PROJECT_MAP.md`. It explains which
+files are trusted evidence, which files are exploratory, and which generated
+outputs should only be opened when tracing or debugging a result.
+
 ## Project Structure
 
 The project uses a readable numbered R pipeline. The numbered files are the human learning path; `_targets.R` is the reproducible execution map.
@@ -23,11 +29,16 @@ R/
 ├── 05_build_analysis_tables.R
 ├── 06_operational_efficiency.R
 ├── 07_customer_behavior.R
+├── 07_route_pattern_osm.R
 ├── 08_emissions_scenarios.R
 ├── 09_implementation_improvements.R
 ├── 10_modeling.R
 ├── 11_visualizations.R
-└── 12_report_helpers.R
+├── 12_report_helpers.R
+├── 13_exploratory_analysis.R
+├── 14_payload_comparability_exploration.R
+├── 15_pickup_area_coverage.R
+└── 16_delivery_time_diagnostic.R
 ```
 
 Outputs are organized by veridical data-science lifecycle stage:

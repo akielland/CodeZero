@@ -43,7 +43,16 @@ list(
   tar_target(customer_behavior, customer_behavior_metrics(analysis_tables, config, operational_efficiency)),
   tar_target(pickup_area_coverage, pickup_area_coverage_estimates(analysis_tables, customer_behavior, config)),
   tar_target(delivery_time, delivery_time_diagnostic(analysis_tables, config)),
-  tar_target(emissions_scenarios, emissions_scenarios(analysis_tables, config)),
+  tar_target(
+    emissions_scenarios,
+    emissions_scenarios(
+      analysis_tables,
+      config,
+      operational_efficiency,
+      payload_comparability,
+      pickup_area_coverage
+    )
+  ),
   tar_target(implementation_improvements, implementation_improvements(analysis_tables, config)),
   tar_target(modeling_results, run_modeling(analysis_tables, payload_comparability, config)),
   tar_target(figures, build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)),

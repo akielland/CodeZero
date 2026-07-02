@@ -12,6 +12,7 @@ source("R/04_clean_survey.R")
 source("R/05_build_analysis_tables.R")
 source("R/06_operational_efficiency.R")
 source("R/07_customer_behavior.R")
+source("R/08_emissions_scenarios.R")
 source("R/10_modeling.R")
 source("R/11_visualizations.R")
 source("R/13_exploratory_analysis.R")
@@ -29,10 +30,17 @@ analysis_tables <- build_analysis_tables(clean_orders_data, clean_survey_data, c
 operational_efficiency <- operational_efficiency_metrics(analysis_tables, config)
 exploratory_analysis <- run_exploratory_analysis(operational_efficiency, config)
 payload_comparability <- run_payload_comparability_exploration(analysis_tables, operational_efficiency, config)
-modeling_results <- run_modeling(analysis_tables, payload_comparability, config)
 customer_behavior <- customer_behavior_metrics(analysis_tables, config, operational_efficiency)
 pickup_area_coverage <- pickup_area_coverage_estimates(analysis_tables, customer_behavior, config)
 delivery_time <- delivery_time_diagnostic(analysis_tables, config)
+emissions_results <- emissions_scenarios(
+  analysis_tables,
+  config,
+  operational_efficiency,
+  payload_comparability,
+  pickup_area_coverage
+)
+modeling_results <- run_modeling(analysis_tables, payload_comparability, config)
 visualizations <- build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)
 raw_profiles$source_profile
 
@@ -63,6 +71,10 @@ cat("- exploratory_analysis$outlier_routes\n")
 cat("- exploratory_analysis$outlier_influence_summary\n\n")
 cat("- payload_comparability$route_payload_features\n")
 cat("- payload_comparability$common_support_candidates\n\n")
+cat("- emissions_results$electric_van_ghg_by_mode\n")
+cat("- emissions_results$electric_van_ghg_assumptions\n\n")
+cat("- emissions_results$delivery_van_pm_by_scope_mode\n")
+cat("- emissions_results$delivery_van_pm_assumptions\n\n")
 cat("- modeling_results$h_a1_operational_efficiency$model_comparison\n\n")
 cat("- customer_behavior$survey_single_choice_distributions\n")
 cat("- customer_behavior$survey_checkbox_distributions\n")

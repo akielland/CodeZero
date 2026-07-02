@@ -28,6 +28,14 @@ delivery_time_diagnostic <- function(analysis_tables = NULL, config = codezero_c
     figures_dir = figures_dir,
     docs_dir = docs_dir
   )
+  driver_units_notes <- build_driver_units_comparison_notes(
+    home_driver_summary = area_time_outputs$driver_units_summary,
+    ccny_driver_summary = ccny_time_outputs$assumed_driver_units_summary
+  )
+  writeLines(
+    driver_units_notes,
+    file.path(docs_dir, "driver_units_central7_comparison_notes.md")
+  )
   sequence_examples <- select_home_delivery_sequence_examples(route_diagnostic, home_rows)
   notes <- build_home_delivery_time_diagnostic_notes(route_diagnostic, feasibility_summary)
 
@@ -62,6 +70,7 @@ delivery_time_diagnostic <- function(analysis_tables = NULL, config = codezero_c
     home_delivery_time_by_area_route_detail = area_time_outputs$route_detail,
     ccny_route_time_diagnostic = ccny_time_outputs$route_diagnostic,
     delivery_company_time_comparison_central7 = ccny_time_outputs$comparison_summary,
+    driver_units_comparison_notes = driver_units_notes,
     home_delivery_sequence_examples = sequence_examples,
     notes = notes,
     figures = figures,
@@ -99,6 +108,7 @@ build_home_delivery_time_by_area_outputs <- function(route_diagnostic,
     operational_routes = operational_routes
   )
   area_summary <- build_home_delivery_time_by_area_summary(area_detail, route_filtering_summary)
+  driver_units <- build_home_delivery_driver_units_by_area(area_detail, area_summary)
   area_notes <- build_home_delivery_time_by_area_notes(area_summary)
 
   write.csv(
@@ -109,6 +119,16 @@ build_home_delivery_time_by_area_outputs <- function(route_diagnostic,
   write.csv(
     area_detail,
     file.path(tables_dir, "home_delivery_time_by_area_route_detail.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    driver_units$weekly,
+    file.path(tables_dir, "home_delivery_driver_units_by_week_central7_3km.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    driver_units$summary,
+    file.path(tables_dir, "home_delivery_driver_units_summary_central7_3km.csv"),
     row.names = FALSE
   )
   writeLines(
@@ -127,6 +147,8 @@ build_home_delivery_time_by_area_outputs <- function(route_diagnostic,
   list(
     summary = area_summary,
     route_detail = area_detail,
+    driver_units_by_week = driver_units$weekly,
+    driver_units_summary = driver_units$summary,
     notes = area_notes
   )
 }
@@ -205,6 +227,11 @@ build_ccny_delivery_company_time_outputs <- function(shipments,
     ccny_route_detail = ccny_route_detail,
     ccny_route_audit = ccny_route_audit
   )
+  ccny_driver_units <- build_ccny_assumed_driver_units_central7(
+    ccny_route_detail = ccny_route_detail,
+    comparison_summary = comparison_summary,
+    assumed_driver_units_per_week = 2
+  )
   comparison_notes <- build_delivery_company_time_comparison_central7_notes(comparison_summary)
 
   write.csv(
@@ -215,6 +242,16 @@ build_ccny_delivery_company_time_outputs <- function(shipments,
   write.csv(
     comparison_summary,
     file.path(tables_dir, "delivery_company_time_comparison_central7.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_driver_units$weekly,
+    file.path(tables_dir, "ccny_assumed_driver_units_by_week_central7.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    ccny_driver_units$summary,
+    file.path(tables_dir, "ccny_assumed_driver_units_summary_central7.csv"),
     row.names = FALSE
   )
   writeLines(
@@ -230,6 +267,8 @@ build_ccny_delivery_company_time_outputs <- function(shipments,
     route_diagnostic = ccny_route_diagnostic,
     central7_route_detail = ccny_route_detail,
     comparison_summary = comparison_summary,
+    assumed_driver_units_by_week = ccny_driver_units$weekly,
+    assumed_driver_units_summary = ccny_driver_units$summary,
     notes = comparison_notes
   )
 }
@@ -502,6 +541,105 @@ build_ccny_delivery_company_central7_route_detail <- function(ccny_route_diagnos
   detail
 }
 
+build_ccny_assumed_driver_units_central7 <- function(ccny_route_detail,
+                                                     comparison_summary,
+                                                     assumed_driver_units_per_week = 2) {
+  weekly <- build_ccny_assumed_driver_units_weekly(
+    ccny_route_detail = ccny_route_detail,
+    assumed_driver_units_per_week = assumed_driver_units_per_week
+  )
+  summary <- build_ccny_assumed_driver_units_summary(
+    weekly = weekly,
+    ccny_route_detail = ccny_route_detail,
+    comparison_summary = comparison_summary,
+    assumed_driver_units_per_week = assumed_driver_units_per_week
+  )
+
+  list(
+    weekly = weekly,
+    summary = summary
+  )
+}
+
+build_ccny_assumed_driver_units_weekly <- function(ccny_route_detail,
+                                                   assumed_driver_units_per_week = 2) {
+  route_weeks <- ccny_route_detail |>
+    dplyr::mutate(
+      route_date_parsed = as.Date(route_date),
+      week = ifelse(
+        is.na(route_date_parsed),
+        NA_character_,
+        paste0(format(route_date_parsed, "%G"), "-W", format(route_date_parsed, "%V"))
+      )
+    ) |>
+    dplyr::filter(!is.na(week)) |>
+    dplyr::group_by(week) |>
+    dplyr::summarise(
+      route_count = dplyr::n_distinct(route_key),
+      completed_deliveries = sum(operational_completed_delivery_rows, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  route_weeks |>
+    dplyr::mutate(
+      driver_units = assumed_driver_units_per_week,
+      drivers_per_delivery = round(safe_divide(driver_units, completed_deliveries), 6),
+      driver_unit_definition = "assumed_distinct_ccny_drivers_in_week",
+      assumption_source = "project_information_two_drivers_used_for_central7_ccny_pilot_group",
+      interpretation_status = "exploratory_ccny_driver_unit_assumption_not_source_observed"
+    ) |>
+    dplyr::arrange(week)
+}
+
+build_ccny_assumed_driver_units_summary <- function(weekly,
+                                                    ccny_route_detail,
+                                                    comparison_summary,
+                                                    assumed_driver_units_per_week = 2) {
+  ccny_comparison <- comparison_summary[
+    comparison_summary$delivery_mode == "ccny",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  observed_weeks <- nrow(weekly)
+  total_assumed_driver_week_units <- sum(weekly$driver_units, na.rm = TRUE)
+  total_completed_deliveries <- sum(weekly$completed_deliveries, na.rm = TRUE)
+  assumed_driver_units_per_delivery <- safe_divide(
+    total_assumed_driver_week_units,
+    total_completed_deliveries
+  )
+  default_x_area_km2 <- if ("area_context_km2" %in% names(ccny_comparison)) {
+    ccny_comparison$area_context_km2[[1]]
+  } else {
+    NA_real_
+  }
+
+  data.frame(
+    operational_scope = "full_oslo_pilot_scope",
+    geography_track = "ccny_pickup_point_group_classification",
+    pickup_point_group = "central_7_pickup_points",
+    route_inclusion_rule = "all_ccny_pickup_stops_in_central_7",
+    driver_source_column = NA_character_,
+    driver_unit_definition = "assumed_distinct_ccny_drivers_in_week",
+    assumed_driver_units_per_week = assumed_driver_units_per_week,
+    assumption_source = "project_information_two_drivers_used_for_central7_ccny_pilot_group",
+    observed_weeks = observed_weeks,
+    route_count = nrow(ccny_route_detail),
+    total_completed_deliveries = total_completed_deliveries,
+    total_assumed_driver_week_units = total_assumed_driver_week_units,
+    mean_weekly_driver_units = round(mean(weekly$driver_units, na.rm = TRUE), 6),
+    median_weekly_driver_units = round(stats::median(weekly$driver_units, na.rm = TRUE), 6),
+    assumed_driver_units_per_delivery = round(assumed_driver_units_per_delivery, 6),
+    default_N_completed_deliveries = total_completed_deliveries,
+    default_X_area_km2 = default_x_area_km2,
+    default_delivery_density_per_km2 = round(safe_divide(total_completed_deliveries, default_x_area_km2), 6),
+    estimated_driver_units_for_default_N = round(total_completed_deliveries * assumed_driver_units_per_delivery, 6),
+    route_driver_count_rule = "ccny_driver_ids_not_available_use_fixed_two_driver_assumption_per_observed_week",
+    calculation_rule = "assumed_driver_units_per_week_multiplied_by_observed_ccny_weeks",
+    interpretation_status = "exploratory_ccny_driver_unit_assumption_not_source_observed",
+    stringsAsFactors = FALSE
+  )
+}
+
 build_delivery_company_time_comparison_central7 <- function(home_area_summary,
                                                             ccny_route_detail,
                                                             ccny_route_audit) {
@@ -637,6 +775,87 @@ count_unique_nonmissing <- function(x) {
   length(unique(values))
 }
 
+build_driver_units_comparison_notes <- function(home_driver_summary, ccny_driver_summary) {
+  home <- home_driver_summary[1, , drop = FALSE]
+  ccny <- ccny_driver_summary[1, , drop = FALSE]
+  home_per_delivery <- home$observed_driver_units_per_delivery
+  ccny_per_delivery <- ccny$assumed_driver_units_per_delivery
+  home_per_100 <- round(home_per_delivery * 100, 3)
+  ccny_per_100 <- round(ccny_per_delivery * 100, 3)
+  driver_ratio <- round(safe_divide(home_per_delivery, ccny_per_delivery), 3)
+
+  c(
+    "# Driver Units In Central-7 Service Area",
+    "",
+    "## Purpose",
+    "",
+    "This note explains the exploratory driver-unit comparison for home delivery and CCNY in the central-7 pickup-point service area. The area context is the same central-7 / 3 km catchment used in the delivery-time and pickup-area work.",
+    "",
+    "The metric is `driver-week units per completed delivery`. A driver-week unit means one distinct driver counted once in one observed week. The metric is about weekly driver involvement, not route duration, labor hours, payroll FTE, or final staffing requirements.",
+    "",
+    "## Scope",
+    "",
+    paste0("- Area context: ", round(home$default_X_area_km2, 3), " km2."),
+    "- Home delivery scope: full Oslo/pilot-scope home-delivery routes where all classified stop proxies are inside the central-7 / 3 km catchment.",
+    "- CCNY scope: routes where all classified CCNY pickup stops are in the central 7 pickup points.",
+    "",
+    "## Data Sources",
+    "",
+    "- Home delivery uses the raw `Driver` variable, preserved in the harmonized table as `home_Driver` and carried to route level as `driver_id`.",
+    "- CCNY source rows do not contain equivalent driver IDs. CCNY therefore uses the explicit project-information assumption that 2 drivers were used for the central-7 CCNY pilot group.",
+    "",
+    "## Calculation",
+    "",
+    "For home delivery, the calculation counts distinct `driver_id` values per observed ISO week, then sums those weekly counts. This avoids the incorrect shortcut of dividing full-period distinct drivers by weeks.",
+    "",
+    "`home driver units per delivery = total weekly distinct driver counts / total completed deliveries`",
+    "",
+    "For CCNY, the calculation assigns 2 assumed driver units to each observed CCNY week with central-7 routes.",
+    "",
+    "`CCNY assumed driver units per delivery = 2 * observed CCNY weeks / total completed CCNY deliveries`",
+    "",
+    "## Results",
+    "",
+    paste0("- Home delivery: ", home$total_driver_week_units, " driver-week units across ", home$observed_weeks, " observed weeks and ", home$total_completed_deliveries, " completed deliveries."),
+    paste0("- CCNY: ", ccny$total_assumed_driver_week_units, " assumed driver-week units across ", ccny$observed_weeks, " observed weeks and ", ccny$total_completed_deliveries, " completed deliveries."),
+    paste0("- Home delivery per completed delivery: ", home_per_delivery, " driver-week units."),
+    paste0("- CCNY per completed delivery: ", ccny_per_delivery, " assumed driver-week units."),
+    paste0("- Home delivery is ", driver_ratio, " times higher than CCNY on this normalized driver-unit metric."),
+    "",
+    "## Recommended Reporting Unit",
+    "",
+    "The per-delivery values are mathematically correct but hard to read because they are small decimals. For stakeholder reporting, use driver-week units per 100 completed deliveries.",
+    "",
+    paste0("- Home delivery: ", home_per_100, " driver-week units per 100 completed deliveries."),
+    paste0("- CCNY: ", ccny_per_100, " assumed driver-week units per 100 completed deliveries."),
+    "",
+    "This is easier to explain than saying `0.1545` or `0.028642` driver units per one delivery. It also keeps the denominator explicit and comparable across the two delivery modes.",
+    "",
+    "## Example: 100 Weekly Deliveries",
+    "",
+    "If the central-7 area has 100 completed deliveries in a week and the observed pilot ratios are used as a simple normalization:",
+    "",
+    paste0("- Home delivery: `100 * ", home_per_delivery, " = ", home_per_100, "` driver-week units."),
+    paste0("- CCNY: `100 * ", ccny_per_delivery, " = ", ccny_per_100, "` assumed driver-week units."),
+    "",
+    "This should be read as driver involvement intensity, not a claim that fractional drivers can literally be scheduled or that the same value is valid outside the observed pilot operating pattern.",
+    "",
+    "## Guardrails",
+    "",
+    "- This is exploratory and not a final staffing model.",
+    "- Home delivery is source-observed through `home_Driver`; CCNY is assumption-based.",
+    "- The metric does not estimate driver hours, payroll FTE, concurrent vehicles, or wall-clock completion time.",
+    "- The result should not be used as a final net-impact claim.",
+    "",
+    "## Source Outputs",
+    "",
+    "- `outputs/08_exploratory_analysis/delivery_time/tables/home_delivery_driver_units_by_week_central7_3km.csv`",
+    "- `outputs/08_exploratory_analysis/delivery_time/tables/home_delivery_driver_units_summary_central7_3km.csv`",
+    "- `outputs/08_exploratory_analysis/delivery_time/tables/ccny_assumed_driver_units_by_week_central7.csv`",
+    "- `outputs/08_exploratory_analysis/delivery_time/tables/ccny_assumed_driver_units_summary_central7.csv`"
+  )
+}
+
 build_delivery_company_time_comparison_central7_notes <- function(comparison_summary) {
   home_row <- comparison_summary[comparison_summary$delivery_mode == "home_delivery", , drop = FALSE][1, , drop = FALSE]
   ccny_row <- comparison_summary[comparison_summary$delivery_mode == "ccny", , drop = FALSE][1, , drop = FALSE]
@@ -736,6 +955,7 @@ build_home_delivery_time_by_area_route_detail <- function(route_diagnostic,
       "route_slug",
       "route_date",
       "completed_delivery_rows",
+      "driver_id",
       "vehicle_type",
       "vehicle_name",
       "vehicle_class",
@@ -784,6 +1004,7 @@ build_home_delivery_time_by_area_route_detail <- function(route_diagnostic,
     "route_date",
     "route_date_operational",
     "operational_completed_delivery_rows",
+    "driver_id",
     "vehicle_type",
     "vehicle_name",
     "vehicle_class",
@@ -825,6 +1046,158 @@ build_home_delivery_time_by_area_route_detail <- function(route_diagnostic,
   names(detail)[names(detail) == "route_date_operational"] <- "route_date"
   detail <- detail[, !duplicated(names(detail)), drop = FALSE]
   detail
+}
+
+build_home_delivery_driver_units_by_area <- function(area_detail, area_summary) {
+  if (!"driver_id" %in% names(area_detail)) {
+    stop("Central-7 area route detail is missing driver_id.", call. = FALSE)
+  }
+
+  driver_detail <- expand_route_driver_ids(area_detail)
+  weekly <- build_home_delivery_driver_units_weekly(driver_detail, area_detail)
+  summary <- build_home_delivery_driver_units_summary(weekly, driver_detail, area_detail, area_summary)
+
+  list(
+    weekly = weekly,
+    summary = summary
+  )
+}
+
+expand_route_driver_ids <- function(area_detail) {
+  rows <- lapply(seq_len(nrow(area_detail)), function(i) {
+    driver_ids <- split_driver_ids(area_detail$driver_id[[i]])
+    if (length(driver_ids) == 0) {
+      driver_ids <- NA_character_
+    }
+
+    data.frame(
+      route_key = area_detail$route_key[[i]],
+      route_date = area_detail$route_date[[i]],
+      completed_deliveries = area_detail$operational_completed_delivery_rows[[i]],
+      driver_id = driver_ids,
+      stringsAsFactors = FALSE
+    )
+  })
+
+  dplyr::bind_rows(rows)
+}
+
+split_driver_ids <- function(driver_id) {
+  if (is.null(driver_id) || length(driver_id) == 0 || is.na(driver_id) || driver_id == "") {
+    return(character())
+  }
+  values <- strsplit(as.character(driver_id), " | ", fixed = TRUE)[[1]]
+  values <- trimws(values)
+  unique(values[!is.na(values) & values != ""])
+}
+
+build_home_delivery_driver_units_weekly <- function(driver_detail, area_detail) {
+  route_weeks <- area_detail |>
+    dplyr::mutate(
+      route_date_parsed = as.Date(route_date),
+      week = ifelse(
+        is.na(route_date_parsed),
+        NA_character_,
+        paste0(format(route_date_parsed, "%G"), "-W", format(route_date_parsed, "%V"))
+      )
+    ) |>
+    dplyr::transmute(
+      week,
+      route_key,
+      completed_deliveries = operational_completed_delivery_rows
+    )
+
+  driver_weeks <- driver_detail |>
+    dplyr::mutate(
+      route_date_parsed = as.Date(route_date),
+      week = ifelse(
+        is.na(route_date_parsed),
+        NA_character_,
+        paste0(format(route_date_parsed, "%G"), "-W", format(route_date_parsed, "%V"))
+      )
+    ) |>
+    dplyr::filter(!is.na(week), !is.na(driver_id), driver_id != "")
+
+  route_summary <- route_weeks |>
+    dplyr::filter(!is.na(week)) |>
+    dplyr::group_by(week) |>
+    dplyr::summarise(
+      route_count = dplyr::n_distinct(route_key),
+      completed_deliveries = sum(completed_deliveries, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  driver_summary <- driver_weeks |>
+    dplyr::group_by(week) |>
+    dplyr::summarise(
+      driver_units = dplyr::n_distinct(driver_id),
+      .groups = "drop"
+    )
+
+  dplyr::left_join(route_summary, driver_summary, by = "week") |>
+    dplyr::mutate(
+      driver_units = ifelse(is.na(driver_units), 0L, driver_units),
+      drivers_per_delivery = round(safe_divide(driver_units, completed_deliveries), 6),
+      driver_unit_definition = "distinct_home_Driver_ids_observed_in_week",
+      interpretation_status = "exploratory_home_delivery_driver_unit_proxy"
+    ) |>
+    dplyr::arrange(week)
+}
+
+build_home_delivery_driver_units_summary <- function(weekly, driver_detail, area_detail, area_summary) {
+  driver_detail_nonmissing <- driver_detail[
+    !is.na(driver_detail$driver_id) & driver_detail$driver_id != "",
+    ,
+    drop = FALSE
+  ]
+  route_driver_counts <- driver_detail_nonmissing |>
+    dplyr::group_by(route_key) |>
+    dplyr::summarise(route_driver_ids = dplyr::n_distinct(driver_id), .groups = "drop")
+
+  routes_missing_driver_id <- sum(is.na(area_detail$driver_id) | area_detail$driver_id == "")
+  routes_with_multiple_driver_ids <- sum(route_driver_counts$route_driver_ids > 1, na.rm = TRUE)
+  observed_weeks <- nrow(weekly)
+  total_driver_week_units <- sum(weekly$driver_units, na.rm = TRUE)
+  total_completed_deliveries <- sum(weekly$completed_deliveries, na.rm = TRUE)
+  observed_driver_units_per_delivery <- safe_divide(total_driver_week_units, total_completed_deliveries)
+  default_x_area_km2 <- if ("default_X_area_km2" %in% names(area_summary)) {
+    area_summary$default_X_area_km2[[1]]
+  } else {
+    NA_real_
+  }
+  default_n_deliveries <- if ("default_D_completed_deliveries" %in% names(area_summary)) {
+    area_summary$default_D_completed_deliveries[[1]]
+  } else {
+    total_completed_deliveries
+  }
+
+  data.frame(
+    operational_scope = "full_oslo_pilot_scope",
+    geography_track = "publishable_postcode_centroid_first_pass",
+    pickup_point_group = "central_7_pickup_points",
+    catchment_radius_m = 3000,
+    route_inclusion_rule = "all_stops_inside_selected_catchment",
+    driver_source_column = "home_Driver",
+    driver_unit_definition = "distinct_home_Driver_ids_observed_in_week",
+    observed_weeks = observed_weeks,
+    route_count = nrow(area_detail),
+    total_completed_deliveries = total_completed_deliveries,
+    distinct_driver_ids_total = count_unique_nonmissing(driver_detail_nonmissing$driver_id),
+    total_driver_week_units = total_driver_week_units,
+    mean_weekly_driver_units = round(mean(weekly$driver_units, na.rm = TRUE), 6),
+    median_weekly_driver_units = round(stats::median(weekly$driver_units, na.rm = TRUE), 6),
+    observed_driver_units_per_delivery = round(observed_driver_units_per_delivery, 6),
+    default_N_completed_deliveries = default_n_deliveries,
+    default_X_area_km2 = default_x_area_km2,
+    default_delivery_density_per_km2 = round(safe_divide(default_n_deliveries, default_x_area_km2), 6),
+    estimated_driver_units_for_default_N = round(default_n_deliveries * observed_driver_units_per_delivery, 6),
+    routes_missing_driver_id = routes_missing_driver_id,
+    routes_with_multiple_driver_ids = routes_with_multiple_driver_ids,
+    route_driver_count_rule = "count_each_distinct_driver_id_on_a_route_if_multiple_ids_are_present",
+    calculation_rule = "sum_weekly_distinct_driver_counts_divided_by_observed_weeks_not_full_period_distinct_drivers_divided_by_weeks",
+    interpretation_status = "exploratory_home_delivery_driver_unit_proxy_not_confirmed_hr_headcount",
+    stringsAsFactors = FALSE
+  )
 }
 
 isTRUE_vector <- function(x) {
