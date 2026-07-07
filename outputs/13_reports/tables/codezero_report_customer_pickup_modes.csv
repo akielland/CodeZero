@@ -1,0 +1,6 @@
+"source","pickup_mode","pickup_mode_label","observed_count","total_orders","pct_of_orders","interpretation_status"
+"driver_observation","walked","Walked",1647,2457,67,"driver_observed_pickup_mode_descriptive"
+"driver_observation","drove_car","Car",469,2457,19.1,"driver_observed_pickup_mode_descriptive"
+"driver_observation","cycled","Bicycle",149,2457,6.1,"driver_observed_pickup_mode_descriptive"
+"driver_observation","not_picked_up","Not picked up",96,2457,3.9,"driver_observed_pickup_mode_descriptive"
+"driver_observation","unknown","Unknown",28,2457,1.1,"driver_observed_pickup_mode_descriptive"

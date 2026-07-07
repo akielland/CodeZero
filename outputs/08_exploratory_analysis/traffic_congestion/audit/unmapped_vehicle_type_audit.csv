@@ -1,0 +1,2 @@
+"delivery_mode","traffic_scope_source","vehicle_type","route_count","completed_deliveries","audit_status"
+"ccny","ccny_all_pickup_stops_in_central7","missing_vehicle_type",2,15,"missing_vehicle_type_retained_under_delivery_van_scope_assumption"

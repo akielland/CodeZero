@@ -1,3 +1,8 @@
+---
+output:
+  pdf_document: default
+  html_document: default
+---
 # CCNY vs Home Delivery Area Efficiency Results Summary
 
 ## What This Table Answers

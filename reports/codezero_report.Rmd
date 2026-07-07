@@ -1,31 +1,417 @@
 ---
-title: "CodeZero CCNY Evaluation"
-output: html_document
+title: "CodeZero CCNY Pilot Findings"
+subtitle: "Living interim report with central 7 / 3 km urban-core focus"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    self_contained: false
+  md_document:
+    variant: markdown
+    preserve_yaml: false
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+find_project_root <- function(start = getwd()) {
+  path <- normalizePath(start, mustWork = TRUE)
+  repeat {
+    if (file.exists(file.path(path, "README.md")) && file.exists(file.path(path, "R", "00_config.R"))) {
+      return(path)
+    }
+    parent <- dirname(path)
+    if (identical(parent, path)) {
+      stop("Could not find project root.", call. = FALSE)
+    }
+    path <- parent
+  }
+}
+
+project_root <- find_project_root()
+project_path <- function(...) file.path(project_root, ...)
+knitr::opts_knit$set(root.dir = project_root)
+
+read_existing_csv <- function(path) {
+  full_path <- project_path(path)
+  if (!file.exists(full_path)) {
+    stop("Missing expected report input: ", path, call. = FALSE)
+  }
+  read.csv(full_path, stringsAsFactors = FALSE)
+}
+
+fmt <- function(x, digits = 2) {
+  format(round(as.numeric(x), digits), big.mark = ",", nsmall = digits, trim = TRUE)
+}
+
+fmt_pct <- function(x, digits = 1) {
+  paste0(fmt(x, digits), "%")
+}
+
+report_img <- function(src, alt, width = "90%") {
+  cat(sprintf("![%s](%s){width=\"%s\"}\n", alt, src, width))
+}
+
+display_table <- function(data, col_names, caption = NULL, digits = 2) {
+  names(data) <- col_names
+  knitr::kable(data, digits = digits, caption = caption, row.names = FALSE)
+}
+
+short_status <- function(x) {
+  dplyr::recode(
+    x,
+    carry_forward_descriptive_finding = "Carry-forward",
+    carry_forward_payload_common_support_finding = "Carry-forward",
+    exploratory_area_filtered_comparison = "Exploratory",
+    descriptive_payload_distribution = "Descriptive",
+    route_level_payload_distribution = "Descriptive",
+    ccny_p95_common_support_filter_not_raw_data_deletion = "Common support",
+    route_retained_when_both_thresholds_are_satisfied = "Rule",
+    exploratory_home_delivery_strict_time_subset = "Exploratory",
+    exploratory_ccny_delivery_company_route_elapsed_time = "Exploratory",
+    exploratory_driver_involvement_intensity_not_staffing_requirement = "Exploratory",
+    first_pass_delivery_van_pm_not_final_net_impact = "First-pass",
+    first_pass_delivery_vehicle_footprint_minutes_not_network_congestion_model = "First-pass",
+    .default = x
+  )
+}
+
+row_for <- function(data, ...) {
+  filters <- list(...)
+  keep <- rep(TRUE, nrow(data))
+  for (name in names(filters)) {
+    keep <- keep & data[[name]] == filters[[name]]
+  }
+  data[keep, , drop = FALSE][1, , drop = FALSE]
+}
+
+route_km <- read_existing_csv("outputs/13_reports/tables/codezero_report_route_km_comparison.csv")
+central_kpis <- read_existing_csv("outputs/13_reports/tables/codezero_report_central7_kpis.csv")
+customer_vehicle <- read_existing_csv("outputs/13_reports/tables/codezero_report_customer_vehicle_km_summary.csv")
+pickup_modes <- read_existing_csv("outputs/13_reports/tables/codezero_report_customer_pickup_modes.csv")
+payload_summary <- read_existing_csv("outputs/13_reports/tables/codezero_report_payload_summary.csv")
+calculation_methods <- read_existing_csv("outputs/13_reports/tables/codezero_report_calculation_methods.csv")
+h_a1 <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/tables/h_a1_model_coefficients.csv")
+central_model <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_model_coefficients.csv")
+central_bootstrap <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_bootstrap_ratios.csv")
+ghg <- read_existing_csv("outputs/12_decision_outputs/tables/electric_van_ghg_by_mode.csv")
+coverage <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv")
+
+full_ccny <- row_for(route_km, scope = "Full Oslo/pilot scope", delivery_mode = "ccny")
+full_home <- row_for(route_km, scope = "Full Oslo/pilot scope", delivery_mode = "home_delivery")
+payload_ccny <- row_for(route_km, scope = "Payload-harmonized ccny_p95", delivery_mode = "ccny")
+payload_home <- row_for(route_km, scope = "Payload-harmonized ccny_p95", delivery_mode = "home_delivery")
+central_ccny <- row_for(route_km, scope = "Central 7 pickup points / 3 km", delivery_mode = "ccny")
+central_home <- row_for(route_km, scope = "Central 7 pickup points / 3 km", delivery_mode = "home_delivery")
+
+h_a1_ccny <- row_for(h_a1, model_id = "M2_common_support_weight_adjusted_log_headline", term = "ccny_indicator")
+central_model_ccny <- row_for(central_model, term = "ccny_indicator")
+
+central_coverage <- row_for(coverage, pickup_point_group = "central_7_pickup_points", catchment_radius_m = 3000)
+central_minutes_ccny <- row_for(central_kpis, metric_id = "vehicle_minutes_per_delivery", delivery_mode = "ccny")
+central_minutes_home <- row_for(central_kpis, metric_id = "vehicle_minutes_per_delivery", delivery_mode = "home_delivery")
+central_driver_ccny <- row_for(central_kpis, metric_id = "driver_week_units_per_100_deliveries", delivery_mode = "ccny")
+central_driver_home <- row_for(central_kpis, metric_id = "driver_week_units_per_100_deliveries", delivery_mode = "home_delivery")
+central_pm_ccny <- row_for(central_kpis, metric_id = "delivery_van_pm_per_delivery", delivery_mode = "ccny")
+central_pm_home <- row_for(central_kpis, metric_id = "delivery_van_pm_per_delivery", delivery_mode = "home_delivery")
+central_congestion_ccny <- row_for(central_kpis, metric_id = "delivery_vehicle_footprint_minutes", delivery_mode = "ccny")
+central_congestion_home <- row_for(central_kpis, metric_id = "delivery_vehicle_footprint_minutes", delivery_mode = "home_delivery")
+
+route_boot <- row_for(central_bootstrap, metric_id = "route_km_per_completed_delivery")
+time_boot <- row_for(central_bootstrap, metric_id = "delivery_company_minutes_per_completed_delivery")
+congestion_boot <- row_for(central_bootstrap, metric_id = "delivery_vehicle_footprint_m2_min_per_completed_delivery")
+
+customer_baseline <- row_for(customer_vehicle, comparison_family = "central7_3km_ccny_customer_pickup_sensitivity", scenario = "baseline")
+counterfactual_baseline <- row_for(customer_vehicle, comparison_family = "without_ccny_counterfactual_first_pass", scenario = "baseline")
+
+ghg_full_ccny <- row_for(ghg, scenario = "full_oslo_pilot_scope", delivery_mode = "ccny", emissions_scenario = "baseline_nve_2024")
+ghg_full_home <- row_for(ghg, scenario = "full_oslo_pilot_scope", delivery_mode = "home_delivery", emissions_scenario = "baseline_nve_2024")
+
+figure_dir <- file.path("figures", "codezero_report")
+fig_map <- file.path(figure_dir, "figure_01_central7_3km_oslo_map.png")
+fig_route <- file.path(figure_dir, "figure_02_route_km_per_delivery_comparison.png")
+fig_kpi <- file.path(figure_dir, "figure_03_central7_3km_kpi_panel.png")
+fig_customer <- file.path(figure_dir, "figure_04_customer_vehicle_km_sensitivity.png")
+fig_modes <- file.path(figure_dir, "figure_05_driver_observed_pickup_modes.png")
+fig_payload <- file.path(figure_dir, "figure_06_payload_common_support_retention.png")
+```
+
+```{r table-style, results='asis', echo=FALSE}
+pandoc_to <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+markdown_target <- !is.null(pandoc_to) && grepl("markdown|gfm|commonmark", pandoc_to)
+if (!markdown_target) {
+  cat("
+<style>
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+th, td {
+  padding: 0.35rem 0.45rem;
+  vertical-align: top;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+th {
+  font-size: 0.92em;
+}
+</style>
+")
+}
 ```
 
 # Executive Summary
 
-This report will evaluate whether CCNY improves on home delivery and customer trips to IKEA stores.
+This living report summarizes the current evidence from the CodeZero CCNY pilot. It is designed for decision-makers considering whether neighborhood pickup-point logistics could be useful in future city logistics systems. It should be updated as analysis improves.
 
-# Research Questions
+The most robust current finding is operational: CCNY used fewer route kilometres per completed delivery than home delivery in the observed Oslo/pilot data. In the full scoped comparison, CCNY used **`r fmt(full_ccny$km_per_delivery, 2)` km per delivery** versus **`r fmt(full_home$km_per_delivery, 2)`** for home delivery. The same direction holds under the `ccny_p95` payload common-support rule: **`r fmt(payload_ccny$km_per_delivery, 2)`** versus **`r fmt(payload_home$km_per_delivery, 2)`**.
 
-1. Does CCNY improve operational efficiency?
-2. Does CCNY reduce emissions or traffic under plausible assumptions?
-3. How do customers use and experience CCNY?
-4. What should be improved in future city implementations?
+The central urban case is the **7 central pickup points with a 3 km straight-line catchment**. In this scope, CCNY used **`r fmt(central_ccny$km_per_delivery, 2)` route km per delivery**, while filtered home-delivery routes used **`r fmt(central_home$km_per_delivery, 2)`**. This is the clearest current example of the consolidation pattern: concentrated pickup locations appear to support much denser delivery-company routing.
 
-# Evidence Areas
+The report does **not** make a final emissions, congestion, staffing, or net-impact claim. Customer pickup travel, without-CCNY behavior, exact address geography, network walking access, and causal identification all remain limitations.
 
-- Operational efficiency
-- Customer behavior
-- Emissions scenarios
-- Implementation improvements
-- Statistical modeling, if useful after descriptive results are stable
+# Pilot Scope And Guardrails
 
-# Current Status
+The CCNY pilot is compared with home delivery using route-level operational data, payload features, survey data, driver observations, and first-pass geographic catchment analysis. The main reporting lens is the central 7 / 3 km scope because it is dense, understandable, and decision-relevant for urban logistics.
 
-This file is the future final report shell. The current interim evidence memo is available in `reports/current_evidence_memo.Rmd` and rendered to `outputs/13_reports/current_evidence_memo.md`.
+The central 7 / 3 km area covers **`r fmt(central_coverage$deoverlapped_union_area_km2, 3)` km2** after de-overlapping the circular catchments. The circles are straight-line catchments, not walking-network service areas, and they are not clipped to an official Oslo municipal boundary.
+
+Evidence status:
+
+- **Carry-forward descriptive evidence:** route-km efficiency in full and payload-harmonized scopes.
+- **Adjusted association evidence:** H-A1 and the central 7 / 3 km route model.
+- **Exploratory first-pass evidence:** customer counterfactual vehicle-km, delivery-company time, driver-week involvement, PM/GHG arithmetic, and congestion-pressure proxy.
+- **Not claimed:** final net impact, final emissions reductions, causal effects, staffing requirements, or network congestion effects.
+
+# Central 7 / 3 km Findings
+
+```{r map-figure, results='asis'}
+report_img(fig_map, "Central 7 pickup points with 3 km catchments", "90%")
+```
+
+The central 7 / 3 km scope gives the most coherent current decision story. It compares CCNY routes where all pickup stops are in the central 7 group with home-delivery routes whose publishable postcode-centroid stop proxies all fall inside the same selected catchment.
+
+```{r route-km-figure, results='asis'}
+report_img(fig_route, "Route kilometres per completed delivery across broad and central scopes", "90%")
+```
+
+```{r central-kpi-figure, results='asis'}
+report_img(fig_kpi, "Central 7 / 3 km operational indicators", "95%")
+```
+
+In the central 7 / 3 km scope:
+
+- CCNY route-km intensity is **`r fmt(central_home$km_per_delivery / central_ccny$km_per_delivery, 2)` times lower than home delivery on the home/CCNY ratio**.
+- Delivery-company vehicle time is **`r fmt(central_minutes_ccny$value, 1)` minutes per delivery for CCNY** versus **`r fmt(central_minutes_home$value, 1)`** for home delivery.
+- Driver-week involvement is **`r fmt(central_driver_ccny$value, 2)` driver-week units per 100 deliveries for CCNY** versus **`r fmt(central_driver_home$value, 2)`** for home delivery. This is a fragmentation/involvement proxy, not a staffing requirement.
+- First-pass PM arithmetic is **`r fmt(central_pm_ccny$value, 3)` g PM per delivery for CCNY** versus **`r fmt(central_pm_home$value, 3)`** for home delivery.
+- The delivery-vehicle footprint-minute proxy is **`r fmt(central_congestion_ccny$value, 1)` m2-min per delivery for CCNY** versus **`r fmt(central_congestion_home$value, 1)`** for home delivery. This is not a network congestion model.
+
+Route-level bootstrap diagnostics point in the same direction. The home/CCNY ratio is **`r fmt(route_boot$home_vs_ccny_ratio, 2)`** for route-km per delivery, **`r fmt(time_boot$home_vs_ccny_ratio, 2)`** for vehicle minutes per delivery, and **`r fmt(congestion_boot$home_vs_ccny_ratio, 2)`** for delivery-vehicle footprint-minutes. These intervals are uncertainty diagnostics only, not causal confidence intervals.
+
+# Statistical Evidence
+
+The headline H-A1 model uses the `ccny_p95` common-support sample and adjusts for average delivery weight, maximum delivery weight, and week. It estimates a CCNY/home route-km-per-delivery ratio of **`r fmt(h_a1_ccny$exp_estimate, 3)`** with 95% CI **`r fmt(h_a1_ccny$exp_conf_low, 3)` to `r fmt(h_a1_ccny$exp_conf_high, 3)`**. In plain language, CCNY remains associated with lower route-km intensity after simple payload and week adjustment.
+
+The new central 7 / 3 km exploratory model applies the same basic logic to the urban-core comparison. It estimates a CCNY/home route-km-per-delivery ratio of **`r fmt(central_model_ccny$exp_estimate, 3)`** with 95% CI **`r fmt(central_model_ccny$exp_conf_low, 3)` to `r fmt(central_model_ccny$exp_conf_high, 3)`**.
+
+Both models are observational adjusted associations. They do not prove that CCNY caused the difference, because delivery mode is still entangled with geography, route planning, service eligibility, product mix, customer selection, and pilot operations.
+
+# Payload And Filtering
+
+Payload matters because CCNY and home delivery do not carry the same mix of items. CCNY deliveries are generally lighter and smaller than home-delivery deliveries. In the current payload table, CCNY delivery weight has median/p95/max values of **13.9 / 101.421 / 481.59 kg**, while home-delivery delivery weight has **66.515 / 357.3895 / 2067.05 kg**. The route-level pattern is similar: the maximum single-delivery weight on a route is much higher for home delivery than for CCNY.
+
+The report therefore keeps two route-efficiency views. The full Oslo/pilot-scope comparison answers what happened in the observed operation. The payload-harmonized comparison answers a narrower like-for-like question: what happens after excluding routes that carry deliveries outside the observed CCNY payload support?
+
+The selected common-support rule is `ccny_p95`. A route is retained when its maximum single delivery is within both CCNY p95 thresholds:
+
+- maximum single-delivery weight <= **224.864 kg**;
+- maximum single-delivery volume <= **1.236699 m3**.
+
+This is not deletion of raw data and not a claim that all large deliveries are irrelevant. It is a route-level comparison filter. Route distance is measured at route level, so the filter is also route-level: a route is retained only when the route's largest delivery is within the CCNY p95 weight and volume support. Under this rule, **245 of 270 CCNY routes** and **1068 of 2995 home-delivery routes** are retained.
+
+```{r payload-figure, results='asis'}
+report_img(fig_payload, "Payload common-support route retention by rule", "90%")
+```
+
+```{r payload-summary-table}
+payload_display <- payload_summary[
+  payload_summary$section %in% c("delivery_payload", "route_payload"),
+  c("section", "item", "delivery_mode_label", "median", "p95", "max", "interpretation_status")
+]
+payload_display$section <- dplyr::recode(
+  payload_display$section,
+  delivery_payload = "Delivery",
+  route_payload = "Route"
+)
+payload_display$interpretation_status <- short_status(payload_display$interpretation_status)
+display_table(
+  payload_display,
+  c("Level", "Measure", "Mode", "Median", "P95", "Max", "Status"),
+  "Payload summary used to explain comparability.",
+  digits = 3
+)
+```
+
+```{r payload-filter-table}
+filter_display <- payload_summary[
+  payload_summary$section == "ccny_p95_common_support",
+  c("delivery_mode_label", "retained_routes", "total_routes", "retained_route_share", "retained_deliveries", "total_deliveries", "retained_delivery_share", "interpretation_status")
+]
+filter_display$retained_route_share <- 100 * filter_display$retained_route_share
+filter_display$retained_delivery_share <- 100 * filter_display$retained_delivery_share
+filter_display$interpretation_status <- short_status(filter_display$interpretation_status)
+display_table(
+  filter_display,
+  c("Mode", "Routes kept", "Routes total", "Routes kept %", "Deliveries kept", "Deliveries total", "Deliveries kept %", "Status"),
+  "Payload-harmonized ccny_p95 retention.",
+  digits = 1
+)
+```
+
+# Calculation Methods
+
+## Calculation Of Travelled Distance
+
+Travelled distance is calculated at **route level**. This is important: one route has one route distance, and that distance should not be repeated and summed across stop rows or order rows. The main reported metric is:
+
+```text
+aggregate_km_per_delivery = total_route_km / completed_deliveries
+```
+
+For home delivery, `route_distance_km` uses recorded route distance from the home-delivery operational data. For CCNY, route distance uses route-level matched or modelled route evidence: observed or context route distance is used where available, and remaining CCNY route patterns are supported by routed route-pattern evidence. Source and quality fields are kept upstream so observed-only and observed-plus-modelled sensitivity checks can be audited.
+
+This calculation produces three report views: the full Oslo/pilot scope, the payload-harmonized `ccny_p95` scope, and the central 7 / 3 km urban-core scope. The central 7 / 3 km route-km comparison is especially strong descriptively: **`r fmt(central_ccny$km_per_delivery, 2)` km per delivery for CCNY** versus **`r fmt(central_home$km_per_delivery, 2)` for home delivery**.
+
+## Calculation Of Delivery Time
+
+Delivery time is currently a delivery-company route-window metric. It does not include customer travel time, customer waiting time, or customer time burden.
+
+For home delivery in the central 7 / 3 km scope, the primary time estimate uses strict Pickup-to-Return elapsed time:
+
+```text
+home_delivery_elapsed_minutes = last Return ActualArrival - first Pickup ActualArrival
+```
+
+Only routes passing the strict screen are used for the primary time numerator: timestamps must be present, elapsed time must be positive and plausible, Return should be final, Return should not precede the last delivery timestamp, and elapsed time above 12 hours is excluded. This gives a conservative time estimate from a subset of the selected area routes.
+
+For CCNY, route-level `RouteStart` and `RouteEnd` timestamps are grouped to the operational route key. The calculation is:
+
+```text
+ccny_elapsed_minutes = RouteEnd - RouteStart
+```
+
+The headline unit is:
+
+```text
+aggregate_minutes_per_delivery = total_delivery_company_vehicle_minutes / completed_deliveries_with_time
+```
+
+In the central 7 / 3 km comparison, home delivery has **`r fmt(central_minutes_home$value, 1)` minutes per completed delivery**, while CCNY has **`r fmt(central_minutes_ccny$value, 1)`**. Home-delivery timed-route coverage is lower than CCNY coverage, so this remains exploratory.
+
+## Calculation Of Customer Journey Kilometres
+
+Customer journey kilometres are more involved and remain exploratory. The first step adds possible customer pickup car-km to the observed CCNY delivery-company route-km:
+
+```text
+ccny_total_vehicle_km = ikea_ccny_route_km + customer_pickup_car_km
+```
+
+Customer pickup car-km is calculated from three assumption components:
+
+```text
+customer_pickup_car_km =
+  unique_orders
+  * pickup_car_share
+  * pickup_car_roundtrip_km
+  * effective_marginal_trip_factor
+```
+
+The low/baseline/high pickup car shares come from the survey-versus-driver reconciliation. The first-pass pickup car roundtrip distance range is 1 / 3 / 6 km. Marginal trip factors distinguish own-purpose pickup trips from combined trips: own trip is counted as 1, combined trips with no extra time are counted as 0, and combined trips with extra time are counted as 0.5.
+
+For the central 7 / 3 km case, CCNY route-only is **`r fmt(central_ccny$km_per_delivery, 2)` vehicle-km per delivery**. Under the baseline customer pickup car-km scenario, this becomes **`r fmt(customer_baseline$ccny_vehicle_km_per_delivery, 2)` vehicle-km per delivery**.
+
+The without-CCNY counterfactual uses a separate survey-based allocation. The counterfactual survey question allowed multiple selections, so the current scenario uses respondent-level fractional allocation: each respondent contributes one total unit split across their selected options. Store-trip distances use OpenRouteService/OpenStreetMap routed roundtrips from CCNY pickup-point origin proxies to IKEA Billingstad. Home-delivery equivalent uses the existing home-delivery route km per order. Post/parcel pickup, no purchase, and other are set to 0 km in the first pass.
+
+The baseline without-CCNY scenario estimates **`r fmt(counterfactual_baseline$counterfactual_vehicle_km_per_delivery, 2)` vehicle-km per original CCNY delivery**, compared with **`r fmt(counterfactual_baseline$ccny_vehicle_km_per_delivery, 2)`** for observed CCNY plus pickup assumptions. This is vehicle-km scenario evidence only, not an emissions result and not a final net-impact claim.
+
+```{r calculation-method-table}
+method_display <- calculation_methods[, c("calculation", "headline_formula", "report_scope", "claim_status", "guardrail")]
+display_table(
+  method_display,
+  c("Calculation", "Formula", "Report scope", "Claim status", "Guardrail"),
+  "Calculation method summary.",
+  digits = 2
+)
+```
+
+# Customer Behavior And Vehicle-Km Scenarios
+
+Driver observations show that most observed CCNY pickups were not by car. The driver workbook records walking as the largest observed pickup mode.
+
+```{r pickup-mode-figure, results='asis'}
+report_img(fig_modes, "Driver-observed pickup modes", "80%")
+```
+
+Customer-side vehicle-km remains exploratory. In the central 7 / 3 km scope, CCNY route-only vehicle-km is **`r fmt(central_ccny$km_per_delivery, 2)` km per delivery**. Under the baseline customer pickup car-km sensitivity, this becomes **`r fmt(customer_baseline$ccny_vehicle_km_per_delivery, 2)` vehicle-km per delivery**.
+
+```{r customer-vehicle-figure, results='asis'}
+report_img(fig_customer, "Central 7 / 3 km CCNY vehicle-km sensitivity", "90%")
+```
+
+The first-pass without-CCNY counterfactual estimates **`r fmt(counterfactual_baseline$counterfactual_vehicle_km_per_delivery, 2)` vehicle-km per original CCNY delivery** in the baseline scenario, compared with **`r fmt(counterfactual_baseline$ccny_vehicle_km_per_delivery, 2)`** for observed CCNY plus pickup assumptions. This is useful decision information, but it should stay as a scenario until customer origins, marginal trip behavior, and alternative fulfillment assumptions are improved.
+
+# Environmental And Traffic Implications
+
+The first-pass delivery-van GHG result uses electric-van route kilometres, a baseline energy-use assumption of 0.40 kWh/km, and NVE's 2024 location-based physical electricity factor. In the full Oslo/pilot scope, this gives **`r fmt(ghg_full_ccny$van_gco2e_per_delivery, 1)` g CO2e per delivery for CCNY** and **`r fmt(ghg_full_home$van_gco2e_per_delivery, 1)`** for home delivery.
+
+This is delivery-van electricity arithmetic only. It excludes customer pickup travel, without-CCNY counterfactual emissions, upstream vehicle lifecycle emissions, and any final net-impact calculation. The PM and congestion-pressure indicators follow route/time differences, but remain first-pass arithmetic rather than final environmental or network-traffic estimates.
+
+# Decision Information For Future Logistics
+
+The current evidence supports treating CCNY-style pickup as a promising urban consolidation approach under the right conditions:
+
+1. Pickup points should be dense enough to create short, repeated delivery-company routes.
+2. The service is most defensible for orders within a CCNY-plausible payload envelope.
+3. Customer pickup modes matter. The logistics benefit is strongest when pickup can happen by walking, cycling, public transport, or low-marginal-distance combined trips.
+4. Future pilots should collect route telemetry, charger/energy data, exact service eligibility, pickup-point assignment, customer origin zones, and observed customer trip chaining.
+5. City-facing claims should distinguish operational efficiency from final environmental impact.
+
+# Next Analysis Work
+
+Other evidence should keep being updated as the analysis matures: customer pickup behavior, counterfactual vehicle-km, delivery-company time, driver-week involvement, PM/GHG first-pass arithmetic, central 7 / 3 km modeling, and future geography/network-access upgrades.
+
+The next useful analysis path is targeted, not broad. Priorities are:
+
+- Improve the central 7 / 3 km model with route-density, payload, and week sensitivity checks.
+- Replace straight-line catchments with walking-network service areas and official boundary clipping.
+- Improve customer travel assumptions with better origin and trip-chain evidence.
+- Validate PM/GHG factors and add customer-side emissions only when assumptions are approved.
+- Keep the report updated from generated tables and curated figures so it remains a living decision document.
+
+# Key Tables
+
+```{r key-route-table}
+route_display <- route_km[, c("scope", "delivery_mode_label", "route_count", "delivery_count", "km_per_delivery", "interpretation_status")]
+route_display$interpretation_status <- short_status(route_display$interpretation_status)
+display_table(
+  route_display,
+  c("Scope", "Mode", "Routes", "Deliveries", "Km/delivery", "Status"),
+  "Route-km comparison table used in this report.",
+  digits = 2
+)
+```
+
+```{r key-kpi-table}
+kpi_display <- central_kpis[, c("metric", "unit", "delivery_mode_label", "value", "evidence_status")]
+kpi_display$evidence_status <- short_status(kpi_display$evidence_status)
+display_table(
+  kpi_display,
+  c("Metric", "Unit", "Mode", "Value", "Status"),
+  "Central 7 / 3 km KPI table used in this report.",
+  digits = 3
+)
+```

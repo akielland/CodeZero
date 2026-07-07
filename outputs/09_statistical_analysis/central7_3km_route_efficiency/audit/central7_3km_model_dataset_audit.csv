@@ -1,0 +1,3 @@
+"delivery_mode","route_count","model_route_count","completed_deliveries","total_route_km","aggregate_km_per_delivery","missing_model_inputs","sample","geography_rule","interpretation_status"
+"ccny",204,204,2025,7775.195,3.8396024691358,0,"central_7_pickup_points_3km","all CCNY pickup stops in the central 7 pickup points","exploratory_model_scope_audit"
+"home_delivery",514,503,2589,58675.59,22.6634183082271,11,"central_7_pickup_points_3km","all publishable postcode-centroid stop proxies inside the 3 km central-7 catchment","exploratory_model_scope_audit"

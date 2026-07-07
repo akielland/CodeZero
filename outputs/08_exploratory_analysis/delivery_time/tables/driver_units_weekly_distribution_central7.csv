@@ -1,0 +1,9 @@
+"delivery_mode","driver_data_type","metric","observed_weeks","min","p25","median","mean","p75","max"
+"ccny","assumed_two_drivers","completed_deliveries",29,12,58,67,69.827586,88,110
+"ccny","assumed_two_drivers","deliveries_per_driver_week",29,6,29,33.5,34.913793,44,55
+"ccny","assumed_two_drivers","driver_units",29,2,2,2,2,2,2
+"ccny","assumed_two_drivers","driver_units_per_100_deliveries",29,1.818182,2.272727,2.985075,3.47511,3.448276,16.666667
+"home_delivery","observed_home_Driver","completed_deliveries",31,19,51.5,84,83.516129,109,175
+"home_delivery","observed_home_Driver","deliveries_per_driver_week",31,3.625,5.220238,6,6.368583,7.352084,12.5
+"home_delivery","observed_home_Driver","driver_units",31,3,10.5,13,12.903226,15.5,23
+"home_delivery","observed_home_Driver","driver_units_per_100_deliveries",31,8,13.603423,16.666667,16.73144,19.156837,27.586207

@@ -15,10 +15,12 @@ source("R/07_customer_behavior.R")
 source("R/08_emissions_scenarios.R")
 source("R/10_modeling.R")
 source("R/11_visualizations.R")
+source("R/12_report_helpers.R")
 source("R/13_exploratory_analysis.R")
 source("R/14_payload_comparability_exploration.R")
 source("R/15_pickup_area_coverage.R")
 source("R/16_delivery_time_diagnostic.R")
+source("R/17_traffic_congestion.R")
 
 config <- codezero_config()
 
@@ -33,6 +35,7 @@ payload_comparability <- run_payload_comparability_exploration(analysis_tables, 
 customer_behavior <- customer_behavior_metrics(analysis_tables, config, operational_efficiency)
 pickup_area_coverage <- pickup_area_coverage_estimates(analysis_tables, customer_behavior, config)
 delivery_time <- delivery_time_diagnostic(analysis_tables, config)
+traffic_congestion <- delivery_vehicle_congestion_pressure(delivery_time, config)
 emissions_results <- emissions_scenarios(
   analysis_tables,
   config,
@@ -40,8 +43,26 @@ emissions_results <- emissions_scenarios(
   payload_comparability,
   pickup_area_coverage
 )
-modeling_results <- run_modeling(analysis_tables, payload_comparability, config)
+modeling_results <- run_modeling(
+  analysis_tables,
+  payload_comparability,
+  pickup_area_coverage,
+  delivery_time,
+  traffic_congestion,
+  config
+)
 visualizations <- build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)
+report_inputs <- build_report_inputs(
+  analysis_tables,
+  operational_efficiency,
+  customer_behavior,
+  emissions_results,
+  config,
+  pickup_area_coverage,
+  delivery_time,
+  traffic_congestion,
+  modeling_results
+)
 raw_profiles$source_profile
 
 cat("\nLoaded raw data objects:\n")
@@ -83,7 +104,12 @@ cat("- pickup_area_coverage$coverage_table\n")
 cat("- pickup_area_coverage$pairwise_distances\n\n")
 cat("- delivery_time$home_delivery_route_time_diagnostic\n")
 cat("- delivery_time$home_delivery_pickup_return_feasibility_summary\n\n")
+cat("- traffic_congestion$delivery_vehicle_congestion_pressure\n")
+cat("- traffic_congestion$delivery_vehicle_congestion_pressure_comparison\n\n")
 cat("- visualizations$ccny_route_distance_validation\n\n")
+cat("- report_inputs$route_km_comparison\n")
+cat("- report_inputs$central7_kpis\n")
+cat("- report_inputs$figure_manifest\n\n")
 
 cat("Example next commands in RStudio:\n")
 cat("View(raw_data$ccny_orders)\n")

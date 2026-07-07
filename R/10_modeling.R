@@ -1,5 +1,8 @@
 run_modeling <- function(analysis_tables = NULL,
                          payload_comparability = NULL,
+                         pickup_area_coverage = NULL,
+                         delivery_time = NULL,
+                         traffic_congestion = NULL,
                          config = codezero_config()) {
   if (is_codezero_config(payload_comparability)) {
     config <- payload_comparability
@@ -16,11 +19,19 @@ run_modeling <- function(analysis_tables = NULL,
     payload_comparability = payload_comparability,
     config = config
   )
+  central7_3km <- run_central7_3km_route_efficiency_modeling(
+    payload_comparability = payload_comparability,
+    pickup_area_coverage = pickup_area_coverage,
+    delivery_time = delivery_time,
+    traffic_congestion = traffic_congestion,
+    config = config
+  )
 
   list(
     claim_family = "statistical_models",
     purpose = "Formal statistical association modeling for pre-registered CodeZero hypotheses.",
     h_a1_operational_efficiency = h_a1,
+    central7_3km_route_efficiency = central7_3km,
     output_dir = codezero_output_stage_dir(config, "statistical_analysis")
   )
 }
@@ -1683,5 +1694,517 @@ build_h_a1_modeling_notes <- function(dataset_audit,
     "- The result is not a final net-impact claim.",
     "- No `ad_hoc/` outputs are used.",
     "- The headline result remains the `ccny_p95` adjusted log-linear route-km-per-completed-delivery model."
+  )
+}
+
+run_central7_3km_route_efficiency_modeling <- function(payload_comparability = NULL,
+                                                       pickup_area_coverage = NULL,
+                                                       delivery_time = NULL,
+                                                       traffic_congestion = NULL,
+                                                       config = codezero_config()) {
+  model_dir <- file.path(
+    codezero_output_stage_dir(config, "statistical_analysis"),
+    "central7_3km_route_efficiency"
+  )
+  data_dir <- file.path(model_dir, "data")
+  tables_dir <- file.path(model_dir, "tables")
+  docs_dir <- file.path(model_dir, "docs")
+  figures_dir <- file.path(model_dir, "figures")
+  audit_dir <- file.path(model_dir, "audit")
+  dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(tables_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(docs_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(audit_dir, recursive = TRUE, showWarnings = FALSE)
+
+  route_payload_features <- load_h_a1_route_payload_features(payload_comparability, config)
+  model_dataset <- build_central7_3km_model_dataset(
+    route_payload_features = route_payload_features,
+    pickup_area_coverage = pickup_area_coverage,
+    delivery_time = delivery_time,
+    config = config
+  )
+  model_fit <- fit_central7_3km_route_model(model_dataset)
+  coefficients <- model_fit$coefficients
+  bootstrap_ratios <- build_central7_3km_bootstrap_ratios(
+    model_dataset = model_dataset,
+    delivery_time = delivery_time,
+    traffic_congestion = traffic_congestion,
+    config = config
+  )
+  audit <- build_central7_3km_model_dataset_audit(model_dataset, model_fit$model_data)
+  figure_path <- build_central7_3km_model_figure(coefficients, figures_dir)
+  notes <- build_central7_3km_modeling_notes(coefficients, bootstrap_ratios, audit)
+
+  write.csv(model_dataset, file.path(data_dir, "central7_3km_model_dataset.csv"), row.names = FALSE)
+  write.csv(coefficients, file.path(tables_dir, "central7_3km_model_coefficients.csv"), row.names = FALSE)
+  write.csv(bootstrap_ratios, file.path(tables_dir, "central7_3km_bootstrap_ratios.csv"), row.names = FALSE)
+  write.csv(audit, file.path(audit_dir, "central7_3km_model_dataset_audit.csv"), row.names = FALSE)
+  writeLines(notes, file.path(docs_dir, "central7_3km_modeling_notes.md"))
+
+  list(
+    hypothesis_id = "central7_3km_route_efficiency",
+    purpose = "Exploratory adjusted association model for the central 7 pickup points / 3 km comparison scope.",
+    model_dataset = model_dataset,
+    model_coefficients = coefficients,
+    bootstrap_ratios = bootstrap_ratios,
+    dataset_audit = audit,
+    figure = figure_path,
+    notes = notes,
+    output_dir = model_dir
+  )
+}
+
+build_central7_3km_model_dataset <- function(route_payload_features,
+                                             pickup_area_coverage = NULL,
+                                             delivery_time = NULL,
+                                             config = codezero_config()) {
+  ccny_route_time <- load_central7_3km_ccny_route_time(delivery_time, config)
+  home_classifications <- load_central7_3km_home_route_classifications(pickup_area_coverage, config)
+
+  ccny_keys <- unique(ccny_route_time$route_key[
+    ccny_route_time$valid_route_start_end_pair %in% TRUE &
+      ccny_route_time$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7"
+  ])
+  home_keys <- unique(home_classifications$route_key[
+    home_classifications$geography_track == "publishable_postcode_centroid_first_pass" &
+      home_classifications$pickup_point_group == "central_7_pickup_points" &
+      home_classifications$catchment_radius_m == 3000 &
+      home_classifications$route_classification == "all_stops_inside_selected_catchment"
+  ])
+
+  route_dates <- suppressWarnings(as.Date(route_payload_features$route_date))
+  route_year_week <- ifelse(
+    is.na(route_dates),
+    NA_character_,
+    paste0(format(route_dates, "%G"), "-W", format(route_dates, "%V"))
+  )
+  completed <- suppressWarnings(as.numeric(route_payload_features$completed_delivery_rows))
+  route_km <- suppressWarnings(as.numeric(route_payload_features$route_distance_km))
+  total_weight <- suppressWarnings(as.numeric(route_payload_features$total_weight_kg))
+  max_weight <- suppressWarnings(as.numeric(route_payload_features$payload_max_delivery_weight_kg))
+  avg_weight <- h_a1_safe_ratio(total_weight, completed)
+  km_per_delivery <- h_a1_safe_ratio(route_km, completed)
+
+  included <- (
+    route_payload_features$delivery_mode == "ccny" &
+      route_payload_features$route_key %in% ccny_keys
+  ) | (
+    route_payload_features$delivery_mode == "home_delivery" &
+      route_payload_features$route_key %in% home_keys
+  )
+
+  data.frame(
+    delivery_mode = route_payload_features$delivery_mode[included],
+    route_key = route_payload_features$route_key[included],
+    route_date = route_payload_features$route_date[included],
+    route_year_week = route_year_week[included],
+    central7_3km_scope = TRUE,
+    route_inclusion_rule = ifelse(
+      route_payload_features$delivery_mode[included] == "ccny",
+      "all_ccny_pickup_stops_in_central_7",
+      "home_publishable_postcode_centroid_all_stops_inside_3km"
+    ),
+    completed_delivery_rows = completed[included],
+    route_distance_km = route_km[included],
+    km_per_completed_delivery = km_per_delivery[included],
+    total_weight_kg = total_weight[included],
+    avg_weight_per_delivery_kg = avg_weight[included],
+    max_delivery_weight_kg = max_weight[included],
+    log_km_per_completed_delivery = ifelse(km_per_delivery[included] > 0, log(km_per_delivery[included]), NA_real_),
+    log_avg_weight_per_delivery_kg = log1p(avg_weight[included]),
+    log_max_delivery_weight_kg = log1p(max_weight[included]),
+    ccny_indicator = as.integer(route_payload_features$delivery_mode[included] == "ccny"),
+    stringsAsFactors = FALSE
+  )
+}
+
+load_central7_3km_ccny_route_time <- function(delivery_time = NULL, config = codezero_config()) {
+  if (!is.null(delivery_time) && !is.null(delivery_time$ccny_route_time_diagnostic)) {
+    return(delivery_time$ccny_route_time_diagnostic)
+  }
+  path <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "delivery_time",
+    "tables",
+    "ccny_route_time_diagnostic.csv"
+  )
+  if (!file.exists(path)) {
+    stop("Missing CCNY route time diagnostic: ", path, call. = FALSE)
+  }
+  read.csv(path, stringsAsFactors = FALSE)
+}
+
+load_central7_3km_home_route_classifications <- function(pickup_area_coverage = NULL,
+                                                         config = codezero_config()) {
+  if (!is.null(pickup_area_coverage) && !is.null(pickup_area_coverage$home_delivery_route_classifications)) {
+    return(pickup_area_coverage$home_delivery_route_classifications)
+  }
+  path <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "pickup_area_coverage",
+    "tables",
+    "home_delivery_pickup_catchment_route_classifications.csv"
+  )
+  if (!file.exists(path)) {
+    stop("Missing home-delivery pickup catchment route classifications: ", path, call. = FALSE)
+  }
+  read.csv(path, stringsAsFactors = FALSE)
+}
+
+fit_central7_3km_route_model <- function(model_dataset) {
+  required <- c(
+    "log_km_per_completed_delivery",
+    "ccny_indicator",
+    "log_avg_weight_per_delivery_kg",
+    "log_max_delivery_weight_kg",
+    "route_year_week"
+  )
+  model_data <- model_dataset[stats::complete.cases(model_dataset[, required]), , drop = FALSE]
+  model_data <- model_data[
+    !is.na(model_data$completed_delivery_rows) &
+      model_data$completed_delivery_rows > 0 &
+      !is.na(model_data$route_distance_km) &
+      model_data$route_distance_km > 0,
+    ,
+    drop = FALSE
+  ]
+  week_levels <- unique(model_data$route_year_week)
+  formula <- if (length(week_levels) > 1) {
+    stats::as.formula(
+      "log_km_per_completed_delivery ~ ccny_indicator + log_avg_weight_per_delivery_kg + log_max_delivery_weight_kg + factor(route_year_week)"
+    )
+  } else {
+    stats::as.formula(
+      "log_km_per_completed_delivery ~ ccny_indicator + log_avg_weight_per_delivery_kg + log_max_delivery_weight_kg"
+    )
+  }
+  fit <- stats::lm(formula, data = model_data)
+  coefficient_table <- build_central7_3km_model_coefficients(fit, model_data, formula)
+  list(fit = fit, model_data = model_data, coefficients = coefficient_table)
+}
+
+build_central7_3km_model_coefficients <- function(fit, model_data, formula) {
+  summary_fit <- summary(fit)
+  coefficients <- as.data.frame(summary_fit$coefficients)
+  coefficients$term <- rownames(coefficients)
+  rownames(coefficients) <- NULL
+  names(coefficients)[names(coefficients) == "Estimate"] <- "estimate"
+  names(coefficients)[names(coefficients) == "Std. Error"] <- "std_error"
+  names(coefficients)[names(coefficients) == "t value"] <- "statistic"
+  names(coefficients)[names(coefficients) == "Pr(>|t|)"] <- "p_value_two_sided"
+  ci <- suppressMessages(stats::confint(fit))
+  coefficients$conf_low <- ci[coefficients$term, 1]
+  coefficients$conf_high <- ci[coefficients$term, 2]
+  coefficients$exp_estimate <- exp(coefficients$estimate)
+  coefficients$exp_conf_low <- exp(coefficients$conf_low)
+  coefficients$exp_conf_high <- exp(coefficients$conf_high)
+  coefficients$percent_difference <- (coefficients$exp_estimate - 1) * 100
+  coefficients$model_id <- "central7_3km_weight_adjusted_log"
+  coefficients$model_family <- "log_linear_lm"
+  coefficients$model_target <- "route_km_per_completed_delivery"
+  coefficients$sample <- "central_7_pickup_points_3km"
+  coefficients$formula_label <- paste(deparse(formula), collapse = " ")
+  coefficients$n <- nrow(model_data)
+  coefficients <- coefficients[, c(
+    "model_id",
+    "model_family",
+    "model_target",
+    "sample",
+    "formula_label",
+    "n",
+    "term",
+    "estimate",
+    "std_error",
+    "statistic",
+    "p_value_two_sided",
+    "conf_low",
+    "conf_high",
+    "exp_estimate",
+    "exp_conf_low",
+    "exp_conf_high",
+    "percent_difference"
+  )]
+  coefficients
+}
+
+build_central7_3km_bootstrap_ratios <- function(model_dataset,
+                                                delivery_time = NULL,
+                                                traffic_congestion = NULL,
+                                                config = codezero_config(),
+                                                iterations = 1000,
+                                                seed = 20260703) {
+  route_metric_data <- model_dataset[, c("delivery_mode", "route_distance_km", "completed_delivery_rows"), drop = FALSE]
+  route_metric_data$value <- route_metric_data$route_distance_km
+  route_metric_data$denominator <- route_metric_data$completed_delivery_rows
+
+  time_metric_data <- build_central7_3km_time_bootstrap_dataset(delivery_time, config)
+  congestion_metric_data <- time_metric_data
+  congestion_metric_data$value <- congestion_metric_data$value * 12.6
+
+  dplyr::bind_rows(
+    bootstrap_central7_3km_metric_ratio(
+      route_metric_data,
+      metric_id = "route_km_per_completed_delivery",
+      metric_label = "Route km per completed delivery",
+      metric_unit = "km per delivery",
+      iterations = iterations,
+      seed = seed
+    ),
+    bootstrap_central7_3km_metric_ratio(
+      time_metric_data,
+      metric_id = "delivery_company_minutes_per_completed_delivery",
+      metric_label = "Delivery-company vehicle minutes per completed delivery",
+      metric_unit = "minutes per delivery",
+      iterations = iterations,
+      seed = seed + 1L
+    ),
+    bootstrap_central7_3km_metric_ratio(
+      congestion_metric_data,
+      metric_id = "delivery_vehicle_footprint_m2_min_per_completed_delivery",
+      metric_label = "Delivery-vehicle footprint-minutes per completed delivery",
+      metric_unit = "m2-min per delivery",
+      iterations = iterations,
+      seed = seed + 2L
+    )
+  )
+}
+
+build_central7_3km_time_bootstrap_dataset <- function(delivery_time = NULL, config = codezero_config()) {
+  home <- if (!is.null(delivery_time) && !is.null(delivery_time$home_delivery_time_by_area_route_detail)) {
+    delivery_time$home_delivery_time_by_area_route_detail
+  } else {
+    read.csv(file.path(
+      codezero_output_stage_dir(config, "exploratory_analysis"),
+      "delivery_time",
+      "tables",
+      "home_delivery_time_by_area_route_detail.csv"
+    ), stringsAsFactors = FALSE)
+  }
+  ccny <- load_central7_3km_ccny_route_time(delivery_time, config)
+
+  home_time <- home[
+    home$geography_track == "publishable_postcode_centroid_first_pass" &
+      home$pickup_point_group == "central_7_pickup_points" &
+      home$catchment_radius_m == 3000 &
+      home$route_classification == "all_stops_inside_selected_catchment" &
+      home$primary_time_route %in% TRUE,
+    ,
+    drop = FALSE
+  ]
+  ccny_time <- ccny[
+    ccny$valid_route_start_end_pair %in% TRUE &
+      ccny$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7",
+    ,
+    drop = FALSE
+  ]
+
+  dplyr::bind_rows(
+    data.frame(
+      delivery_mode = "home_delivery",
+      value = suppressWarnings(as.numeric(home_time$pickup_to_return_elapsed_min_primary)),
+      denominator = suppressWarnings(as.numeric(home_time$completed_delivery_count)),
+      stringsAsFactors = FALSE
+    ),
+    data.frame(
+      delivery_mode = "ccny",
+      value = suppressWarnings(as.numeric(ccny_time$ccny_route_elapsed_min)),
+      denominator = suppressWarnings(as.numeric(ccny_time$completed_delivery_count)),
+      stringsAsFactors = FALSE
+    )
+  )
+}
+
+bootstrap_central7_3km_metric_ratio <- function(data,
+                                                metric_id,
+                                                metric_label,
+                                                metric_unit,
+                                                iterations,
+                                                seed) {
+  data <- data[
+    data$delivery_mode %in% c("ccny", "home_delivery") &
+      !is.na(data$value) &
+      !is.na(data$denominator) &
+      data$denominator > 0,
+    ,
+    drop = FALSE
+  ]
+  estimate <- central7_3km_metric_estimate(data)
+  if (any(is.na(estimate))) {
+    return(data.frame(
+      metric_id = metric_id,
+      metric_label = metric_label,
+      metric_unit = metric_unit,
+      ccny_estimate = NA_real_,
+      home_delivery_estimate = NA_real_,
+      home_vs_ccny_ratio = NA_real_,
+      bootstrap_home_vs_ccny_ratio_low = NA_real_,
+      bootstrap_home_vs_ccny_ratio_high = NA_real_,
+      bootstrap_iterations = iterations,
+      route_count_ccny = sum(data$delivery_mode == "ccny"),
+      route_count_home_delivery = sum(data$delivery_mode == "home_delivery"),
+      interpretation_status = "insufficient_route_level_data",
+      stringsAsFactors = FALSE
+    ))
+  }
+  set.seed(seed)
+  ccny_data <- data[data$delivery_mode == "ccny", , drop = FALSE]
+  home_data <- data[data$delivery_mode == "home_delivery", , drop = FALSE]
+  ratios <- replicate(iterations, {
+    sampled <- dplyr::bind_rows(
+      ccny_data[sample(seq_len(nrow(ccny_data)), nrow(ccny_data), replace = TRUE), , drop = FALSE],
+      home_data[sample(seq_len(nrow(home_data)), nrow(home_data), replace = TRUE), , drop = FALSE]
+    )
+    central7_3km_metric_estimate(sampled)[["home_vs_ccny_ratio"]]
+  })
+  data.frame(
+    metric_id = metric_id,
+    metric_label = metric_label,
+    metric_unit = metric_unit,
+    ccny_estimate = estimate[["ccny_estimate"]],
+    home_delivery_estimate = estimate[["home_delivery_estimate"]],
+    home_vs_ccny_ratio = estimate[["home_vs_ccny_ratio"]],
+    bootstrap_home_vs_ccny_ratio_low = unname(stats::quantile(ratios, 0.025, na.rm = TRUE)),
+    bootstrap_home_vs_ccny_ratio_high = unname(stats::quantile(ratios, 0.975, na.rm = TRUE)),
+    bootstrap_iterations = iterations,
+    route_count_ccny = nrow(ccny_data),
+    route_count_home_delivery = nrow(home_data),
+    interpretation_status = "route_level_bootstrap_uncertainty_diagnostic_not_causal_interval",
+    stringsAsFactors = FALSE
+  )
+}
+
+central7_3km_metric_estimate <- function(data) {
+  ccny <- data[data$delivery_mode == "ccny", , drop = FALSE]
+  home <- data[data$delivery_mode == "home_delivery", , drop = FALSE]
+  ccny_estimate <- h_a1_safe_ratio(sum(ccny$value, na.rm = TRUE), sum(ccny$denominator, na.rm = TRUE))
+  home_estimate <- h_a1_safe_ratio(sum(home$value, na.rm = TRUE), sum(home$denominator, na.rm = TRUE))
+  c(
+    ccny_estimate = ccny_estimate,
+    home_delivery_estimate = home_estimate,
+    home_vs_ccny_ratio = h_a1_safe_ratio(home_estimate, ccny_estimate)
+  )
+}
+
+build_central7_3km_model_dataset_audit <- function(model_dataset, model_data) {
+  grouped <- model_dataset |>
+    dplyr::group_by(delivery_mode) |>
+    dplyr::summarise(
+      route_count = dplyr::n(),
+      model_route_count = sum(route_key %in% model_data$route_key),
+      completed_deliveries = sum(completed_delivery_rows, na.rm = TRUE),
+      total_route_km = sum(route_distance_km, na.rm = TRUE),
+      aggregate_km_per_delivery = h_a1_safe_ratio(total_route_km, completed_deliveries),
+      missing_model_inputs = route_count - model_route_count,
+      .groups = "drop"
+    )
+  data.frame(
+    grouped,
+    sample = "central_7_pickup_points_3km",
+    geography_rule = ifelse(
+      grouped$delivery_mode == "ccny",
+      "all CCNY pickup stops in the central 7 pickup points",
+      "all publishable postcode-centroid stop proxies inside the 3 km central-7 catchment"
+    ),
+    interpretation_status = "exploratory_model_scope_audit",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_central7_3km_model_figure <- function(coefficients, figures_dir) {
+  ccny <- coefficients[coefficients$term == "ccny_indicator", , drop = FALSE]
+  path <- file.path(figures_dir, "central7_3km_adjusted_route_km_ratio.png")
+  if (nrow(ccny) == 0) {
+    return(path)
+  }
+  plot_data <- data.frame(
+    estimate = ccny$exp_estimate,
+    low = ccny$exp_conf_low,
+    high = ccny$exp_conf_high,
+    label = "CCNY vs home delivery",
+    stringsAsFactors = FALSE
+  )
+  figure <- ggplot2::ggplot(plot_data, ggplot2::aes(x = label, y = estimate)) +
+    ggplot2::geom_hline(yintercept = 1, linetype = "dashed", color = "grey45", linewidth = 0.5) +
+    ggplot2::geom_errorbar(ggplot2::aes(ymin = low, ymax = high), width = 0.12, linewidth = 0.7, color = "#315f72") +
+    ggplot2::geom_point(size = 3.2, color = "#315f72") +
+    ggplot2::coord_flip() +
+    ggplot2::scale_y_continuous(labels = function(x) format(round(x, 2), nsmall = 2, trim = TRUE)) +
+    ggplot2::labs(
+      title = "Central 7 / 3 km adjusted route-km intensity",
+      subtitle = "Log-linear route-level association; values below 1 indicate lower route-km per delivery for CCNY.",
+      x = NULL,
+      y = "Adjusted route-km-per-delivery ratio"
+    ) +
+    ggplot2::theme_minimal(base_size = 12)
+  ggplot2::ggsave(path, figure, width = 7, height = 4.2, dpi = 180)
+  path
+}
+
+build_central7_3km_modeling_notes <- function(coefficients, bootstrap_ratios, audit) {
+  ccny <- coefficients[coefficients$term == "ccny_indicator", , drop = FALSE]
+  ccny_line <- if (nrow(ccny) > 0) {
+    paste0(
+      "- Adjusted CCNY/home route-km-per-completed-delivery ratio: ",
+      round(ccny$exp_estimate, 3),
+      " (95% CI ",
+      round(ccny$exp_conf_low, 3),
+      " to ",
+      round(ccny$exp_conf_high, 3),
+      "; p = ",
+      format.pval(ccny$p_value_two_sided, digits = 3),
+      ")."
+    )
+  } else {
+    "- CCNY coefficient was not estimated."
+  }
+  bootstrap_lines <- paste0(
+    "- ",
+    bootstrap_ratios$metric_label,
+    ": home/CCNY ratio ",
+    round(bootstrap_ratios$home_vs_ccny_ratio, 2),
+    " (bootstrap diagnostic interval ",
+    round(bootstrap_ratios$bootstrap_home_vs_ccny_ratio_low, 2),
+    " to ",
+    round(bootstrap_ratios$bootstrap_home_vs_ccny_ratio_high, 2),
+    ")."
+  )
+  audit_lines <- paste0(
+    "- ",
+    audit$delivery_mode,
+    ": ",
+    audit$route_count,
+    " routes, ",
+    audit$completed_deliveries,
+    " completed deliveries, ",
+    round(audit$aggregate_km_per_delivery, 3),
+    " aggregate route km per delivery."
+  )
+  c(
+    "# Central 7 / 3 km Route-Efficiency Modeling Notes",
+    "",
+    "## Purpose",
+    "",
+    "This exploratory model tests whether the central 7 pickup-point / 3 km route-efficiency comparison still points in the same direction after simple route-level weight and week adjustment.",
+    "",
+    "## Main Result",
+    "",
+    ccny_line,
+    "",
+    "## Bootstrap Diagnostics",
+    "",
+    bootstrap_lines,
+    "",
+    "## Scope Audit",
+    "",
+    audit_lines,
+    "",
+    "## Guardrails",
+    "",
+    "- This is an adjusted association, not a causal estimate.",
+    "- The home-delivery geography uses publishable postcode-centroid stop proxies, not exact home coordinates.",
+    "- The 3 km catchment is a straight-line circular catchment, not a walking-network service area and not clipped to an official Oslo boundary.",
+    "- Delivery-company time and congestion-pressure diagnostics exclude customer pickup travel and waiting time.",
+    "- Bootstrap intervals are route-level uncertainty diagnostics, not causal confidence intervals."
   )
 }

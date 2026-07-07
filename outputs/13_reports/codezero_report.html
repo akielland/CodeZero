@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+<meta name="date" content="2026-07-03" />
+
+<title>CodeZero CCNY Pilot Findings</title>
+
+<script src="codezero_report_files/header-attrs-2.29/header-attrs.js"></script>
+<script src="codezero_report_files/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="codezero_report_files/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="codezero_report_files/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="codezero_report_files/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="codezero_report_files/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="codezero_report_files/navigation-1.1/tabsets.js"></script>
+<link href="codezero_report_files/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="codezero_report_files/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">CodeZero CCNY Pilot Findings</h1>
+<h3 class="subtitle">Living interim report with central 7 / 3 km
+urban-core focus</h3>
+<h4 class="date">2026-07-03</h4>
+
+</div>
+
+<div id="TOC">
+<ul>
+<li><a href="#executive-summary" id="toc-executive-summary">Executive
+Summary</a></li>
+<li><a href="#pilot-scope-and-guardrails"
+id="toc-pilot-scope-and-guardrails">Pilot Scope And Guardrails</a></li>
+<li><a href="#central-7-3-km-findings"
+id="toc-central-7-3-km-findings">Central 7 / 3 km Findings</a></li>
+<li><a href="#statistical-evidence"
+id="toc-statistical-evidence">Statistical Evidence</a></li>
+<li><a href="#payload-and-filtering"
+id="toc-payload-and-filtering">Payload And Filtering</a></li>
+<li><a href="#calculation-methods"
+id="toc-calculation-methods">Calculation Methods</a>
+<ul>
+<li><a href="#calculation-of-travelled-distance"
+id="toc-calculation-of-travelled-distance">Calculation Of Travelled
+Distance</a></li>
+<li><a href="#calculation-of-delivery-time"
+id="toc-calculation-of-delivery-time">Calculation Of Delivery
+Time</a></li>
+<li><a href="#calculation-of-customer-journey-kilometres"
+id="toc-calculation-of-customer-journey-kilometres">Calculation Of
+Customer Journey Kilometres</a></li>
+</ul></li>
+<li><a href="#customer-behavior-and-vehicle-km-scenarios"
+id="toc-customer-behavior-and-vehicle-km-scenarios">Customer Behavior
+And Vehicle-Km Scenarios</a></li>
+<li><a href="#environmental-and-traffic-implications"
+id="toc-environmental-and-traffic-implications">Environmental And
+Traffic Implications</a></li>
+<li><a href="#decision-information-for-future-logistics"
+id="toc-decision-information-for-future-logistics">Decision Information
+For Future Logistics</a></li>
+<li><a href="#next-analysis-work" id="toc-next-analysis-work">Next
+Analysis Work</a></li>
+<li><a href="#key-tables" id="toc-key-tables">Key Tables</a></li>
+</ul>
+</div>
+
+<style>
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+th, td {
+  padding: 0.35rem 0.45rem;
+  vertical-align: top;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+th {
+  font-size: 0.92em;
+}
+</style>
+<div id="executive-summary" class="section level1">
+<h1>Executive Summary</h1>
+<p>This living report summarizes the current evidence from the CodeZero
+CCNY pilot. It is designed for decision-makers considering whether
+neighborhood pickup-point logistics could be useful in future city
+logistics systems. It should be updated as analysis improves.</p>
+<p>The most robust current finding is operational: CCNY used fewer route
+kilometres per completed delivery than home delivery in the observed
+Oslo/pilot data. In the full scoped comparison, CCNY used <strong>4.35
+km per delivery</strong> versus <strong>15.70</strong> for home
+delivery. The same direction holds under the <code>ccny_p95</code>
+payload common-support rule: <strong>4.45</strong> versus
+<strong>16.01</strong>.</p>
+<p>The central urban case is the <strong>7 central pickup points with a
+3 km straight-line catchment</strong>. In this scope, CCNY used
+<strong>3.84 route km per delivery</strong>, while filtered
+home-delivery routes used <strong>22.66</strong>. This is the clearest
+current example of the consolidation pattern: concentrated pickup
+locations appear to support much denser delivery-company routing.</p>
+<p>The report does <strong>not</strong> make a final emissions,
+congestion, staffing, or net-impact claim. Customer pickup travel,
+without-CCNY behavior, exact address geography, network walking access,
+and causal identification all remain limitations.</p>
+</div>
+<div id="pilot-scope-and-guardrails" class="section level1">
+<h1>Pilot Scope And Guardrails</h1>
+<p>The CCNY pilot is compared with home delivery using route-level
+operational data, payload features, survey data, driver observations,
+and first-pass geographic catchment analysis. The main reporting lens is
+the central 7 / 3 km scope because it is dense, understandable, and
+decision-relevant for urban logistics.</p>
+<p>The central 7 / 3 km area covers <strong>66.439 km2</strong> after
+de-overlapping the circular catchments. The circles are straight-line
+catchments, not walking-network service areas, and they are not clipped
+to an official Oslo municipal boundary.</p>
+<p>Evidence status:</p>
+<ul>
+<li><strong>Carry-forward descriptive evidence:</strong> route-km
+efficiency in full and payload-harmonized scopes.</li>
+<li><strong>Adjusted association evidence:</strong> H-A1 and the central
+7 / 3 km route model.</li>
+<li><strong>Exploratory first-pass evidence:</strong> customer
+counterfactual vehicle-km, delivery-company time, driver-week
+involvement, PM/GHG arithmetic, and congestion-pressure proxy.</li>
+<li><strong>Not claimed:</strong> final net impact, final emissions
+reductions, causal effects, staffing requirements, or network congestion
+effects.</li>
+</ul>
+</div>
+<div id="central-7-3-km-findings" class="section level1">
+<h1>Central 7 / 3 km Findings</h1>
+<div class="float">
+<img src="figures/codezero_report/figure_01_central7_3km_oslo_map.png"
+style="width:90.0%"
+alt="Central 7 pickup points with 3 km catchments" />
+<div class="figcaption">Central 7 pickup points with 3 km
+catchments</div>
+</div>
+<p>The central 7 / 3 km scope gives the most coherent current decision
+story. It compares CCNY routes where all pickup stops are in the central
+7 group with home-delivery routes whose publishable postcode-centroid
+stop proxies all fall inside the same selected catchment.</p>
+<div class="float">
+<img
+src="figures/codezero_report/figure_02_route_km_per_delivery_comparison.png"
+style="width:90.0%"
+alt="Route kilometres per completed delivery across broad and central scopes" />
+<div class="figcaption">Route kilometres per completed delivery across
+broad and central scopes</div>
+</div>
+<div class="float">
+<img src="figures/codezero_report/figure_03_central7_3km_kpi_panel.png"
+style="width:95.0%" alt="Central 7 / 3 km operational indicators" />
+<div class="figcaption">Central 7 / 3 km operational indicators</div>
+</div>
+<p>In the central 7 / 3 km scope:</p>
+<ul>
+<li>CCNY route-km intensity is <strong>5.90 times lower than home
+delivery on the home/CCNY ratio</strong>.</li>
+<li>Delivery-company vehicle time is <strong>26.0 minutes per delivery
+for CCNY</strong> versus <strong>70.4</strong> for home delivery.</li>
+<li>Driver-week involvement is <strong>2.86 driver-week units per 100
+deliveries for CCNY</strong> versus <strong>15.45</strong> for home
+delivery. This is a fragmentation/involvement proxy, not a staffing
+requirement.</li>
+<li>First-pass PM arithmetic is <strong>0.096 g PM per delivery for
+CCNY</strong> versus <strong>0.567</strong> for home delivery.</li>
+<li>The delivery-vehicle footprint-minute proxy is <strong>327.8 m2-min
+per delivery for CCNY</strong> versus <strong>887.0</strong> for home
+delivery. This is not a network congestion model.</li>
+</ul>
+<p>Route-level bootstrap diagnostics point in the same direction. The
+home/CCNY ratio is <strong>5.90</strong> for route-km per delivery,
+<strong>2.71</strong> for vehicle minutes per delivery, and
+<strong>2.71</strong> for delivery-vehicle footprint-minutes. These
+intervals are uncertainty diagnostics only, not causal confidence
+intervals.</p>
+</div>
+<div id="statistical-evidence" class="section level1">
+<h1>Statistical Evidence</h1>
+<p>The headline H-A1 model uses the <code>ccny_p95</code> common-support
+sample and adjusts for average delivery weight, maximum delivery weight,
+and week. It estimates a CCNY/home route-km-per-delivery ratio of
+<strong>0.590</strong> with 95% CI <strong>0.519 to 0.672</strong>. In
+plain language, CCNY remains associated with lower route-km intensity
+after simple payload and week adjustment.</p>
+<p>The new central 7 / 3 km exploratory model applies the same basic
+logic to the urban-core comparison. It estimates a CCNY/home
+route-km-per-delivery ratio of <strong>0.537</strong> with 95% CI
+<strong>0.455 to 0.633</strong>.</p>
+<p>Both models are observational adjusted associations. They do not
+prove that CCNY caused the difference, because delivery mode is still
+entangled with geography, route planning, service eligibility, product
+mix, customer selection, and pilot operations.</p>
+</div>
+<div id="payload-and-filtering" class="section level1">
+<h1>Payload And Filtering</h1>
+<p>Payload matters because CCNY and home delivery do not carry the same
+mix of items. CCNY deliveries are generally lighter and smaller than
+home-delivery deliveries. In the current payload table, CCNY delivery
+weight has median/p95/max values of <strong>13.9 / 101.421 / 481.59
+kg</strong>, while home-delivery delivery weight has <strong>66.515 /
+357.3895 / 2067.05 kg</strong>. The route-level pattern is similar: the
+maximum single-delivery weight on a route is much higher for home
+delivery than for CCNY.</p>
+<p>The report therefore keeps two route-efficiency views. The full
+Oslo/pilot-scope comparison answers what happened in the observed
+operation. The payload-harmonized comparison answers a narrower
+like-for-like question: what happens after excluding routes that carry
+deliveries outside the observed CCNY payload support?</p>
+<p>The selected common-support rule is <code>ccny_p95</code>. A route is
+retained when its maximum single delivery is within both CCNY p95
+thresholds:</p>
+<ul>
+<li>maximum single-delivery weight &lt;= <strong>224.864
+kg</strong>;</li>
+<li>maximum single-delivery volume &lt;= <strong>1.236699
+m3</strong>.</li>
+</ul>
+<p>This is not deletion of raw data and not a claim that all large
+deliveries are irrelevant. It is a route-level comparison filter. Route
+distance is measured at route level, so the filter is also route-level:
+a route is retained only when the route’s largest delivery is within the
+CCNY p95 weight and volume support. Under this rule, <strong>245 of 270
+CCNY routes</strong> and <strong>1068 of 2995 home-delivery
+routes</strong> are retained.</p>
+<div class="float">
+<img
+src="figures/codezero_report/figure_06_payload_common_support_retention.png"
+style="width:90.0%"
+alt="Payload common-support route retention by rule" />
+<div class="figcaption">Payload common-support route retention by
+rule</div>
+</div>
+<table>
+<caption>Payload summary used to explain comparability.</caption>
+<colgroup>
+<col width="10%" />
+<col width="33%" />
+<col width="15%" />
+<col width="8%" />
+<col width="8%" />
+<col width="10%" />
+<col width="13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Level</th>
+<th align="left">Measure</th>
+<th align="left">Mode</th>
+<th align="right">Median</th>
+<th align="right">P95</th>
+<th align="right">Max</th>
+<th align="left">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Delivery</td>
+<td align="left">Delivery weight, kg</td>
+<td align="left">CCNY</td>
+<td align="right">13.900</td>
+<td align="right">101.421</td>
+<td align="right">481.590</td>
+<td align="left">Descriptive</td>
+</tr>
+<tr class="even">
+<td align="left">Delivery</td>
+<td align="left">Delivery volume, m3</td>
+<td align="left">CCNY</td>
+<td align="right">0.068</td>
+<td align="right">0.512</td>
+<td align="right">5.284</td>
+<td align="left">Descriptive</td>
+</tr>
+<tr class="odd">
+<td align="left">Delivery</td>
+<td align="left">Delivery weight, kg</td>
+<td align="left">Home delivery</td>
+<td align="right">66.515</td>
+<td align="right">357.390</td>
+<td align="right">2067.050</td>
+<td align="left">Descriptive</td>
+</tr>
+<tr class="even">
+<td align="left">Delivery</td>
+<td align="left">Delivery volume, m3</td>
+<td align="left">Home delivery</td>
+<td align="right">0.295</td>
+<td align="right">1.686</td>
+<td align="right">9.726</td>
+<td align="left">Descriptive</td>
+</tr>
+<tr class="odd">
+<td align="left">Route</td>
+<td align="left">Route max delivery weight, kg</td>
+<td align="left">CCNY</td>
+<td align="right">65.840</td>
+<td align="right">224.864</td>
+<td align="right">481.590</td>
+<td align="left">Descriptive</td>
+</tr>
+<tr class="even">
+<td align="left">Route</td>
+<td align="left">Route max delivery volume, m3</td>
+<td align="left">CCNY</td>
+<td align="right">0.293</td>
+<td align="right">1.237</td>
+<td align="right">5.284</td>
+<td align="left">Descriptive</td>
+</tr>
+<tr class="odd">
+<td align="left">Route</td>
+<td align="left">Route max delivery weight, kg</td>
+<td align="left">Home delivery</td>
+<td align="right">231.520</td>
+<td align="right">725.875</td>
+<td align="right">2067.050</td>
+<td align="left">Descriptive</td>
+</tr>
+<tr class="even">
+<td align="left">Route</td>
+<td align="left">Route max delivery volume, m3</td>
+<td align="left">Home delivery</td>
+<td align="right">1.223</td>
+<td align="right">2.925</td>
+<td align="right">9.726</td>
+<td align="left">Descriptive</td>
+</tr>
+</tbody>
+</table>
+<table style="width:100%;">
+<caption>Payload-harmonized ccny_p95 retention.</caption>
+<colgroup>
+<col width="11%" />
+<col width="10%" />
+<col width="10%" />
+<col width="11%" />
+<col width="13%" />
+<col width="14%" />
+<col width="15%" />
+<col width="12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Mode</th>
+<th align="right">Routes kept</th>
+<th align="right">Routes total</th>
+<th align="right">Routes kept %</th>
+<th align="right">Deliveries kept</th>
+<th align="right">Deliveries total</th>
+<th align="right">Deliveries kept %</th>
+<th align="left">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">CCNY</td>
+<td align="right">245</td>
+<td align="right">270</td>
+<td align="right">90.7</td>
+<td align="right">1991</td>
+<td align="right">2262</td>
+<td align="right">88.0</td>
+<td align="left">Common support</td>
+</tr>
+<tr class="even">
+<td align="left">Home delivery</td>
+<td align="right">1068</td>
+<td align="right">2995</td>
+<td align="right">35.7</td>
+<td align="right">8078</td>
+<td align="right">21169</td>
+<td align="right">38.2</td>
+<td align="left">Common support</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="calculation-methods" class="section level1">
+<h1>Calculation Methods</h1>
+<div id="calculation-of-travelled-distance" class="section level2">
+<h2>Calculation Of Travelled Distance</h2>
+<p>Travelled distance is calculated at <strong>route level</strong>.
+This is important: one route has one route distance, and that distance
+should not be repeated and summed across stop rows or order rows. The
+main reported metric is:</p>
+<pre class="text"><code>aggregate_km_per_delivery = total_route_km / completed_deliveries</code></pre>
+<p>For home delivery, <code>route_distance_km</code> uses recorded route
+distance from the home-delivery operational data. For CCNY, route
+distance uses route-level matched or modelled route evidence: observed
+or context route distance is used where available, and remaining CCNY
+route patterns are supported by routed route-pattern evidence. Source
+and quality fields are kept upstream so observed-only and
+observed-plus-modelled sensitivity checks can be audited.</p>
+<p>This calculation produces three report views: the full Oslo/pilot
+scope, the payload-harmonized <code>ccny_p95</code> scope, and the
+central 7 / 3 km urban-core scope. The central 7 / 3 km route-km
+comparison is especially strong descriptively: <strong>3.84 km per
+delivery for CCNY</strong> versus <strong>22.66 for home
+delivery</strong>.</p>
+</div>
+<div id="calculation-of-delivery-time" class="section level2">
+<h2>Calculation Of Delivery Time</h2>
+<p>Delivery time is currently a delivery-company route-window metric. It
+does not include customer travel time, customer waiting time, or
+customer time burden.</p>
+<p>For home delivery in the central 7 / 3 km scope, the primary time
+estimate uses strict Pickup-to-Return elapsed time:</p>
+<pre class="text"><code>home_delivery_elapsed_minutes = last Return ActualArrival - first Pickup ActualArrival</code></pre>
+<p>Only routes passing the strict screen are used for the primary time
+numerator: timestamps must be present, elapsed time must be positive and
+plausible, Return should be final, Return should not precede the last
+delivery timestamp, and elapsed time above 12 hours is excluded. This
+gives a conservative time estimate from a subset of the selected area
+routes.</p>
+<p>For CCNY, route-level <code>RouteStart</code> and
+<code>RouteEnd</code> timestamps are grouped to the operational route
+key. The calculation is:</p>
+<pre class="text"><code>ccny_elapsed_minutes = RouteEnd - RouteStart</code></pre>
+<p>The headline unit is:</p>
+<pre class="text"><code>aggregate_minutes_per_delivery = total_delivery_company_vehicle_minutes / completed_deliveries_with_time</code></pre>
+<p>In the central 7 / 3 km comparison, home delivery has <strong>70.4
+minutes per completed delivery</strong>, while CCNY has
+<strong>26.0</strong>. Home-delivery timed-route coverage is lower than
+CCNY coverage, so this remains exploratory.</p>
+</div>
+<div id="calculation-of-customer-journey-kilometres"
+class="section level2">
+<h2>Calculation Of Customer Journey Kilometres</h2>
+<p>Customer journey kilometres are more involved and remain exploratory.
+The first step adds possible customer pickup car-km to the observed CCNY
+delivery-company route-km:</p>
+<pre class="text"><code>ccny_total_vehicle_km = ikea_ccny_route_km + customer_pickup_car_km</code></pre>
+<p>Customer pickup car-km is calculated from three assumption
+components:</p>
+<pre class="text"><code>customer_pickup_car_km =
+  unique_orders
+  * pickup_car_share
+  * pickup_car_roundtrip_km
+  * effective_marginal_trip_factor</code></pre>
+<p>The low/baseline/high pickup car shares come from the
+survey-versus-driver reconciliation. The first-pass pickup car roundtrip
+distance range is 1 / 3 / 6 km. Marginal trip factors distinguish
+own-purpose pickup trips from combined trips: own trip is counted as 1,
+combined trips with no extra time are counted as 0, and combined trips
+with extra time are counted as 0.5.</p>
+<p>For the central 7 / 3 km case, CCNY route-only is <strong>3.84
+vehicle-km per delivery</strong>. Under the baseline customer pickup
+car-km scenario, this becomes <strong>4.39 vehicle-km per
+delivery</strong>.</p>
+<p>The without-CCNY counterfactual uses a separate survey-based
+allocation. The counterfactual survey question allowed multiple
+selections, so the current scenario uses respondent-level fractional
+allocation: each respondent contributes one total unit split across
+their selected options. Store-trip distances use
+OpenRouteService/OpenStreetMap routed roundtrips from CCNY pickup-point
+origin proxies to IKEA Billingstad. Home-delivery equivalent uses the
+existing home-delivery route km per order. Post/parcel pickup, no
+purchase, and other are set to 0 km in the first pass.</p>
+<p>The baseline without-CCNY scenario estimates <strong>20.41 vehicle-km
+per original CCNY delivery</strong>, compared with <strong>4.92</strong>
+for observed CCNY plus pickup assumptions. This is vehicle-km scenario
+evidence only, not an emissions result and not a final net-impact
+claim.</p>
+<table>
+<caption>Calculation method summary.</caption>
+<colgroup>
+<col width="10%" />
+<col width="28%" />
+<col width="23%" />
+<col width="10%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Calculation</th>
+<th align="left">Formula</th>
+<th align="left">Report scope</th>
+<th align="left">Claim status</th>
+<th align="left">Guardrail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Travelled distance</td>
+<td align="left">aggregate_km_per_delivery = total_route_km /
+completed_deliveries</td>
+<td align="left">Full, payload-harmonized, and central 7 / 3 km route
+comparisons</td>
+<td align="left">Operational route-efficiency evidence</td>
+<td align="left">Route distance is route-level and must not be summed at
+stop/order grain.</td>
+</tr>
+<tr class="even">
+<td align="left">Delivery time</td>
+<td align="left">aggregate_minutes_per_delivery =
+total_delivery_company_vehicle_minutes /
+completed_deliveries_with_time</td>
+<td align="left">Central 7 / 3 km delivery-company route-window
+comparison</td>
+<td align="left">Exploratory delivery-company time only</td>
+<td align="left">Customer pickup time, waiting time, and customer time
+burden are excluded.</td>
+</tr>
+<tr class="odd">
+<td align="left">Customer journey kilometres</td>
+<td align="left">ccny_total_vehicle_km = ikea_ccny_route_km +
+customer_pickup_car_km</td>
+<td align="left">Central 7 / 3 km CCNY customer pickup sensitivity and
+full-scope first-pass comparison</td>
+<td align="left">Exploratory vehicle-km scenario only</td>
+<td align="left">Customer origin addresses are not observed; pickup
+distance is assumption-based.</td>
+</tr>
+<tr class="even">
+<td align="left">Without-CCNY counterfactual kilometres</td>
+<td align="left">counterfactual_vehicle_km = sum(allocated_orders *
+distance_km_per_counterfactual_order)</td>
+<td align="left">Full-scope first-pass without-CCNY scenario</td>
+<td align="left">Exploratory vehicle-km scenario only</td>
+<td align="left">Fractional survey allocation is a modelling
+convenience, not observed single-choice behavior.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="customer-behavior-and-vehicle-km-scenarios"
+class="section level1">
+<h1>Customer Behavior And Vehicle-Km Scenarios</h1>
+<p>Driver observations show that most observed CCNY pickups were not by
+car. The driver workbook records walking as the largest observed pickup
+mode.</p>
+<div class="float">
+<img
+src="figures/codezero_report/figure_05_driver_observed_pickup_modes.png"
+style="width:80.0%" alt="Driver-observed pickup modes" />
+<div class="figcaption">Driver-observed pickup modes</div>
+</div>
+<p>Customer-side vehicle-km remains exploratory. In the central 7 / 3 km
+scope, CCNY route-only vehicle-km is <strong>3.84 km per
+delivery</strong>. Under the baseline customer pickup car-km
+sensitivity, this becomes <strong>4.39 vehicle-km per
+delivery</strong>.</p>
+<div class="float">
+<img
+src="figures/codezero_report/figure_04_customer_vehicle_km_sensitivity.png"
+style="width:90.0%"
+alt="Central 7 / 3 km CCNY vehicle-km sensitivity" />
+<div class="figcaption">Central 7 / 3 km CCNY vehicle-km
+sensitivity</div>
+</div>
+<p>The first-pass without-CCNY counterfactual estimates <strong>20.41
+vehicle-km per original CCNY delivery</strong> in the baseline scenario,
+compared with <strong>4.92</strong> for observed CCNY plus pickup
+assumptions. This is useful decision information, but it should stay as
+a scenario until customer origins, marginal trip behavior, and
+alternative fulfillment assumptions are improved.</p>
+</div>
+<div id="environmental-and-traffic-implications" class="section level1">
+<h1>Environmental And Traffic Implications</h1>
+<p>The first-pass delivery-van GHG result uses electric-van route
+kilometres, a baseline energy-use assumption of 0.40 kWh/km, and NVE’s
+2024 location-based physical electricity factor. In the full Oslo/pilot
+scope, this gives <strong>20.6 g CO2e per delivery for CCNY</strong> and
+<strong>74.4</strong> for home delivery.</p>
+<p>This is delivery-van electricity arithmetic only. It excludes
+customer pickup travel, without-CCNY counterfactual emissions, upstream
+vehicle lifecycle emissions, and any final net-impact calculation. The
+PM and congestion-pressure indicators follow route/time differences, but
+remain first-pass arithmetic rather than final environmental or
+network-traffic estimates.</p>
+</div>
+<div id="decision-information-for-future-logistics"
+class="section level1">
+<h1>Decision Information For Future Logistics</h1>
+<p>The current evidence supports treating CCNY-style pickup as a
+promising urban consolidation approach under the right conditions:</p>
+<ol style="list-style-type: decimal">
+<li>Pickup points should be dense enough to create short, repeated
+delivery-company routes.</li>
+<li>The service is most defensible for orders within a CCNY-plausible
+payload envelope.</li>
+<li>Customer pickup modes matter. The logistics benefit is strongest
+when pickup can happen by walking, cycling, public transport, or
+low-marginal-distance combined trips.</li>
+<li>Future pilots should collect route telemetry, charger/energy data,
+exact service eligibility, pickup-point assignment, customer origin
+zones, and observed customer trip chaining.</li>
+<li>City-facing claims should distinguish operational efficiency from
+final environmental impact.</li>
+</ol>
+</div>
+<div id="next-analysis-work" class="section level1">
+<h1>Next Analysis Work</h1>
+<p>Other evidence should keep being updated as the analysis matures:
+customer pickup behavior, counterfactual vehicle-km, delivery-company
+time, driver-week involvement, PM/GHG first-pass arithmetic, central 7 /
+3 km modeling, and future geography/network-access upgrades.</p>
+<p>The next useful analysis path is targeted, not broad. Priorities
+are:</p>
+<ul>
+<li>Improve the central 7 / 3 km model with route-density, payload, and
+week sensitivity checks.</li>
+<li>Replace straight-line catchments with walking-network service areas
+and official boundary clipping.</li>
+<li>Improve customer travel assumptions with better origin and
+trip-chain evidence.</li>
+<li>Validate PM/GHG factors and add customer-side emissions only when
+assumptions are approved.</li>
+<li>Keep the report updated from generated tables and curated figures so
+it remains a living decision document.</li>
+</ul>
+</div>
+<div id="key-tables" class="section level1">
+<h1>Key Tables</h1>
+<table>
+<caption>Route-km comparison table used in this report.</caption>
+<colgroup>
+<col width="34%" />
+<col width="15%" />
+<col width="7%" />
+<col width="12%" />
+<col width="13%" />
+<col width="15%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Scope</th>
+<th align="left">Mode</th>
+<th align="right">Routes</th>
+<th align="right">Deliveries</th>
+<th align="right">Km/delivery</th>
+<th align="left">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Full Oslo/pilot scope</td>
+<td align="left">CCNY</td>
+<td align="right">270</td>
+<td align="right">2262</td>
+<td align="right">4.35</td>
+<td align="left">Carry-forward</td>
+</tr>
+<tr class="even">
+<td align="left">Full Oslo/pilot scope</td>
+<td align="left">Home delivery</td>
+<td align="right">2995</td>
+<td align="right">21169</td>
+<td align="right">15.70</td>
+<td align="left">Carry-forward</td>
+</tr>
+<tr class="odd">
+<td align="left">Payload-harmonized ccny_p95</td>
+<td align="left">CCNY</td>
+<td align="right">245</td>
+<td align="right">1991</td>
+<td align="right">4.45</td>
+<td align="left">Carry-forward</td>
+</tr>
+<tr class="even">
+<td align="left">Payload-harmonized ccny_p95</td>
+<td align="left">Home delivery</td>
+<td align="right">1068</td>
+<td align="right">8078</td>
+<td align="right">16.01</td>
+<td align="left">Carry-forward</td>
+</tr>
+<tr class="odd">
+<td align="left">Central 7 pickup points / 3 km</td>
+<td align="left">CCNY</td>
+<td align="right">204</td>
+<td align="right">2025</td>
+<td align="right">3.84</td>
+<td align="left">Exploratory</td>
+</tr>
+<tr class="even">
+<td align="left">Central 7 pickup points / 3 km</td>
+<td align="left">Home delivery</td>
+<td align="right">514</td>
+<td align="right">2589</td>
+<td align="right">22.66</td>
+<td align="left">Exploratory</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Central 7 / 3 km KPI table used in this report.</caption>
+<colgroup>
+<col width="24%" />
+<col width="13%" />
+<col width="9%" />
+<col width="5%" />
+<col width="47%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Metric</th>
+<th align="left">Unit</th>
+<th align="left">Mode</th>
+<th align="right">Value</th>
+<th align="left">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Route km per delivery</td>
+<td align="left">km/delivery</td>
+<td align="left">CCNY</td>
+<td align="right">3.840</td>
+<td align="left">Exploratory</td>
+</tr>
+<tr class="even">
+<td align="left">Route km per delivery</td>
+<td align="left">km/delivery</td>
+<td align="left">Home delivery</td>
+<td align="right">22.663</td>
+<td align="left">Exploratory</td>
+</tr>
+<tr class="odd">
+<td align="left">Vehicle minutes per delivery</td>
+<td align="left">min/delivery</td>
+<td align="left">Home delivery</td>
+<td align="right">70.400</td>
+<td align="left">Exploratory</td>
+</tr>
+<tr class="even">
+<td align="left">Vehicle minutes per delivery</td>
+<td align="left">min/delivery</td>
+<td align="left">CCNY</td>
+<td align="right">26.013</td>
+<td align="left">Exploratory</td>
+</tr>
+<tr class="odd">
+<td align="left">Driver-week units per 100 deliveries</td>
+<td align="left">units/100 deliveries</td>
+<td align="left">Home delivery</td>
+<td align="right">15.450</td>
+<td align="left">Exploratory</td>
+</tr>
+<tr class="even">
+<td align="left">Driver-week units per 100 deliveries</td>
+<td align="left">units/100 deliveries</td>
+<td align="left">CCNY</td>
+<td align="right">2.864</td>
+<td align="left">Exploratory</td>
+</tr>
+<tr class="odd">
+<td align="left">First-pass delivery-van PM</td>
+<td align="left">g PM/delivery</td>
+<td align="left">CCNY</td>
+<td align="right">0.096</td>
+<td
+align="left">first_pass_delivery_van_pm_central7_3km_area_filter_not_final_net_impact</td>
+</tr>
+<tr class="even">
+<td align="left">First-pass delivery-van PM</td>
+<td align="left">g PM/delivery</td>
+<td align="left">Home delivery</td>
+<td align="right">0.567</td>
+<td
+align="left">first_pass_delivery_van_pm_central7_3km_area_filter_not_final_net_impact</td>
+</tr>
+<tr class="odd">
+<td align="left">Delivery-vehicle footprint-minutes</td>
+<td align="left">m2-min/delivery</td>
+<td align="left">Home delivery</td>
+<td align="right">887.039</td>
+<td align="left">First-pass</td>
+</tr>
+<tr class="even">
+<td align="left">Delivery-vehicle footprint-minutes</td>
+<td align="left">m2-min/delivery</td>
+<td align="left">CCNY</td>
+<td align="right">327.766</td>
+<td align="left">First-pass</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

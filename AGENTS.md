@@ -12,7 +12,12 @@ Read these files before proposing or changing analysis logic:
 - `vds/assumptions.yml`
 - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
 - `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
+- `outputs/12_decision_outputs/briefs/electric_van_ghg_first_pass.md`
+- `outputs/12_decision_outputs/briefs/delivery_van_pm_first_pass.md`
+- `outputs/12_decision_outputs/briefs/delivery_vehicle_congestion_pressure_first_pass.md`
+- `outputs/09_statistical_analysis/h_a1_operational_efficiency/docs/h_a1_modeling_notes.md`
 - `reports/current_evidence_memo.Rmd`
+- `reports/codezero_report.Rmd`
 
 ## Repository Rules
 
@@ -31,9 +36,14 @@ Read these files before proposing or changing analysis logic:
 ## Current Project Phase
 
 - The first descriptive evidence pass is mostly complete.
-- Emissions are not implemented.
-- Statistical modeling has not started.
-- The next formal phase should use `R/10_modeling.R`,
+- First-pass delivery-van GHG and PM arithmetic is implemented, but it is not a
+  final emissions or net-impact result.
+- H-A1 operational-efficiency statistical modeling has started, and a targeted
+  central 7 pickup points / 3 km route-efficiency model is planned/implemented
+  as exploratory adjusted association evidence.
+- The current report lens is the central 7 pickup points / 3 km urban-core
+  case, supported by full Oslo/pilot and payload-harmonized context.
+- Further statistical and predictive work should use `R/10_modeling.R`,
   `outputs/09_statistical_analysis`, `outputs/10_predictive_modeling`, and
   `outputs/11_sensitivity_validation`.
 
@@ -47,12 +57,25 @@ Read these files before proposing or changing analysis logic:
   exploratory scenarios only.
 - Pickup area coverage is first-pass straight-line coverage only, not a
   walking-network service area and not clipped to an official Oslo boundary.
+- Central 7 / 3 km is a useful reporting lens because route-km, delivery-company
+  time, driver-week involvement, PM arithmetic, and delivery-vehicle
+  footprint-minute indicators point in the same direction; keep all central 7 /
+  3 km claims within their exploratory geography/time/model guardrails.
+- H-A1 supports an adjusted association statement for route-km intensity, not a
+  causal effect.
 
 ## Do Not Claim Yet
 
-- Do not claim emissions reductions.
+- Do not claim final emissions reductions.
 - Do not claim final net impact.
+- Do not treat first-pass delivery-van GHG/PM arithmetic as full lifecycle or
+  customer-inclusive emissions.
 - Do not treat the counterfactual vehicle-km scenario as final.
-- Do not treat statistical modeling or predictive validation as completed.
+- Do not treat adjusted association models as causal effects.
+- Do not treat central 7 / 3 km delivery-time or driver-week metrics as staffing
+  requirements, payroll FTE, or wall-clock completion estimates.
+- Do not treat delivery-vehicle footprint-minute arithmetic as a network
+  congestion model.
+- Do not treat predictive validation as completed.
 - Do not use `ad_hoc/` outputs as authoritative evidence unless the result has
   been promoted into the formal pipeline.
