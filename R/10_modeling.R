@@ -1762,9 +1762,10 @@ build_central7_3km_model_dataset <- function(route_payload_features,
   ccny_route_time <- load_central7_3km_ccny_route_time(delivery_time, config)
   home_classifications <- load_central7_3km_home_route_classifications(pickup_area_coverage, config)
 
+  # Route-km eligibility is geographic. Timestamp validity is required only
+  # for analyses whose outcome is route time (see the time bootstrap dataset).
   ccny_keys <- unique(ccny_route_time$route_key[
-    ccny_route_time$valid_route_start_end_pair %in% TRUE &
-      ccny_route_time$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7"
+    ccny_route_time$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7"
   ])
   home_keys <- unique(home_classifications$route_key[
     home_classifications$geography_track == "publishable_postcode_centroid_first_pass" &

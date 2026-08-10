@@ -1,3 +1,8 @@
+---
+output:
+  pdf_document: default
+  html_document: default
+---
 # CodeZero Book Chapter Plan
 
 This is the living publication workspace for a scientific book chapter based on
@@ -6,18 +11,21 @@ Manual edits are expected and should be treated as part of the project record.
 
 ## Working Chapter Title
 
-Neighborhood Pickup Points as Urban Freight Consolidation: Evidence from the
-CodeZero CCNY Pilot
+Neighborhood Pickup Points in Urban Freight Systems: Route Efficiency, Customer
+Travel, and Planning Evidence from the CodeZero CCNY Pilot
 
 ## Working Thesis
 
-The CodeZero CCNY pilot provides observational evidence that neighborhood
-pickup-point delivery can substantially reduce delivery-company route
-kilometres per completed delivery relative to home delivery in the observed
-Oslo/pilot setting. The strongest current claim is operational route efficiency;
-environmental, traffic, customer-behavior, and net-impact interpretations must
-remain guarded because customer travel, counterfactual behavior, geography, and
-causal identification are still incomplete.
+The CodeZero CCNY pilot is an urban freight systems case: neighborhood
+pickup-point delivery was associated with lower delivery-company route
+kilometres per completed delivery than home delivery in the observed
+Oslo/pilot setting, but the planning value of that consolidation depends on
+payload fit, customer travel, counterfactual behavior, geography, delivery
+vehicle impacts, and street-use pressure. The chapter's strongest current
+evidence is operational route efficiency. Its broader contribution is to show
+how that operational signal can be connected to decision-relevant scenario
+evidence while keeping final emissions, congestion, staffing, net-impact, and
+causal claims guarded until the supporting evidence is complete.
 
 ## Planned Chapter Architecture
 
@@ -28,15 +36,25 @@ causal identification are still incomplete.
 - Frame the urban freight problem: last-mile delivery growth, city traffic,
   emissions pressure, and the need for consolidation strategies.
 - Introduce neighborhood pickup points as one possible consolidation model.
-- State the chapter aim: evaluate what the CCNY pilot can and cannot show about
-  operational efficiency and related urban impacts.
+- End the introduction with a combined research aim, contribution, and claim
+  scope subsection rather than separate standalone contribution or claim-boundary
+  sections.
+- State the chapter aim: evaluate when the central-7 CCNY pilot evidence makes
+  neighborhood pickup points a defensible city-logistics intervention, with
+  route efficiency as the empirical anchor and broader impact evidence kept
+  claim-bounded.
 
 #### 2. Pilot Context And Study Design
 
 - Describe the IKEA Click and Collect Nearby You concept.
 - Describe the Oslo/pilot setting and the role of pickup points.
-- Explain why the central 7 pickup points / 3 km urban-core lens is useful, but
-  exploratory.
+- Explain why the central 7 pickup points / 3 km urban-core lens is the primary
+  chapter narrative, while the broader Oslo/pilot scope remains context and
+  comparability evidence.
+- Clarify that the three non-central pickup locations are pilot context rather
+  than the main chapter focus unless their operational status and termination
+  reasons are documented explicitly.
+- Clarify that the central 7 / 3 km geography is still exploratory.
 - Clarify that the study is observational, not randomized.
 
 #### 3. Data Sources And Evidence Lifecycle
@@ -62,6 +80,8 @@ causal identification are still incomplete.
 - Statistical modeling:
   - H-A1 adjusted route-km intensity model;
   - central 7 / 3 km adjusted route-efficiency model;
+  - GLM-style robustness beyond the first-pass adjusted model;
+  - model-family comparison for route-km intensity and delivery density;
   - route-level unit of analysis;
   - association interpretation only.
 - Exploratory scenario methods:
@@ -162,6 +182,13 @@ causal identification are still incomplete.
 
 ### Candidate Model Expansions
 
+- Expanded GLM and robustness models:
+  - compare log-linear route-km intensity models, Gamma GLM models with
+    delivery-count offsets, and Poisson/quasi-Poisson/negative-binomial
+    delivery-density models;
+  - test alternative payload specifications, outlier rules, and common-support
+    definitions;
+  - use model-family agreement as robustness evidence, not causal proof.
 - Payload mechanism models:
   - estimate how payload weight, volume, and large-item route composition relate
     to the CCNY/home efficiency gap.
@@ -176,20 +203,34 @@ causal identification are still incomplete.
 - Customer behavior models:
   - exploratory models for car pickup, active pickup, trip chaining, and
     counterfactual choice.
+- Counterfactual customer-travel models:
+  - combine survey counterfactual choices with driver-observed pickup-mode
+    registrations;
+  - keep observed CCNY delivery-company route km, customer pickup travel, and
+    hypothetical without-CCNY behavior separate;
+  - test sensitivity to customer-origin proxies, marginal trip-distance rules,
+    public-transport treatment, and post/parcel alternatives.
 - Planner-facing scenario models:
   - evaluate pickup-point density, catchment size, customer pickup travel, and
     threshold conditions for likely benefit.
+- Planning and optimization models:
+  - develop location-allocation, p-median or max-coverage style scenarios,
+    catchment sensitivity checks, pickup-point density scenarios, and threshold
+    simulations for future city planning;
+  - frame optimization as prospective decision support, not proof that the
+    observed pilot was optimally placed.
 
 ### Repo Locations For Modeling Work
 
 - `R/10_modeling.R`: formal statistical model logic.
 - `vds/modeling_hypothesis_registry.md`: model hypotheses and interpretation
   rules before implementation.
-- `outputs/09_statistical_analysis/`: statistical association model outputs.
-- `outputs/10_predictive_modeling/`: predictive or optimization models after
-  explicit validation design.
-- `outputs/11_sensitivity_validation/`: robustness checks, scenario stability,
-  and alternative assumption tests.
+- `outputs/09_statistical_analysis/`: GLM and statistical association model
+  outputs.
+- `outputs/10_predictive_modeling/`: optimization or predictive planning models
+  after validation or scenario-evaluation rules are defined.
+- `outputs/11_sensitivity_validation/`: robustness checks, counterfactual
+  stability checks, scenario stability, and alternative assumption tests.
 
 ## Evidence Map
 
@@ -239,8 +280,14 @@ causal identification are still incomplete.
 
 - Adjusted route-level models support an association between CCNY and lower
   route-km intensity.
+- Expanded GLM models can strengthen robustness evidence if the direction is
+  stable across defensible model families, but they do not establish causality.
 - The central 7 / 3 km urban-core case provides a coherent exploratory reporting
   lens where multiple indicators point in the same direction.
+- Counterfactual models can clarify plausible without-CCNY scenarios, but they
+  remain assumption-sensitive.
+- Optimization models can support future planning decisions, but they do not
+  prove that the observed pilot was optimally placed.
 
 ### Evidence To Keep Exploratory
 
@@ -281,6 +328,6 @@ causal identification are still incomplete.
 - Choose the next model expansion to implement.
 - Decide how much quantitative detail belongs in the chapter body versus tables
   or appendix.
-- Decide whether the central 7 / 3 km case is the primary narrative or a
-  focused case within a broader Oslo/pilot chapter.
-
+- Treat the central 7 / 3 km case as the primary narrative lens, with the
+  broader Oslo/pilot scope used as context, comparability evidence, and a check
+  against overinterpreting the central case.

@@ -79,3 +79,8 @@ This file records judgment calls that can affect the analysis.
 - The congestion-pressure index is delivery-vehicles-only in this first version. Customer pickup cars and without-CCNY counterfactual traffic are excluded.
 - Baseline delivery-van road occupancy is an analyst first-pass footprint assumption: 6.0 m length * 2.1 m width = 12.6 m2, with compact and large van sensitivity rows. `vehicle_type == "Van"` maps to delivery van; observed non-van vehicle types are audited and excluded from headline rows until an occupancy assumption is added. Missing vehicle-type metadata is audited separately and retained under the delivery-vehicle pilot-scope assumption.
 - The congestion-pressure output is exploratory footprint-minute arithmetic, not a network congestion model. It does not estimate queue formation, speed delay, lane capacity, intersection effects, or final net traffic impact.
+
+## 2026-07-13
+
+- Decoupled route-kilometre eligibility in the central-seven / 3 km route-efficiency model from CCNY `RouteStart` and `RouteEnd` validity. Central CCNY routes now enter that model on the basis of pickup-point geography; valid timestamp pairs remain required for delivery-time and time-based bootstrap analyses.
+- The change does not alter the current central route-efficiency results. All 205 centrally classified CCNY rows in the route-time diagnostic have valid timestamp pairs, 204 join the route-level modeling table, and regenerated coefficient, bootstrap, and audit outputs match their pre-change versions exactly.

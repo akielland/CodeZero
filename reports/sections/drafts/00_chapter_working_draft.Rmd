@@ -1,0 +1,326 @@
+---
+title: "Neighborhood Pickup Points in Urban Freight Systems"
+subtitle: Route Efficiency, Customer Travel, and Planning Evidence from the CodeZero
+  CCNY Pilot
+date: "`r Sys.Date()`"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: '2'
+  md_document:
+    variant: markdown
+    preserve_yaml: false
+  word_document: default
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+# Working Notes
+
+This is the working chapter draft. The master plan is
+`reports/sections/book_chapter_plan.md`. This draft should remain aligned with
+the project guardrails in `vds/assumptions.yml` and `vds/decision_log.md`.
+
+# Abstract-Style Summary
+
+Neighborhood pickup points raise a systems question for urban freight planning.
+They may reduce the operator's route burden by consolidating many home
+destinations into fewer pickup locations, but the public value of that
+consolidation depends on more than delivery-company kilometres alone. It also
+depends on payload fit, customer pickup travel, what customers would otherwise
+have done, local geography, electric-vehicle energy use, particulate-matter
+arithmetic, delivery time, and street-use pressure.
+
+This chapter evaluates IKEA's CodeZero Click and Collect Nearby You (CCNY)
+pilot in Oslo as an observational case study of that wider systems question.
+The strongest current evidence remains operational route efficiency: in the
+observed Oslo/pilot data, CCNY used fewer delivery-company route kilometres per
+completed delivery than home delivery, and the same direction holds inside the
+observed CCNY payload common-support envelope. Adjusted route-level models
+strengthen this as an association between CCNY and lower route-km intensity,
+with the central seven pickup points and a 3 km catchment providing the
+chapter's main urban-core lens.
+
+The chapter's contribution is not simply to show that consolidating delivery
+locations may reduce route kilometres. It uses that operational signal as the
+anchor for a broader evaluation of when neighborhood pickup points become a
+defensible city-logistics intervention. Customer counterfactual behavior,
+customer pickup travel, delivery-vehicle greenhouse gas and particulate-matter
+arithmetic, delivery-company time, driver-week involvement, and
+delivery-vehicle footprint-minute indicators are presented as
+decision-relevant scenario evidence and evidence under development. They are
+valuable for planning interpretation, but not yet claim-ready for final
+emissions, congestion, staffing, causal, or net-impact estimates.
+
+# 1. Introduction
+
+## 1.1 Urban Freight Problem
+
+Urban logistics sits at the intersection of retail service quality, freight
+operations, emissions policy, and scarce street space. As home delivery becomes
+more common, cities face a practical evaluation problem: a delivery model may
+look efficient for customers while increasing route kilometres, vehicle time,
+curb pressure, or fragmented street activity for operators and planners.
+Conversely, a model that reduces delivery-company travel can still perform
+poorly if it shifts too much travel burden onto customers.
+
+This chapter starts from that tension. The relevant question is not whether a
+pickup-point model is good in general, but when it becomes a defensible
+city-logistics intervention. Operator route efficiency is the empirical anchor,
+because a pickup-point model that does not reduce delivery-company route
+burden has little basis as a consolidation strategy. The more interesting
+planning question is what must be true on the customer, payload, geographic,
+environmental, and street-use sides for that operational signal to translate
+into broader public value.
+
+## 1.2 Neighborhood Pickup Points As Consolidation
+
+Neighborhood pickup points offer one route to freight consolidation. Instead of
+serving many individual homes, the operator delivers multiple orders to a
+smaller set of nearby pickup locations. The expected operational mechanism is
+straightforward: fewer destination points can increase delivery density and
+reduce route kilometres per completed delivery.
+
+The mechanism also creates a measurement problem. Pickup points may reduce
+delivery-company travel while adding customer pickup travel, and they may work
+better for some payloads, neighborhoods, or trip-chain patterns than others.
+For that reason, the chapter treats route efficiency as the primary measurable
+claim while treating customer travel, emissions, traffic, and net-impact
+interpretations as the next stage of the evaluation rather than as a simple
+consequence of route consolidation.
+
+## 1.3 The CodeZero CCNY Pilot
+
+The empirical case is IKEA's CodeZero Click and Collect Nearby You pilot in
+Oslo. The pilot allows a comparison between CCNY pickup-point delivery and home
+delivery using route-level operational data, payload information, customer
+survey responses, driver observations, and first-pass geographic and scenario
+outputs.
+
+The analysis centers on seven central pickup points with a 3 km straight-line
+catchment because this is the clearest current urban-core case and provides
+the most decision-relevant results for city logistics interpretation. The
+broader Oslo/pilot scope, which also includes three non-central pickup points,
+remains important as context: it shows the full observed operation and supports
+payload and route-efficiency comparisons. The three non-central pickup
+locations should be treated as pilot context rather than the main chapter focus
+unless their operational status and termination reasons are documented
+explicitly. The central 7 / 3 km lens is therefore the primary narrative of the
+pilot, but it is still not a final geography, walking-network service area, or
+official-boundary planning model.
+
+## 1.4 Research Aim, Contribution, And Claim Scope
+
+This chapter uses the CodeZero CCNY pilot to examine when neighborhood pickup
+points can function as a defensible city-logistics intervention. The central
+question is not only whether pickup points reduce delivery-company route
+kilometres, but whether that operational gain remains meaningful once payload,
+customer travel, customer time use, counterfactual behavior, delivery-vehicle
+impacts, and street-use pressure are considered together.
+
+In the pilot, CCNY used fewer delivery-company route kilometres per completed
+delivery than home delivery, including within the observed CCNY payload
+common-support range. This suggests that neighborhood pickup points can reduce
+the delivery-company side of urban freight activity.
+
+The chapter connects this operational finding with the completed analyses of
+delivery-vehicle GHG and PM arithmetic, delivery-company time, driver-week
+involvement, street-use pressure, first-pass customer-travel counterfactual
+vehicle kilometres, and survey evidence on pickup travel time and combined-trip
+extra time. Together, these analyses provide a systems view of the central 7 /
+3 km pilot case: route efficiency is the empirical anchor, while customer
+travel, customer time use, and urban-impact indicators determine how far the
+planning interpretation can be taken.
+
+# 2. Materials and Methods
+
+## 2.1 Study Design and Data Sources
+
+The CodeZero pilot was examined as an observational comparison of two
+last-mile delivery arrangements in Oslo: home delivery and Click and Collect
+Nearby You (CCNY), in which orders were consolidated at neighbourhood pickup
+points. The operational records covered 1 October 2025 to 30 April 2026 for
+home delivery and 13 October 2025 to 2 May 2026 for CCNY. The study population
+comprised routes classified as serving the Oslo pilot area and included 2,995
+home-delivery routes with 21,169 completed deliveries and 270 CCNY routes with
+2,262 completed deliveries.
+
+The operational data provided route dates, completed-delivery counts, vehicle
+and fuel descriptors, payload measures, and route distance. Recorded route
+distance was used for home delivery. For CCNY, driving distance was constructed
+for recurring combinations of route origin and ordered pickup stops using
+OpenRouteService and OpenStreetMap, with return to the route origin included in
+the route definition.
+<!-- CITATION NEEDED: OpenRouteService/OpenStreetMap routing methodology and software version. -->
+
+Order-level weight and volume were linked to the corresponding operational
+routes. These data were summarised as total route payload, mean weight per
+completed delivery, and the maximum weight and volume of any single delivery
+on the route. Customer-side evidence comprised survey responses from 141 CCNY
+users and a driver-maintained observation log covering 2,457 orders across 374
+pickup-point reporting records. The survey recorded pickup mode, travel time,
+car access, trip chaining, and stated behaviour in the absence of CCNY. The
+driver log provided separate observational counts of pickup modes. Because the
+survey and driver log had different units of observation and could not be
+linked at the respondent or order level, they were analysed separately. Their
+respective estimates of car use were subsequently used to define inputs for
+the customer-travel scenarios described in Section 2.5.
+
+The geographic analysis included the ten Oslo pilot pickup points, of which
+seven formed the study-defined central group. Ullern Idrettspark, Rosenholm,
+and Hauketo stasjon parkering were not included in this central group.
+Home-delivery stops were represented by postcode centroids rather than exact
+delivery addresses.
+
+## 2.2 Outcome Measure and Analytical Samples
+
+The route was the unit of operational analysis because distance was measured
+once for the complete route. Let $d_i$ denote the distance travelled on route
+$i$ and $n_i$ the number of completed deliveries. Route-km intensity was
+defined as
+
+$$
+k_i = \frac{d_i}{n_i},
+$$
+
+where lower values indicate fewer delivery-company kilometres per completed
+delivery. For each delivery mode, aggregate route-km intensity was also
+calculated by dividing the sum of route kilometres by the sum of completed
+deliveries. This aggregate ratio represents total delivery-company distance
+per completed delivery across the observed operation and is equivalent to a
+delivery-count-weighted mean of the route-level ratios. The unweighted mean and
+median of the route-level ratios were used to describe variation across routes;
+the median was less influenced by extreme values in the strongly right-skewed
+distribution. The route remained the unit of observation in all regression
+analyses.
+Route-efficiency analyses included routes with at least one completed delivery
+and a positive, non-missing route distance.
+
+Three analytical samples addressed different aspects of comparability. The
+full Oslo sample described the observed pilot operation. A payload-restricted
+sample limited both delivery modes to the range of payloads observed among
+CCNY routes. The thresholds were defined by the 95th percentiles of the CCNY
+route distributions for maximum single-delivery weight (224.864 kg) and volume
+(1.236699 m³). Routes were retained only when both their maximum delivery
+weight and maximum delivery volume were at or below these thresholds, thereby
+limiting both delivery modes to a common observed payload envelope. Their
+payload distributions could nevertheless still differ within that range.
+
+For the central-seven/3 km analysis, CCNY routes were included when every
+pickup stop was one of the seven central sites. Home-delivery routes were
+included when the centroid of every delivery postcode was within 3 km, measured
+as straight-line distance, of at least one of these sites.
+
+## 2.3 Statistical Analysis
+
+The primary regression examined route-km intensity in the payload-restricted
+sample. The outcome was log-transformed to reduce the influence of the long
+right tail. For route $i$, the model was
+
+$$
+\log(k_i) = \beta_0 + \beta_1 C_i + \beta_2\log(1 + \overline{w}_i) + \beta_3\log(1 + w_i^{\max}) + \gamma_{t(i)} + \varepsilon_i,
+$$
+
+where $C_i$ distinguished CCNY from home delivery,
+$\overline{w}_i$ was mean delivery weight, $w_i^{\max}$ was the maximum
+single-delivery weight, and $\gamma_{t(i)}$ represented calendar-week fixed
+effects. Mean and maximum weight were included jointly to account for the
+typical payload and the presence of a comparatively heavy delivery. Total
+route weight was not used because it increases mechanically with the number of
+deliveries. Volume determined eligibility for the payload-restricted sample
+but was not included as a covariate in the primary model.
+
+The coefficient for delivery mode was exponentiated and interpreted as the
+adjusted ratio of route kilometres per completed delivery for CCNY relative to
+home delivery. Estimates were reported with 95% confidence intervals and
+two-sided p-values. The same model structure was applied separately to the
+central-seven/3 km sample, without an additional payload restriction, to assess
+whether the association was also present within the central-area sample.
+Analyses were conducted in R version 4.3.3.
+
+Because the study was observational, the adjusted estimates were interpreted
+as associations between delivery mode and route-km intensity, rather than as
+causal effects.
+<!-- CITATION NEEDED: methodological reference for observational adjusted-association models. -->
+
+## 2.4 Robustness and Sensitivity Analyses
+
+Several analyses evaluated whether the route-efficiency comparison depended
+on the selected scale, sample, or distributional assumptions. The log-linear
+model was fitted both before and after payload restriction and with alternative
+payload specifications: mean weight alone, maximum weight alone, and the two
+weight measures on their original rather than logarithmic scales. The primary
+route-level analysis gave each route equal weight; an additional specification
+weighted routes by completed-delivery count.
+
+Two generalized-linear-model approaches provided complementary views of
+operational intensity. A Gamma model with a log link treated total route
+distance as a positive continuous outcome and used the logarithm of completed
+deliveries as an offset. Poisson, quasi-Poisson, and negative-binomial count
+models treated completed deliveries as the outcome and used the logarithm of
+route distance as an offset. The quasi-Poisson specification allowed the
+variance to exceed the mean without using likelihood-based model comparison,
+whereas the negative-binomial model estimated an explicit overdispersion
+parameter.
+<!-- CITATION NEEDED: methodological references for Gamma, quasi-Poisson, and negative-binomial regression. -->
+
+For the central-area comparison, uncertainty in the aggregate ratios was
+examined by resampling routes with replacement within each delivery mode. One
+thousand bootstrap samples were used to derive 95% bootstrap percentile
+intervals for route kilometres per completed delivery, delivery-company
+vehicle minutes per delivery, and delivery-vehicle footprint-minutes per
+delivery. The route-km analysis included all routes meeting the geographic
+criteria. Home-delivery
+duration was measured from the first pickup timestamp to the last return
+timestamp and retained when the interval was positive, no longer than 12 hours,
+and the return followed the final delivery by both stop order and timestamp.
+CCNY duration was measured from route start to route end and restricted to
+positive intervals of no more than 12 hours. The footprint-minute indicator
+multiplied vehicle time by an assumed delivery-van footprint of 12.6 m².
+<!-- CITATION NEEDED: route-level stratified bootstrap methodology. -->
+
+## 2.5 Customer-Travel and Counterfactual Scenarios
+
+In the CCNY vehicle-km scenarios, estimated marginal customer car travel was
+added to the delivery-company route kilometres. Customer car-km was calculated
+from the number of CCNY orders, the assumed car share, a pickup roundtrip
+distance, and a marginal-trip factor. The low, central, and high car-share
+inputs were 19.1%, 23.4%, and 27.7%, respectively. The low value came from
+driver observations, the high value from survey-reported car use, and the
+central value was the midpoint of these two estimates. Pickup roundtrip
+distances of 1, 3, and 6 km were examined. Dedicated pickup trips received a
+marginal-trip factor of 1; trip-chained pickups with no reported additional
+travel time received a factor of 0; and trip-chained pickups with additional
+travel time received a factor of 0.5.
+
+The comparison scenario represented what surveyed customers stated they would
+have done if CCNY had not been available. Because respondents could select
+more than one alternative, each respondent contributed a total weight of one,
+divided equally among the selected alternatives. These fractional allocations
+were applied to the observed number of CCNY orders so that both systems were
+expressed per observed CCNY order.
+
+For respondents selecting an IKEA store visit, driving distances were estimated
+as routed roundtrips from the Oslo pickup points, used as proxies for customer
+origins, to IKEA Billingstad. The shortest, mean, and longest routed distances
+defined the three store-travel scenarios. The home-delivery alternative used
+the observed home-delivery route kilometres per order. Post/parcel pickup, no
+purchase, and other responses were assigned zero vehicle-km in this first
+calculation, and public-transport travel was retained descriptively rather than
+converted to private-vehicle kilometres. The analysis consequently described
+vehicle-km under explicit behavioural and distance assumptions; it did not
+constitute an emissions calculation.
+<!-- CITATION NEEDED: stated-preference counterfactual and marginal-trip allocation methodology. -->
+
+# 3. Drafting Roadmap
+
+- Chat 1: Framing and chapter architecture.
+- Chat 2: Methods and modeling.
+- Chat 3: Results and evidence narrative.
+- Chat 4: City-planner recommendations.
+- Chat 5: Integration, limitations, conclusion, references, and Word export.
