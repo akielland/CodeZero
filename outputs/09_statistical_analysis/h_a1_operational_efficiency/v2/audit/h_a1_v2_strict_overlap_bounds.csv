@@ -1,0 +1,5 @@
+"metric","lower_quantile","upper_quantile","ccny_lower","ccny_upper","home_delivery_lower","home_delivery_upper","overlap_lower","overlap_upper","overlap_interval_valid"
+"payload_mean_delivery_weight_kg",0.01,0.99,1.91535,119.44215,21.698625,787.438000000003,21.698625,119.44215,TRUE
+"payload_max_delivery_weight_kg",0.01,0.99,2.0843,325.9982,23.8725,980.564,23.8725,325.9982,TRUE
+"payload_mean_delivery_volume_m3",0.01,0.99,0.008146405875,0.702014185688,0.0840858645525,2.846489675755,0.0840858645525,0.702014185688,TRUE
+"payload_max_delivery_volume_m3",0.01,0.99,0.00945110925,2.50429566284,0.095671990675,4.24206957939501,0.095671990675,2.50429566284,TRUE

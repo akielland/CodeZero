@@ -1,0 +1,4 @@
+"scope","scope_routes","unique_route_keys","ccny_routes","home_delivery_routes","ccny_route_patterns","eligible_ccny_route_patterns","completed_deliveries","nonpositive_route_distance_routes","nonpositive_completed_delivery_routes","missing_avg_weight_routes","missing_avg_volume_routes","missing_max_weight_routes","missing_max_volume_routes","one_delivery_routes","eligible_one_delivery_routes","very_small_payload_flagged_routes","eligible_very_small_payload_flagged_routes","eligible_routes","eligible_completed_deliveries"
+"full_oslo_pilot_scope",3265,3265,270,2995,17,17,23431,66,0,9,9,9,9,243,234,9,9,3192,22950
+"ccny_p95_service_envelope",1313,1313,245,1068,16,16,10069,15,0,0,0,0,0,141,140,9,9,1298,9927
+"strict_marginal_payload_overlap_01_99",1645,1645,117,1528,16,16,14501,26,0,0,0,0,0,60,60,0,0,1619,14244

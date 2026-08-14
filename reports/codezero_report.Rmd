@@ -91,8 +91,15 @@ central_kpis <- read_existing_csv("outputs/13_reports/tables/codezero_report_cen
 customer_vehicle <- read_existing_csv("outputs/13_reports/tables/codezero_report_customer_vehicle_km_summary.csv")
 pickup_modes <- read_existing_csv("outputs/13_reports/tables/codezero_report_customer_pickup_modes.csv")
 payload_summary <- read_existing_csv("outputs/13_reports/tables/codezero_report_payload_summary.csv")
+h_a1_v2_delivery_payload <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_delivery_payload_distribution.csv")
 calculation_methods <- read_existing_csv("outputs/13_reports/tables/codezero_report_calculation_methods.csv")
 h_a1 <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/tables/h_a1_model_coefficients.csv")
+h_a1_v2_primary <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_primary_model_comparison.csv")
+h_a1_v2_standardized <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_primary_standardized_results.csv")
+h_a1_v2_joint_tests <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_primary_term_joint_tests.csv")
+h_a1_v2_route_size_tests <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_route_size_interaction_tests.csv")
+h_a1_v2_route_size_predictions <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_route_size_predictions.csv")
+h_a1_v2_route_size_contrasts <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_route_size_contrasts.csv")
 central_model <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_model_coefficients.csv")
 central_bootstrap <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_bootstrap_ratios.csv")
 ghg <- read_existing_csv("outputs/12_decision_outputs/tables/electric_van_ghg_by_mode.csv")
@@ -102,10 +109,27 @@ full_ccny <- row_for(route_km, scope = "Full Oslo/pilot scope", delivery_mode = 
 full_home <- row_for(route_km, scope = "Full Oslo/pilot scope", delivery_mode = "home_delivery")
 payload_ccny <- row_for(route_km, scope = "Payload-harmonized ccny_p95", delivery_mode = "ccny")
 payload_home <- row_for(route_km, scope = "Payload-harmonized ccny_p95", delivery_mode = "home_delivery")
+service_ccny_weight <- row_for(
+  h_a1_v2_delivery_payload,
+  scope = "ccny_p95_service_envelope",
+  delivery_mode = "ccny",
+  metric = "weight_kg"
+)
 central_ccny <- row_for(route_km, scope = "Central 7 pickup points / 3 km", delivery_mode = "ccny")
 central_home <- row_for(route_km, scope = "Central 7 pickup points / 3 km", delivery_mode = "home_delivery")
 
 h_a1_ccny <- row_for(h_a1, model_id = "M2_common_support_weight_adjusted_log_headline", term = "ccny_indicator")
+h_a1_v2_p0 <- row_for(h_a1_v2_primary, model_id = "P0_mode_only")
+h_a1_v2_p3 <- row_for(h_a1_v2_primary, model_id = "P3_mode_plus_weight_volume_primary")
+h_a1_v2_p4 <- row_for(h_a1_v2_primary, model_id = "P4_primary_plus_week_sensitivity")
+h_a1_v2_p3_distance <- row_for(h_a1_v2_primary, model_id = "P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity")
+h_a1_v2_p3_standardized <- row_for(h_a1_v2_standardized, model_id = "P3_mode_plus_weight_volume_primary")
+h_a1_v2_payload_joint <- row_for(h_a1_v2_joint_tests, test_id = "weight_and_volume_jointly")
+h_a1_v2_route_size_test <- row_for(h_a1_v2_route_size_tests, analysis_sample = "recorded_distance_primary")
+h_a1_v2_route_size_1 <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = "recorded_distance_primary", completed_delivery_rows = 1)
+h_a1_v2_route_size_10 <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = "recorded_distance_primary", completed_delivery_rows = 10)
+h_a1_v2_route_size_19 <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = "recorded_distance_primary", completed_delivery_rows = 19)
+h_a1_v2_route_size_19_sensitivity <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = "distance_le_500km_post_audit_sensitivity", completed_delivery_rows = 19)
 central_model_ccny <- row_for(central_model, term = "ccny_indicator")
 
 central_coverage <- row_for(coverage, pickup_point_group = "central_7_pickup_points", catchment_radius_m = 3000)
@@ -214,7 +238,27 @@ Route-level bootstrap diagnostics point in the same direction. The home/CCNY rat
 
 # Statistical Evidence
 
-The headline H-A1 model uses the `ccny_p95` common-support sample and adjusts for average delivery weight, maximum delivery weight, and week. It estimates a CCNY/home route-km-per-delivery ratio of **`r fmt(h_a1_ccny$exp_estimate, 3)`** with 95% CI **`r fmt(h_a1_ccny$exp_conf_low, 3)` to `r fmt(h_a1_ccny$exp_conf_high, 3)`**. In plain language, CCNY remains associated with lower route-km intensity after simple payload and week adjustment.
+The current H-A1 v2 primary sequence uses the **CCNY p95 service-envelope scope** and gives each route a delivery-count analysis weight. This makes the mode coefficient target the same delivery-weighted arithmetic scale as the reported KPI. After excluding nonpositive-distance routes that cannot enter a Gamma model, the mode-only P0 ratio is **`r fmt(h_a1_v2_p0$ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(h_a1_v2_p0$robust_conf_low, 3)` to `r fmt(h_a1_v2_p0$robust_conf_high, 3)`**). P0 exactly reproduces the model-eligible descriptive ratio; it differs slightly from the all-retained-routes service-envelope ratio because 15 retained home-delivery routes have nonpositive recorded distance.
+
+The primary adjusted P3 model adds route-average delivery weight and volume. Its CCNY/home ratio is **`r fmt(h_a1_v2_p3$ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(h_a1_v2_p3$robust_conf_low, 3)` to `r fmt(h_a1_v2_p3$robust_conf_high, 3)`**). Standardized over the pooled delivery-weighted payload distribution, the fitted means are **`r fmt(h_a1_v2_p3_standardized$standardized_ccny_km_per_delivery, 2)` km per delivery for CCNY** and **`r fmt(h_a1_v2_p3_standardized$standardized_home_km_per_delivery, 2)` for home delivery**. Weight and volume are not jointly informative in this model (`p = `r fmt(h_a1_v2_payload_joint$p_value, 3)``), and adjustment barely changes the mode ratio. This suggests that average payload does not explain the observed route-efficiency difference in this specification; it does not prove that payload is irrelevant to logistics generally.
+
+Adding week fixed effects changes the ratio to **`r fmt(h_a1_v2_p4$ccny_home_ratio, 3)`**. A post-audit source-plausibility sensitivity that excludes recorded route distances above 500 km changes the P3 ratio to **`r fmt(h_a1_v2_p3_distance$ccny_home_ratio, 3)`**. Five primary-scope home-delivery routes exceed that distance, including source values of 11,120.93 km and 4,467.60 km; those records require source verification before publication. The 500 km threshold is a transparent diagnostic rule introduced after detecting these values, not a validated correction or a pre-specified exclusion. The direction remains the same in the sensitivity.
+
+The previous equal-route log-linear H-A1 model remains in the audit trail as a complementary route-level estimand, not the current primary result. It estimated a ratio of **`r fmt(h_a1_ccny$exp_estimate, 3)`** after average/max weight and week adjustment.
+
+## Route-Size Decomposition
+
+The secondary route-size model asks a different question: how does route distance vary when CCNY and home-delivery routes are compared at the same completed-delivery count? It models route distance without an offset or delivery-count weights and allows a three-degree natural-spline count curve for each mode. Predictions are restricted to the empirically shared range of 1–19 deliveries and standardized over one common route-level average weight and volume distribution.
+
+The mode-by-flexible-count terms are jointly associated with route distance (`p = `r format.pval(h_a1_v2_route_size_test$p_value, digits = 3)``). In the recorded-distance model, the standardized CCNY/home route-distance ratio is **`r fmt(h_a1_v2_route_size_1$ccny_home_route_distance_ratio, 3)` at one delivery**, **`r fmt(h_a1_v2_route_size_10$ccny_home_route_distance_ratio, 3)` at ten deliveries**, and **`r fmt(h_a1_v2_route_size_19$ccny_home_route_distance_ratio, 3)` at nineteen deliveries**. Ratios below one indicate shorter predicted CCNY route distance at that route size.
+
+The exact high-count shape is not stable. At nineteen deliveries, excluding the five post-audit home-delivery distance records above 500 km changes the ratio to **`r fmt(h_a1_v2_route_size_19_sensitivity$ccny_home_route_distance_ratio, 3)`**. The recorded-distance model shows an upward home-delivery turn at large route sizes, while the diagnostic sensitivity does not. This tail should not be interpreted operationally until the source distances are verified. The decomposition remains observational and does not estimate what would causally happen if deliveries were added to a route.
+
+```{r h-a1-v2-route-size-figure, out.width='100%', fig.cap='H-A1 v2 route-size decomposition. Point size shows observed route counts; shaded bands are pointwise route-level robust intervals.'}
+knitr::include_graphics(project_path("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/figures/h_a1_v2_route_size_decomposition.png"))
+```
+
+The reported interaction test and pointwise intervals use route-level robust uncertainty. They do not yet account for CCNY distance reuse within 17 recurring route patterns. Pattern-aware resampling remains required before treating the narrow p-value as publication-level evidence.
 
 The new central 7 / 3 km exploratory model applies the same basic logic to the urban-core comparison. It estimates a CCNY/home route-km-per-delivery ratio of **`r fmt(central_model_ccny$exp_estimate, 3)`** with 95% CI **`r fmt(central_model_ccny$exp_conf_low, 3)` to `r fmt(central_model_ccny$exp_conf_high, 3)`**.
 
@@ -222,11 +266,15 @@ Both models are observational adjusted associations. They do not prove that CCNY
 
 # Payload And Filtering
 
-Payload matters because CCNY and home delivery do not carry the same mix of items. CCNY deliveries are generally lighter and smaller than home-delivery deliveries. In the current payload table, CCNY delivery weight has median/p95/max values of **13.9 / 101.421 / 481.59 kg**, while home-delivery delivery weight has **66.515 / 357.3895 / 2067.05 kg**. The route-level pattern is similar: the maximum single-delivery weight on a route is much higher for home delivery than for CCNY.
+Payload matters because CCNY and home delivery do not carry the same mix of items. CCNY deliveries are generally lighter and smaller than home-delivery deliveries. In the full-scope payload table, CCNY delivery weight has median/p95/max values of **13.9 / 101.421 / 481.59 kg**, while home-delivery delivery weight has **66.515 / 357.3895 / 2067.05 kg**. The route-level pattern is similar: the maximum single-delivery weight on a route is much higher for home delivery than for CCNY.
 
-The report therefore keeps two route-efficiency views. The full Oslo/pilot-scope comparison answers what happened in the observed operation. The payload-harmonized comparison answers a narrower like-for-like question: what happens after excluding routes that carry deliveries outside the observed CCNY payload support?
+Within the narrower **CCNY p95 service-envelope scope**, the delivery-count-weighted mean CCNY weight is **`r fmt(service_ccny_weight$mean, 1)` kg per harmonized shipment/delivery row**, but the median is only **`r fmt(service_ccny_weight$median, 1)` kg**. The difference shows a right-skewed distribution: relatively heavy deliveries pull the mean upward. About **`r fmt(100 * service_ccny_weight$share_le_10kg, 1)`%** of non-missing CCNY delivery rows weigh at most 10 kg, **`r fmt(100 * service_ccny_weight$share_le_15kg, 1)`%** at most 15 kg, **`r fmt(100 * service_ccny_weight$share_le_30kg, 1)`%** at most 30 kg, and **`r fmt(100 * service_ccny_weight$share_gt_30kg, 1)`%** exceed 30 kg. Therefore, 24.5 kg is a per-delivery-row arithmetic mean, not a route-total average and not the weight of a typical delivery.
 
-The selected common-support rule is `ccny_p95`. A route is retained when its maximum single delivery is within both CCNY p95 thresholds:
+These operational records do not establish whether an item was practically suitable for walking, cycling, or public transport. Carryability also depends on volume, shape, number of packages, distance, physical ability, and access to aids. The harmonized row is a shipment/delivery comparison row and is not guaranteed to represent exactly one unique customer order.
+
+The report therefore keeps two route-efficiency views. The full Oslo/pilot-scope comparison answers what happened in the observed operation. The payload-harmonized comparison answers a narrower service-eligibility question: what happens after excluding routes that carry deliveries outside the CCNY p95 service envelope? This restriction does not by itself balance the remaining CCNY and home-delivery payload distributions.
+
+The selected service-envelope rule is `ccny_p95`. A route is retained when its maximum single delivery is within both CCNY p95 thresholds:
 
 - maximum single-delivery weight <= **224.864 kg**;
 - maximum single-delivery volume <= **1.236699 m3**.

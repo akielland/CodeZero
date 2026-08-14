@@ -45,6 +45,8 @@ ops_descriptive <- read_existing_csv("outputs/12_decision_outputs/tables/operati
 counterfactual_comparison <- read_existing_csv("outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv")
 pickup_coverage <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv")
 pickup_distances <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_pairwise_distances.csv")
+h_a1_v2_delivery_payload <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_delivery_payload_distribution.csv")
+h_a1_v2_route_size_tests <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_route_size_interaction_tests.csv")
 
 row_for <- function(data, ...) {
   filters <- list(...)
@@ -59,6 +61,16 @@ full_ccny <- row_for(ops_summary, scenario = "full_oslo_pilot_scope", delivery_m
 full_home <- row_for(ops_summary, scenario = "full_oslo_pilot_scope", delivery_mode = "home_delivery")
 payload_ccny <- row_for(ops_summary, scenario = "payload_harmonized_scope", delivery_mode = "ccny")
 payload_home <- row_for(ops_summary, scenario = "payload_harmonized_scope", delivery_mode = "home_delivery")
+service_ccny_weight <- row_for(
+  h_a1_v2_delivery_payload,
+  scope = "ccny_p95_service_envelope",
+  delivery_mode = "ccny",
+  metric = "weight_kg"
+)
+route_size_test <- row_for(
+  h_a1_v2_route_size_tests,
+  analysis_sample = "recorded_distance_primary"
+)
 baseline_counterfactual <- row_for(counterfactual_comparison, scenario = "baseline")
 low_counterfactual <- row_for(counterfactual_comparison, scenario = "low")
 high_counterfactual <- row_for(counterfactual_comparison, scenario = "high")
@@ -84,7 +96,7 @@ The project asks four linked questions:
 
 # Current Lifecycle Status
 
-The descriptive evidence phase is mostly complete. Emissions and statistical modeling are not implemented yet.
+The descriptive evidence phase is mostly complete. First-pass emissions arithmetic and statistical association modeling are implemented, but neither is a final net-impact or causal result. H-A1 v2 model development is in progress.
 
 ```{r lifecycle-table}
 lifecycle <- data.frame(
@@ -104,9 +116,9 @@ lifecycle <- data.frame(
     "Carry-forward common-support finding",
     "Exploratory first pass",
     "Exploratory first pass",
-    "Not implemented",
-    "Not started",
-    "Not started"
+    "First-pass arithmetic; not final emissions",
+    "H-A1 association modeling in progress",
+    "Partial; targeted checks in progress"
   )
 )
 knitr::kable(lifecycle)
@@ -123,13 +135,17 @@ CCNY uses substantially fewer route kilometres per delivery than home delivery i
 
 ## Payload-Harmonized Comparison
 
-The same direction holds after restricting the comparison to routes within observed CCNY payload common support under the `ccny_p95` rule.
+The same direction holds after restricting the comparison to the `ccny_p95` service envelope. This is an eligibility-style upper payload restriction, not proof that the remaining mode-specific payload distributions have common support or are balanced.
 
 - Payload-harmonized scope: CCNY has `r fmt(payload_ccny$aggregate_km_per_delivery, 2)` route km per delivery across `r payload_ccny$total_deliveries` retained deliveries.
 - Payload-harmonized home delivery has `r fmt(payload_home$aggregate_km_per_delivery, 2)` route km per delivery across `r payload_home$total_deliveries` retained deliveries.
 - On this aggregate measure, home delivery is `r fmt(payload_home$aggregate_km_per_delivery / payload_ccny$aggregate_km_per_delivery, 2)` times higher than CCNY.
 
-This is a common-support descriptive comparison, not a formal weight-adjusted regression.
+Within this service-envelope scope, the CCNY delivery-row weight distribution has a mean of `r fmt(service_ccny_weight$mean, 1)` kg and a median of `r fmt(service_ccny_weight$median, 1)` kg. About `r fmt(100 * service_ccny_weight$share_le_10kg, 1)`% of non-missing delivery rows weigh at most 10 kg, `r fmt(100 * service_ccny_weight$share_le_15kg, 1)`% at most 15 kg, and `r fmt(100 * service_ccny_weight$share_gt_30kg, 1)`% exceed 30 kg. The mean is therefore raised by a substantial right tail; it is not a route-total average or the weight of a typical delivery. These data also cannot determine active-transport suitability from weight alone, because volume, package shape/count, pickup distance, physical ability, and transport aids matter. The unit is a harmonized shipment/delivery comparison row, not necessarily one unique customer order.
+
+The descriptive comparison is not causal. The current H-A1 v2 checkpoint adjusts the route-km association for average weight and volume while keeping the delivery-weighted KPI as its target scale. Full interpretation and source-distance sensitivity results are maintained in the living report and H-A1 v2 checkpoint notes.
+
+The secondary route-size decomposition models route distance across the shared 1–19 deliveries-per-route range. Its route-robust joint mode-by-flexible-count test gives `p = `r format.pval(route_size_test$p_value, digits = 3)``. This supports different associational route-size curves, but the high-count home-delivery shape is sensitive to recorded distances above 500 km and requires source verification. Pattern-aware uncertainty for the 17 recurring CCNY distance patterns is still pending, so the narrow p-value is not publication-level evidence. The model is not a causal effect of adding deliveries.
 
 # Exploratory Findings
 
@@ -158,10 +174,10 @@ This is not a walking-network service area and is not clipped to an official Osl
 
 # Guardrails
 
-- No emissions estimate has been implemented.
+- No final or customer-inclusive emissions estimate has been implemented.
 - No final net-impact claim should be made.
 - Counterfactual vehicle-km remains first-pass and assumption-sensitive.
-- Statistical modeling has not started.
+- Statistical models estimate adjusted associations, not causal effects.
 - Files under `ad_hoc/` are not authoritative analysis evidence.
 - Any result used for conclusions should be generated through the numbered `R/` pipeline and lifecycle `outputs/` structure.
 

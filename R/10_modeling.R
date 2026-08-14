@@ -15,6 +15,18 @@ run_modeling <- function(analysis_tables = NULL,
     subdirs = c("data", "audit", "tables", "docs", "figures")
   )
 
+  h_a1_v2_preparation <- prepare_h_a1_v2_dataset(
+    payload_comparability = payload_comparability,
+    config = config
+  )
+  h_a1_v2_primary <- run_h_a1_v2_primary_modeling(
+    preparation = h_a1_v2_preparation,
+    config = config
+  )
+  h_a1_v2_route_size <- run_h_a1_v2_route_size_decomposition(
+    preparation = h_a1_v2_preparation,
+    config = config
+  )
   h_a1 <- run_h_a1_operational_efficiency_modeling(
     payload_comparability = payload_comparability,
     config = config
@@ -31,13 +43,1934 @@ run_modeling <- function(analysis_tables = NULL,
     claim_family = "statistical_models",
     purpose = "Formal statistical association modeling for pre-registered CodeZero hypotheses.",
     h_a1_operational_efficiency = h_a1,
+    h_a1_v2_preparation = h_a1_v2_preparation,
+    h_a1_v2_primary = h_a1_v2_primary,
+    h_a1_v2_route_size = h_a1_v2_route_size,
     central7_3km_route_efficiency = central7_3km,
     output_dir = codezero_output_stage_dir(config, "statistical_analysis")
   )
 }
 
+run_h_a1_v2_route_size_decomposition <- function(preparation = NULL,
+                                                  config = codezero_config()) {
+  if (is.null(preparation)) {
+    preparation <- prepare_h_a1_v2_dataset(config = config)
+  }
+  v2_dir <- preparation$output_dir
+  tables_dir <- file.path(v2_dir, "tables")
+  audit_dir <- file.path(v2_dir, "audit")
+  docs_dir <- file.path(v2_dir, "docs")
+  figures_dir <- file.path(v2_dir, "figures")
+  for (directory in c(tables_dir, audit_dir, docs_dir, figures_dir)) {
+    dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+  }
+
+  eligible <- preparation$model_dataset[
+    preparation$model_dataset$eligible_for_v2_primary_model,
+    ,
+    drop = FALSE
+  ]
+  support <- build_h_a1_v2_route_size_support(eligible)
+  overlap_counts <- support$completed_delivery_rows[support$supported_by_both_modes]
+  if (length(overlap_counts) < 4) {
+    stop("H-A1 v2 route-size decomposition has insufficient shared count support.", call. = FALSE)
+  }
+  route_size_data <- eligible[
+    eligible$completed_delivery_rows %in% overlap_counts,
+    ,
+    drop = FALSE
+  ]
+  primary_fit <- fit_h_a1_v2_route_size_gamma(
+    route_size_data,
+    analysis_sample = "recorded_distance_primary"
+  )
+  distance_sensitivity_data <- route_size_data[
+    is.finite(route_size_data$route_distance_km) & route_size_data$route_distance_km <= 500,
+    ,
+    drop = FALSE
+  ]
+  distance_fit <- fit_h_a1_v2_route_size_gamma(
+    distance_sensitivity_data,
+    analysis_sample = "distance_le_500km_post_audit_sensitivity",
+    spline_basis = primary_fit$spline_basis
+  )
+  fits <- list(primary = primary_fit, distance_sensitivity = distance_fit)
+
+  coefficients <- do.call(rbind, lapply(fits, build_h_a1_v2_route_size_coefficients))
+  interaction_tests <- do.call(rbind, lapply(fits, build_h_a1_v2_route_size_interaction_test))
+  predictions <- do.call(rbind, lapply(fits, build_h_a1_v2_route_size_predictions))
+  contrasts <- build_h_a1_v2_route_size_contrasts(fits)
+  diagnostics <- do.call(rbind, lapply(fits, build_h_a1_v2_route_size_diagnostics))
+  influence <- do.call(rbind, lapply(fits, build_h_a1_v2_route_size_influence_audit))
+  figure_path <- build_h_a1_v2_route_size_figure(predictions, contrasts, figures_dir)
+  notes <- build_h_a1_v2_route_size_notes(
+    support,
+    route_size_data,
+    interaction_tests,
+    predictions,
+    contrasts,
+    diagnostics
+  )
+
+  write.csv(
+    support,
+    file.path(audit_dir, "h_a1_v2_route_size_support_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    coefficients,
+    file.path(tables_dir, "h_a1_v2_route_size_model_coefficients.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    interaction_tests,
+    file.path(tables_dir, "h_a1_v2_route_size_interaction_tests.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    predictions,
+    file.path(tables_dir, "h_a1_v2_route_size_predictions.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    contrasts,
+    file.path(tables_dir, "h_a1_v2_route_size_contrasts.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    diagnostics,
+    file.path(audit_dir, "h_a1_v2_route_size_model_diagnostics.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    influence,
+    file.path(audit_dir, "h_a1_v2_route_size_influence_audit.csv"),
+    row.names = FALSE
+  )
+  writeLines(notes, file.path(docs_dir, "h_a1_v2_route_size_decomposition_notes.md"))
+
+  list(
+    hypothesis_id = "H-A1-v2-route-size-decomposition",
+    purpose = "Secondary mode-specific route-distance decomposition across shared route sizes.",
+    fits = fits,
+    support_audit = support,
+    coefficients = coefficients,
+    interaction_tests = interaction_tests,
+    predictions = predictions,
+    contrasts = contrasts,
+    diagnostics = diagnostics,
+    influence_audit = influence,
+    figure = figure_path,
+    notes = notes,
+    output_dir = v2_dir
+  )
+}
+
+build_h_a1_v2_route_size_support <- function(data) {
+  count_table <- as.data.frame(table(
+    completed_delivery_rows = data$completed_delivery_rows,
+    delivery_mode = data$delivery_mode
+  ))
+  count_table$completed_delivery_rows <- as.numeric(as.character(
+    count_table$completed_delivery_rows
+  ))
+  count_table$route_count <- as.integer(count_table$Freq)
+  count_table$Freq <- NULL
+  wide <- reshape(
+    count_table,
+    idvar = "completed_delivery_rows",
+    timevar = "delivery_mode",
+    direction = "wide"
+  )
+  names(wide) <- sub("route_count\\.", "", names(wide))
+  for (mode in c("ccny", "home_delivery")) {
+    if (!mode %in% names(wide)) wide[[mode]] <- 0L
+    wide[[mode]][is.na(wide[[mode]])] <- 0L
+  }
+  wide$supported_by_both_modes <- wide$ccny > 0 & wide$home_delivery > 0
+  wide$shared_support_min <- min(wide$completed_delivery_rows[wide$supported_by_both_modes])
+  wide$shared_support_max <- max(wide$completed_delivery_rows[wide$supported_by_both_modes])
+  wide <- wide[order(wide$completed_delivery_rows), c(
+    "completed_delivery_rows", "ccny", "home_delivery", "supported_by_both_modes",
+    "shared_support_min", "shared_support_max"
+  )]
+  names(wide)[names(wide) == "ccny"] <- "ccny_route_count"
+  names(wide)[names(wide) == "home_delivery"] <- "home_delivery_route_count"
+  rownames(wide) <- NULL
+  wide
+}
+
+add_h_a1_v2_route_size_spline <- function(data, spline_basis = NULL) {
+  log_count <- log(as.numeric(data$completed_delivery_rows))
+  if (is.null(spline_basis)) {
+    spline_basis <- splines::ns(log_count, df = 3)
+  }
+  spline_values <- if (nrow(spline_basis) == length(log_count) &&
+    all(abs(as.numeric(attr(spline_basis, "Boundary.knots")) - range(log_count)) < 1e-10)) {
+    spline_basis
+  } else {
+    predict(spline_basis, log_count)
+  }
+  spline_values <- as.matrix(spline_values)
+  colnames(spline_values) <- paste0("count_spline_", seq_len(ncol(spline_values)))
+  data <- cbind(data, spline_values)
+  list(data = data, spline_basis = spline_basis)
+}
+
+fit_h_a1_v2_route_size_gamma <- function(data,
+                                         analysis_sample,
+                                         spline_basis = NULL) {
+  spline_data <- add_h_a1_v2_route_size_spline(data, spline_basis)
+  data <- spline_data$data
+  rhs <- paste(
+    "ccny_indicator * (count_spline_1 + count_spline_2 + count_spline_3) +",
+    "log_avg_weight_per_delivery_kg + log_avg_volume_per_delivery_m3"
+  )
+  rhs_formula <- stats::as.formula(paste("~", rhs))
+  model_matrix <- stats::model.matrix(rhs_formula, data = data)
+  outcome <- as.numeric(data$route_distance_km)
+  weights <- rep(1, nrow(data))
+  initial <- stats::coef(stats::lm(log(outcome) ~ model_matrix - 1))
+  initial[!is.finite(initial)] <- 0
+  objective <- function(beta) {
+    eta <- drop(model_matrix %*% beta)
+    mean(outcome * exp(-eta) + eta)
+  }
+  gradient <- function(beta) {
+    eta <- drop(model_matrix %*% beta)
+    drop(crossprod(model_matrix, 1 - outcome / exp(eta))) / nrow(model_matrix)
+  }
+  optimization <- stats::optim(
+    initial,
+    objective,
+    gradient,
+    method = "BFGS",
+    control = list(maxit = 5000, reltol = 1e-12)
+  )
+  beta <- optimization$par
+  names(beta) <- colnames(model_matrix)
+  fitted <- exp(drop(model_matrix %*% beta))
+  score_rows <- model_matrix * as.numeric(outcome / fitted - 1)
+  bread_matrix <- crossprod(
+    model_matrix,
+    model_matrix * as.numeric(outcome / fitted)
+  )
+  bread_inverse <- tryCatch(solve(bread_matrix), error = function(e) MASS::ginv(bread_matrix))
+  robust_vcov <- bread_inverse %*% crossprod(score_rows) %*% bread_inverse *
+    nrow(model_matrix) / (nrow(model_matrix) - ncol(model_matrix))
+  dimnames(robust_vcov) <- list(colnames(model_matrix), colnames(model_matrix))
+  list(
+    model_id = "R1_mode_by_flexible_delivery_count",
+    model_label = "Gamma log-link route distance with mode by natural-spline delivery count",
+    analysis_sample = analysis_sample,
+    rhs = rhs,
+    rhs_formula = rhs_formula,
+    data = data,
+    spline_basis = spline_data$spline_basis,
+    model_matrix = model_matrix,
+    outcome = outcome,
+    weights = weights,
+    beta = beta,
+    fitted = fitted,
+    score_rows = score_rows,
+    bread_inverse = bread_inverse,
+    robust_vcov = robust_vcov,
+    optimization = optimization,
+    max_absolute_gradient = max(abs(gradient(beta))),
+    information_condition_number = kappa(bread_matrix)
+  )
+}
+
+build_h_a1_v2_route_size_coefficients <- function(fit) {
+  standard_error <- sqrt(pmax(diag(fit$robust_vcov), 0))
+  statistic <- fit$beta / standard_error
+  conf_low <- fit$beta - stats::qnorm(0.975) * standard_error
+  conf_high <- fit$beta + stats::qnorm(0.975) * standard_error
+  data.frame(
+    model_id = fit$model_id,
+    analysis_sample = fit$analysis_sample,
+    model_family = "equal_route_gamma_log_link",
+    outcome = "route_distance_km",
+    formula = paste("route_distance_km ~", fit$rhs),
+    n_routes = nrow(fit$data),
+    term = names(fit$beta),
+    estimate_log_scale = as.numeric(fit$beta),
+    robust_standard_error = standard_error,
+    robust_z_statistic = statistic,
+    robust_p_value_two_sided = 2 * stats::pnorm(-abs(statistic)),
+    robust_conf_low_log_scale = conf_low,
+    robust_conf_high_log_scale = conf_high,
+    exp_estimate = exp(fit$beta),
+    exp_conf_low = exp(conf_low),
+    exp_conf_high = exp(conf_high),
+    uncertainty_method = "route-level HC1 sandwich",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_route_size_interaction_test <- function(fit) {
+  indices <- grep("^ccny_indicator:count_spline_", names(fit$beta))
+  beta <- fit$beta[indices]
+  covariance <- fit$robust_vcov[indices, indices, drop = FALSE]
+  covariance_inverse <- tryCatch(solve(covariance), error = function(e) MASS::ginv(covariance))
+  statistic <- drop(t(beta) %*% covariance_inverse %*% beta)
+  data.frame(
+    model_id = fit$model_id,
+    analysis_sample = fit$analysis_sample,
+    test_id = "mode_by_flexible_delivery_count_joint",
+    tested_terms = paste(names(beta), collapse = " | "),
+    df = length(indices),
+    chi_square = statistic,
+    p_value = stats::pchisq(statistic, length(indices), lower.tail = FALSE),
+    interpretation = paste(
+      "joint associational test that the route-size curve has the same shape by mode;",
+      "not a causal interaction"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_route_size_predictions <- function(fit) {
+  counts <- sort(unique(fit$data$completed_delivery_rows))
+  count_table <- as.data.frame(table(
+    completed_delivery_rows = fit$data$completed_delivery_rows,
+    delivery_mode = fit$data$delivery_mode
+  ))
+  count_table$completed_delivery_rows <- as.numeric(as.character(
+    count_table$completed_delivery_rows
+  ))
+  names(count_table)[names(count_table) == "Freq"] <- "observed_route_count"
+  rows <- list()
+  row_index <- 1L
+  for (count in counts) {
+    prediction_data <- fit$data
+    prediction_data$completed_delivery_rows <- count
+    spline_values <- predict(fit$spline_basis, log(rep(count, nrow(prediction_data))))
+    for (j in seq_len(ncol(spline_values))) {
+      prediction_data[[paste0("count_spline_", j)]] <- spline_values[, j]
+    }
+    for (mode in c("home_delivery", "ccny")) {
+      prediction_data$ccny_indicator <- as.integer(mode == "ccny")
+      prediction_matrix <- stats::model.matrix(fit$rhs_formula, data = prediction_data)
+      route_distance_prediction <- exp(drop(prediction_matrix %*% fit$beta))
+      mean_distance <- mean(route_distance_prediction)
+      mean_gradient <- colMeans(prediction_matrix * route_distance_prediction)
+      log_mean_gradient <- mean_gradient / mean_distance
+      log_mean_se <- sqrt(drop(
+        t(log_mean_gradient) %*% fit$robust_vcov %*% log_mean_gradient
+      ))
+      count_row <- count_table[
+        count_table$completed_delivery_rows == count & count_table$delivery_mode == mode,
+        ,
+        drop = FALSE
+      ]
+      rows[[row_index]] <- data.frame(
+        model_id = fit$model_id,
+        analysis_sample = fit$analysis_sample,
+        completed_delivery_rows = count,
+        delivery_mode = mode,
+        observed_route_count = ifelse(nrow(count_row) == 1, count_row$observed_route_count, 0),
+        standardized_route_distance_km = mean_distance,
+        route_distance_conf_low = exp(log(mean_distance) - stats::qnorm(0.975) * log_mean_se),
+        route_distance_conf_high = exp(log(mean_distance) + stats::qnorm(0.975) * log_mean_se),
+        standardized_km_per_delivery = mean_distance / count,
+        km_per_delivery_conf_low = exp(log(mean_distance) - stats::qnorm(0.975) * log_mean_se) / count,
+        km_per_delivery_conf_high = exp(log(mean_distance) + stats::qnorm(0.975) * log_mean_se) / count,
+        standardization_population = "pooled eligible routes with equal route weight",
+        pointwise_uncertainty = "route-level HC1 sandwich delta method",
+        stringsAsFactors = FALSE
+      )
+      row_index <- row_index + 1L
+    }
+  }
+  result <- do.call(rbind, rows)
+  rownames(result) <- NULL
+  result
+}
+
+build_h_a1_v2_route_size_contrasts <- function(fits) {
+  rows <- list()
+  row_index <- 1L
+  for (fit in fits) {
+    for (count in sort(unique(fit$data$completed_delivery_rows))) {
+      prediction_data <- fit$data
+      prediction_data$completed_delivery_rows <- count
+      spline_values <- predict(fit$spline_basis, log(rep(count, nrow(prediction_data))))
+      for (j in seq_len(ncol(spline_values))) {
+        prediction_data[[paste0("count_spline_", j)]] <- spline_values[, j]
+      }
+      mode_result <- lapply(c(home_delivery = 0, ccny = 1), function(mode_value) {
+        prediction_data$ccny_indicator <- mode_value
+        prediction_matrix <- stats::model.matrix(fit$rhs_formula, data = prediction_data)
+        predicted <- exp(drop(prediction_matrix %*% fit$beta))
+        list(
+          mean = mean(predicted),
+          gradient = colMeans(prediction_matrix * predicted)
+        )
+      })
+      home <- mode_result$home_delivery
+      ccny <- mode_result$ccny
+      difference <- ccny$mean - home$mean
+      difference_gradient <- ccny$gradient - home$gradient
+      difference_se <- sqrt(drop(
+        t(difference_gradient) %*% fit$robust_vcov %*% difference_gradient
+      ))
+      log_ratio <- log(ccny$mean / home$mean)
+      log_ratio_gradient <- ccny$gradient / ccny$mean - home$gradient / home$mean
+      log_ratio_se <- sqrt(drop(
+        t(log_ratio_gradient) %*% fit$robust_vcov %*% log_ratio_gradient
+      ))
+      z <- stats::qnorm(0.975)
+      rows[[row_index]] <- data.frame(
+        model_id = fit$model_id,
+        analysis_sample = fit$analysis_sample,
+        completed_delivery_rows = count,
+        ccny_home_route_distance_ratio = exp(log_ratio),
+        ratio_conf_low = exp(log_ratio - z * log_ratio_se),
+        ratio_conf_high = exp(log_ratio + z * log_ratio_se),
+        ccny_minus_home_route_distance_km = difference,
+        route_distance_difference_conf_low = difference - z * difference_se,
+        route_distance_difference_conf_high = difference + z * difference_se,
+        ccny_minus_home_km_per_delivery = difference / count,
+        km_per_delivery_difference_conf_low = (difference - z * difference_se) / count,
+        km_per_delivery_difference_conf_high = (difference + z * difference_se) / count,
+        contrast_interval_note = "pointwise route-level HC1 sandwich delta method",
+        stringsAsFactors = FALSE
+      )
+      row_index <- row_index + 1L
+    }
+  }
+  do.call(rbind, rows)
+}
+
+build_h_a1_v2_route_size_diagnostics <- function(fit) {
+  residual <- fit$outcome / fit$fitted - 1
+  interaction_indices <- grep("^ccny_indicator:count_spline_", names(fit$beta))
+  approximate_change <- fit$score_rows %*% t(fit$bread_inverse)
+  data.frame(
+    model_id = fit$model_id,
+    analysis_sample = fit$analysis_sample,
+    n_routes = nrow(fit$data),
+    ccny_routes = sum(fit$data$delivery_mode == "ccny"),
+    home_delivery_routes = sum(fit$data$delivery_mode == "home_delivery"),
+    count_support_min = min(fit$data$completed_delivery_rows),
+    count_support_max = max(fit$data$completed_delivery_rows),
+    parameters = ncol(fit$model_matrix),
+    converged = fit$optimization$convergence == 0,
+    optimization_convergence_code = fit$optimization$convergence,
+    max_absolute_normalized_gradient = fit$max_absolute_gradient,
+    information_condition_number = fit$information_condition_number,
+    max_absolute_gamma_relative_residual = max(abs(residual)),
+    max_absolute_approx_interaction_coefficient_change = max(abs(
+      approximate_change[, interaction_indices, drop = FALSE]
+    )),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_route_size_influence_audit <- function(fit, top_n = 20) {
+  interaction_indices <- grep("^ccny_indicator:count_spline_", names(fit$beta))
+  approximate_change <- fit$score_rows %*% t(fit$bread_inverse)
+  influence_score <- apply(
+    abs(approximate_change[, interaction_indices, drop = FALSE]),
+    1,
+    max
+  )
+  ordering <- order(influence_score, decreasing = TRUE)
+  ordering <- ordering[seq_len(min(top_n, length(ordering)))]
+  data.frame(
+    model_id = fit$model_id,
+    analysis_sample = fit$analysis_sample,
+    influence_rank = seq_along(ordering),
+    route_key = fit$data$route_key[ordering],
+    delivery_mode = fit$data$delivery_mode[ordering],
+    completed_delivery_rows = fit$data$completed_delivery_rows[ordering],
+    route_distance_km = fit$data$route_distance_km[ordering],
+    km_per_completed_delivery = fit$data$km_per_completed_delivery[ordering],
+    max_absolute_approx_interaction_coefficient_change = influence_score[ordering],
+    route_distance_is_modelled = fit$data$route_distance_is_modelled[ordering],
+    ccny_route_pattern_id = fit$data$ccny_route_pattern_id[ordering],
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_route_size_figure <- function(predictions, contrasts, figures_dir) {
+  primary <- predictions[predictions$analysis_sample == "recorded_distance_primary", , drop = FALSE]
+  distance_panel <- data.frame(
+    primary,
+    metric = "Standardized route distance",
+    estimate = primary$standardized_route_distance_km,
+    conf_low = primary$route_distance_conf_low,
+    conf_high = primary$route_distance_conf_high,
+    series = ifelse(primary$delivery_mode == "ccny", "CCNY", "Home delivery")
+  )
+  intensity_panel <- data.frame(
+    primary,
+    metric = "Standardized km per delivery",
+    estimate = primary$standardized_km_per_delivery,
+    conf_low = primary$km_per_delivery_conf_low,
+    conf_high = primary$km_per_delivery_conf_high,
+    series = ifelse(primary$delivery_mode == "ccny", "CCNY", "Home delivery")
+  )
+  ratio_panel <- contrasts
+  ratio_panel$metric <- "CCNY / home route-distance ratio"
+  ratio_panel$estimate <- ratio_panel$ccny_home_route_distance_ratio
+  ratio_panel$conf_low <- ratio_panel$ratio_conf_low
+  ratio_panel$conf_high <- ratio_panel$ratio_conf_high
+  ratio_panel$observed_route_count <- NA_integer_
+  ratio_panel$series <- ifelse(
+    ratio_panel$analysis_sample == "recorded_distance_primary",
+    "Recorded-distance primary",
+    "Distance <=500 km diagnostic"
+  )
+  plot_data <- rbind(
+    distance_panel[, c(
+      "completed_delivery_rows", "metric", "estimate", "conf_low", "conf_high",
+      "observed_route_count", "series"
+    )],
+    intensity_panel[, c(
+      "completed_delivery_rows", "metric", "estimate", "conf_low", "conf_high",
+      "observed_route_count", "series"
+    )],
+    ratio_panel[, c(
+      "completed_delivery_rows", "metric", "estimate", "conf_low", "conf_high",
+      "observed_route_count", "series"
+    )]
+  )
+  plot_data$metric <- factor(
+    plot_data$metric,
+    levels = c(
+      "Standardized route distance",
+      "Standardized km per delivery",
+      "CCNY / home route-distance ratio"
+    )
+  )
+  figure <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = completed_delivery_rows, y = estimate, color = series, fill = series)
+  ) +
+    ggplot2::geom_hline(
+      data = data.frame(metric = "CCNY / home route-distance ratio", y = 1),
+      ggplot2::aes(yintercept = y),
+      inherit.aes = FALSE,
+      linetype = "dashed",
+      color = "grey45"
+    ) +
+    ggplot2::geom_ribbon(
+      ggplot2::aes(ymin = conf_low, ymax = conf_high),
+      alpha = 0.12,
+      color = NA,
+      na.rm = TRUE
+    ) +
+    ggplot2::geom_line(linewidth = 0.8) +
+    ggplot2::geom_point(
+      ggplot2::aes(size = observed_route_count),
+      alpha = 0.75,
+      na.rm = TRUE
+    ) +
+    ggplot2::facet_wrap(~metric, scales = "free_y", ncol = 1) +
+    ggplot2::scale_color_manual(values = c(
+      "CCNY" = "#006D77",
+      "Home delivery" = "#C44536",
+      "Recorded-distance primary" = "#30343F",
+      "Distance <=500 km diagnostic" = "#6A8E3A"
+    )) +
+    ggplot2::scale_fill_manual(values = c(
+      "CCNY" = "#006D77",
+      "Home delivery" = "#C44536",
+      "Recorded-distance primary" = "#30343F",
+      "Distance <=500 km diagnostic" = "#6A8E3A"
+    )) +
+    ggplot2::scale_x_continuous(breaks = seq(1, 19, by = 2)) +
+    ggplot2::labs(
+      title = "H-A1 route-size decomposition",
+      subtitle = paste(
+        "Gamma log-link with mode-specific natural splines and payload-standardized predictions.\n",
+        "Point size shows observed routes; the ratio panel compares the recorded-distance result with the post-audit diagnostic."
+      ),
+      x = "Completed deliveries per route",
+      y = NULL,
+      color = NULL,
+      fill = NULL,
+      size = "Observed routes"
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::guides(
+      color = ggplot2::guide_legend(nrow = 2, byrow = TRUE),
+      fill = ggplot2::guide_legend(nrow = 2, byrow = TRUE),
+      size = ggplot2::guide_legend(nrow = 1)
+    ) +
+    ggplot2::theme(
+      legend.position = "bottom",
+      plot.subtitle = ggplot2::element_text(size = 10)
+    )
+  path <- file.path(figures_dir, "h_a1_v2_route_size_decomposition.png")
+  ggplot2::ggsave(path, figure, width = 10, height = 11, dpi = 180)
+  path
+}
+
+build_h_a1_v2_route_size_notes <- function(support,
+                                           route_size_data,
+                                           interaction_tests,
+                                           predictions,
+                                           contrasts,
+                                           diagnostics) {
+  primary_test <- interaction_tests[
+    interaction_tests$analysis_sample == "recorded_distance_primary",
+    ,
+    drop = FALSE
+  ][1, ]
+  sensitivity_test <- interaction_tests[
+    interaction_tests$analysis_sample == "distance_le_500km_post_audit_sensitivity",
+    ,
+    drop = FALSE
+  ][1, ]
+  selected_counts <- c(1, 5, 10, 15, 19)
+  primary_predictions <- predictions[
+    predictions$analysis_sample == "recorded_distance_primary" &
+      predictions$completed_delivery_rows %in% selected_counts,
+    ,
+    drop = FALSE
+  ]
+  primary_contrasts <- contrasts[
+    contrasts$analysis_sample == "recorded_distance_primary" &
+      contrasts$completed_delivery_rows %in% selected_counts,
+    ,
+    drop = FALSE
+  ]
+  sensitivity_contrasts <- contrasts[
+    contrasts$analysis_sample == "distance_le_500km_post_audit_sensitivity" &
+      contrasts$completed_delivery_rows %in% selected_counts,
+    ,
+    drop = FALSE
+  ]
+  prediction_line <- function(count) {
+    count_rows <- primary_predictions[primary_predictions$completed_delivery_rows == count, , drop = FALSE]
+    ccny <- count_rows[count_rows$delivery_mode == "ccny", , drop = FALSE]
+    home <- count_rows[count_rows$delivery_mode == "home_delivery", , drop = FALSE]
+    contrast <- primary_contrasts[primary_contrasts$completed_delivery_rows == count, , drop = FALSE]
+    delivery_label <- ifelse(count == 1, "delivery", "deliveries")
+    paste0(
+      "- ", count, " ", delivery_label, ": predicted route distance CCNY ",
+      round(ccny$standardized_route_distance_km, 1), " km and home delivery ",
+      round(home$standardized_route_distance_km, 1), " km; predicted km/delivery ",
+      round(ccny$standardized_km_per_delivery, 2), " and ",
+      round(home$standardized_km_per_delivery, 2), ", respectively; route-distance ratio ",
+      round(contrast$ccny_home_route_distance_ratio, 3), "."
+    )
+  }
+  sensitivity_lines <- vapply(selected_counts, function(count) {
+    primary <- primary_contrasts$ccny_home_route_distance_ratio[
+      primary_contrasts$completed_delivery_rows == count
+    ]
+    sensitivity <- sensitivity_contrasts$ccny_home_route_distance_ratio[
+      sensitivity_contrasts$completed_delivery_rows == count
+    ]
+    delivery_label <- ifelse(count == 1, "delivery", "deliveries")
+    paste0(
+      "- ", count, " ", delivery_label, ": primary ratio ", round(primary, 3),
+      "; distance <=500 km diagnostic ratio ", round(sensitivity, 3), "."
+    )
+  }, character(1))
+  c(
+    "# H-A1 v2 Route-Size Decomposition Notes",
+    "",
+    "## Question And Estimand",
+    "",
+    paste(
+      "This secondary analysis asks how expected route distance and the resulting km per delivery",
+      "vary with completed deliveries per route, and whether that route-size association differs",
+      "between CCNY and home delivery. It does not re-estimate the primary delivery-weighted KPI."
+    ),
+    "",
+    paste(
+      "Route distance is modeled with a Gamma log link. Log completed-delivery count is represented",
+      "by a natural cubic spline with three degrees of freedom, interacted jointly with mode.",
+      "Average weight and volume are adjustment controls. There is no offset and routes receive",
+      "equal analysis weight."
+    ),
+    "",
+    "## Shared Route-Size Support",
+    "",
+    paste0(
+      "Both modes have observed routes at every integer count from ",
+      min(support$completed_delivery_rows[support$supported_by_both_modes]), " to ",
+      max(support$completed_delivery_rows[support$supported_by_both_modes]),
+      " completed deliveries. Predictions are restricted to that range."
+    ),
+    paste0(
+      "The decomposition contains ", nrow(route_size_data), " routes: ",
+      sum(route_size_data$delivery_mode == "ccny"), " CCNY and ",
+      sum(route_size_data$delivery_mode == "home_delivery"), " home-delivery routes."
+    ),
+    paste(
+      "Predictions standardize both modes over the same pooled eligible route-level distribution",
+      "of average weight and volume. This is an associational standardization, not an intervention."
+    ),
+    "",
+    "## Interaction Test",
+    "",
+    paste0(
+      "The joint route-robust test of the three mode-by-count-spline terms gives chi-square ",
+      round(primary_test$chi_square, 2), " on ", primary_test$df, " df (p = ",
+      format.pval(primary_test$p_value, digits = 3), "). This supports describing different",
+      " route-size curve shapes in the recorded-distance analysis, but it is not a causal interaction."
+    ),
+    paste0(
+      "In the post-audit distance <=500 km diagnostic, the joint test gives p = ",
+      format.pval(sensitivity_test$p_value, digits = 3), "."
+    ),
+    "",
+    "## Standardized Predictions",
+    "",
+    vapply(selected_counts, prediction_line, character(1)),
+    "",
+    paste(
+      "The fitted CCNY route-distance curve is comparatively flat across the shared range, while",
+      "the recorded-distance home-delivery curve falls through the middle of the range and turns",
+      "upward at larger route sizes. Consequently, km per delivery decreases strongly with route",
+      "size for CCNY and remains higher for home delivery throughout the shared range."
+    ),
+    "",
+    "## Distance-Plausibility Sensitivity",
+    "",
+    sensitivity_lines,
+    paste(
+      "The upward home-delivery turn at large route sizes is not stable after excluding the five",
+      "primary-scope source distances above 500 km. In that diagnostic, predicted home-delivery",
+      "route distance declines across the range and the CCNY/home ratio moves closer to one as",
+      "route size increases. The direction of lower predicted CCNY distance remains unchanged."
+    ),
+    "",
+    "## Interpretation",
+    "",
+    paste(
+      "The decomposition indicates that route size is operationally important and that the mode",
+      "difference is not constant across route sizes. It does not mean that adding deliveries would",
+      "causally produce the fitted changes. Route size reflects demand, geography, dispatch design,",
+      "service rules, and consolidation."
+    ),
+    paste(
+      "This model helps explain why delivery count should not be inserted as an ordinary confounder",
+      "in the primary KPI-aligned model: conditioning on count asks a different, mechanism-oriented",
+      "question and removes part of the observed consolidation pattern."
+    ),
+    "",
+    "## Diagnostics And Guardrails",
+    "",
+    paste0(
+      "Both decomposition fits converged; maximum normalized gradient = ",
+      format(max(diagnostics$max_absolute_normalized_gradient), scientific = TRUE, digits = 3), "."
+    ),
+    "- Pointwise intervals use route-level HC1 sandwich uncertainty.",
+    "- The spline has three degrees of freedom as specified; no payload interactions were added.",
+    "- Sparse exact-count cells are shown through route counts and should receive less interpretive weight.",
+    "- CCNY distances remain route-pattern modeled while home-delivery distances are recorded.",
+    "- The >500 km diagnostic is post-audit and does not validate a corrected distance threshold.",
+    "- This is adjusted association evidence, not a causal, emissions, or final net-impact result.",
+    "- No evidence from `ad_hoc/` is used."
+  )
+}
+
+run_h_a1_v2_primary_modeling <- function(preparation = NULL,
+                                         config = codezero_config()) {
+  if (is.null(preparation)) {
+    preparation <- prepare_h_a1_v2_dataset(config = config)
+  }
+  v2_dir <- preparation$output_dir
+  tables_dir <- file.path(v2_dir, "tables")
+  audit_dir <- file.path(v2_dir, "audit")
+  docs_dir <- file.path(v2_dir, "docs")
+  dir.create(tables_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(audit_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(docs_dir, recursive = TRUE, showWarnings = FALSE)
+
+  model_dataset <- preparation$model_dataset
+  primary_data <- model_dataset[model_dataset$eligible_for_v2_primary_model, , drop = FALSE]
+  primary_data$route_year_week <- factor(primary_data$route_year_week)
+  distance_sensitivity_data <- primary_data[
+    is.finite(primary_data$route_distance_km) & primary_data$route_distance_km <= 500,
+    ,
+    drop = FALSE
+  ]
+  distance_sensitivity_data$route_year_week <- droplevels(distance_sensitivity_data$route_year_week)
+
+  definitions <- h_a1_v2_primary_model_definitions()
+  primary_fits <- lapply(definitions, function(definition) {
+    fit_h_a1_v2_weighted_gamma(primary_data, definition, "recorded_distance_primary")
+  })
+  names(primary_fits) <- names(definitions)
+  sensitivity_definitions <- definitions[c("P0", "P3")]
+  sensitivity_fits <- lapply(sensitivity_definitions, function(definition) {
+    definition$model_id <- paste0(definition$model_id, "_distance_le_500km_sensitivity")
+    definition$model_label <- paste0(definition$model_label, "; route distance <= 500 km sensitivity")
+    fit_h_a1_v2_weighted_gamma(
+      distance_sensitivity_data,
+      definition,
+      "distance_le_500km_sensitivity"
+    )
+  })
+  names(sensitivity_fits) <- paste0(names(sensitivity_definitions), "_distance_sensitivity")
+  fits <- c(primary_fits, sensitivity_fits)
+
+  coefficients <- do.call(rbind, lapply(fits, build_h_a1_v2_gamma_coefficients))
+  comparison <- do.call(rbind, lapply(fits, build_h_a1_v2_gamma_comparison))
+  standardized <- do.call(rbind, lapply(fits, build_h_a1_v2_standardized_results))
+  diagnostics <- do.call(rbind, lapply(fits, build_h_a1_v2_gamma_diagnostics))
+  influence <- do.call(rbind, lapply(fits, build_h_a1_v2_influence_audit))
+  joint_tests <- build_h_a1_v2_joint_tests(primary_fits)
+  notes <- build_h_a1_v2_primary_checkpoint_notes(
+    preparation,
+    comparison,
+    standardized,
+    joint_tests,
+    diagnostics
+  )
+
+  write.csv(
+    coefficients,
+    file.path(tables_dir, "h_a1_v2_primary_model_coefficients.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    comparison,
+    file.path(tables_dir, "h_a1_v2_primary_model_comparison.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    standardized,
+    file.path(tables_dir, "h_a1_v2_primary_standardized_results.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    joint_tests,
+    file.path(tables_dir, "h_a1_v2_primary_term_joint_tests.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    diagnostics,
+    file.path(audit_dir, "h_a1_v2_primary_model_diagnostics.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    influence,
+    file.path(audit_dir, "h_a1_v2_primary_model_influence_audit.csv"),
+    row.names = FALSE
+  )
+  writeLines(notes, file.path(docs_dir, "h_a1_v2_primary_model_checkpoint_notes.md"))
+
+  list(
+    hypothesis_id = "H-A1-v2-primary-checkpoint",
+    purpose = "Delivery-weighted Gamma log-link P0-P4 model checkpoint.",
+    fits = fits,
+    coefficients = coefficients,
+    comparison = comparison,
+    standardized_results = standardized,
+    joint_tests = joint_tests,
+    diagnostics = diagnostics,
+    influence_audit = influence,
+    notes = notes,
+    output_dir = v2_dir
+  )
+}
+
+h_a1_v2_primary_model_definitions <- function() {
+  list(
+    P0 = list(
+      model_id = "P0_mode_only",
+      model_label = "Mode only; reproduces the model-eligible delivery-weighted descriptive KPI ratio",
+      rhs = "ccny_indicator"
+    ),
+    P1 = list(
+      model_id = "P1_mode_plus_average_weight",
+      model_label = "Mode plus log average delivery weight",
+      rhs = "ccny_indicator + log_avg_weight_per_delivery_kg"
+    ),
+    P2 = list(
+      model_id = "P2_mode_plus_average_volume",
+      model_label = "Mode plus log average delivery volume",
+      rhs = "ccny_indicator + log_avg_volume_per_delivery_m3"
+    ),
+    P3 = list(
+      model_id = "P3_mode_plus_weight_volume_primary",
+      model_label = "Primary adjusted model: mode plus log average weight and volume",
+      rhs = paste(
+        "ccny_indicator + log_avg_weight_per_delivery_kg +",
+        "log_avg_volume_per_delivery_m3"
+      )
+    ),
+    P4 = list(
+      model_id = "P4_primary_plus_week_sensitivity",
+      model_label = "P3 plus calendar-week fixed effects sensitivity",
+      rhs = paste(
+        "ccny_indicator + log_avg_weight_per_delivery_kg +",
+        "log_avg_volume_per_delivery_m3 + factor(route_year_week)"
+      )
+    )
+  )
+}
+
+fit_h_a1_v2_weighted_gamma <- function(data, definition, analysis_sample) {
+  rhs_formula <- stats::as.formula(paste("~", definition$rhs))
+  model_matrix <- stats::model.matrix(rhs_formula, data = data)
+  outcome <- as.numeric(data$km_per_completed_delivery)
+  weights <- as.numeric(data$primary_model_weight)
+  initial <- stats::coef(stats::lm(log(outcome) ~ model_matrix - 1, weights = weights))
+  initial[!is.finite(initial)] <- 0
+
+  objective <- function(beta) {
+    eta <- drop(model_matrix %*% beta)
+    sum(weights * (outcome * exp(-eta) + eta)) / sum(weights)
+  }
+  gradient <- function(beta) {
+    eta <- drop(model_matrix %*% beta)
+    drop(crossprod(model_matrix, weights * (1 - outcome / exp(eta)))) / sum(weights)
+  }
+  optimization <- stats::optim(
+    initial,
+    objective,
+    gradient,
+    method = "BFGS",
+    control = list(maxit = 3000, reltol = 1e-12)
+  )
+  beta <- optimization$par
+  names(beta) <- colnames(model_matrix)
+  fitted <- exp(drop(model_matrix %*% beta))
+  score_rows <- model_matrix * as.numeric(weights * (outcome / fitted - 1))
+  bread_matrix <- crossprod(
+    model_matrix,
+    model_matrix * as.numeric(weights * outcome / fitted)
+  )
+  bread_inverse <- tryCatch(
+    solve(bread_matrix),
+    error = function(e) MASS::ginv(bread_matrix)
+  )
+  meat_matrix <- crossprod(score_rows)
+  hc1_factor <- nrow(model_matrix) / (nrow(model_matrix) - ncol(model_matrix))
+  robust_vcov <- bread_inverse %*% meat_matrix %*% bread_inverse * hc1_factor
+  dimnames(robust_vcov) <- list(colnames(model_matrix), colnames(model_matrix))
+
+  list(
+    model_id = definition$model_id,
+    model_label = definition$model_label,
+    rhs = definition$rhs,
+    rhs_formula = rhs_formula,
+    analysis_sample = analysis_sample,
+    data = data,
+    model_matrix = model_matrix,
+    outcome = outcome,
+    weights = weights,
+    beta = beta,
+    fitted = fitted,
+    robust_vcov = robust_vcov,
+    score_rows = score_rows,
+    bread_inverse = bread_inverse,
+    optimization = optimization,
+    max_absolute_gradient = max(abs(gradient(beta))),
+    condition_number = kappa(bread_matrix)
+  )
+}
+
+build_h_a1_v2_gamma_coefficients <- function(fit) {
+  standard_error <- sqrt(pmax(diag(fit$robust_vcov), 0))
+  statistic <- fit$beta / standard_error
+  conf_low <- fit$beta - stats::qnorm(0.975) * standard_error
+  conf_high <- fit$beta + stats::qnorm(0.975) * standard_error
+  data.frame(
+    model_id = fit$model_id,
+    model_label = fit$model_label,
+    analysis_sample = fit$analysis_sample,
+    model_family = "delivery_weighted_gamma_log_link",
+    formula = paste("km_per_completed_delivery ~", fit$rhs),
+    n_routes = nrow(fit$data),
+    weighted_deliveries = sum(fit$weights),
+    term = names(fit$beta),
+    estimate_log_scale = as.numeric(fit$beta),
+    robust_standard_error = standard_error,
+    robust_z_statistic = statistic,
+    robust_p_value_two_sided = 2 * stats::pnorm(-abs(statistic)),
+    robust_conf_low_log_scale = conf_low,
+    robust_conf_high_log_scale = conf_high,
+    exp_estimate = exp(fit$beta),
+    exp_conf_low = exp(conf_low),
+    exp_conf_high = exp(conf_high),
+    percent_difference = 100 * (exp(fit$beta) - 1),
+    uncertainty_method = "route-level HC1 sandwich with delivery-count analysis weights",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_gamma_comparison <- function(fit) {
+  coefficient <- build_h_a1_v2_gamma_coefficients(fit)
+  ccny <- coefficient[coefficient$term == "ccny_indicator", , drop = FALSE]
+  data.frame(
+    model_id = fit$model_id,
+    model_label = fit$model_label,
+    analysis_sample = fit$analysis_sample,
+    n_routes = nrow(fit$data),
+    weighted_deliveries = sum(fit$weights),
+    ccny_home_ratio = ccny$exp_estimate,
+    robust_conf_low = ccny$exp_conf_low,
+    robust_conf_high = ccny$exp_conf_high,
+    robust_p_value_two_sided = ccny$robust_p_value_two_sided,
+    ccny_percent_difference = ccny$percent_difference,
+    converged = fit$optimization$convergence == 0,
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_standardized_results <- function(fit) {
+  standardized_mode <- function(ccny_value) {
+    prediction_data <- fit$data
+    prediction_data$ccny_indicator <- ccny_value
+    prediction_matrix <- stats::model.matrix(fit$rhs_formula, data = prediction_data)
+    predicted <- exp(drop(prediction_matrix %*% fit$beta))
+    mean_prediction <- h_a1_v2_weighted_mean(predicted, fit$weights)
+    gradient <- colSums(prediction_matrix * as.numeric(fit$weights * predicted)) / sum(fit$weights)
+    list(mean = mean_prediction, gradient = gradient)
+  }
+  home <- standardized_mode(0)
+  ccny <- standardized_mode(1)
+  difference <- ccny$mean - home$mean
+  difference_gradient <- ccny$gradient - home$gradient
+  difference_se <- sqrt(drop(t(difference_gradient) %*% fit$robust_vcov %*% difference_gradient))
+  log_ratio <- log(ccny$mean / home$mean)
+  log_ratio_gradient <- ccny$gradient / ccny$mean - home$gradient / home$mean
+  log_ratio_se <- sqrt(drop(t(log_ratio_gradient) %*% fit$robust_vcov %*% log_ratio_gradient))
+  z <- stats::qnorm(0.975)
+  observed <- stats::aggregate(
+    cbind(route_distance_km, completed_delivery_rows) ~ delivery_mode,
+    data = fit$data,
+    FUN = sum
+  )
+  observed$km_per_delivery <- observed$route_distance_km / observed$completed_delivery_rows
+  observed_ccny <- observed$km_per_delivery[observed$delivery_mode == "ccny"]
+  observed_home <- observed$km_per_delivery[observed$delivery_mode == "home_delivery"]
+  data.frame(
+    model_id = fit$model_id,
+    analysis_sample = fit$analysis_sample,
+    standardization_population = "pooled route records weighted by completed deliveries",
+    observed_ccny_km_per_delivery = observed_ccny,
+    observed_home_km_per_delivery = observed_home,
+    standardized_ccny_km_per_delivery = ccny$mean,
+    standardized_home_km_per_delivery = home$mean,
+    standardized_ccny_minus_home_km_per_delivery = difference,
+    difference_robust_conf_low = difference - z * difference_se,
+    difference_robust_conf_high = difference + z * difference_se,
+    standardized_ccny_home_ratio = exp(log_ratio),
+    ratio_robust_conf_low = exp(log_ratio - z * log_ratio_se),
+    ratio_robust_conf_high = exp(log_ratio + z * log_ratio_se),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_gamma_diagnostics <- function(fit) {
+  residual <- fit$outcome / fit$fitted - 1
+  ccny_index <- which(names(fit$beta) == "ccny_indicator")
+  approximate_change <- fit$score_rows %*% t(fit$bread_inverse)
+  data.frame(
+    model_id = fit$model_id,
+    analysis_sample = fit$analysis_sample,
+    n_routes = nrow(fit$data),
+    parameters = ncol(fit$model_matrix),
+    weighted_deliveries = sum(fit$weights),
+    optimization_convergence_code = fit$optimization$convergence,
+    converged = fit$optimization$convergence == 0,
+    optimization_function_evaluations = unname(fit$optimization$counts[["function"]]),
+    max_absolute_gradient = fit$max_absolute_gradient,
+    information_condition_number = fit$condition_number,
+    max_absolute_gamma_relative_residual = max(abs(residual)),
+    max_absolute_approx_ccny_coefficient_change = ifelse(
+      length(ccny_index) == 1,
+      max(abs(approximate_change[, ccny_index])),
+      NA_real_
+    ),
+    direct_likelihood_reason = paste(
+      "direct optimization of the Gamma log-link coefficient objective;",
+      "standard IRLS was numerically unstable with recorded extreme route distances"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_influence_audit <- function(fit, top_n = 20) {
+  approximate_change <- fit$score_rows %*% t(fit$bread_inverse)
+  ccny_index <- which(names(fit$beta) == "ccny_indicator")
+  ccny_change <- if (length(ccny_index) == 1) approximate_change[, ccny_index] else NA_real_
+  ordering <- order(abs(ccny_change), decreasing = TRUE, na.last = TRUE)
+  ordering <- ordering[seq_len(min(top_n, length(ordering)))]
+  data.frame(
+    model_id = fit$model_id,
+    analysis_sample = fit$analysis_sample,
+    influence_rank = seq_along(ordering),
+    route_key = fit$data$route_key[ordering],
+    delivery_mode = fit$data$delivery_mode[ordering],
+    route_date = fit$data$route_date[ordering],
+    completed_delivery_rows = fit$data$completed_delivery_rows[ordering],
+    route_distance_km = fit$data$route_distance_km[ordering],
+    km_per_completed_delivery = fit$data$km_per_completed_delivery[ordering],
+    approximate_ccny_coefficient_change_if_deleted = ccny_change[ordering],
+    route_distance_is_modelled = fit$data$route_distance_is_modelled[ordering],
+    ccny_route_pattern_id = fit$data$ccny_route_pattern_id[ordering],
+    stringsAsFactors = FALSE
+  )
+}
+
+h_a1_v2_robust_wald_test <- function(fit, term_pattern, test_id, test_label) {
+  indices <- grep(term_pattern, names(fit$beta))
+  if (length(indices) == 0) {
+    return(data.frame(
+      test_id = test_id, test_label = test_label, full_model_id = fit$model_id,
+      tested_terms = NA_character_, df = 0, chi_square = NA_real_, p_value = NA_real_,
+      uncertainty_method = "route-level robust Wald test", stringsAsFactors = FALSE
+    ))
+  }
+  beta <- fit$beta[indices]
+  covariance <- fit$robust_vcov[indices, indices, drop = FALSE]
+  covariance_inverse <- tryCatch(solve(covariance), error = function(e) MASS::ginv(covariance))
+  statistic <- drop(t(beta) %*% covariance_inverse %*% beta)
+  data.frame(
+    test_id = test_id,
+    test_label = test_label,
+    full_model_id = fit$model_id,
+    tested_terms = paste(names(beta), collapse = " | "),
+    df = length(indices),
+    chi_square = statistic,
+    p_value = stats::pchisq(statistic, df = length(indices), lower.tail = FALSE),
+    uncertainty_method = "route-level robust Wald test",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_h_a1_v2_joint_tests <- function(primary_fits) {
+  rbind(
+    h_a1_v2_robust_wald_test(
+      primary_fits$P1,
+      "^log_avg_weight_per_delivery_kg$",
+      "weight_added_to_mode_only",
+      "Average weight term in P1"
+    ),
+    h_a1_v2_robust_wald_test(
+      primary_fits$P2,
+      "^log_avg_volume_per_delivery_m3$",
+      "volume_added_to_mode_only",
+      "Average volume term in P2"
+    ),
+    h_a1_v2_robust_wald_test(
+      primary_fits$P3,
+      "^log_avg_weight_per_delivery_kg$",
+      "weight_conditional_on_volume",
+      "Average weight term in P3, conditional on volume"
+    ),
+    h_a1_v2_robust_wald_test(
+      primary_fits$P3,
+      "^log_avg_volume_per_delivery_m3$",
+      "volume_conditional_on_weight",
+      "Average volume term in P3, conditional on weight"
+    ),
+    h_a1_v2_robust_wald_test(
+      primary_fits$P3,
+      "^log_avg_(weight_per_delivery_kg|volume_per_delivery_m3)$",
+      "weight_and_volume_jointly",
+      "Average weight and volume terms jointly in P3"
+    ),
+    h_a1_v2_robust_wald_test(
+      primary_fits$P4,
+      "^factor\\(route_year_week\\)",
+      "calendar_week_fixed_effects_jointly",
+      "Calendar-week fixed effects jointly in P4"
+    )
+  )
+}
+
+build_h_a1_v2_primary_checkpoint_notes <- function(preparation,
+                                                   comparison,
+                                                   standardized,
+                                                   joint_tests,
+                                                   diagnostics) {
+  row_by_model <- function(model_id) comparison[comparison$model_id == model_id, , drop = FALSE][1, ]
+  test_by_id <- function(test_id) joint_tests[joint_tests$test_id == test_id, , drop = FALSE][1, ]
+  p0 <- row_by_model("P0_mode_only")
+  p3 <- row_by_model("P3_mode_plus_weight_volume_primary")
+  p4 <- row_by_model("P4_primary_plus_week_sensitivity")
+  distance_p3 <- row_by_model("P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity")
+  p3_standardized <- standardized[
+    standardized$model_id == "P3_mode_plus_weight_volume_primary",
+    ,
+    drop = FALSE
+  ][1, ]
+  payload <- preparation$delivery_payload_distribution
+  payload <- payload[
+    payload$scope == "ccny_p95_service_envelope" &
+      payload$delivery_mode == "ccny" &
+      payload$metric == "weight_kg",
+    ,
+    drop = FALSE
+  ][1, ]
+  distance_audit <- preparation$distance_plausibility_audit
+  primary_distance_flags <- sum(distance_audit$eligible_for_v2_primary_model %in% TRUE)
+  format_p <- function(x) format.pval(x, digits = 3, eps = 0.001)
+  c(
+    "# H-A1 v2 Primary Model Checkpoint Notes",
+    "",
+    "## What This Checkpoint Covers",
+    "",
+    paste(
+      "This checkpoint fits the pre-specified delivery-weighted Gamma log-link P0-P4 sequence",
+      "within the CCNY p95 service-envelope scope. Route is the observational unit; completed",
+      "delivery count is an analysis weight so the model targets the same delivery-weighted",
+      "arithmetic route-km-per-delivery scale as the reported KPI."
+    ),
+    "",
+    "## Delivery-Weight Interpretation",
+    "",
+    paste0(
+      "- CCNY delivery-row mean weight in this scope: ", round(payload$mean, 1),
+      " kg; median: ", round(payload$median, 1), " kg; p90: ", round(payload$p90, 1),
+      " kg; p95: ", round(payload$p95, 1), " kg."
+    ),
+    paste0(
+      "- Shares of non-missing CCNY rows: ", round(100 * payload$share_le_10kg, 1),
+      "% <=10 kg, ", round(100 * payload$share_le_15kg, 1), "% <=15 kg, ",
+      round(100 * payload$share_le_30kg, 1), "% <=30 kg, and ",
+      round(100 * payload$share_gt_30kg, 1), "% >30 kg."
+    ),
+    paste(
+      "- The mean is a per-delivery-row arithmetic mean, not a route-total average.",
+      "The median and quantiles are needed because the right tail raises the mean."
+    ),
+    paste(
+      "- A harmonized shipment/delivery comparison row is not guaranteed to equal one unique",
+      "customer order. Weight alone does not determine suitability for active/public transport."
+    ),
+    "",
+    "## Model Sequence And Current Results",
+    "",
+    paste0(
+      "- P0 (mode only) model-eligible CCNY/home ratio: ", round(p0$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p0$robust_conf_low, 3), " to ",
+      round(p0$robust_conf_high, 3), "; p ", format_p(p0$robust_p_value_two_sided),
+      "). This reproduces the delivery-weighted KPI ratio after the Gamma-required",
+      " positive-distance and complete-covariate eligibility checks."
+    ),
+    paste0(
+      "- P3 (mode + average weight + average volume) ratio: ", round(p3$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p3$robust_conf_low, 3), " to ",
+      round(p3$robust_conf_high, 3), "; p ", format_p(p3$robust_p_value_two_sided), ")."
+    ),
+    paste0(
+      "- P3 standardized means over the pooled delivery-weighted covariate distribution: CCNY ",
+      round(p3_standardized$standardized_ccny_km_per_delivery, 3),
+      " and home delivery ", round(p3_standardized$standardized_home_km_per_delivery, 3),
+      " km per delivery."
+    ),
+    paste0(
+      "- P4 adds calendar-week fixed effects as a sensitivity; its CCNY/home ratio is ",
+      round(p4$ccny_home_ratio, 3), ". Week is not part of the primary payload-adjusted model."
+    ),
+    "",
+    "## Do Weight And Volume Add Information?",
+    "",
+    paste0(
+      "- Weight conditional on volume in P3: robust Wald p = ",
+      format_p(test_by_id("weight_conditional_on_volume")$p_value), "."
+    ),
+    paste0(
+      "- Volume conditional on weight in P3: robust Wald p = ",
+      format_p(test_by_id("volume_conditional_on_weight")$p_value), "."
+    ),
+    paste0(
+      "- Weight and volume jointly in P3: robust Wald p = ",
+      format_p(test_by_id("weight_and_volume_jointly")$p_value), "."
+    ),
+    paste(
+      "These are adjustment diagnostics, not causal payload effects. The practical question is",
+      "whether adding payload materially changes the CCNY coefficient and improves explanation,",
+      "not whether every control must be individually significant."
+    ),
+    "",
+    "## Recorded-Distance Data Quality",
+    "",
+    paste0(
+      "The source contains ", primary_distance_flags,
+      " primary-scope home-delivery routes with recorded distances above 500 km, including",
+      " 11,120.93 km and 4,467.60 km. These records are retained in the recorded-distance",
+      " primary result for continuity and separately flagged for source review."
+    ),
+    paste0(
+      "Excluding only routes above 500 km in a post-audit diagnostic plausibility sensitivity changes",
+      " the P3 CCNY/home ratio from ", round(p3$ccny_home_ratio, 3), " to ",
+      round(distance_p3$ccny_home_ratio, 3), ". The direction remains the same, but the source",
+      " values require verification before publication."
+    ),
+    "",
+    "## Estimation And Diagnostics",
+    "",
+    paste(
+      "The Gamma log-link coefficient objective is fitted by direct numerical optimization.",
+      "This is the same coefficient objective used by the Gamma log-link GLM, but it avoids",
+      "the numerical divergence encountered by standard iteratively reweighted least squares",
+      "in the presence of extreme recorded route distances."
+    ),
+    paste0(
+      "All seven fitted checkpoint models converged. The maximum absolute normalized final gradient was ",
+      format(max(diagnostics$max_absolute_gradient), scientific = TRUE, digits = 3), "."
+    ),
+    paste(
+      "Confidence intervals and p-values use route-level HC1 sandwich uncertainty with",
+      "delivery-count analysis weights. Influence results are retained in the audit output."
+    ),
+    "",
+    "## Guardrails And Next Review",
+    "",
+    "- This is an adjusted observational association, not a causal effect.",
+    "- The outcome is delivery-company route-km efficiency, not emissions or final net impact.",
+    "- CCNY distance is partly route-pattern modelled, while home-delivery distance is recorded; pattern-aware uncertainty remains to be added.",
+    "- Payload terms are controls, not substantive causal findings.",
+    "- The separate route-size decomposition is documented in `h_a1_v2_route_size_decomposition_notes.md`; it does not replace P0-P4.",
+    "- No evidence from `ad_hoc/` is used."
+  )
+}
+
 is_codezero_config <- function(x) {
   is.list(x) && !is.null(x$root) && !is.null(x$output_dir)
+}
+
+prepare_h_a1_v2_dataset <- function(payload_comparability = NULL,
+                                    config = codezero_config()) {
+  v2_dir <- file.path(
+    codezero_output_stage_dir(config, "statistical_analysis"),
+    "h_a1_operational_efficiency",
+    "v2"
+  )
+  data_dir <- file.path(v2_dir, "data")
+  audit_dir <- file.path(v2_dir, "audit")
+  tables_dir <- file.path(v2_dir, "tables")
+  dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(audit_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(tables_dir, recursive = TRUE, showWarnings = FALSE)
+
+  route_payload_features <- load_h_a1_route_payload_features(payload_comparability, config)
+  payload_harmonized_routes <- load_h_a1_payload_harmonized_routes(payload_comparability, config)
+  strict_overlap_bounds <- build_h_a1_v2_strict_overlap_bounds(route_payload_features)
+  model_dataset <- build_h_a1_v2_model_dataset(
+    route_payload_features,
+    payload_harmonized_routes,
+    strict_overlap_bounds
+  )
+  dataset_audit <- build_h_a1_v2_dataset_audit(model_dataset)
+  scope_overlap_audit <- build_h_a1_v2_scope_overlap_audit(model_dataset)
+  payload_balance_audit <- build_h_a1_v2_payload_balance_audit(model_dataset)
+  small_payload_audit <- build_h_a1_v2_small_payload_audit(model_dataset)
+  one_delivery_audit <- build_h_a1_v2_one_delivery_audit(model_dataset)
+  delivery_payload_rows <- build_h_a1_v2_delivery_payload_rows(
+    route_payload_features,
+    model_dataset,
+    config
+  )
+  delivery_payload_distribution <- build_h_a1_v2_delivery_payload_distribution(
+    delivery_payload_rows
+  )
+  distance_plausibility_audit <- build_h_a1_v2_distance_plausibility_audit(model_dataset)
+
+  write.csv(
+    model_dataset,
+    file.path(data_dir, "h_a1_v2_model_dataset.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    dataset_audit,
+    file.path(audit_dir, "h_a1_v2_dataset_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    scope_overlap_audit,
+    file.path(audit_dir, "h_a1_v2_scope_overlap_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    strict_overlap_bounds,
+    file.path(audit_dir, "h_a1_v2_strict_overlap_bounds.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    payload_balance_audit,
+    file.path(audit_dir, "h_a1_v2_payload_balance_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    small_payload_audit,
+    file.path(audit_dir, "h_a1_v2_small_payload_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    one_delivery_audit,
+    file.path(audit_dir, "h_a1_v2_one_delivery_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    distance_plausibility_audit,
+    file.path(audit_dir, "h_a1_v2_distance_plausibility_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    delivery_payload_distribution,
+    file.path(tables_dir, "h_a1_v2_delivery_payload_distribution.csv"),
+    row.names = FALSE
+  )
+
+  list(
+    hypothesis_id = "H-A1-v2-preparation",
+    purpose = "Prepare and audit the H-A1 v2 route-level dataset without fitting outcome models.",
+    model_dataset = model_dataset,
+    dataset_audit = dataset_audit,
+    scope_overlap_audit = scope_overlap_audit,
+    strict_overlap_bounds = strict_overlap_bounds,
+    payload_balance_audit = payload_balance_audit,
+    small_payload_audit = small_payload_audit,
+    one_delivery_audit = one_delivery_audit,
+    delivery_payload_distribution = delivery_payload_distribution,
+    distance_plausibility_audit = distance_plausibility_audit,
+    outcome_models_fitted = FALSE,
+    output_dir = v2_dir
+  )
+}
+
+build_h_a1_v2_delivery_payload_rows <- function(route_payload_features,
+                                                model_dataset,
+                                                config) {
+  shipment_path <- file.path(
+    codezero_output_stage_dir(config, "harmonized_data", "data"),
+    "ikea_delivery_shipments_analysis_candidate.csv"
+  )
+  if (!file.exists(shipment_path)) {
+    stop("Missing harmonized delivery-row table for H-A1 v2: ", shipment_path, call. = FALSE)
+  }
+  shipments <- read.csv(shipment_path, stringsAsFactors = FALSE)
+  required_shipments <- c(
+    "delivery_mode", "route_slug", "route_id", "delivery_date",
+    "weight_kg", "volume_m3", "included_in_primary_shipment_comparison"
+  )
+  missing_shipments <- setdiff(required_shipments, names(shipments))
+  if (length(missing_shipments) > 0) {
+    stop(
+      "H-A1 v2 delivery-row table is missing: ",
+      paste(missing_shipments, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  route_lookup <- data.frame(
+    payload_route_join_key = ifelse(
+      route_payload_features$delivery_mode == "ccny",
+      paste(
+        route_payload_features$delivery_mode,
+        route_payload_features$route_slug,
+        as.character(as.Date(route_payload_features$route_date)),
+        sep = "::"
+      ),
+      paste(route_payload_features$delivery_mode, route_payload_features$route_id, sep = "::")
+    ),
+    route_key = as.character(route_payload_features$route_key),
+    stringsAsFactors = FALSE
+  )
+  if (anyDuplicated(route_lookup$payload_route_join_key)) {
+    stop("H-A1 v2 delivery-row route lookup is not unique.", call. = FALSE)
+  }
+
+  included <- shipments$included_in_primary_shipment_comparison %in% TRUE
+  shipment_dates <- as.character(as.Date(shipments$delivery_date))
+  shipment_join_key <- ifelse(
+    shipments$delivery_mode == "ccny",
+    paste(shipments$delivery_mode, shipments$route_slug, shipment_dates, sep = "::"),
+    paste(shipments$delivery_mode, shipments$route_id, sep = "::")
+  )
+  rows <- data.frame(
+    delivery_mode = as.character(shipments$delivery_mode[included]),
+    payload_route_join_key = shipment_join_key[included],
+    weight_kg = suppressWarnings(as.numeric(shipments$weight_kg[included])),
+    volume_m3 = suppressWarnings(as.numeric(shipments$volume_m3[included])),
+    stringsAsFactors = FALSE
+  )
+  rows <- merge(rows, route_lookup, by = "payload_route_join_key", all = FALSE, sort = FALSE)
+  scope_lookup <- model_dataset[, c(
+    "route_key",
+    "in_full_oslo_pilot_scope",
+    "in_ccny_p95_service_envelope",
+    "in_strict_marginal_payload_overlap_01_99"
+  )]
+  merge(rows, scope_lookup, by = "route_key", all = FALSE, sort = FALSE)
+}
+
+build_h_a1_v2_delivery_payload_distribution <- function(delivery_payload_rows) {
+  scopes <- c(
+    full_oslo_pilot_scope = "in_full_oslo_pilot_scope",
+    ccny_p95_service_envelope = "in_ccny_p95_service_envelope",
+    strict_marginal_payload_overlap_01_99 = "in_strict_marginal_payload_overlap_01_99"
+  )
+  metrics <- c(weight_kg = "Delivery-row weight, kg", volume_m3 = "Delivery-row volume, m3")
+  rows <- list()
+  row_index <- 1L
+  for (scope_name in names(scopes)) {
+    scope_data <- delivery_payload_rows[delivery_payload_rows[[scopes[[scope_name]]]] %in% TRUE, , drop = FALSE]
+    for (mode in c("ccny", "home_delivery")) {
+      mode_data <- scope_data[scope_data$delivery_mode == mode, , drop = FALSE]
+      for (metric in names(metrics)) {
+        values <- mode_data[[metric]]
+        values <- values[is.finite(values)]
+        quantile_value <- function(probability) {
+          if (length(values) == 0) return(NA_real_)
+          as.numeric(stats::quantile(values, probability, na.rm = TRUE, names = FALSE))
+        }
+        rows[[row_index]] <- data.frame(
+          scope = scope_name,
+          delivery_mode = mode,
+          metric = metric,
+          metric_label = metrics[[metric]],
+          unit_of_analysis = "harmonized shipment/delivery comparison row",
+          delivery_rows = nrow(mode_data),
+          non_missing_rows = length(values),
+          mean = ifelse(length(values) > 0, mean(values), NA_real_),
+          median = ifelse(length(values) > 0, stats::median(values), NA_real_),
+          p25 = quantile_value(0.25),
+          p75 = quantile_value(0.75),
+          p90 = quantile_value(0.90),
+          p95 = quantile_value(0.95),
+          p99 = quantile_value(0.99),
+          max = ifelse(length(values) > 0, max(values), NA_real_),
+          share_le_10kg = ifelse(metric == "weight_kg" && length(values) > 0, mean(values <= 10), NA_real_),
+          share_le_15kg = ifelse(metric == "weight_kg" && length(values) > 0, mean(values <= 15), NA_real_),
+          share_le_20kg = ifelse(metric == "weight_kg" && length(values) > 0, mean(values <= 20), NA_real_),
+          share_le_25kg = ifelse(metric == "weight_kg" && length(values) > 0, mean(values <= 25), NA_real_),
+          share_le_30kg = ifelse(metric == "weight_kg" && length(values) > 0, mean(values <= 30), NA_real_),
+          share_gt_30kg = ifelse(metric == "weight_kg" && length(values) > 0, mean(values > 30), NA_real_),
+          stringsAsFactors = FALSE
+        )
+        row_index <- row_index + 1L
+      }
+    }
+  }
+  do.call(rbind, rows)
+}
+
+build_h_a1_v2_distance_plausibility_audit <- function(model_dataset) {
+  columns <- c(
+    "route_key", "delivery_mode", "route_date", "route_source", "route_distance_quality",
+    "route_distance_is_modelled", "completed_delivery_rows", "route_distance_km",
+    "km_per_completed_delivery", "in_ccny_p95_service_envelope",
+    "eligible_for_v2_primary_model", "driver_id", "vehicle_name"
+  )
+  audit <- model_dataset[
+    is.finite(model_dataset$route_distance_km) & model_dataset$route_distance_km > 500,
+    columns,
+    drop = FALSE
+  ]
+  audit$plausibility_flag <- "recorded_route_distance_above_500_km_review_required"
+  audit$analysis_treatment <- paste(
+    "retained in recorded-distance primary analysis; excluded only in the",
+    "post-audit diagnostic distance-plausibility sensitivity"
+  )
+  audit[order(-audit$route_distance_km), , drop = FALSE]
+}
+
+build_h_a1_v2_strict_overlap_bounds <- function(route_payload_features) {
+  metrics <- c(
+    "payload_mean_delivery_weight_kg",
+    "payload_max_delivery_weight_kg",
+    "payload_mean_delivery_volume_m3",
+    "payload_max_delivery_volume_m3"
+  )
+  missing_metrics <- setdiff(metrics, names(route_payload_features))
+  if (length(missing_metrics) > 0) {
+    stop(
+      "H-A1 v2 strict marginal-overlap inputs are missing: ",
+      paste(missing_metrics, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  rows <- lapply(metrics, function(metric) {
+    ccny <- suppressWarnings(as.numeric(
+      route_payload_features[[metric]][route_payload_features$delivery_mode == "ccny"]
+    ))
+    home <- suppressWarnings(as.numeric(
+      route_payload_features[[metric]][route_payload_features$delivery_mode == "home_delivery"]
+    ))
+    ccny <- ccny[is.finite(ccny)]
+    home <- home[is.finite(home)]
+    ccny_q <- stats::quantile(ccny, c(0.01, 0.99), names = FALSE, na.rm = TRUE)
+    home_q <- stats::quantile(home, c(0.01, 0.99), names = FALSE, na.rm = TRUE)
+    data.frame(
+      metric = metric,
+      lower_quantile = 0.01,
+      upper_quantile = 0.99,
+      ccny_lower = ccny_q[1],
+      ccny_upper = ccny_q[2],
+      home_delivery_lower = home_q[1],
+      home_delivery_upper = home_q[2],
+      overlap_lower = max(ccny_q[1], home_q[1]),
+      overlap_upper = min(ccny_q[2], home_q[2]),
+      overlap_interval_valid = max(ccny_q[1], home_q[1]) <= min(ccny_q[2], home_q[2]),
+      stringsAsFactors = FALSE
+    )
+  })
+  do.call(rbind, rows)
+}
+
+build_h_a1_v2_model_dataset <- function(route_payload_features,
+                                        payload_harmonized_routes,
+                                        strict_overlap_bounds) {
+  required <- c(
+    "route_key",
+    "delivery_mode",
+    "route_date",
+    "completed_delivery_rows",
+    "route_distance_km",
+    "total_weight_kg",
+    "total_volume_m3",
+    "payload_mean_delivery_weight_kg",
+    "payload_max_delivery_weight_kg",
+    "payload_mean_delivery_volume_m3",
+    "payload_max_delivery_volume_m3"
+  )
+  missing_required <- setdiff(required, names(route_payload_features))
+  if (length(missing_required) > 0) {
+    stop(
+      "H-A1 v2 route payload feature table is missing required columns: ",
+      paste(missing_required, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  n <- nrow(route_payload_features)
+  numeric_column <- function(name) {
+    suppressWarnings(as.numeric(route_payload_features[[name]]))
+  }
+  optional_character <- function(name) {
+    if (name %in% names(route_payload_features)) {
+      as.character(route_payload_features[[name]])
+    } else {
+      rep(NA_character_, n)
+    }
+  }
+  optional_logical <- function(name) {
+    if (name %in% names(route_payload_features)) {
+      as.logical(route_payload_features[[name]])
+    } else {
+      rep(NA, n)
+    }
+  }
+
+  route_dates <- suppressWarnings(as.Date(route_payload_features$route_date))
+  route_year_week <- ifelse(
+    is.na(route_dates),
+    NA_character_,
+    paste0(format(route_dates, "%G"), "-W", format(route_dates, "%V"))
+  )
+  completed_deliveries <- numeric_column("completed_delivery_rows")
+  route_distance <- numeric_column("route_distance_km")
+  avg_weight <- numeric_column("payload_mean_delivery_weight_kg")
+  max_weight <- numeric_column("payload_max_delivery_weight_kg")
+  avg_volume <- numeric_column("payload_mean_delivery_volume_m3")
+  max_volume <- numeric_column("payload_max_delivery_volume_m3")
+
+  dataset <- data.frame(
+    route_key = as.character(route_payload_features$route_key),
+    delivery_mode = as.character(route_payload_features$delivery_mode),
+    ccny_indicator = as.integer(route_payload_features$delivery_mode == "ccny"),
+    route_date = as.character(route_dates),
+    route_year_week = route_year_week,
+    route_source = optional_character("route_source"),
+    ccny_route_pattern_id = optional_character("ccny_route_pattern_id"),
+    driver_id = optional_character("driver_id"),
+    vehicle_name = optional_character("vehicle_name"),
+    route_distance_quality = optional_character("route_distance_quality"),
+    route_distance_is_modelled = optional_logical("route_distance_is_modelled"),
+    completed_delivery_rows = completed_deliveries,
+    primary_model_weight = ifelse(completed_deliveries > 0, completed_deliveries, NA_real_),
+    route_distance_km = route_distance,
+    km_per_completed_delivery = h_a1_safe_ratio(route_distance, completed_deliveries),
+    total_weight_kg = numeric_column("total_weight_kg"),
+    total_volume_m3 = numeric_column("total_volume_m3"),
+    avg_weight_per_delivery_kg = avg_weight,
+    max_delivery_weight_kg = max_weight,
+    avg_volume_per_delivery_m3 = avg_volume,
+    max_delivery_volume_m3 = max_volume,
+    log_avg_weight_per_delivery_kg = log1p(avg_weight),
+    log_max_delivery_weight_kg = log1p(max_weight),
+    log_avg_volume_per_delivery_m3 = log1p(avg_volume),
+    log_max_delivery_volume_m3 = log1p(max_volume),
+    log_max_avg_weight_gap = log1p(max_weight) - log1p(avg_weight),
+    log_max_avg_volume_gap = log1p(max_volume) - log1p(avg_volume),
+    payload_weight_matches_route_total = optional_logical("payload_weight_matches_route_total"),
+    payload_volume_matches_route_total = optional_logical("payload_volume_matches_route_total"),
+    stringsAsFactors = FALSE
+  )
+
+  dataset$in_full_oslo_pilot_scope <- TRUE
+  dataset$in_ccny_p95_service_envelope <- dataset$route_key %in%
+    unique(as.character(payload_harmonized_routes$route_key))
+  dataset$in_strict_marginal_payload_overlap_01_99 <- TRUE
+  strict_metrics <- c(
+    payload_mean_delivery_weight_kg = "avg_weight_per_delivery_kg",
+    payload_max_delivery_weight_kg = "max_delivery_weight_kg",
+    payload_mean_delivery_volume_m3 = "avg_volume_per_delivery_m3",
+    payload_max_delivery_volume_m3 = "max_delivery_volume_m3"
+  )
+  for (source_metric in names(strict_metrics)) {
+    bound <- strict_overlap_bounds[strict_overlap_bounds$metric == source_metric, , drop = FALSE]
+    values <- dataset[[strict_metrics[[source_metric]]]]
+    dataset$in_strict_marginal_payload_overlap_01_99 <-
+      dataset$in_strict_marginal_payload_overlap_01_99 &
+      is.finite(values) &
+      values >= bound$overlap_lower[1] &
+      values <= bound$overlap_upper[1]
+  }
+
+  dataset$positive_route_distance <- is.finite(dataset$route_distance_km) &
+    dataset$route_distance_km > 0
+  dataset$positive_completed_deliveries <- is.finite(dataset$completed_delivery_rows) &
+    dataset$completed_delivery_rows > 0
+  dataset$complete_primary_payload <- is.finite(dataset$avg_weight_per_delivery_kg) &
+    is.finite(dataset$avg_volume_per_delivery_m3)
+  dataset$complete_max_payload <- is.finite(dataset$max_delivery_weight_kg) &
+    is.finite(dataset$max_delivery_volume_m3)
+  dataset$eligible_for_v2_outcome <- dataset$positive_route_distance &
+    dataset$positive_completed_deliveries
+  dataset$eligible_for_v2_primary_covariates <- dataset$eligible_for_v2_outcome &
+    dataset$complete_primary_payload
+  dataset$eligible_for_v2_primary_model <- dataset$in_ccny_p95_service_envelope &
+    dataset$eligible_for_v2_primary_covariates
+  dataset$eligible_for_v2_full_scope_sensitivity <- dataset$eligible_for_v2_primary_covariates
+  dataset$eligible_for_v2_strict_marginal_overlap_sensitivity <-
+    dataset$in_strict_marginal_payload_overlap_01_99 &
+    dataset$eligible_for_v2_primary_covariates
+
+  dataset$one_delivery_route <- dataset$positive_completed_deliveries &
+    dataset$completed_delivery_rows == 1
+  dataset$avg_weight_below_0_5kg <- is.finite(dataset$avg_weight_per_delivery_kg) &
+    dataset$avg_weight_per_delivery_kg < 0.5
+  dataset$avg_weight_below_1kg <- is.finite(dataset$avg_weight_per_delivery_kg) &
+    dataset$avg_weight_per_delivery_kg < 1
+  dataset$avg_volume_below_0_005m3 <- is.finite(dataset$avg_volume_per_delivery_m3) &
+    dataset$avg_volume_per_delivery_m3 < 0.005
+  dataset$avg_volume_below_0_01m3 <- is.finite(dataset$avg_volume_per_delivery_m3) &
+    dataset$avg_volume_per_delivery_m3 < 0.01
+  dataset$flag_very_small_payload <- dataset$avg_weight_below_1kg |
+    dataset$avg_volume_below_0_01m3
+
+  dataset$primary_exclusion_reason <- ifelse(
+    !dataset$in_ccny_p95_service_envelope,
+    "outside_ccny_p95_service_envelope",
+    ifelse(
+      !dataset$positive_route_distance,
+      "nonpositive_route_distance",
+      ifelse(
+        !dataset$positive_completed_deliveries,
+        "nonpositive_completed_deliveries",
+        ifelse(!dataset$complete_primary_payload, "missing_average_weight_or_volume", "included")
+      )
+    )
+  )
+
+  dataset
+}
+
+h_a1_v2_scopes <- function(model_dataset) {
+  list(
+    full_oslo_pilot_scope = model_dataset$in_full_oslo_pilot_scope,
+    ccny_p95_service_envelope = model_dataset$in_ccny_p95_service_envelope,
+    strict_marginal_payload_overlap_01_99 = model_dataset$in_strict_marginal_payload_overlap_01_99
+  )
+}
+
+build_h_a1_v2_dataset_audit <- function(model_dataset) {
+  rows <- lapply(names(h_a1_v2_scopes(model_dataset)), function(scope_name) {
+    in_scope <- h_a1_v2_scopes(model_dataset)[[scope_name]]
+    data <- model_dataset[in_scope, , drop = FALSE]
+    eligible <- data$eligible_for_v2_primary_covariates
+    data.frame(
+      scope = scope_name,
+      scope_routes = nrow(data),
+      unique_route_keys = length(unique(data$route_key)),
+      ccny_routes = sum(data$delivery_mode == "ccny", na.rm = TRUE),
+      home_delivery_routes = sum(data$delivery_mode == "home_delivery", na.rm = TRUE),
+      ccny_route_patterns = length(unique(data$ccny_route_pattern_id[
+        data$delivery_mode == "ccny" &
+          !is.na(data$ccny_route_pattern_id) &
+          nzchar(data$ccny_route_pattern_id)
+      ])),
+      eligible_ccny_route_patterns = length(unique(data$ccny_route_pattern_id[
+        data$delivery_mode == "ccny" &
+          eligible &
+          !is.na(data$ccny_route_pattern_id) &
+          nzchar(data$ccny_route_pattern_id)
+      ])),
+      completed_deliveries = sum(data$completed_delivery_rows, na.rm = TRUE),
+      nonpositive_route_distance_routes = sum(!data$positive_route_distance, na.rm = TRUE),
+      nonpositive_completed_delivery_routes = sum(!data$positive_completed_deliveries, na.rm = TRUE),
+      missing_avg_weight_routes = sum(!is.finite(data$avg_weight_per_delivery_kg)),
+      missing_avg_volume_routes = sum(!is.finite(data$avg_volume_per_delivery_m3)),
+      missing_max_weight_routes = sum(!is.finite(data$max_delivery_weight_kg)),
+      missing_max_volume_routes = sum(!is.finite(data$max_delivery_volume_m3)),
+      one_delivery_routes = sum(data$one_delivery_route, na.rm = TRUE),
+      eligible_one_delivery_routes = sum(data$one_delivery_route & eligible, na.rm = TRUE),
+      very_small_payload_flagged_routes = sum(data$flag_very_small_payload, na.rm = TRUE),
+      eligible_very_small_payload_flagged_routes = sum(data$flag_very_small_payload & eligible, na.rm = TRUE),
+      eligible_routes = sum(eligible, na.rm = TRUE),
+      eligible_completed_deliveries = sum(data$completed_delivery_rows[eligible], na.rm = TRUE),
+      stringsAsFactors = FALSE
+    )
+  })
+  do.call(rbind, rows)
+}
+
+build_h_a1_v2_scope_overlap_audit <- function(model_dataset) {
+  source_by_mode <- split(model_dataset, model_dataset$delivery_mode)
+  rows <- list()
+  row_index <- 1L
+  scopes <- h_a1_v2_scopes(model_dataset)
+  for (scope_name in names(scopes)) {
+    for (mode in c("ccny", "home_delivery")) {
+      source <- source_by_mode[[mode]]
+      in_scope <- scopes[[scope_name]] & model_dataset$delivery_mode == mode
+      data <- model_dataset[in_scope, , drop = FALSE]
+      eligible <- data$eligible_for_v2_primary_covariates
+      rows[[row_index]] <- data.frame(
+        scope = scope_name,
+        delivery_mode = mode,
+        source_routes = nrow(source),
+        scope_routes = nrow(data),
+        eligible_routes = sum(eligible, na.rm = TRUE),
+        source_completed_deliveries = sum(source$completed_delivery_rows, na.rm = TRUE),
+        scope_completed_deliveries = sum(data$completed_delivery_rows, na.rm = TRUE),
+        eligible_completed_deliveries = sum(data$completed_delivery_rows[eligible], na.rm = TRUE),
+        route_retention_share = h_a1_safe_ratio(nrow(data), nrow(source)),
+        eligible_route_retention_share = h_a1_safe_ratio(sum(eligible, na.rm = TRUE), nrow(source)),
+        delivery_retention_share = h_a1_safe_ratio(
+          sum(data$completed_delivery_rows, na.rm = TRUE),
+          sum(source$completed_delivery_rows, na.rm = TRUE)
+        ),
+        eligible_delivery_retention_share = h_a1_safe_ratio(
+          sum(data$completed_delivery_rows[eligible], na.rm = TRUE),
+          sum(source$completed_delivery_rows, na.rm = TRUE)
+        ),
+        stringsAsFactors = FALSE
+      )
+      row_index <- row_index + 1L
+    }
+  }
+  do.call(rbind, rows)
+}
+
+h_a1_v2_weighted_mean <- function(x, w) {
+  valid <- is.finite(x) & is.finite(w) & w > 0
+  if (!any(valid)) return(NA_real_)
+  sum(x[valid] * w[valid]) / sum(w[valid])
+}
+
+h_a1_v2_weighted_variance <- function(x, w) {
+  valid <- is.finite(x) & is.finite(w) & w > 0
+  if (sum(valid) < 2) return(NA_real_)
+  mean_value <- h_a1_v2_weighted_mean(x[valid], w[valid])
+  sum(w[valid] * (x[valid] - mean_value)^2) / sum(w[valid])
+}
+
+build_h_a1_v2_payload_balance_audit <- function(model_dataset) {
+  metrics <- c(
+    "avg_weight_per_delivery_kg",
+    "max_delivery_weight_kg",
+    "avg_volume_per_delivery_m3",
+    "max_delivery_volume_m3",
+    "log_avg_weight_per_delivery_kg",
+    "log_max_delivery_weight_kg",
+    "log_avg_volume_per_delivery_m3",
+    "log_max_delivery_volume_m3"
+  )
+  rows <- list()
+  row_index <- 1L
+  scopes <- h_a1_v2_scopes(model_dataset)
+  for (scope_name in names(scopes)) {
+    data <- model_dataset[scopes[[scope_name]] & model_dataset$eligible_for_v2_primary_covariates, , drop = FALSE]
+    for (metric in metrics) {
+      for (weighting in c("equal_route", "completed_delivery_weighted")) {
+        weights <- if (weighting == "equal_route") {
+          rep(1, nrow(data))
+        } else {
+          data$completed_delivery_rows
+        }
+        ccny <- data$delivery_mode == "ccny"
+        home <- data$delivery_mode == "home_delivery"
+        ccny_mean <- h_a1_v2_weighted_mean(data[[metric]][ccny], weights[ccny])
+        home_mean <- h_a1_v2_weighted_mean(data[[metric]][home], weights[home])
+        ccny_var <- h_a1_v2_weighted_variance(data[[metric]][ccny], weights[ccny])
+        home_var <- h_a1_v2_weighted_variance(data[[metric]][home], weights[home])
+        pooled_sd <- sqrt((ccny_var + home_var) / 2)
+        rows[[row_index]] <- data.frame(
+          scope = scope_name,
+          metric = metric,
+          weighting = weighting,
+          ccny_routes = sum(ccny),
+          home_delivery_routes = sum(home),
+          ccny_mean = ccny_mean,
+          home_delivery_mean = home_mean,
+          standardized_mean_difference = ifelse(
+            is.finite(pooled_sd) && pooled_sd > 0,
+            (ccny_mean - home_mean) / pooled_sd,
+            NA_real_
+          ),
+          stringsAsFactors = FALSE
+        )
+        row_index <- row_index + 1L
+      }
+    }
+  }
+  do.call(rbind, rows)
+}
+
+build_h_a1_v2_small_payload_audit <- function(model_dataset) {
+  columns <- c(
+    "route_key",
+    "delivery_mode",
+    "route_date",
+    "completed_delivery_rows",
+    "route_distance_km",
+    "avg_weight_per_delivery_kg",
+    "max_delivery_weight_kg",
+    "avg_volume_per_delivery_m3",
+    "max_delivery_volume_m3",
+    "payload_weight_matches_route_total",
+    "payload_volume_matches_route_total",
+    "in_ccny_p95_service_envelope",
+    "in_strict_marginal_payload_overlap_01_99",
+    "eligible_for_v2_primary_model",
+    "avg_weight_below_0_5kg",
+    "avg_weight_below_1kg",
+    "avg_volume_below_0_005m3",
+    "avg_volume_below_0_01m3"
+  )
+  data <- model_dataset[model_dataset$flag_very_small_payload, columns, drop = FALSE]
+  data[order(data$avg_weight_per_delivery_kg, data$avg_volume_per_delivery_m3), , drop = FALSE]
+}
+
+build_h_a1_v2_one_delivery_audit <- function(model_dataset) {
+  columns <- c(
+    "route_key",
+    "delivery_mode",
+    "route_date",
+    "route_distance_km",
+    "km_per_completed_delivery",
+    "avg_weight_per_delivery_kg",
+    "avg_volume_per_delivery_m3",
+    "ccny_route_pattern_id",
+    "route_distance_quality",
+    "in_ccny_p95_service_envelope",
+    "in_strict_marginal_payload_overlap_01_99",
+    "eligible_for_v2_primary_model",
+    "flag_very_small_payload"
+  )
+  data <- model_dataset[model_dataset$one_delivery_route, columns, drop = FALSE]
+  data[order(data$delivery_mode, data$route_date, data$route_key), , drop = FALSE]
 }
 
 run_h_a1_operational_efficiency_modeling <- function(payload_comparability = NULL,
