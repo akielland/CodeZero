@@ -14,7 +14,7 @@ under the `ccny_p95` payload common-support rule: **4.45** versus
 
 The central urban case is the **7 central pickup points with a 3 km
 straight-line catchment**. In this scope, CCNY used **3.84 route km per
-delivery**, while filtered home-delivery routes used **22.66**. This is
+delivery**, while filtered home-delivery routes used **20.69**. This is
 the clearest current example of the consolidation pattern: concentrated
 pickup locations appear to support much denser delivery-company routing.
 
@@ -59,6 +59,18 @@ story. It compares CCNY routes where all pickup stops are in the central
 7 group with home-delivery routes whose publishable postcode-centroid
 stop proxies all fall inside the same selected catchment.
 
+Recorded home-delivery distance quality is assessed inside that same
+geography, not across the full Oslo/pilot population. Among **514
+central-area routes**, **504 have positive recorded distance**. The
+area-specific high-tail review identifies **19 routes (63 deliveries)**
+above **230.11 km**. Two are isolated statistical extremes and probable
+reporting errors; the other 17 are unresolved distance-scope/provenance
+cases, not confirmed errors. All 19 are temporarily excluded from
+central route-km calculations pending source verification. The largest
+retained value is **229.62 km**. The routes remain in time, coverage,
+recorded-distance sensitivity, and other non-distance analyses, and no
+replacement distance is imputed.
+
 ![Route kilometres per completed delivery across broad and central
 scopes](figures/codezero_report/figure_02_route_km_per_delivery_comparison.png){width="90%"}
 
@@ -67,7 +79,7 @@ indicators](figures/codezero_report/figure_03_central7_3km_kpi_panel.png){width=
 
 In the central 7 / 3 km scope:
 
--   CCNY route-km intensity is **5.90 times lower than home delivery on
+-   CCNY route-km intensity is **5.39 times lower than home delivery on
     the home/CCNY ratio**.
 -   Delivery-company vehicle time is **26.0 minutes per delivery for
     CCNY** versus **70.4** for home delivery.
@@ -75,52 +87,194 @@ In the central 7 / 3 km scope:
     deliveries for CCNY** versus **15.45** for home delivery. This is a
     fragmentation/involvement proxy, not a staffing requirement.
 -   First-pass PM arithmetic is **0.096 g PM per delivery for CCNY**
-    versus **0.567** for home delivery.
+    versus **0.517** for home delivery.
 -   The delivery-vehicle footprint-minute proxy is **327.8 m2-min per
     delivery for CCNY** versus **887.0** for home delivery. This is not
     a network congestion model.
 
 Route-level bootstrap diagnostics point in the same direction. The
-home/CCNY ratio is **5.90** for route-km per delivery, **2.71** for
+home/CCNY ratio is **5.39** for route-km per delivery, **2.71** for
 vehicle minutes per delivery, and **2.71** for delivery-vehicle
 footprint-minutes. These intervals are uncertainty diagnostics only, not
 causal confidence intervals.
 
 # Statistical Evidence
 
-The headline H-A1 model uses the `ccny_p95` common-support sample and
-adjusts for average delivery weight, maximum delivery weight, and week.
-It estimates a CCNY/home route-km-per-delivery ratio of **0.590** with
-95% CI **0.519 to 0.672**. In plain language, CCNY remains associated
-with lower route-km intensity after simple payload and week adjustment.
+The current H-A1 v2 primary sequence uses the **CCNY p95
+service-envelope scope** and gives each route a delivery-count analysis
+weight. This makes the mode coefficient target the same
+delivery-weighted arithmetic scale as the reported KPI. After excluding
+nonpositive-distance routes that cannot enter a Gamma model, the
+mode-only P0 ratio is **0.273** (95% route-robust CI **0.222 to
+0.335**). P0 exactly reproduces the model-eligible descriptive ratio; it
+differs slightly from the all-retained-routes service-envelope ratio
+because 15 retained home-delivery routes have nonpositive recorded
+distance.
 
-The new central 7 / 3 km exploratory model applies the same basic logic
-to the urban-core comparison. It estimates a CCNY/home
-route-km-per-delivery ratio of **0.537** with 95% CI **0.455 to 0.633**.
+The primary adjusted P3 model adds route-average delivery weight and
+volume. Its CCNY/home ratio is **0.268** (95% route-robust CI **0.212 to
+0.340**). Standardized over the pooled delivery-weighted payload
+distribution, the fitted means are **4.39 km per delivery for CCNY** and
+**16.35 for home delivery**. Weight and volume are not jointly
+informative in this model (`p = 0.927`), and adjustment barely changes
+the mode ratio. This suggests that average payload does not explain the
+observed route-efficiency difference in this specification; it does not
+prove that payload is irrelevant to logistics generally.
 
-Both models are observational adjusted associations. They do not prove
+Adding week fixed effects changes the ratio to **0.292**. A post-audit
+source-plausibility sensitivity that excludes recorded route distances
+above 500 km changes the P3 ratio to **0.326**. Five primary-scope
+home-delivery routes exceed that distance, including source values of
+11,120.93 km and 4,467.60 km; those records require source verification
+before publication. The 500 km threshold is a transparent diagnostic
+rule introduced after detecting these values, not a validated correction
+or a pre-specified exclusion. The direction remains the same in the
+sensitivity.
+
+The previous equal-route log-linear H-A1 model remains in the audit
+trail as a complementary route-level estimand, not the current primary
+result. It estimated a ratio of **0.590** after average/max weight and
+week adjustment.
+
+## Route-Size Decomposition
+
+The secondary route-size model asks a different question: how does route
+distance vary when CCNY and home-delivery routes are compared at the
+same completed-delivery count? It models route distance without an
+offset or delivery-count weights and allows a three-degree
+natural-spline count curve for each mode. Predictions are restricted to
+the empirically shared range of 1--19 deliveries and standardized over
+one common route-level average weight and volume distribution.
+
+The mode-by-flexible-count terms are jointly associated with route
+distance (`p = 3.98e-05`). In the recorded-distance model, the
+standardized CCNY/home route-distance ratio is **0.213 at one
+delivery**, **0.397 at ten deliveries**, and **0.247 at nineteen
+deliveries**. Ratios below one indicate shorter predicted CCNY route
+distance at that route size.
+
+The exact high-count shape is not stable. At nineteen deliveries,
+excluding the five post-audit home-delivery distance records above 500
+km changes the ratio to **0.526**. The recorded-distance model shows an
+upward home-delivery turn at large route sizes, while the diagnostic
+sensitivity does not. This tail should not be interpreted operationally
+until the source distances are verified. The decomposition remains
+observational and does not estimate what would causally happen if
+deliveries were added to a route.
+
+::: figure
+`<img src="/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/figures/h_a1_v2_route_size_decomposition.png" alt="H-A1 v2 route-size decomposition. Point size shows observed route counts; shaded bands are pointwise route-level robust intervals." width="100%" />`{=html}
+<p class="caption">
+H-A1 v2 route-size decomposition. Point size shows observed route
+counts; shaded bands are pointwise route-level robust intervals.
+</p>
+:::
+
+The reported interaction test and pointwise intervals use route-level
+robust uncertainty. They do not yet account for CCNY distance reuse
+within 17 recurring route patterns. Pattern-aware resampling remains
+required before treating the narrow p-value as publication-level
+evidence.
+
+## Central 7 / 3 km Model Family
+
+The cleaned urban-core population now uses the same three-part model
+logic agreed for this decision lens. Let $D_i$ be route distance, $N_i$
+completed deliveries, $M_i$ the CCNY indicator, and $\bar W_i$ and
+$\bar V_i$ average delivery weight and volume.
+
+The mode-only KPI baseline is
+
+$$
+\log E(D_i) = \log(N_i) + \alpha + \beta M_i.
+$$
+
+It is fitted as a Gamma log-link model with delivery-count analysis
+weight $N_i$. The equivalent implementation models $D_i/N_i$ with weight
+$N_i$, so P0 reproduces the model-eligible aggregate
+route-km-per-delivery ratio. Its CCNY/home ratio is **0.182** (95%
+route-robust CI **0.164 to 0.203**). This differs slightly from the
+all-retained descriptive ratio because **10 retained home-delivery
+routes have nonpositive recorded distance** and cannot enter a Gamma
+model.
+
+The primary P3 model adds average payload controls:
+
+$$
+\log E(D_i) = \log(N_i) + \alpha + \beta M_i
++ \gamma_W\log(1+\bar W_i) + \gamma_V\log(1+\bar V_i).
+$$
+
+Its adjusted CCNY/home ratio is **0.252** (95% route-robust CI **0.209
+to 0.304**). Standardized over the pooled delivery-weighted payload
+distribution, the fitted means are **4.62 km per delivery for CCNY** and
+**18.32 for home delivery**. The joint payload-control test has
+`p = <2e-16`. Adding calendar-week fixed effects in P4 changes the ratio
+to **0.258**. The former equal-route log-linear model is retained only
+as a legacy sensitivity; its ratio is **0.541**.
+
+The separate R1 route-size model uses route distance as the outcome,
+equal route weights, no offset, and a three-degree natural spline for
+$\log N_i$ interacted with delivery mode, plus average weight and
+volume. Its joint mode-by-count test has `p = 1.12e-15`. The
+standardized CCNY/home route-distance ratio is **0.273 at one
+delivery**, **0.417 at ten deliveries**, and **0.518 at 15 deliveries**,
+the largest count shared by both modes.
+
+::: figure
+`<img src="/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/outputs/09_statistical_analysis/central7_3km_route_efficiency/figures/central7_3km_route_size_decomposition.png" alt="Central 7 / 3 km route-size decomposition after the audited distance exclusions. Shaded bands are pointwise route-level robust intervals." width="100%" />`{=html}
+<p class="caption">
+Central 7 / 3 km route-size decomposition after the audited distance
+exclusions. Shaded bands are pointwise route-level robust intervals.
+</p>
+:::
+
+All models are observational adjusted associations. They do not prove
 that CCNY caused the difference, because delivery mode is still
 entangled with geography, route planning, service eligibility, product
-mix, customer selection, and pilot operations.
+mix, customer selection, and pilot operations. The route-level robust
+uncertainty also does not account for reuse of recurring CCNY
+route-distance patterns. P4 is a sensitivity rather than the preferred
+model: its 30 week indicators make its information matrix substantially
+more ill-conditioned, although its mode ratio remains close to P3.
 
 # Payload And Filtering
 
 Payload matters because CCNY and home delivery do not carry the same mix
 of items. CCNY deliveries are generally lighter and smaller than
-home-delivery deliveries. In the current payload table, CCNY delivery
+home-delivery deliveries. In the full-scope payload table, CCNY delivery
 weight has median/p95/max values of **13.9 / 101.421 / 481.59 kg**,
 while home-delivery delivery weight has **66.515 / 357.3895 / 2067.05
 kg**. The route-level pattern is similar: the maximum single-delivery
 weight on a route is much higher for home delivery than for CCNY.
 
+Within the narrower **CCNY p95 service-envelope scope**, the
+delivery-count-weighted mean CCNY weight is **24.5 kg per harmonized
+shipment/delivery row**, but the median is only **13.5 kg**. The
+difference shows a right-skewed distribution: relatively heavy
+deliveries pull the mean upward. About **40.9%** of non-missing CCNY
+delivery rows weigh at most 10 kg, **53.2%** at most 15 kg, **74.6%** at
+most 30 kg, and **25.4%** exceed 30 kg. Therefore, 24.5 kg is a
+per-delivery-row arithmetic mean, not a route-total average and not the
+weight of a typical delivery.
+
+These operational records do not establish whether an item was
+practically suitable for walking, cycling, or public transport.
+Carryability also depends on volume, shape, number of packages,
+distance, physical ability, and access to aids. The harmonized row is a
+shipment/delivery comparison row and is not guaranteed to represent
+exactly one unique customer order.
+
 The report therefore keeps two route-efficiency views. The full
 Oslo/pilot-scope comparison answers what happened in the observed
 operation. The payload-harmonized comparison answers a narrower
-like-for-like question: what happens after excluding routes that carry
-deliveries outside the observed CCNY payload support?
+service-eligibility question: what happens after excluding routes that
+carry deliveries outside the CCNY p95 service envelope? This restriction
+does not by itself balance the remaining CCNY and home-delivery payload
+distributions.
 
-The selected common-support rule is `ccny_p95`. A route is retained when
-its maximum single delivery is within both CCNY p95 thresholds:
+The selected service-envelope rule is `ccny_p95`. A route is retained
+when its maximum single delivery is within both CCNY p95 thresholds:
 
 -   maximum single-delivery weight \<= **224.864 kg**;
 -   maximum single-delivery volume \<= **1.236699 m3**.
@@ -197,10 +351,18 @@ patterns are supported by routed route-pattern evidence. Source and
 quality fields are kept upstream so observed-only and
 observed-plus-modelled sensitivity checks can be audited.
 
+For the central 7 / 3 km view, the home-delivery distance screen is
+area-specific. Positive recorded distances above
+`exp(Q3(log(distance)) + 3 * IQR(log(distance)))` are excluded from
+distance calculations only; the raw-scale `Q3 + 3 * IQR` cross-check
+identifies the same two records. Candidate source-entry corrections,
+including a possible decimal shift, are not applied without source
+confirmation.
+
 This calculation produces three report views: the full Oslo/pilot scope,
 the payload-harmonized `ccny_p95` scope, and the central 7 / 3 km
 urban-core scope. The central 7 / 3 km route-km comparison is especially
-strong descriptively: **3.84 km per delivery for CCNY** versus **22.66
+strong descriptively: **3.84 km per delivery for CCNY** versus **20.69
 for home delivery**.
 
 ## Calculation Of Delivery Time
@@ -414,7 +576,7 @@ The next useful analysis path is targeted, not broad. Priorities are:
   Central 7 pickup points  CCNY             204         2025          3.84 Exploratory
   / 3 km                                                                   
 
-  Central 7 pickup points  Home             514         2589         22.66 Exploratory
+  Central 7 pickup points  Home             495         2526         20.69 Exploratory
   / 3 km                   delivery                                        
   ----------------------------------------------------------------------------------------
 
@@ -426,7 +588,7 @@ The next useful analysis path is targeted, not broad. Priorities are:
   Route km per        km/delivery       CCNY           3.840 Exploratory
   delivery                                                   
 
-  Route km per        km/delivery       Home          22.663 Exploratory
+  Route km per        km/delivery       Home          20.687 Exploratory
   delivery                              delivery             
 
   Vehicle minutes per min/delivery      Home          70.400 Exploratory
@@ -444,7 +606,7 @@ The next useful analysis path is targeted, not broad. Priorities are:
   First-pass          g PM/delivery     CCNY           0.096 first_pass_delivery_van_pm_central7_3km_area_filter_not_final_net_impact
   delivery-van PM                                            
 
-  First-pass          g PM/delivery     Home           0.567 first_pass_delivery_van_pm_central7_3km_area_filter_not_final_net_impact
+  First-pass          g PM/delivery     Home           0.517 first_pass_delivery_van_pm_central7_3km_area_filter_not_final_net_impact
   delivery-van PM                       delivery             
 
   Delivery-vehicle    m2-min/delivery   Home         887.039 First-pass

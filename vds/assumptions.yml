@@ -6,6 +6,23 @@ distance:
   route_actual_distance_grain: "Route-level distance; must not be summed at stop/order row grain."
   ccny_current_distance_match: "CCNY route distance can currently be matched to customer orders by RouteSlug for Oct-Jan."
   store_trip_model_status: "First-pass counterfactual vehicle-km scenario implemented using CCNY Oslo pickup-point coordinates as origin proxies to IKEA Billingstad; still not ready for emissions or final net-impact claims."
+  central7_3km_home_delivery_outliers:
+    geography_track: "publishable_postcode_centroid_first_pass"
+    pickup_point_group: "central_7_pickup_points"
+    catchment_radius_m: 3000
+    route_inclusion_rule: "all_stops_inside_selected_catchment"
+    reference_population: "Positive recorded distances on in-scope home-delivery routes meeting the central-7 / 3 km geography rule."
+    review_rule: "Flag positive distances above raw-scale Q3 + 1.5 * IQR for route-level review."
+    statistical_extreme_rule: "Classify distances above exp(Q3(log(distance)) + 3 * IQR(log(distance))) as isolated probable reporting errors; raw-scale Q3 + 3 * IQR is retained as a cross-check."
+    temporary_exclusion_rule: "Temporarily exclude all reviewed high-tail routes from central-7 / 3 km distance arithmetic and modeling pending source verification."
+    analysis_treatment: "Retain affected routes for delivery counts, time, geography, driver-involvement, other non-distance analyses, and a recorded-distance sensitivity."
+    imputation_rule: "Do not replace or decimal-shift an excluded source value without source confirmation."
+    reinstatement_rule: "Reinstate a recorded distance only if the source owner confirms it represents the complete distance attributable to the observed central delivery task; otherwise use only a documented source-corrected value."
+    statistical_extreme_route_count: 2
+    unresolved_high_distance_route_count: 17
+    temporarily_excluded_route_count: 19
+    temporarily_excluded_completed_deliveries: 63
+    ready_for_causal_or_net_impact_claim: false
 
 service_efficiency:
   vehicle_load_factor:
@@ -170,6 +187,65 @@ emissions:
     - electric_car_emission_factor
     - public_transport_allocation
     - combined_trip_marginal_distance_allocation
+
+modeling:
+  central7_3km_route_efficiency:
+    status: "Exploratory adjusted association evidence on the cleaned central-7 / 3 km distance population; not causal."
+    distance_population_rule: "Exclude the 19 audited central-area home-delivery high-tail routes from distance outcomes pending source verification; retain them for non-distance analyses and recorded-distance audit."
+    p0_kpi_baseline:
+      equation: "log E(D_i) = log(N_i) + alpha + beta * M_i"
+      implementation: "Gamma log-link for D_i / N_i with analysis weight N_i, algebraically equivalent for the coefficient objective to route distance D_i with offset log(N_i) and weight N_i."
+      estimand: "Delivery-weighted CCNY/home route-km-per-completed-delivery ratio among positive-distance routes with complete primary payload and week fields."
+    p3_primary_adjusted:
+      equation: "P0 + gamma_W * log(1 + average delivery weight_i) + gamma_V * log(1 + average delivery volume_i)"
+      interaction_rule: "No delivery-mode-by-payload interaction in the primary model."
+      uncertainty: "Route-level HC1 sandwich uncertainty with delivery-count analysis weights."
+    p4_week_sensitivity: "P3 plus ISO calendar-week fixed effects; sensitivity rather than primary model."
+    r1_route_size_decomposition:
+      outcome: "Positive route distance D_i."
+      equation: "Gamma log-link with mode, a 3-df natural spline for log(N_i), all mode-by-spline interactions, average weight, and average volume."
+      weighting_and_offset: "Equal route weights and no delivery-count offset."
+      support_rule: "Restrict predictions and fitting to integer completed-delivery counts observed in both delivery modes."
+      interpretation: "Mechanism-oriented adjusted route-size association; not the headline KPI model and not a causal effect of adding deliveries."
+    legacy_ols_sensitivity: "Former equal-route log(km per delivery) model with average weight, maximum weight, and week is retained only as a labeled sensitivity."
+    ccny_distance_measurement_guardrail: "CCNY route distances are partly based on recurring modelled route patterns while home-delivery distances are recorded; current route-level robust uncertainty does not account for pattern reuse."
+  central7_3km_strict_record_sensitivity:
+    status: "Formal internal-validity sensitivity on route records with a visible complete stop-number sequence; exploratory, selected, origin-unmatched, and not causal."
+    home_record_rule: "Retain a central home-delivery route only when visible stop numbers start at 1, contain every integer through the maximum stop, include at least one Pickup and one Return, and the maximum numbered stop is Return. Multiple pickups are permitted."
+    ccny_rule: "Retain all central-7 CCNY routes from the cleaned route-efficiency dataset; the home stop-record rule is source-specific and has no direct CCNY analogue."
+    distance_rule: "Use recorded RouteActualDistance as the route numerator and the count of completed delivery rows on the retained route as N. Maximum StopNumber may appear only in the separately labelled optimistic-bound sensitivity, not as a corrected N."
+    origin_guardrail: "All retained strict home routes are sender 095 / IKEA Furuset, while current central CCNY patterns originate at IKEA Billingstad. No origin-distance adjustment is included in the first strict analysis."
+    conservative_origin_inference: "Furuset is expected to be closer to the central Oslo delivery area than Billingstad, so the unadjusted origin difference likely favours home delivery; this remains an operational inference until tested with a reproducible routed-distance sensitivity."
+    selection_guardrail: "Only 48 of 495 cleaned central home route records pass the rule. Treat the result as stronger numerator-denominator alignment within a selected subset, not as evidence that the subset represents all home delivery."
+    model_family: "Run the same P0-P4 delivery-weighted Gamma log-link models, route-level robust uncertainty, R1 equal-route route-size decomposition, legacy OLS sensitivity, and route-level bootstrap used by the cleaned central analysis."
+  home_delivery_route_record_incompleteness:
+    status: "Formal data-validity result requiring source reconciliation; affects claim scope rather than only model robustness."
+    central_audit_scope: "495 cleaned central-seven / 3 km home-route records after the 19-route distance quarantine."
+    observed_completeness: "176 records contain stop 1; 53 contain a continuous sequence from 1 through the visible maximum; 48 are certifiable continuous Pickup-to-Return records."
+    internal_gap_evidence: "241 routes contain 842 absent numbered positions between the first and last visible stop."
+    raw_lineage_evidence: "3,440 raw rows reconcile to 3,440 harmonized rows with zero route-level count differences; the CodeZero pipeline did not create the numbered gaps."
+    route_orders_crosscheck: "The separate RouteOrders workbook covers 258 audited routes and fills zero missing numbered positions."
+    geography_guardrail: "For incomplete home records, say all visible geocodable stops are inside the catchment; do not claim the complete route stop set is inside."
+    numerator_denominator_guardrail: "Do not interpret RouteActualDistance divided by visible completed deliveries as aligned route km per delivery unless the route record is certifiably complete or IKEA confirms matching scope."
+    downstream_guardrail: "The same issue can affect payload controls, route-size models, distance-tail interpretation, and route distance/time, GHG, PM, congestion, or other metrics per visible delivery."
+    imputation_rule: "Do not treat maximum StopNumber as a known or corrected delivery count. It may be used only as an explicitly optimistic upper-bound sensitivity after subtracting visible non-delivery and non-completed positions; absent positions remain unclassified."
+    evidence_status_rule: "Treat broad central P0-P4/R1 as recorded-file sensitivities; use the strict-record analysis as the current internal-validity result with explicit selection and origin limitations."
+    contractual_guardrail: "The files establish missing route context, not the cause or contractual non-compliance; compare with the agreed extraction specification and obtain IKEA source-system reconciliation before making a breach claim."
+  home_delivery_stop_number_sensitivity:
+    status: "Formal three-level denominator sensitivity; descriptive and exploratory, not a reconstructed ground-truth dataset."
+    l1_broad_visible: "Recorded RouteActualDistance divided by distinct visible numbered Delivery positions with Completed status after approved outcome-specific distance exclusions."
+    l2_terminal_return_bound:
+      eligibility: "The final visible numbered stop is Return and the arithmetic does not contradict visible delivery positions."
+      potential_delivery_stop_formula: "last Return StopNumber minus distinct visible Pickup, Return, Break, and Charging positions at or before that Return."
+      potential_completed_upper_formula: "Potential delivery stops minus distinct visible failed, canceled, or otherwise non-completed Delivery positions."
+      assumption: "Every otherwise unexplained numbered position is assumed to be a completed delivery."
+      interpretation: "Deliberately optimistic lower bound on km per potentially completed delivery; never call it an imputed, corrected, or observed N."
+    l3_strict_continuous: "Stop numbering starts at 1 and is continuous; Pickup and Return are visible; the maximum numbered stop is Return; use distinct visible numbered Delivery positions with Completed status as N."
+    primary_shipment_denominator_guardrail: "The formal P0-P4 models retain the existing primary shipment-table N. The StopNumber sensitivity separately counts visible completed Delivery positions lacking shipment IDs and reports the resulting small difference rather than silently changing payload-model denominators."
+    matched_sample_rule: "Always report visible-N km per delivery on the L2-eligible route subset so denominator reconstruction can be separated from route selection."
+    geography_guardrail: "Neither L1 nor L2 establishes the geography of missing positions. Central scope means all visible publishable postcode-centroid delivery proxies are inside the catchment."
+    full_scope_distance_guardrail: "The full-scope L2 population contains an unverified recorded distance above 500 km and remains a sensitivity pending a full-scope distance audit."
+    comparison_rule: "Show L1, L2, and L3 together; do not average them. L3 is strongest for alignment but selected, while L2 is broadening information under a deliberately favourable assumption."
 
 vds_pcs:
   predictability: "To be assessed when predictive or model-based analyses are introduced."

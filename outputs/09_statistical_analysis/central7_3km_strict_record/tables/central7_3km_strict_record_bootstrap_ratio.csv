@@ -1,0 +1,2 @@
+"metric_id","metric_label","metric_unit","ccny_estimate","home_delivery_estimate","home_vs_ccny_ratio","bootstrap_home_vs_ccny_ratio_low","bootstrap_home_vs_ccny_ratio_high","bootstrap_iterations","route_count_ccny","route_count_home_delivery","interpretation_status"
+"strict_record_route_km_per_completed_delivery","Strict-record route km per completed delivery","km per delivery",3.8396024691358,7.55144927536232,1.96672685155918,1.60416560641893,2.3838749788929,1000,204,48,"route_level_bootstrap_uncertainty_diagnostic_not_causal_interval"

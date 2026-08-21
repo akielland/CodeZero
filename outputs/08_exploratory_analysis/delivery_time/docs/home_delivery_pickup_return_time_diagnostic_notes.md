@@ -14,7 +14,7 @@ This exploratory diagnostic tests whether home-delivery route duration can be es
 - Routes with multiple Pickup timestamps: 1178.
 - Routes where Return is not the final actual timestamp: 1606.
 - Routes with Pickup-to-Return elapsed time over 12 hours: 21.
-- Correlation with summed completed-stop time: 0.485.
+- Correlation with summed completed-stop time: 0.488.
 - Correlation with completed delivery count: 0.078.
 
 ## How Routes Enter The Two Pickup-to-Return Groups

@@ -1,0 +1,2 @@
+"model_id","analysis_sample","n_routes","ccny_routes","home_delivery_routes","count_support_min","count_support_max","parameters","converged","optimization_convergence_code","max_absolute_normalized_gradient","information_condition_number","max_absolute_gamma_relative_residual","max_absolute_approx_interaction_coefficient_change"
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",217,169,48,1,15,10,TRUE,0,3.53546694839551e-06,58083.1617636156,0.970507018917934,0.578036449662716

@@ -38,6 +38,17 @@ run_modeling <- function(analysis_tables = NULL,
     traffic_congestion = traffic_congestion,
     config = config
   )
+  central7_3km_strict_record <- run_central7_3km_strict_record_modeling(
+    central_model_dataset = central7_3km$model_dataset,
+    analysis_tables = analysis_tables,
+    config = config
+  )
+  home_delivery_stop_number_sensitivity <- run_home_delivery_stop_number_sensitivity(
+    central_model_dataset = central7_3km$model_dataset,
+    payload_comparability = payload_comparability,
+    analysis_tables = analysis_tables,
+    config = config
+  )
 
   list(
     claim_family = "statistical_models",
@@ -47,6 +58,8 @@ run_modeling <- function(analysis_tables = NULL,
     h_a1_v2_primary = h_a1_v2_primary,
     h_a1_v2_route_size = h_a1_v2_route_size,
     central7_3km_route_efficiency = central7_3km,
+    central7_3km_strict_record = central7_3km_strict_record,
+    home_delivery_stop_number_sensitivity = home_delivery_stop_number_sensitivity,
     output_dir = codezero_output_stage_dir(config, "statistical_analysis")
   )
 }
@@ -3657,20 +3670,56 @@ run_central7_3km_route_efficiency_modeling <- function(payload_comparability = N
     delivery_time = delivery_time,
     config = config
   )
-  model_fit <- fit_central7_3km_route_model(model_dataset)
-  coefficients <- model_fit$coefficients
+  primary_models <- fit_central7_3km_kpi_aligned_models(model_dataset)
+  route_size_model <- fit_central7_3km_route_size_model(model_dataset)
+  legacy_model <- fit_central7_3km_route_model(model_dataset)
   bootstrap_ratios <- build_central7_3km_bootstrap_ratios(
     model_dataset = model_dataset,
     delivery_time = delivery_time,
     traffic_congestion = traffic_congestion,
     config = config
   )
-  audit <- build_central7_3km_model_dataset_audit(model_dataset, model_fit$model_data)
-  figure_path <- build_central7_3km_model_figure(coefficients, figures_dir)
-  notes <- build_central7_3km_modeling_notes(coefficients, bootstrap_ratios, audit)
+  audit <- build_central7_3km_model_dataset_audit(
+    model_dataset,
+    primary_models$model_data
+  )
+  figure_path <- build_central7_3km_model_figure(
+    primary_models$comparison,
+    figures_dir
+  )
+  route_size_figure_path <- build_central7_3km_route_size_figure(
+    route_size_model$predictions,
+    route_size_model$contrasts,
+    figures_dir
+  )
+  distance_outlier_summary <- load_central7_3km_distance_outlier_summary(
+    pickup_area_coverage,
+    config
+  )
+  notes <- build_central7_3km_modeling_notes(
+    primary_models,
+    route_size_model,
+    legacy_model$coefficients,
+    bootstrap_ratios,
+    audit,
+    distance_outlier_summary
+  )
 
   write.csv(model_dataset, file.path(data_dir, "central7_3km_model_dataset.csv"), row.names = FALSE)
-  write.csv(coefficients, file.path(tables_dir, "central7_3km_model_coefficients.csv"), row.names = FALSE)
+  write.csv(primary_models$coefficients, file.path(tables_dir, "central7_3km_model_coefficients.csv"), row.names = FALSE)
+  write.csv(primary_models$comparison, file.path(tables_dir, "central7_3km_primary_model_comparison.csv"), row.names = FALSE)
+  write.csv(primary_models$standardized_results, file.path(tables_dir, "central7_3km_primary_standardized_results.csv"), row.names = FALSE)
+  write.csv(primary_models$joint_tests, file.path(tables_dir, "central7_3km_primary_term_joint_tests.csv"), row.names = FALSE)
+  write.csv(primary_models$diagnostics, file.path(audit_dir, "central7_3km_primary_model_diagnostics.csv"), row.names = FALSE)
+  write.csv(primary_models$influence_audit, file.path(audit_dir, "central7_3km_primary_model_influence_audit.csv"), row.names = FALSE)
+  write.csv(legacy_model$coefficients, file.path(tables_dir, "central7_3km_legacy_ols_model_coefficients.csv"), row.names = FALSE)
+  write.csv(route_size_model$support_audit, file.path(audit_dir, "central7_3km_route_size_support_audit.csv"), row.names = FALSE)
+  write.csv(route_size_model$coefficients, file.path(tables_dir, "central7_3km_route_size_model_coefficients.csv"), row.names = FALSE)
+  write.csv(route_size_model$interaction_test, file.path(tables_dir, "central7_3km_route_size_interaction_test.csv"), row.names = FALSE)
+  write.csv(route_size_model$predictions, file.path(tables_dir, "central7_3km_route_size_predictions.csv"), row.names = FALSE)
+  write.csv(route_size_model$contrasts, file.path(tables_dir, "central7_3km_route_size_contrasts.csv"), row.names = FALSE)
+  write.csv(route_size_model$diagnostics, file.path(audit_dir, "central7_3km_route_size_model_diagnostics.csv"), row.names = FALSE)
+  write.csv(route_size_model$influence_audit, file.path(audit_dir, "central7_3km_route_size_influence_audit.csv"), row.names = FALSE)
   write.csv(bootstrap_ratios, file.path(tables_dir, "central7_3km_bootstrap_ratios.csv"), row.names = FALSE)
   write.csv(audit, file.path(audit_dir, "central7_3km_model_dataset_audit.csv"), row.names = FALSE)
   writeLines(notes, file.path(docs_dir, "central7_3km_modeling_notes.md"))
@@ -3679,12 +3728,1768 @@ run_central7_3km_route_efficiency_modeling <- function(payload_comparability = N
     hypothesis_id = "central7_3km_route_efficiency",
     purpose = "Exploratory adjusted association model for the central 7 pickup points / 3 km comparison scope.",
     model_dataset = model_dataset,
-    model_coefficients = coefficients,
+    primary_models = primary_models,
+    route_size_model = route_size_model,
+    legacy_ols_sensitivity = legacy_model,
+    model_coefficients = primary_models$coefficients,
     bootstrap_ratios = bootstrap_ratios,
     dataset_audit = audit,
     figure = figure_path,
+    route_size_figure = route_size_figure_path,
     notes = notes,
     output_dir = model_dir
+  )
+}
+
+run_central7_3km_strict_record_modeling <- function(
+    central_model_dataset,
+    analysis_tables = NULL,
+    config = codezero_config()) {
+  model_dir <- file.path(
+    codezero_output_stage_dir(config, "statistical_analysis"),
+    "central7_3km_strict_record"
+  )
+  data_dir <- file.path(model_dir, "data")
+  tables_dir <- file.path(model_dir, "tables")
+  docs_dir <- file.path(model_dir, "docs")
+  figures_dir <- file.path(model_dir, "figures")
+  audit_dir <- file.path(model_dir, "audit")
+  for (directory in c(data_dir, tables_dir, docs_dir, figures_dir, audit_dir)) {
+    dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+  }
+
+  shipments <- load_central7_3km_strict_record_shipments(analysis_tables, config)
+  completeness_audit <- build_central7_3km_home_record_completeness_audit(
+    central_model_dataset,
+    shipments
+  )
+  raw_reconciliation <- build_central7_3km_home_record_raw_reconciliation(
+    completeness_audit,
+    shipments,
+    config
+  )
+  route_orders_crosscheck <- build_central7_3km_home_record_route_orders_crosscheck(
+    completeness_audit,
+    shipments,
+    config
+  )
+  completeness_plot_data <- build_central7_3km_home_record_completeness_plot_data(
+    central_model_dataset,
+    completeness_audit
+  )
+  model_dataset <- build_central7_3km_strict_record_dataset(
+    central_model_dataset,
+    completeness_audit
+  )
+  primary_models <- fit_central7_3km_kpi_aligned_models(
+    model_dataset,
+    analysis_sample = "central7_3km_strict_record_primary"
+  )
+  route_size_model <- fit_central7_3km_route_size_model(
+    model_dataset,
+    analysis_sample = "central7_3km_strict_record_shared_count_support"
+  )
+  legacy_model <- fit_central7_3km_route_model(
+    model_dataset,
+    sample_label = "central_7_3km_strict_record"
+  )
+  route_metric_data <- model_dataset[, c(
+    "delivery_mode", "route_distance_km", "completed_delivery_rows"
+  ), drop = FALSE]
+  route_metric_data$value <- route_metric_data$route_distance_km
+  route_metric_data$denominator <- route_metric_data$completed_delivery_rows
+  bootstrap_ratio <- bootstrap_central7_3km_metric_ratio(
+    route_metric_data,
+    metric_id = "strict_record_route_km_per_completed_delivery",
+    metric_label = "Strict-record route km per completed delivery",
+    metric_unit = "km per delivery",
+    iterations = 1000,
+    seed = 20260820
+  )
+  dataset_audit <- build_central7_3km_model_dataset_audit(
+    model_dataset,
+    primary_models$model_data
+  )
+  dataset_audit$sample <- "central_7_3km_strict_record"
+  dataset_audit$geography_rule[dataset_audit$delivery_mode == "home_delivery"] <-
+    paste(
+      "visible completed-delivery postcode proxies inside the central-7 / 3 km catchment;",
+      "home route record starts at stop 1, has continuous stop numbers, includes Pickup and Return,",
+      "and ends in Return"
+    )
+  dataset_audit$interpretation_status <-
+    "strict_record_internal_validity_analysis_origin_unmatched"
+
+  figure_path <- build_central7_3km_model_figure(
+    primary_models$comparison,
+    figures_dir
+  )
+  route_size_figure_path <- build_central7_3km_route_size_figure(
+    route_size_model$predictions,
+    route_size_model$contrasts,
+    figures_dir
+  )
+  completeness_figure_path <- build_central7_3km_home_record_completeness_figure(
+    completeness_plot_data,
+    figures_dir
+  )
+  incompleteness_note <- build_central7_3km_home_record_incompleteness_note(
+    completeness_audit,
+    completeness_plot_data,
+    raw_reconciliation,
+    route_orders_crosscheck
+  )
+  notes <- build_central7_3km_strict_record_notes(
+    primary_models,
+    route_size_model,
+    legacy_model,
+    bootstrap_ratio,
+    dataset_audit,
+    completeness_audit
+  )
+
+  write.csv(
+    model_dataset,
+    file.path(data_dir, "central7_3km_strict_record_model_dataset.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    completeness_audit,
+    file.path(audit_dir, "central7_3km_home_record_completeness_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    raw_reconciliation,
+    file.path(audit_dir, "central7_3km_home_record_raw_harmonized_reconciliation.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_orders_crosscheck,
+    file.path(audit_dir, "central7_3km_home_record_route_orders_crosscheck.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    completeness_plot_data,
+    file.path(audit_dir, "central7_3km_recorded_distance_vs_visible_deliveries_plot_data.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    dataset_audit,
+    file.path(audit_dir, "central7_3km_strict_record_dataset_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    primary_models$diagnostics,
+    file.path(audit_dir, "central7_3km_strict_record_primary_model_diagnostics.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    primary_models$influence_audit,
+    file.path(audit_dir, "central7_3km_strict_record_primary_model_influence_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_size_model$support_audit,
+    file.path(audit_dir, "central7_3km_strict_record_route_size_support_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_size_model$diagnostics,
+    file.path(audit_dir, "central7_3km_strict_record_route_size_model_diagnostics.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_size_model$influence_audit,
+    file.path(audit_dir, "central7_3km_strict_record_route_size_influence_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    primary_models$coefficients,
+    file.path(tables_dir, "central7_3km_strict_record_model_coefficients.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    primary_models$comparison,
+    file.path(tables_dir, "central7_3km_strict_record_primary_model_comparison.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    primary_models$standardized_results,
+    file.path(tables_dir, "central7_3km_strict_record_primary_standardized_results.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    primary_models$joint_tests,
+    file.path(tables_dir, "central7_3km_strict_record_primary_term_joint_tests.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_size_model$coefficients,
+    file.path(tables_dir, "central7_3km_strict_record_route_size_model_coefficients.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_size_model$interaction_test,
+    file.path(tables_dir, "central7_3km_strict_record_route_size_interaction_test.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_size_model$predictions,
+    file.path(tables_dir, "central7_3km_strict_record_route_size_predictions.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    route_size_model$contrasts,
+    file.path(tables_dir, "central7_3km_strict_record_route_size_contrasts.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    legacy_model$coefficients,
+    file.path(tables_dir, "central7_3km_strict_record_legacy_ols_coefficients.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    bootstrap_ratio,
+    file.path(tables_dir, "central7_3km_strict_record_bootstrap_ratio.csv"),
+    row.names = FALSE
+  )
+  writeLines(
+    notes,
+    file.path(docs_dir, "central7_3km_strict_record_modeling_notes.md")
+  )
+  writeLines(
+    incompleteness_note,
+    file.path(docs_dir, "central7_3km_home_route_record_incompleteness_note.md")
+  )
+
+  list(
+    hypothesis_id = "central7_3km_strict_record_route_efficiency",
+    purpose = paste(
+      "Strict-record internal-validity analysis for central 7 / 3 km home delivery,",
+      "without origin adjustment"
+    ),
+    model_dataset = model_dataset,
+    home_record_completeness_audit = completeness_audit,
+    home_record_raw_reconciliation = raw_reconciliation,
+    home_record_route_orders_crosscheck = route_orders_crosscheck,
+    home_record_completeness_plot_data = completeness_plot_data,
+    dataset_audit = dataset_audit,
+    primary_models = primary_models,
+    route_size_model = route_size_model,
+    legacy_ols_sensitivity = legacy_model,
+    bootstrap_ratio = bootstrap_ratio,
+    figure = figure_path,
+    route_size_figure = route_size_figure_path,
+    completeness_figure = completeness_figure_path,
+    incompleteness_note = incompleteness_note,
+    notes = notes,
+    output_dir = model_dir
+  )
+}
+
+run_home_delivery_stop_number_sensitivity <- function(
+    central_model_dataset,
+    payload_comparability = NULL,
+    analysis_tables = NULL,
+    config = codezero_config()) {
+  output_dir <- file.path(
+    codezero_output_stage_dir(config, "statistical_analysis"),
+    "home_delivery_stop_number_sensitivity"
+  )
+  data_dir <- file.path(output_dir, "data")
+  tables_dir <- file.path(output_dir, "tables")
+  docs_dir <- file.path(output_dir, "docs")
+  figures_dir <- file.path(output_dir, "figures")
+  for (directory in c(data_dir, tables_dir, docs_dir, figures_dir)) {
+    dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+  }
+
+  shipments <- load_central7_3km_strict_record_shipments(analysis_tables, config)
+  full_routes <- load_h_a1_route_payload_features(payload_comparability, config)
+  approved_exclusions <- load_home_delivery_approved_distance_exclusions(config)
+
+  central_audit <- build_home_delivery_stop_number_reconstruction_audit(
+    route_dataset = central_model_dataset,
+    shipments = shipments,
+    scope_id = "central7_3km_visible_scope",
+    approved_distance_exclusion_keys = character()
+  )
+  full_audit <- build_home_delivery_stop_number_reconstruction_audit(
+    route_dataset = full_routes,
+    shipments = shipments,
+    scope_id = "full_oslo_pilot_visible_scope",
+    approved_distance_exclusion_keys = approved_exclusions
+  )
+  route_audit <- dplyr::bind_rows(central_audit, full_audit)
+
+  central_summary <- build_home_delivery_stop_number_sensitivity_summary(
+    route_audit = central_audit,
+    ccny_routes = central_model_dataset,
+    scope_id = "central7_3km_visible_scope"
+  )
+  full_summary <- build_home_delivery_stop_number_sensitivity_summary(
+    route_audit = full_audit,
+    ccny_routes = full_routes,
+    scope_id = "full_oslo_pilot_visible_scope"
+  )
+  summary_table <- dplyr::bind_rows(central_summary, full_summary)
+  figure_path <- build_home_delivery_stop_number_sensitivity_figure(
+    summary_table,
+    figures_dir
+  )
+  notes <- build_home_delivery_stop_number_sensitivity_notes(
+    summary_table,
+    route_audit,
+    approved_exclusions
+  )
+
+  write.csv(
+    route_audit,
+    file.path(data_dir, "home_delivery_stop_number_route_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    summary_table,
+    file.path(tables_dir, "home_delivery_stop_number_km_per_n_comparison.csv"),
+    row.names = FALSE
+  )
+  writeLines(
+    notes,
+    file.path(docs_dir, "home_delivery_stop_number_sensitivity_notes.md")
+  )
+
+  list(
+    hypothesis_id = "home_delivery_stop_number_denominator_sensitivity",
+    purpose = paste(
+      "Three-level comparison of visible completed deliveries, an optimistic",
+      "terminal-Return StopNumber bound, and strict continuous route records."
+    ),
+    route_audit = route_audit,
+    comparison = summary_table,
+    figure = figure_path,
+    notes = notes,
+    output_dir = output_dir
+  )
+}
+
+load_home_delivery_approved_distance_exclusions <- function(config = codezero_config()) {
+  path <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "pickup_area_coverage", "audit",
+    "home_delivery_distance_exclusion_review_central7_3km.csv"
+  )
+  if (!file.exists(path)) return(character())
+  audit <- read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+  if (!all(c("route_key", "central7_3km_distance_excluded_from_analysis") %in% names(audit))) {
+    return(character())
+  }
+  unique(as.character(audit$route_key[
+    audit$central7_3km_distance_excluded_from_analysis %in% TRUE
+  ]))
+}
+
+build_home_delivery_stop_number_reconstruction_audit <- function(
+    route_dataset,
+    shipments,
+    scope_id,
+    approved_distance_exclusion_keys = character()) {
+  route_required <- c(
+    "delivery_mode", "route_key", "route_date",
+    "completed_delivery_rows", "route_distance_km"
+  )
+  shipment_required <- c(
+    "delivery_mode", "route_slug", "stop_type", "home_StopNumber"
+  )
+  missing_route <- setdiff(route_required, names(route_dataset))
+  missing_shipment <- setdiff(shipment_required, names(shipments))
+  if (length(missing_route) > 0 || length(missing_shipment) > 0) {
+    stop(
+      "Stop-number sensitivity is missing fields: ",
+      paste(c(missing_route, missing_shipment), collapse = ", "),
+      call. = FALSE
+    )
+  }
+  home_routes <- route_dataset[
+    route_dataset$delivery_mode == "home_delivery",
+    route_required[route_required != "delivery_mode"],
+    drop = FALSE
+  ]
+  home_routes <- home_routes[!duplicated(home_routes$route_key), , drop = FALSE]
+  home_rows <- shipments[
+    shipments$delivery_mode == "home_delivery" &
+      as.character(shipments$route_slug) %in% as.character(home_routes$route_key),
+    ,
+    drop = FALSE
+  ]
+  split_rows <- split(home_rows, as.character(home_rows$route_slug))
+
+  summarize_route <- function(route_key) {
+    rows <- split_rows[[as.character(route_key)]]
+    if (is.null(rows)) rows <- home_rows[FALSE, , drop = FALSE]
+    stop_number <- suppressWarnings(as.numeric(as.character(rows$home_StopNumber)))
+    valid_number <- is.finite(stop_number) & stop_number >= 1 &
+      abs(stop_number - round(stop_number)) < 1e-8
+    stop_number <- as.integer(round(stop_number))
+    visible_positions <- sort(unique(stop_number[valid_number]))
+    maximum <- if (length(visible_positions) > 0) max(visible_positions) else NA_integer_
+    minimum <- if (length(visible_positions) > 0) min(visible_positions) else NA_integer_
+    return_positions <- stop_number[
+      valid_number & as.character(rows$stop_type) == "Return"
+    ]
+    last_return <- if (length(return_positions) > 0) max(return_positions) else NA_integer_
+    through_return <- valid_number & is.finite(last_return) & stop_number <= last_return
+    known_non_delivery_types <- c("Pickup", "Return", "Break", "Charging")
+    known_non_delivery_positions <- sort(unique(stop_number[
+      through_return & as.character(rows$stop_type) %in% known_non_delivery_types
+    ]))
+    all_visible_delivery_positions <- sort(unique(stop_number[
+      valid_number & as.character(rows$stop_type) == "Delivery"
+    ]))
+    visible_delivery_positions <- sort(unique(stop_number[
+      through_return & as.character(rows$stop_type) == "Delivery"
+    ]))
+    status <- if ("status" %in% names(rows)) {
+      as.character(rows$status)
+    } else {
+      rep("Completed", nrow(rows))
+    }
+    all_visible_completed_positions <- sort(unique(stop_number[
+      valid_number & as.character(rows$stop_type) == "Delivery" & status == "Completed"
+    ]))
+    all_visible_noncompleted_positions <- sort(unique(stop_number[
+      valid_number & as.character(rows$stop_type) == "Delivery" & status != "Completed"
+    ]))
+    visible_completed_positions <- sort(unique(stop_number[
+      through_return & as.character(rows$stop_type) == "Delivery" & status == "Completed"
+    ]))
+    visible_noncompleted_positions <- sort(unique(stop_number[
+      through_return & as.character(rows$stop_type) == "Delivery" & status != "Completed"
+    ]))
+    potential_delivery_stops <- if (is.finite(last_return)) {
+      last_return - length(known_non_delivery_positions)
+    } else {
+      NA_integer_
+    }
+    potential_completed_upper <- if (is.finite(last_return)) {
+      last_return - length(unique(c(
+        known_non_delivery_positions,
+        visible_noncompleted_positions
+      )))
+    } else {
+      NA_integer_
+    }
+    continuous <- length(visible_positions) > 0 && minimum == 1 &&
+      identical(visible_positions, as.integer(seq_len(maximum)))
+    final_is_return <- is.finite(last_return) && is.finite(maximum) &&
+      last_return == maximum
+    pickup_visible <- any(as.character(rows$stop_type) == "Pickup", na.rm = TRUE)
+    return_visible <- any(as.character(rows$stop_type) == "Return", na.rm = TRUE)
+    terminal_eligible <- final_is_return &&
+      is.finite(potential_delivery_stops) && potential_delivery_stops > 0 &&
+      potential_delivery_stops >= length(visible_delivery_positions) &&
+      is.finite(potential_completed_upper) && potential_completed_upper > 0 &&
+      potential_completed_upper >= length(visible_completed_positions)
+    route_tags <- if ("home_RouteTag" %in% names(rows)) {
+      paste(unique(as.character(rows$home_RouteTag)), collapse = " | ")
+    } else {
+      ""
+    }
+    sender_code <- if (grepl("Sender:095", route_tags, fixed = TRUE)) {
+      "095"
+    } else if (grepl("Sender:091", route_tags, fixed = TRUE)) {
+      "091"
+    } else {
+      NA_character_
+    }
+    data.frame(
+      route_key = as.character(route_key),
+      source_row_count = nrow(rows),
+      minimum_visible_stop_number = minimum,
+      maximum_visible_stop_number = maximum,
+      last_return_stop_number = last_return,
+      final_visible_stop_is_return = final_is_return,
+      stop_number_sequence_continuous_from_one = continuous,
+      pickup_visible = pickup_visible,
+      return_visible = return_visible,
+      visible_numbered_position_count = length(visible_positions),
+      missing_numbered_positions_to_last_return = if (is.finite(last_return)) {
+        last_return - length(unique(stop_number[through_return]))
+      } else {
+        NA_integer_
+      },
+      visible_known_non_delivery_position_count = length(known_non_delivery_positions),
+      visible_delivery_position_count = length(all_visible_delivery_positions),
+      visible_completed_delivery_position_count = length(all_visible_completed_positions),
+      visible_noncompleted_delivery_position_count = length(all_visible_noncompleted_positions),
+      visible_delivery_position_count_through_last_return = length(visible_delivery_positions),
+      visible_completed_position_count_through_last_return = length(visible_completed_positions),
+      visible_noncompleted_position_count_through_last_return = length(visible_noncompleted_positions),
+      potential_delivery_stop_count = potential_delivery_stops,
+      potential_completed_delivery_upper_count = potential_completed_upper,
+      terminal_return_reconstruction_eligible = terminal_eligible,
+      strict_continuous_record_eligible = continuous & pickup_visible &
+        return_visible & final_is_return,
+      sender_code = sender_code,
+      route_origin_context = ifelse(
+        sender_code == "095",
+        "IKEA Furuset (sender 095)",
+        ifelse(sender_code == "091", "IKEA Billingstad (sender 091)", "unknown")
+      ),
+      stringsAsFactors = FALSE
+    )
+  }
+
+  stop_audit <- dplyr::bind_rows(lapply(home_routes$route_key, summarize_route))
+  audit <- dplyr::left_join(home_routes, stop_audit, by = "route_key")
+  audit$scope_id <- scope_id
+  audit$approved_distance_exclusion <- as.character(audit$route_key) %in%
+    as.character(approved_distance_exclusion_keys)
+  audit$positive_recorded_distance <- is.finite(audit$route_distance_km) &
+    audit$route_distance_km > 0
+  audit$positive_visible_completed_deliveries <-
+    is.finite(audit$completed_delivery_rows) & audit$completed_delivery_rows > 0
+  audit$distance_analysis_eligible <- audit$positive_recorded_distance &
+    audit$positive_visible_completed_deliveries &
+    !audit$approved_distance_exclusion
+  audit$visible_completed_count_matches_source_positions <-
+    audit$completed_delivery_rows == audit$visible_completed_delivery_position_count
+  audit$km_per_visible_completed_delivery <- h_a1_safe_ratio(
+    audit$route_distance_km,
+    audit$completed_delivery_rows
+  )
+  audit$km_per_potential_delivery_stop <- h_a1_safe_ratio(
+    audit$route_distance_km,
+    audit$potential_delivery_stop_count
+  )
+  audit$km_per_potential_completed_delivery_upper <- h_a1_safe_ratio(
+    audit$route_distance_km,
+    audit$potential_completed_delivery_upper_count
+  )
+  audit$recorded_distance_above_500_km <- is.finite(audit$route_distance_km) &
+    audit$route_distance_km > 500
+  audit$terminal_return_formula <- paste(
+    "last Return StopNumber minus distinct visible Pickup, Return, Break, and Charging",
+    "positions; the completed-delivery upper count also subtracts visible failed,",
+    "canceled, or otherwise non-completed Delivery positions"
+  )
+  audit$interpretation_guardrail <- paste(
+    "Potential counts are optimistic upper bounds under the assumption that every",
+    "otherwise unexplained numbered position is a delivery; they are not imputed truth."
+  )
+  audit
+}
+
+build_home_delivery_stop_number_sensitivity_summary <- function(
+    route_audit,
+    ccny_routes,
+    scope_id) {
+  ccny <- ccny_routes[ccny_routes$delivery_mode == "ccny", , drop = FALSE]
+  ccny_eligible <- is.finite(ccny$route_distance_km) & ccny$route_distance_km > 0 &
+    is.finite(ccny$completed_delivery_rows) & ccny$completed_delivery_rows > 0
+  reference_km_per_n <- sum(ccny$route_distance_km[ccny_eligible]) /
+    sum(ccny$completed_delivery_rows[ccny_eligible])
+
+  make_row <- function(
+      evidence_level,
+      comparison_role,
+      selection,
+      denominator,
+      denominator_definition,
+      interpretation_status) {
+    selection[is.na(selection)] <- FALSE
+    denominator_eligible <- is.finite(denominator) & denominator > 0
+    selected <- selection & denominator_eligible
+    total_km <- sum(route_audit$route_distance_km[selected])
+    total_n <- sum(denominator[selected])
+    km_per_n <- if (total_n > 0) total_km / total_n else NA_real_
+    data.frame(
+      scope_id = scope_id,
+      evidence_level = evidence_level,
+      comparison_role = comparison_role,
+      delivery_mode = "home_delivery",
+      selection_rule = ifelse(
+        evidence_level == "L1_broad_visible",
+        "all positive-distance home routes after approved distance exclusions",
+        ifelse(
+          evidence_level == "L2_terminal_return_bound",
+          "final visible numbered stop is Return and terminal-return arithmetic is internally feasible",
+          "stop numbering starts at 1 and is continuous; Pickup and Return visible; final stop is Return"
+        )
+      ),
+      denominator_definition = denominator_definition,
+      route_count = sum(selected),
+      total_recorded_distance_km = total_km,
+      denominator_total = total_n,
+      aggregate_km_per_n = km_per_n,
+      ccny_reference_km_per_completed_delivery = reference_km_per_n,
+      home_to_ccny_ratio = km_per_n / reference_km_per_n,
+      ccny_to_home_ratio = reference_km_per_n / km_per_n,
+      recorded_distance_above_500_km_count = sum(
+        route_audit$recorded_distance_above_500_km[selected],
+        na.rm = TRUE
+      ),
+      interpretation_status = interpretation_status,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  base <- route_audit$distance_analysis_eligible
+  terminal <- base & route_audit$terminal_return_reconstruction_eligible
+  strict <- base & route_audit$strict_continuous_record_eligible
+  home_rows <- dplyr::bind_rows(
+    make_row(
+      "L1_broad_visible", "historical_analysis_table_diagnostic", base,
+      route_audit$completed_delivery_rows,
+      "completed deliveries retained in the existing primary analysis table",
+      "historical denominator diagnostic; excludes some visible completed stops without shipment IDs"
+    ),
+    make_row(
+      "L1_broad_visible", "primary_level", base,
+      route_audit$visible_completed_delivery_position_count,
+      "distinct visible numbered Delivery positions with Completed status",
+      "weakest route-context alignment; StopType/StopNumber visible-count sensitivity"
+    ),
+    make_row(
+      "L2_terminal_return_bound", "matched_sample_diagnostic", terminal,
+      route_audit$visible_completed_delivery_position_count,
+      "distinct visible numbered completed Delivery positions on the terminal-Return-eligible subset",
+      "selection diagnostic for the L2 subset"
+    ),
+    make_row(
+      "L2_terminal_return_bound", "user_proposed_potential_stop_bound", terminal,
+      route_audit$potential_delivery_stop_count,
+      "last Return StopNumber minus visible non-delivery positions",
+      "optimistic lower-bound km per potential delivery stop; includes attempted/non-completed deliveries"
+    ),
+    make_row(
+      "L2_terminal_return_bound", "preferred_completed_delivery_bound", terminal,
+      route_audit$potential_completed_delivery_upper_count,
+      paste(
+        "last Return StopNumber minus visible non-delivery positions and visible",
+        "non-completed Delivery positions"
+      ),
+      "optimistic lower-bound km per potentially completed delivery; not an imputed count"
+    ),
+    make_row(
+      "L3_strict_continuous", "historical_analysis_table_diagnostic", strict,
+      route_audit$completed_delivery_rows,
+      "completed deliveries retained in the existing primary analysis table on strict records",
+      "historical strict-model denominator diagnostic"
+    ),
+    make_row(
+      "L3_strict_continuous", "primary_level", strict,
+      route_audit$visible_completed_delivery_position_count,
+      "distinct visible numbered completed Delivery positions in continuous Pickup-to-Return records",
+      "strongest numerator-denominator alignment; selected subset"
+    )
+  )
+  ccny_row <- data.frame(
+    scope_id = scope_id,
+    evidence_level = "CCNY_reference",
+    comparison_role = "reference",
+    delivery_mode = "ccny",
+    selection_rule = "positive-distance CCNY routes in the corresponding geographic scope",
+    denominator_definition = "visible completed deliveries",
+    route_count = sum(ccny_eligible),
+    total_recorded_distance_km = sum(ccny$route_distance_km[ccny_eligible]),
+    denominator_total = sum(ccny$completed_delivery_rows[ccny_eligible]),
+    aggregate_km_per_n = reference_km_per_n,
+    ccny_reference_km_per_completed_delivery = reference_km_per_n,
+    home_to_ccny_ratio = 1,
+    ccny_to_home_ratio = 1,
+    recorded_distance_above_500_km_count = sum(
+      ccny$route_distance_km[ccny_eligible] > 500,
+      na.rm = TRUE
+    ),
+    interpretation_status = "CCNY reference; distance construction differs from recorded home distance",
+    stringsAsFactors = FALSE
+  )
+  dplyr::bind_rows(ccny_row, home_rows)
+}
+
+build_home_delivery_stop_number_sensitivity_figure <- function(
+    summary_table,
+    figures_dir) {
+  plot_rows <- summary_table[
+    summary_table$comparison_role %in% c(
+      "reference", "primary_level", "preferred_completed_delivery_bound"
+    ),
+    ,
+    drop = FALSE
+  ]
+  path <- file.path(
+    figures_dir,
+    "home_delivery_stop_number_three_level_km_per_n.png"
+  )
+  grDevices::png(path, width = 2300, height = 1250, res = 180)
+  old_par <- graphics::par(no.readonly = TRUE)
+  on.exit({
+    graphics::par(old_par)
+    grDevices::dev.off()
+  }, add = TRUE)
+  graphics::par(
+    mfrow = c(1, 2), mar = c(7.5, 11, 5, 2), oma = c(3, 1, 4, 1),
+    family = "sans"
+  )
+  scope_labels <- c(
+    central7_3km_visible_scope = "Central 7 / 3 km visible scope",
+    full_oslo_pilot_visible_scope = "Full Oslo/pilot visible scope"
+  )
+  level_order <- c(
+    "CCNY_reference", "L1_broad_visible",
+    "L2_terminal_return_bound", "L3_strict_continuous"
+  )
+  level_labels <- c(
+    CCNY_reference = "CCNY reference",
+    L1_broad_visible = "L1: visible completed N",
+    L2_terminal_return_bound = "L2: optimistic bound",
+    L3_strict_continuous = "L3: strict continuous records"
+  )
+  colours <- c(
+    CCNY_reference = "#2563A6", L1_broad_visible = "#6B7280",
+    L2_terminal_return_bound = "#D97706", L3_strict_continuous = "#15803D"
+  )
+  x_max <- max(plot_rows$aggregate_km_per_n, na.rm = TRUE) * 1.2
+  for (scope in names(scope_labels)) {
+    rows <- plot_rows[plot_rows$scope_id == scope, , drop = FALSE]
+    rows <- rows[match(level_order, rows$evidence_level), , drop = FALSE]
+    y <- rev(seq_along(level_order))
+    graphics::plot(
+      NA, xlim = c(0, x_max), ylim = c(0.5, length(level_order) + 0.5),
+      yaxt = "n", xlab = "Aggregate route km per N", ylab = "",
+      main = scope_labels[[scope]], bty = "n", cex.main = 1.05
+    )
+    graphics::axis(2, at = y, labels = level_labels[level_order], las = 1, tick = FALSE)
+    graphics::abline(v = pretty(c(0, x_max)), col = "#E5E7EB", lty = 1)
+    graphics::segments(0, y, rows$aggregate_km_per_n, y, col = "#CBD5E1", lwd = 3)
+    graphics::points(
+      rows$aggregate_km_per_n, y,
+      pch = 21, bg = colours[level_order], col = "white", cex = 2.2, lwd = 1.2
+    )
+    graphics::text(
+      rows$aggregate_km_per_n, y,
+      labels = sprintf("%.2f", rows$aggregate_km_per_n),
+      pos = 4, offset = 0.6, cex = 0.9
+    )
+  }
+  graphics::mtext(
+    "Home-delivery efficiency under three StopNumber interpretations",
+    outer = TRUE, side = 3, line = 1.5, cex = 1.35, font = 2
+  )
+  graphics::mtext(
+    paste(
+      "L2 is a deliberately favourable bound: every unexplained numbered position is assumed",
+      "to be a completed delivery. Levels use different route subsets."
+    ),
+    outer = TRUE, side = 1, line = 1.2, cex = 0.82, col = "#4B5563"
+  )
+  path
+}
+
+build_home_delivery_stop_number_sensitivity_notes <- function(
+    summary_table,
+    route_audit,
+    approved_exclusions) {
+  get_row <- function(scope, role) {
+    rows <- summary_table$scope_id == scope & summary_table$comparison_role == role
+    summary_table[rows, , drop = FALSE][1, , drop = FALSE]
+  }
+  fmt <- function(x, digits = 3) format(round(x, digits), nsmall = digits, trim = TRUE)
+  central_l1 <- get_row("central7_3km_visible_scope", "primary_level")
+  central_l1_historical <- get_row(
+    "central7_3km_visible_scope", "historical_analysis_table_diagnostic"
+  )
+  central_l2_visible <- get_row("central7_3km_visible_scope", "matched_sample_diagnostic")
+  central_l2_stop <- get_row("central7_3km_visible_scope", "user_proposed_potential_stop_bound")
+  central_l2_completed <- get_row("central7_3km_visible_scope", "preferred_completed_delivery_bound")
+  central_l3 <- summary_table[
+    summary_table$scope_id == "central7_3km_visible_scope" &
+      summary_table$evidence_level == "L3_strict_continuous" &
+      summary_table$comparison_role == "primary_level",
+    , drop = FALSE
+  ][1, , drop = FALSE]
+  central_l3_historical <- summary_table[
+    summary_table$scope_id == "central7_3km_visible_scope" &
+      summary_table$evidence_level == "L3_strict_continuous" &
+      summary_table$comparison_role == "historical_analysis_table_diagnostic",
+    , drop = FALSE
+  ][1, , drop = FALSE]
+  central_ccny <- get_row("central7_3km_visible_scope", "reference")
+  full_l3 <- summary_table[
+    summary_table$scope_id == "full_oslo_pilot_visible_scope" &
+      summary_table$evidence_level == "L3_strict_continuous" &
+      summary_table$comparison_role == "primary_level",
+    , drop = FALSE
+  ][1, , drop = FALSE]
+  full_ccny <- get_row("full_oslo_pilot_visible_scope", "reference")
+  central_audit <- route_audit[route_audit$scope_id == "central7_3km_visible_scope", ]
+  full_audit <- route_audit[route_audit$scope_id == "full_oslo_pilot_visible_scope", ]
+  central_count_mismatch <- !central_audit$visible_completed_count_matches_source_positions
+  central_extra_visible <- pmax(
+    central_audit$visible_completed_delivery_position_count -
+      central_audit$completed_delivery_rows,
+    0
+  )
+  central_strict_rows <- central_audit$strict_continuous_record_eligible &
+    central_audit$distance_analysis_eligible
+  full_count_mismatch <- !full_audit$visible_completed_count_matches_source_positions
+  full_extra_visible <- pmax(
+    full_audit$visible_completed_delivery_position_count -
+      full_audit$completed_delivery_rows,
+    0
+  )
+  c(
+    "# Home-Delivery StopNumber Three-Level Sensitivity",
+    "",
+    "## Analytical Question",
+    "",
+    paste(
+      "Can home-delivery route efficiency be better understood by comparing the delivered",
+      "visible completed-delivery denominator, a StopNumber-based optimistic bound, and",
+      "a strict continuous-record subset? Yes, provided the three levels are not treated",
+      "as equally verified estimates."
+    ),
+    "",
+    "## The Three Levels",
+    "",
+    "1. **L1 — broad visible N:** recorded distance divided by visible completed Delivery rows. This retains the largest sample but has the weakest numerator-denominator alignment.",
+    paste(
+      "2. **L2 — terminal-Return bound:** for routes whose final visible numbered stop is Return,",
+      "potential delivery stops equal the last Return StopNumber minus distinct visible Pickup,",
+      "Return, Break, and Charging positions. For comparison with completed deliveries, the",
+      "preferred bound additionally subtracts visible failed, canceled, or otherwise",
+      "non-completed Delivery positions. Every remaining unexplained position is assumed to be",
+      "a completed delivery. This is deliberately optimistic for home delivery and is not an imputed truth."
+    ),
+    "3. **L3 — strict continuous records:** numbering starts at 1 and is continuous through the final Return, with Pickup and Return visible. N remains the observed completed-delivery count. This gives the strongest alignment but the most selected sample.",
+    "",
+    "## Why the Off-by-One Is Not Added",
+    "",
+    paste(
+      "When StopNumber begins at 1, a final Return numbered k represents k numbered positions",
+      "(1 through k). Therefore the proposed count is k minus the number of known non-delivery",
+      "positions; no +1 is added. Distinct positions, rather than rows, are subtracted."
+    ),
+    "",
+    "## Central 7 / 3 km Results",
+    "",
+    paste0(
+      "- CCNY reference: ", fmt(central_ccny$aggregate_km_per_n),
+      " km per visible completed delivery."
+    ),
+    paste0(
+      "- L1 broad home records: ", fmt(central_l1$aggregate_km_per_n),
+      " km per visible numbered completed Delivery position across ",
+      central_l1$route_count, " positive-distance routes."
+    ),
+    paste0(
+      "- The existing analysis-table denominator gives ",
+      fmt(central_l1_historical$aggregate_km_per_n),
+      " on the same routes. The small difference occurs because some visible completed",
+      " Delivery positions lack shipment IDs and were not retained in the primary shipment table."
+    ),
+    paste0(
+      "- On the same ", central_l2_visible$route_count,
+      " terminal-Return-eligible home routes, the visible denominator gives ",
+      fmt(central_l2_visible$aggregate_km_per_n),
+      " km per visible numbered completed Delivery position."
+    ),
+    paste0(
+      "- The user's potential-delivery-stop formula gives ",
+      fmt(central_l2_stop$aggregate_km_per_n), " km per potential delivery stop."
+    ),
+    paste0(
+      "- The completed-delivery-compatible optimistic bound gives ",
+      fmt(central_l2_completed$aggregate_km_per_n), " km per potentially completed delivery ",
+      "(home/CCNY ratio ", fmt(central_l2_completed$home_to_ccny_ratio), ")."
+    ),
+    paste0(
+      "- L3 strict continuous home records: ", fmt(central_l3$aggregate_km_per_n),
+      " km per visible numbered completed Delivery position across ", central_l3$route_count,
+      " routes (home/CCNY ratio ", fmt(central_l3$home_to_ccny_ratio), ")."
+    ),
+    paste0(
+      "- For comparison, the existing strict model's analysis-table denominator gives ",
+      fmt(central_l3_historical$aggregate_km_per_n), " on those routes."
+    ),
+    paste0(
+      "- Across the central audit, ", sum(central_count_mismatch, na.rm = TRUE),
+      " routes have a visible completed-position count different from the primary",
+      " analysis-table count; the source contains ", sum(central_extra_visible, na.rm = TRUE),
+      " additional visible completed positions. Within the positive-distance strict subset, ",
+      sum(central_strict_rows & central_count_mismatch, na.rm = TRUE),
+      " routes contain ", sum(central_extra_visible[central_strict_rows], na.rm = TRUE),
+      " such additional positions."
+    ),
+    "",
+    "The central comparison is informative because even the deliberately home-favourable L2 completed-delivery bound remains above the CCNY reference. It does not prove that the missing positions were deliveries, nor that their geography was central.",
+    "",
+    "## Full Oslo/Pilot Strict-Record Extension",
+    "",
+    paste0(
+      "Applying L3 to all in-pilot-scope route records retains ", full_l3$route_count,
+      " positive-distance home routes and gives ", fmt(full_l3$aggregate_km_per_n),
+      " km per visible numbered completed Delivery position, versus ",
+      fmt(full_ccny$aggregate_km_per_n),
+      " for CCNY (home/CCNY ratio ", fmt(full_l3$home_to_ccny_ratio), ")."
+    ),
+    paste0(
+      "The full-scope route audit contains ", nrow(full_audit), " home records; ",
+      sum(full_audit$strict_continuous_record_eligible, na.rm = TRUE),
+      " pass the strict sequence rule before positive-distance screening. The previously approved ",
+      length(approved_exclusions), " central distance exclusions remain in the audit and are not used in distance summaries."
+    ),
+    paste0(
+      "The full audit contains ", sum(full_count_mismatch, na.rm = TRUE),
+      " routes where visible completed-position count differs from the primary analysis-table",
+      " count and ", sum(full_extra_visible, na.rm = TRUE),
+      " additional visible completed positions in total."
+    ),
+    "",
+    "## What This Comparison Does and Does Not Establish",
+    "",
+    "- It shows how much the home result depends on an incomplete visible denominator.",
+    "- The matched L2 visible row separates route selection from denominator reconstruction.",
+    "- L2 is a bound/scenario, not a corrected dataset. Missing positions can be non-delivery work, and their completion status and geography are unknown.",
+    "- L3 is the preferred internal-alignment analysis but remains selected; route origin and other operating conditions differ from CCNY.",
+    "- The central geography remains based on visible geocodable deliveries. L2 cannot prove that missing positions were inside the 3 km area.",
+    paste0(
+      "- The full-scope L2 population still contains ",
+      sum(full_audit$recorded_distance_above_500_km &
+        full_audit$terminal_return_reconstruction_eligible &
+        full_audit$distance_analysis_eligible, na.rm = TRUE),
+      " unverified recorded distance(s) above 500 km. It should remain a sensitivity until a full-scope distance audit is completed."
+    ),
+    "- None of the three levels resolves whether RouteActualDistance includes depot access, multiple loading waves, absent deliveries, or other driver work.",
+    "",
+    "## Recommended Reporting",
+    "",
+    paste(
+      "Report L1 as the delivered-file calculation, L2 as a deliberately optimistic bound,",
+      "and L3 as the strongest internal-validity subset. Show all three together, but do not",
+      "average them or present L2 as the true number of deliveries."
+    )
+  )
+}
+
+load_central7_3km_strict_record_shipments <- function(
+    analysis_tables = NULL,
+    config = codezero_config()) {
+  if (!is.null(analysis_tables) && !is.null(analysis_tables$ikea_delivery_shipments)) {
+    return(analysis_tables$ikea_delivery_shipments)
+  }
+  path <- file.path(
+    codezero_output_stage_dir(config, "harmonized_data"),
+    "data",
+    "ikea_delivery_shipments.csv"
+  )
+  if (!file.exists(path)) {
+    stop("Missing harmonized shipment data for strict-record modeling: ", path, call. = FALSE)
+  }
+  read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+}
+
+build_central7_3km_home_record_raw_reconciliation <- function(
+    completeness_audit,
+    shipments,
+    config = codezero_config()) {
+  home_dir <- if (exists("raw_source_paths", mode = "function")) {
+    raw_source_paths(config)$home_delivery_dir
+  } else {
+    file.path(config$raw_dir, "Hjemmelevering Okt 2025-April 2026")
+  }
+  if (!dir.exists(home_dir)) {
+    stop("Missing raw home-delivery directory for route-record reconciliation: ", home_dir, call. = FALSE)
+  }
+  raw <- if (exists("read_home_delivery_orders", mode = "function")) {
+    read_home_delivery_orders(home_dir)
+  } else {
+    files <- list.files(home_dir, pattern = "\\.xlsx$", full.names = TRUE)
+    files <- files[!grepl("^~\\$", basename(files))]
+    dplyr::bind_rows(lapply(files, function(path) {
+      data <- readxl::read_excel(path, sheet = "Sheet1", .name_repair = "unique_quiet")
+      data$source_file <- basename(path)
+      data
+    }))
+  }
+  route_keys <- as.character(completeness_audit$route_key)
+  raw <- raw[as.character(raw$RouteSlug) %in% route_keys, , drop = FALSE]
+  harmonized <- shipments[
+    shipments$delivery_mode == "home_delivery" &
+      as.character(shipments$route_slug) %in% route_keys,
+    ,
+    drop = FALSE
+  ]
+  summarize_route <- function(data, route_column, file_column, date_column, id_column) {
+    split_rows <- split(data, as.character(data[[route_column]]))
+    dplyr::bind_rows(lapply(route_keys, function(route_key) {
+      rows <- split_rows[[route_key]]
+      if (is.null(rows)) rows <- data[FALSE, , drop = FALSE]
+      distinct_nonempty <- function(column) {
+        values <- as.character(rows[[column]])
+        length(unique(values[!is.na(values) & trimws(values) != ""]))
+      }
+      data.frame(
+        route_key = route_key,
+        source_row_count = nrow(rows),
+        source_file_count = distinct_nonempty(file_column),
+        source_date_count = distinct_nonempty(date_column),
+        source_route_id_count = distinct_nonempty(id_column),
+        stringsAsFactors = FALSE
+      )
+    }))
+  }
+  raw_summary <- summarize_route(
+    raw, "RouteSlug", "source_file", "Date", "RouteID"
+  )
+  names(raw_summary)[-1] <- paste0("raw_", names(raw_summary)[-1])
+  harmonized_summary <- summarize_route(
+    harmonized, "route_slug", "source_file_or_sheet", "delivery_date", "route_id"
+  )
+  names(harmonized_summary)[-1] <- paste0("harmonized_", names(harmonized_summary)[-1])
+  audit <- dplyr::left_join(raw_summary, harmonized_summary, by = "route_key")
+  audit$row_count_difference <- audit$harmonized_source_row_count - audit$raw_source_row_count
+  audit$row_count_reconciled <- audit$row_count_difference == 0
+  audit$route_context_not_split <- with(
+    audit,
+    raw_source_file_count <= 1 & raw_source_date_count <= 1 & raw_source_route_id_count <= 1
+  )
+  audit$interpretation <- paste(
+    "A zero row-count difference shows that the analytical harmonization did not remove raw rows",
+    "for this route; it does not establish that the delivered raw workbook contained every operational stop."
+  )
+  audit
+}
+
+build_central7_3km_home_record_route_orders_crosscheck <- function(
+    completeness_audit,
+    shipments,
+    config = codezero_config()) {
+  route_orders_path <- if (exists("raw_source_paths", mode = "function")) {
+    raw_source_paths(config)$route_orders_path
+  } else {
+    file.path(config$raw_dir, "RouteOrders_okt 2025-Jan 2026.xlsx")
+  }
+  if (!file.exists(route_orders_path)) {
+    stop("Missing RouteOrders workbook for route-record cross-check: ", route_orders_path, call. = FALSE)
+  }
+  route_orders <- readxl::read_excel(
+    route_orders_path,
+    sheet = "Sheet1",
+    .name_repair = "unique_quiet"
+  )
+  route_keys <- as.character(completeness_audit$route_key)
+  home <- shipments[
+    shipments$delivery_mode == "home_delivery" &
+      as.character(shipments$route_slug) %in% route_keys,
+    ,
+    drop = FALSE
+  ]
+  home_split <- split(home, as.character(home$route_slug))
+  route_orders_split <- split(route_orders, as.character(route_orders$RouteSlug))
+  valid_stops <- function(values) {
+    values <- suppressWarnings(as.numeric(as.character(values)))
+    sort(unique(values[is.finite(values) & values >= 1]))
+  }
+  dplyr::bind_rows(lapply(route_keys, function(route_key) {
+    home_rows <- home_split[[route_key]]
+    route_rows <- route_orders_split[[route_key]]
+    home_values <- if (is.null(home_rows)) numeric() else valid_stops(home_rows$home_StopNumber)
+    route_values <- if (is.null(route_rows)) numeric() else valid_stops(route_rows$StopNumber)
+    union_values <- sort(unique(c(home_values, route_values)))
+    maximum <- if (length(union_values) > 0) max(union_values) else NA_real_
+    expected <- if (is.finite(maximum)) seq_len(maximum) else integer()
+    missing_home <- setdiff(expected, home_values)
+    found <- intersect(missing_home, route_values)
+    data.frame(
+      route_key = route_key,
+      route_orders_route_covered = length(route_values) > 0,
+      home_visible_stop_number_count = length(home_values),
+      route_orders_visible_stop_number_count = length(route_values),
+      union_maximum_stop_number = maximum,
+      home_missing_stop_position_count_to_union_max = length(missing_home),
+      missing_stop_positions_found_in_route_orders = length(found),
+      route_orders_adds_missing_stop_context = length(found) > 0,
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+build_central7_3km_home_record_completeness_plot_data <- function(
+    central_model_dataset,
+    completeness_audit) {
+  home <- central_model_dataset[
+    central_model_dataset$delivery_mode == "home_delivery",
+    c("route_key", "route_date", "completed_delivery_rows", "route_distance_km"),
+    drop = FALSE
+  ]
+  audit_fields <- c(
+    "route_key", "strict_record_inclusion", "strict_record_exclusion_reason",
+    "minimum_stop_number", "maximum_stop_number", "distinct_stop_number_count",
+    "missing_stop_number_count", "internal_missing_stop_number_count",
+    "pickup_visible", "return_visible", "sender_code", "route_origin_context"
+  )
+  plot_data <- dplyr::left_join(
+    home,
+    completeness_audit[, audit_fields, drop = FALSE],
+    by = "route_key"
+  )
+  plot_data$record_completeness_status <- ifelse(
+    plot_data$strict_record_inclusion %in% TRUE,
+    "certifiably_complete",
+    "incomplete_or_unverifiable"
+  )
+  plot_data$km_per_visible_completed_delivery <- h_a1_safe_ratio(
+    plot_data$route_distance_km,
+    plot_data$completed_delivery_rows
+  )
+  plot_data$positive_distance_plot_eligible <- with(
+    plot_data,
+    is.finite(route_distance_km) & route_distance_km > 0 &
+      is.finite(completed_delivery_rows) & completed_delivery_rows > 0
+  )
+  plot_data$denominator_interpretation <- paste(
+    "completed_delivery_rows is the count of visible completed Delivery rows;",
+    "for incomplete records it is not verified as the denominator corresponding to the full route distance"
+  )
+  plot_data
+}
+
+build_central7_3km_home_record_completeness_figure <- function(
+    plot_data,
+    figures_dir) {
+  data <- plot_data[plot_data$positive_distance_plot_eligible, , drop = FALSE]
+  if (nrow(data) == 0) {
+    stop("No positive-distance home routes available for the completeness figure.", call. = FALSE)
+  }
+  figure_path <- file.path(
+    figures_dir,
+    "central7_3km_recorded_distance_vs_visible_deliveries.png"
+  )
+  complete_color <- "#0072B2"
+  incomplete_color <- "#D55E00"
+  complete <- data$record_completeness_status == "certifiably_complete"
+  route_index <- rank(as.character(data$route_key), ties.method = "first")
+  x_jitter <- data$completed_delivery_rows + (((route_index * 37) %% 17) - 8) / 30
+  y_limit <- range(data$route_distance_km, finite = TRUE)
+  y_padding <- diff(y_limit) * 0.04
+  y_limit <- c(max(0, y_limit[1] - y_padding), y_limit[2] + y_padding)
+  n_limit <- range(data$completed_delivery_rows, finite = TRUE)
+
+  summarise_by_n <- function(rows, label) {
+    split_rows <- split(rows, rows$completed_delivery_rows)
+    dplyr::bind_rows(lapply(split_rows, function(group) {
+      data.frame(
+        record_completeness_status = label,
+        completed_delivery_rows = group$completed_delivery_rows[[1]],
+        route_count = nrow(group),
+        median_route_distance_km = stats::median(group$route_distance_km),
+        q25_route_distance_km = as.numeric(stats::quantile(group$route_distance_km, 0.25)),
+        q75_route_distance_km = as.numeric(stats::quantile(group$route_distance_km, 0.75)),
+        stringsAsFactors = FALSE
+      )
+    }))
+  }
+  summaries <- dplyr::bind_rows(
+    summarise_by_n(data[complete, , drop = FALSE], "certifiably_complete"),
+    summarise_by_n(data[!complete, , drop = FALSE], "incomplete_or_unverifiable")
+  )
+
+  grDevices::png(figure_path, width = 2400, height = 1250, res = 200)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  old_par <- graphics::par(no.readonly = TRUE)
+  on.exit(graphics::par(old_par), add = TRUE)
+  graphics::par(
+    mfrow = c(1, 2),
+    oma = c(3.7, 0.5, 3.2, 0.5),
+    mar = c(4.8, 5.0, 2.0, 1.0),
+    family = "sans",
+    las = 1
+  )
+
+  graphics::plot(
+    x_jitter[!complete], data$route_distance_km[!complete],
+    xlim = c(n_limit[1] - 0.5, n_limit[2] + 0.5),
+    ylim = y_limit,
+    xlab = "Visible completed deliveries, N",
+    ylab = "Recorded route distance (km)",
+    main = "A. Individual route records",
+    pch = 1,
+    col = grDevices::adjustcolor(incomplete_color, alpha.f = 0.55),
+    cex = 0.85
+  )
+  graphics::points(
+    x_jitter[complete], data$route_distance_km[complete],
+    pch = 16,
+    col = grDevices::adjustcolor(complete_color, alpha.f = 0.8),
+    cex = 0.9
+  )
+  graphics::grid(col = "grey88", lty = 1)
+  graphics::box()
+  graphics::legend(
+    "topright",
+    legend = c("Certifiably complete", "Incomplete or unverifiable"),
+    pch = c(16, 1),
+    col = c(complete_color, incomplete_color),
+    bty = "n",
+    cex = 0.82
+  )
+
+  graphics::plot(
+    NA_real_, NA_real_,
+    xlim = c(n_limit[1] - 0.5, n_limit[2] + 0.5),
+    ylim = y_limit,
+    xlab = "Visible completed deliveries, N",
+    ylab = "Recorded route distance (km)",
+    main = "B. Median and interquartile range"
+  )
+  graphics::grid(col = "grey88", lty = 1)
+  draw_summary <- function(summary_data, color, point_character) {
+    summary_data <- summary_data[order(summary_data$completed_delivery_rows), , drop = FALSE]
+    interval <- summary_data$q75_route_distance_km > summary_data$q25_route_distance_km
+    if (any(interval)) {
+      graphics::arrows(
+        summary_data$completed_delivery_rows[interval],
+        summary_data$q25_route_distance_km[interval],
+        summary_data$completed_delivery_rows[interval],
+        summary_data$q75_route_distance_km[interval],
+        angle = 90,
+        code = 3,
+        length = 0.035,
+        col = grDevices::adjustcolor(color, alpha.f = 0.75),
+        lwd = 1.3
+      )
+    }
+    graphics::lines(
+      summary_data$completed_delivery_rows,
+      summary_data$median_route_distance_km,
+      col = color,
+      lwd = 2
+    )
+    graphics::points(
+      summary_data$completed_delivery_rows,
+      summary_data$median_route_distance_km,
+      pch = point_character,
+      col = color,
+      bg = if (point_character == 21) "white" else color,
+      cex = 1.05
+    )
+  }
+  draw_summary(
+    summaries[summaries$record_completeness_status == "incomplete_or_unverifiable", , drop = FALSE],
+    incomplete_color,
+    21
+  )
+  draw_summary(
+    summaries[summaries$record_completeness_status == "certifiably_complete", , drop = FALSE],
+    complete_color,
+    16
+  )
+  graphics::box()
+  graphics::legend(
+    "topright",
+    legend = c("Certifiably complete", "Incomplete or unverifiable"),
+    pch = c(16, 21),
+    lty = 1,
+    col = c(complete_color, incomplete_color),
+    pt.bg = c(complete_color, "white"),
+    bty = "n",
+    cex = 0.82
+  )
+  graphics::mtext(
+    "Recorded distance versus visible completed deliveries",
+    side = 3,
+    outer = TRUE,
+    line = 1.2,
+    cex = 1.22,
+    font = 2
+  )
+  graphics::mtext(
+    paste(
+      "Central-7 / 3 km cleaned home-route records with positive distance.",
+      "Complete records are all Furuset/sender 095; incomplete records mix Furuset and Billingstad."
+    ),
+    side = 1,
+    outer = TRUE,
+    line = 1.25,
+    cex = 0.72
+  )
+  figure_path
+}
+
+build_central7_3km_home_record_incompleteness_note <- function(
+    completeness_audit,
+    plot_data,
+    raw_reconciliation,
+    route_orders_crosscheck) {
+  total_routes <- nrow(completeness_audit)
+  strict_routes <- sum(completeness_audit$strict_record_inclusion, na.rm = TRUE)
+  starts_at_one <- sum(completeness_audit$stop_numbers_start_at_one, na.rm = TRUE)
+  continuous_from_one <- sum(
+    completeness_audit$stop_numbers_start_at_one &
+      completeness_audit$stop_number_sequence_continuous,
+    na.rm = TRUE
+  )
+  internal_gap_routes <- sum(
+    completeness_audit$internal_missing_stop_number_count > 0,
+    na.rm = TRUE
+  )
+  internal_missing_positions <- sum(
+    completeness_audit$internal_missing_stop_number_count,
+    na.rm = TRUE
+  )
+  missing_from_one_positions <- sum(
+    completeness_audit$missing_stop_number_count,
+    na.rm = TRUE
+  )
+  no_pickup <- sum(!completeness_audit$pickup_visible, na.rm = TRUE)
+  no_return <- sum(!completeness_audit$return_visible, na.rm = TRUE)
+  billingstad <- completeness_audit$sender_code == "091"
+  furuset <- completeness_audit$sender_code == "095"
+  raw_rows <- sum(raw_reconciliation$raw_source_row_count)
+  harmonized_rows <- sum(raw_reconciliation$harmonized_source_row_count)
+  row_differences <- sum(!raw_reconciliation$row_count_reconciled)
+  split_routes <- sum(!raw_reconciliation$route_context_not_split)
+  route_orders_covered <- sum(route_orders_crosscheck$route_orders_route_covered)
+  route_orders_added <- sum(route_orders_crosscheck$route_orders_adds_missing_stop_context)
+  positive <- plot_data[plot_data$positive_distance_plot_eligible, , drop = FALSE]
+  aggregate_intensity <- function(status) {
+    rows <- positive$record_completeness_status == status
+    sum(positive$route_distance_km[rows]) / sum(positive$completed_delivery_rows[rows])
+  }
+  c(
+    "# Central 7 / 3 km Home-Delivery Route-Record Incompleteness",
+    "",
+    "## Why This Is an Important Result",
+    "",
+    paste(
+      "This is a data-validity finding that changes which operational quantities can be estimated from the home-delivery files.",
+      "It is not merely a statistical outlier or a sensitivity of one coefficient.",
+      "It affects the geographic route definition, the distance numerator, the completed-delivery denominator, payload controls, route-size models, and downstream per-delivery indicators."
+    ),
+    "",
+    "The finding belongs in the main analysis limitations and data-quality results. It does not by itself establish IKEA contractual non-compliance; that requires comparison with the agreed extraction specification.",
+    "",
+    "## What the Delivered Records Show",
+    "",
+    paste0("- Central cleaned home-route records audited: ", total_routes, "."),
+    paste0("- Records containing visible stop number 1: ", starts_at_one, "."),
+    paste0("- Records with a continuous numbered sequence beginning at stop 1: ", continuous_from_one, "."),
+    paste0("- Records certifiable as complete Pickup-to-Return records: ", strict_routes, "."),
+    paste0("- Records with at least one internal numbered gap between the first and last visible stop: ", internal_gap_routes, "."),
+    paste0("- Numbered positions absent between the first and last visible stop: ", internal_missing_positions, "."),
+    paste0("- Minimum numbered positions absent when the expected sequence is counted from stop 1 through the visible maximum: ", missing_from_one_positions, "."),
+    paste0("- Records with no visible Pickup: ", no_pickup, "; records with no visible Return: ", no_return, "."),
+    paste0(
+      "- Billingstad / sender 091: ", sum(billingstad, na.rm = TRUE),
+      " records, of which ", sum(completeness_audit$strict_record_inclusion[billingstad], na.rm = TRUE),
+      " are certifiably complete."
+    ),
+    paste0(
+      "- Furuset / sender 095: ", sum(furuset, na.rm = TRUE),
+      " records, of which ", sum(completeness_audit$strict_record_inclusion[furuset], na.rm = TRUE),
+      " are certifiably complete."
+    ),
+    "",
+    "## Evidence That the Analytical Pipeline Did Not Create the Gaps",
+    "",
+    paste0(
+      "- The delivered raw workbooks contain ", raw_rows,
+      " rows for the audited routes; the row-preserving harmonized table contains ", harmonized_rows, "."
+    ),
+    paste0("- Routes with a raw-versus-harmonized row-count difference: ", row_differences, "."),
+    paste0("- Routes split across multiple raw source files, dates, or route IDs: ", split_routes, "."),
+    paste0(
+      "- The separate RouteOrders workbook covers ", route_orders_covered,
+      " audited routes. Routes for which it supplies a missing numbered position: ", route_orders_added, "."
+    ),
+    "",
+    paste(
+      "These checks establish that the numbered gaps are present in the files received and were not produced by the route-level cleaning or route-key construction.",
+      "They do not establish why the source export omitted the route context."
+    ),
+    "",
+    "## The Two Primary Estimand Failures",
+    "",
+    "The desired central-area quantity is `D_central / N_central`, where both distance and completed deliveries refer to the same central-area task. For an incomplete record, the available calculation may instead be `D_full_or_unknown / N_visible`.",
+    "",
+    "1. **Geographic attribution is not verifiable.** Unobserved stops may lie outside the central-seven / 3 km area. An incomplete record can only be described as having all *visible* geocodable stops inside the area; it cannot be certified as a route whose complete stop set is inside the area.",
+    "2. **The distance numerator and delivery denominator may not correspond.** `RouteActualDistance` may describe a fuller vehicle route than the supplied completed-delivery rows. The visible completed-delivery count is correctly counted from the received rows, but it is not verified as the denominator corresponding to the recorded route distance.",
+    "",
+    "Both failures can inflate attributed home-delivery kilometres per visible delivery. Their magnitude cannot be reconstructed from stop numbers alone because absent positions may be deliveries, pickups, returns, breaks, charging stops, or other operational events.",
+    "",
+    "## Consequences for the Analysis",
+    "",
+    paste0(
+      "- Among positive-distance records, aggregate recorded km per visible completed delivery is ",
+      round(aggregate_intensity("certifiably_complete"), 3),
+      " for complete records and ", round(aggregate_intensity("incomplete_or_unverifiable"), 3),
+      " for incomplete or unverifiable records. This comparison is descriptive and is confounded by sender/origin."
+    ),
+    "- **Central geography:** the broad route classification must be renamed or qualified as `all visible stops inside`, not `all route stops inside`.",
+    "- **P0 and the descriptive KPI:** km per delivery can be upward biased when full or unknown-scope route distance is divided by an incomplete visible denominator.",
+    "- **P1-P4 payload adjustment:** missing deliveries may also omit their weight and volume. Route-average payload controls may therefore describe only visible deliveries rather than the payload associated with the full route distance.",
+    "- **R1 route-size decomposition:** visible completed deliveries may not equal true route size. Apparent long distances at small N can therefore be a denominator or extraction artifact rather than an operational route-size mechanism.",
+    "- **Outlier interpretation:** some long routes may be valid whole-route or whole-shift distances that are misattributed to a small visible subset, rather than erroneous distance entries. The two most extreme records can still be probable reporting errors, but the additional high tail should also be interpreted as a distance-attribution problem.",
+    "- **Time, GHG, PM, congestion, and other per-delivery indicators:** any indicator using route distance or route time divided by visible deliveries can inherit the same numerator-denominator mismatch.",
+    "- **Uncertainty:** model confidence intervals condition on the supplied records and do not include systematic missing-route-context uncertainty.",
+    "- **Selection:** the strict subset improves internal numerator-denominator alignment but is not representative by construction. All strict home routes are Furuset / sender 095; no Billingstad / sender 091 route passes the rule.",
+    "",
+    "## What Is Proven and What Is Not",
+    "",
+    "### Established from the files",
+    "",
+    "- The delivered route records contain systematic missing stop context.",
+    "- The gaps are present before analysis and were not introduced by the harmonization pipeline.",
+    "- Most broad central home routes cannot be certified as complete central-area routes.",
+    "- Recorded route distance cannot safely be paired with visible completed-delivery count on those records without source clarification.",
+    "",
+    "### Not established from the files",
+    "",
+    "- The type of every absent stop or the exact number of absent completed deliveries.",
+    "- Whether the export was intentionally limited to selected orders, affected by a source-system rule, or incompletely delivered.",
+    "- Whether `RouteActualDistance` covers all absent stops, depot access, multiple loading waves, or other work.",
+    "- Contractual non-compliance. That conclusion requires the agreement or data-delivery specification and an IKEA source-system reconciliation.",
+    "",
+    "## Current Analytical Treatment",
+    "",
+    "- Preserve the broad data as a recorded-file and source-reconciliation sensitivity, not as the internally valid central route-efficiency population.",
+    "- Use the 48 continuous Pickup-to-Return home records for the current strict internal-validity analysis, with explicit selection and origin guardrails.",
+    paste(
+      "- Do not replace observed N with maximum StopNumber as if it were known truth.",
+      "A separate sensitivity may use the final Return StopNumber after subtracting visible",
+      "non-delivery and non-completed positions, but only as an explicitly optimistic upper",
+      "bound on completed deliveries."
+    ),
+    "- Do not apply an origin-distance correction until the route record and loading-wave semantics are established.",
+    "",
+    "## Required IKEA Reconciliation",
+    "",
+    "Request confirmation of the export population, StopNumber semantics, RouteActualDistance scope, extraction filters, sender-091/Billingstad difference, and a complete stop-level re-export for an agreed route sample. The strongest verification is an expected-versus-delivered row reconciliation produced directly from the source system.",
+    "",
+    "## Figure Interpretation",
+    "",
+    "`central7_3km_recorded_distance_vs_visible_deliveries.png` illustrates the analytical consequence of incomplete records. It is not the primary proof of missing route context; the raw numbered gaps and source reconciliation are the proof. The figure should be presented together with the completeness funnel or an anonymized stop-sequence example."
+  )
+}
+
+build_central7_3km_home_record_completeness_audit <- function(
+    central_model_dataset,
+    shipments) {
+  required <- c("delivery_mode", "route_slug", "stop_type", "home_StopNumber")
+  missing <- setdiff(required, names(shipments))
+  if (length(missing) > 0) {
+    stop(
+      "Strict-record audit is missing shipment fields: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  home_routes <- central_model_dataset[
+    central_model_dataset$delivery_mode == "home_delivery",
+    c("route_key", "route_date", "completed_delivery_rows", "route_distance_km"),
+    drop = FALSE
+  ]
+  route_rows <- shipments[
+    shipments$delivery_mode == "home_delivery" &
+      shipments$route_slug %in% home_routes$route_key,
+    ,
+    drop = FALSE
+  ]
+  split_rows <- split(route_rows, route_rows$route_slug)
+  stop_audit <- lapply(home_routes$route_key, function(route_key) {
+    rows <- split_rows[[route_key]]
+    if (is.null(rows) || nrow(rows) == 0) {
+      return(data.frame(
+        route_key = route_key,
+        source_row_count = 0L,
+        valid_stop_number_row_count = 0L,
+        distinct_stop_number_count = 0L,
+        minimum_stop_number = NA_real_,
+        maximum_stop_number = NA_real_,
+        missing_stop_number_count = NA_integer_,
+        internal_missing_stop_number_count = NA_integer_,
+        pickup_stop_count = 0L,
+        return_stop_count = 0L,
+        final_stop_type = NA_character_,
+        stop_numbers_start_at_one = FALSE,
+        stop_number_sequence_continuous = FALSE,
+        pickup_visible = FALSE,
+        return_visible = FALSE,
+        final_stop_is_return = FALSE,
+        sender_code = NA_character_,
+        route_origin_context = "unknown",
+        stringsAsFactors = FALSE
+      ))
+    }
+    stop_number <- suppressWarnings(as.numeric(as.character(rows$home_StopNumber)))
+    valid <- sort(unique(stop_number[is.finite(stop_number) & stop_number >= 1]))
+    minimum <- if (length(valid) > 0) min(valid) else NA_real_
+    maximum <- if (length(valid) > 0) max(valid) else NA_real_
+    continuous <- length(valid) > 0 && identical(valid, as.numeric(seq_len(maximum)))
+    final_types <- if (length(valid) > 0) {
+      sort(unique(as.character(rows$stop_type[stop_number == maximum])))
+    } else {
+      character()
+    }
+    final_types <- final_types[!is.na(final_types) & final_types != ""]
+    route_tags <- if ("home_RouteTag" %in% names(rows)) {
+      paste(unique(as.character(rows$home_RouteTag)), collapse = " | ")
+    } else {
+      ""
+    }
+    sender_code <- if (grepl("Sender:095", route_tags, fixed = TRUE)) {
+      "095"
+    } else if (grepl("Sender:091", route_tags, fixed = TRUE)) {
+      "091"
+    } else {
+      NA_character_
+    }
+    data.frame(
+      route_key = route_key,
+      source_row_count = nrow(rows),
+      valid_stop_number_row_count = sum(is.finite(stop_number)),
+      distinct_stop_number_count = length(valid),
+      minimum_stop_number = minimum,
+      maximum_stop_number = maximum,
+      missing_stop_number_count = if (length(valid) > 0) maximum - length(valid) else NA_integer_,
+      internal_missing_stop_number_count = if (length(valid) > 0) {
+        maximum - minimum + 1 - length(valid)
+      } else {
+        NA_integer_
+      },
+      pickup_stop_count = sum(rows$stop_type == "Pickup", na.rm = TRUE),
+      return_stop_count = sum(rows$stop_type == "Return", na.rm = TRUE),
+      final_stop_type = if (length(final_types) > 0) paste(final_types, collapse = " | ") else NA_character_,
+      stop_numbers_start_at_one = isTRUE(minimum == 1),
+      stop_number_sequence_continuous = continuous,
+      pickup_visible = any(rows$stop_type == "Pickup", na.rm = TRUE),
+      return_visible = any(rows$stop_type == "Return", na.rm = TRUE),
+      final_stop_is_return = "Return" %in% final_types,
+      sender_code = sender_code,
+      route_origin_context = ifelse(
+        sender_code == "095",
+        "IKEA Furuset (sender 095)",
+        ifelse(sender_code == "091", "IKEA Billingstad (sender 091)", "unknown")
+      ),
+      stringsAsFactors = FALSE
+    )
+  })
+  stop_audit <- dplyr::bind_rows(stop_audit)
+  audit <- dplyr::left_join(home_routes, stop_audit, by = "route_key")
+  audit$strict_record_inclusion <- with(
+    audit,
+    stop_numbers_start_at_one &
+      stop_number_sequence_continuous &
+      pickup_visible &
+      return_visible &
+      final_stop_is_return
+  )
+  audit$strict_record_exclusion_reason <- dplyr::case_when(
+    audit$source_row_count == 0 ~ "no_source_rows",
+    audit$valid_stop_number_row_count == 0 ~ "no_valid_stop_numbers",
+    !audit$stop_numbers_start_at_one ~ "stop_numbers_do_not_start_at_one",
+    !audit$stop_number_sequence_continuous ~ "internal_stop_number_gap",
+    !audit$pickup_visible ~ "pickup_not_visible",
+    !audit$return_visible ~ "return_not_visible",
+    !audit$final_stop_is_return ~ "final_stop_not_return",
+    TRUE ~ "strict_record_eligible"
+  )
+  audit$strict_record_rule <- paste(
+    "stop numbering starts at 1 and is continuous through the maximum visible stop;",
+    "Pickup and Return are visible; maximum numbered stop is Return"
+  )
+  audit
+}
+
+build_central7_3km_strict_record_dataset <- function(
+    central_model_dataset,
+    completeness_audit) {
+  strict_home_keys <- completeness_audit$route_key[
+    completeness_audit$strict_record_inclusion %in% TRUE
+  ]
+  included <- central_model_dataset$delivery_mode == "ccny" |
+    (
+      central_model_dataset$delivery_mode == "home_delivery" &
+        central_model_dataset$route_key %in% strict_home_keys
+    )
+  dataset <- central_model_dataset[included, , drop = FALSE]
+  dataset <- dplyr::left_join(
+    dataset,
+    completeness_audit[, c(
+      "route_key", "strict_record_inclusion", "strict_record_exclusion_reason",
+      "minimum_stop_number", "maximum_stop_number", "distinct_stop_number_count",
+      "missing_stop_number_count", "internal_missing_stop_number_count",
+      "pickup_stop_count", "return_stop_count",
+      "final_stop_type", "sender_code", "route_origin_context"
+    ), drop = FALSE],
+    by = "route_key"
+  )
+  ccny <- dataset$delivery_mode == "ccny"
+  dataset$strict_record_inclusion[ccny] <- NA
+  dataset$strict_record_exclusion_reason[ccny] <- "ccny_route_pattern_scope_not_home_record_audit"
+  dataset$route_origin_context[ccny] <- "IKEA Billingstad (current central CCNY patterns)"
+  dataset$strict_record_analysis_inclusion <- TRUE
+  dataset$strict_record_scope <- ifelse(
+    ccny,
+    "central_ccny_route_pattern_scope",
+    "central_home_continuous_pickup_to_return_record"
+  )
+  dataset
+}
+
+build_central7_3km_strict_record_notes <- function(
+    primary_models,
+    route_size_model,
+    legacy_model,
+    bootstrap_ratio,
+    dataset_audit,
+    completeness_audit) {
+  comparison <- primary_models$comparison
+  get_model <- function(model_id) {
+    comparison[comparison$model_id == model_id, , drop = FALSE][1, , drop = FALSE]
+  }
+  p0 <- get_model("P0_mode_only")
+  p1 <- get_model("P1_mode_plus_average_weight")
+  p2 <- get_model("P2_mode_plus_average_volume")
+  p3 <- get_model("P3_mode_plus_weight_volume_primary")
+  p4 <- get_model("P4_primary_plus_week_sensitivity")
+  standardized_p3 <- primary_models$standardized_results[
+    primary_models$standardized_results$model_id == "P3_mode_plus_weight_volume_primary",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  route_test <- route_size_model$interaction_test[1, , drop = FALSE]
+  legacy_ccny <- legacy_model$coefficients[
+    legacy_model$coefficients$term == "ccny_indicator",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  shared_counts <- route_size_model$support_audit$completed_delivery_rows[
+    route_size_model$support_audit$supported_by_both_modes
+  ]
+  selected_counts <- intersect(c(1, 2, 5, 10, 15), shared_counts)
+  route_lines <- vapply(selected_counts, function(count) {
+    row <- route_size_model$contrasts[
+      route_size_model$contrasts$completed_delivery_rows == count,
+      ,
+      drop = FALSE
+    ][1, , drop = FALSE]
+    paste0(
+      "- N = ", count, ": CCNY/home predicted route-distance ratio ",
+      round(row$ccny_home_route_distance_ratio, 3),
+      " (pointwise 95% CI ", round(row$ratio_conf_low, 3),
+      " to ", round(row$ratio_conf_high, 3), ")."
+    )
+  }, character(1))
+  audit_lines <- paste0(
+    "- ", dataset_audit$delivery_mode, ": ", dataset_audit$route_count,
+    " routes, ", dataset_audit$completed_deliveries, " completed deliveries, ",
+    round(dataset_audit$aggregate_km_per_delivery, 3), " aggregate km per delivery."
+  )
+  exclusion_counts <- sort(
+    table(completeness_audit$strict_record_exclusion_reason[
+      !completeness_audit$strict_record_inclusion
+    ]),
+    decreasing = TRUE
+  )
+  exclusion_lines <- paste0(
+    "- ", names(exclusion_counts), ": ", as.integer(exclusion_counts), " routes."
+  )
+  c(
+    "# Central 7 / 3 km Strict-Record Modeling Notes",
+    "",
+    "## Purpose",
+    "",
+    paste(
+      "This is the current internal-validity analysis for the central 7 / 3 km comparison.",
+      "It retains all central CCNY routes and restricts home delivery to route records whose",
+      "visible stop numbering starts at 1, is continuous, contains Pickup and Return, and ends in Return."
+    ),
+    "",
+    "The strict rule permits multiple pickups and loading waves. It is a record-completeness screen, not a claim that one pickup occurs per route.",
+    "",
+    "## Scope",
+    "",
+    audit_lines,
+    paste0(
+      "- Strict home routes: ", sum(completeness_audit$strict_record_inclusion),
+      " of ", nrow(completeness_audit), " retained central home records."
+    ),
+    exclusion_lines,
+    "- All strict home routes are sender 095 / IKEA Furuset; current central CCNY patterns originate at IKEA Billingstad.",
+    "- No Furuset-versus-Billingstad distance adjustment is applied in this first strict-record analysis.",
+    "- The origin difference is expected to favour home delivery because Furuset is inside Oslo and closer to the central delivery area, but that is an operational inference pending a formal routed-distance sensitivity.",
+    "",
+    "## P0-P4 Results",
+    "",
+    paste0(
+      "- P0 descriptive-aligned CCNY/home ratio: ", round(p0$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p0$robust_conf_low, 3), " to ",
+      round(p0$robust_conf_high, 3), "; p = ",
+      format.pval(p0$robust_p_value_two_sided, digits = 3), ")."
+    ),
+    paste0(
+      "- P1 weight-adjusted ratio: ", round(p1$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p1$robust_conf_low, 3), " to ",
+      round(p1$robust_conf_high, 3), "; p = ",
+      format.pval(p1$robust_p_value_two_sided, digits = 3), ")."
+    ),
+    paste0(
+      "- P2 volume-adjusted ratio: ", round(p2$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p2$robust_conf_low, 3), " to ",
+      round(p2$robust_conf_high, 3), "; p = ",
+      format.pval(p2$robust_p_value_two_sided, digits = 3), ")."
+    ),
+    paste0(
+      "- P3 weight-and-volume adjusted CCNY/home ratio: ", round(p3$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p3$robust_conf_low, 3), " to ",
+      round(p3$robust_conf_high, 3), "; p = ",
+      format.pval(p3$robust_p_value_two_sided, digits = 3), ")."
+    ),
+    paste0(
+      "- P3 standardized km per delivery: CCNY ",
+      round(standardized_p3$standardized_ccny_km_per_delivery, 3),
+      "; home delivery ",
+      round(standardized_p3$standardized_home_km_per_delivery, 3), "."
+    ),
+    paste0(
+      "- P4 week-adjusted sensitivity ratio: ", round(p4$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p4$robust_conf_low, 3), " to ",
+      round(p4$robust_conf_high, 3), ")."
+    ),
+    paste0(
+      "- Route bootstrap home/CCNY ratio: ", round(bootstrap_ratio$home_vs_ccny_ratio, 3),
+      " (diagnostic 95% interval ",
+      round(bootstrap_ratio$bootstrap_home_vs_ccny_ratio_low, 3), " to ",
+      round(bootstrap_ratio$bootstrap_home_vs_ccny_ratio_high, 3), ")."
+    ),
+    "",
+    "## R1 Route-Size Decomposition",
+    "",
+    paste0(
+      "Shared support is N = ", min(shared_counts), " to ", max(shared_counts),
+      ". The mode-by-route-size interaction test gives chi-square ",
+      round(route_test$chi_square, 3), " on ", route_test$df,
+      " df (p = ", format.pval(route_test$p_value, digits = 3), ")."
+    ),
+    route_lines,
+    "",
+    "## Interpretation",
+    "",
+    "- P0-P4 retain completed-delivery weights N. P0 reproduces the strict-sample aggregate km-per-delivery ratio.",
+    "- P3 is the preferred adjusted association within this selected strict-record population; it is not a causal mode effect.",
+    paste0(
+      "- The legacy equal-route OLS sensitivity does not reproduce the delivery-weighted estimand: its CCNY/home ratio is ",
+      round(legacy_ccny$exp_estimate, 3), " (conventional 95% CI ",
+      round(legacy_ccny$exp_conf_low, 3), " to ", round(legacy_ccny$exp_conf_high, 3),
+      "). This null sensitivity is disclosed but is not the agreed KPI-aligned model."
+    ),
+    "- The strict record rule improves numerator-denominator alignment but selects only 48 home routes and therefore does not establish representativeness for all home delivery.",
+    "- R1 is exploratory and pointwise. Its low-N estimates are imprecise because only seven strict home routes have N = 1 or 2.",
+    "- R1's low-N curve is influence-sensitive: the largest approximate interaction-coefficient deletion change comes from a one-delivery home route. Do not interpret the N = 1 point estimate as a stable operational reversal.",
+    "- CCNY distances remain partly route-pattern modelled while home distances are recorded.",
+    "- This module does not adjust for the Furuset-versus-Billingstad origin difference and does not support final emissions or net-impact claims."
   )
 }
 
@@ -3700,11 +5505,18 @@ build_central7_3km_model_dataset <- function(route_payload_features,
   ccny_keys <- unique(ccny_route_time$route_key[
     ccny_route_time$ccny_pickup_point_group_classification == "all_pickup_stops_in_central_7"
   ])
+  home_distance_eligible <- rep(TRUE, nrow(home_classifications))
+  if ("central7_3km_distance_excluded_from_analysis" %in% names(home_classifications)) {
+    home_distance_eligible <- !(
+      home_classifications$central7_3km_distance_excluded_from_analysis %in% TRUE
+    )
+  }
   home_keys <- unique(home_classifications$route_key[
     home_classifications$geography_track == "publishable_postcode_centroid_first_pass" &
       home_classifications$pickup_point_group == "central_7_pickup_points" &
       home_classifications$catchment_radius_m == 3000 &
-      home_classifications$route_classification == "all_stops_inside_selected_catchment"
+      home_classifications$route_classification == "all_stops_inside_selected_catchment" &
+      home_distance_eligible
   ])
 
   route_dates <- suppressWarnings(as.Date(route_payload_features$route_date))
@@ -3713,11 +5525,45 @@ build_central7_3km_model_dataset <- function(route_payload_features,
     NA_character_,
     paste0(format(route_dates, "%G"), "-W", format(route_dates, "%V"))
   )
-  completed <- suppressWarnings(as.numeric(route_payload_features$completed_delivery_rows))
-  route_km <- suppressWarnings(as.numeric(route_payload_features$route_distance_km))
-  total_weight <- suppressWarnings(as.numeric(route_payload_features$total_weight_kg))
-  max_weight <- suppressWarnings(as.numeric(route_payload_features$payload_max_delivery_weight_kg))
-  avg_weight <- h_a1_safe_ratio(total_weight, completed)
+  numeric_feature <- function(name, fallback = NA_real_) {
+    if (!name %in% names(route_payload_features)) {
+      return(rep(fallback, nrow(route_payload_features)))
+    }
+    suppressWarnings(as.numeric(route_payload_features[[name]]))
+  }
+  logical_feature <- function(name) {
+    if (!name %in% names(route_payload_features)) {
+      return(rep(NA, nrow(route_payload_features)))
+    }
+    as.logical(route_payload_features[[name]])
+  }
+  character_feature <- function(name) {
+    if (!name %in% names(route_payload_features)) {
+      return(rep(NA_character_, nrow(route_payload_features)))
+    }
+    as.character(route_payload_features[[name]])
+  }
+  completed <- numeric_feature("completed_delivery_rows")
+  route_km <- numeric_feature("route_distance_km")
+  total_weight <- numeric_feature("total_weight_kg")
+  total_volume <- numeric_feature("total_volume_m3")
+  avg_weight <- numeric_feature(
+    "payload_mean_delivery_weight_kg",
+    fallback = NA_real_
+  )
+  max_weight <- numeric_feature("payload_max_delivery_weight_kg")
+  avg_volume <- numeric_feature("payload_mean_delivery_volume_m3")
+  max_volume <- numeric_feature("payload_max_delivery_volume_m3")
+  missing_avg_weight <- !is.finite(avg_weight)
+  avg_weight[missing_avg_weight] <- h_a1_safe_ratio(
+    total_weight[missing_avg_weight],
+    completed[missing_avg_weight]
+  )
+  missing_avg_volume <- !is.finite(avg_volume)
+  avg_volume[missing_avg_volume] <- h_a1_safe_ratio(
+    total_volume[missing_avg_volume],
+    completed[missing_avg_volume]
+  )
   km_per_delivery <- h_a1_safe_ratio(route_km, completed)
 
   included <- (
@@ -3742,12 +5588,20 @@ build_central7_3km_model_dataset <- function(route_payload_features,
     completed_delivery_rows = completed[included],
     route_distance_km = route_km[included],
     km_per_completed_delivery = km_per_delivery[included],
+    primary_model_weight = ifelse(completed[included] > 0, completed[included], NA_real_),
     total_weight_kg = total_weight[included],
+    total_volume_m3 = total_volume[included],
     avg_weight_per_delivery_kg = avg_weight[included],
     max_delivery_weight_kg = max_weight[included],
+    avg_volume_per_delivery_m3 = avg_volume[included],
+    max_delivery_volume_m3 = max_volume[included],
     log_km_per_completed_delivery = ifelse(km_per_delivery[included] > 0, log(km_per_delivery[included]), NA_real_),
     log_avg_weight_per_delivery_kg = log1p(avg_weight[included]),
     log_max_delivery_weight_kg = log1p(max_weight[included]),
+    log_avg_volume_per_delivery_m3 = log1p(avg_volume[included]),
+    log_max_delivery_volume_m3 = log1p(max_volume[included]),
+    route_distance_is_modelled = logical_feature("route_distance_is_modelled")[included],
+    ccny_route_pattern_id = character_feature("ccny_route_pattern_id")[included],
     ccny_indicator = as.integer(route_payload_features$delivery_mode[included] == "ccny"),
     stringsAsFactors = FALSE
   )
@@ -3786,7 +5640,122 @@ load_central7_3km_home_route_classifications <- function(pickup_area_coverage = 
   read.csv(path, stringsAsFactors = FALSE)
 }
 
-fit_central7_3km_route_model <- function(model_dataset) {
+load_central7_3km_distance_outlier_summary <- function(pickup_area_coverage = NULL,
+                                                        config = codezero_config()) {
+  if (!is.null(pickup_area_coverage) &&
+      !is.null(pickup_area_coverage$home_delivery_distance_outlier_summary)) {
+    return(pickup_area_coverage$home_delivery_distance_outlier_summary)
+  }
+  path <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "pickup_area_coverage",
+    "audit",
+    "home_delivery_distance_outlier_summary_central7_3km.csv"
+  )
+  if (!file.exists(path)) {
+    stop("Missing central 7 / 3 km home-delivery distance outlier summary: ", path, call. = FALSE)
+  }
+  read.csv(path, stringsAsFactors = FALSE)
+}
+
+build_central7_3km_primary_model_data <- function(model_dataset) {
+  required <- c(
+    "route_distance_km",
+    "completed_delivery_rows",
+    "km_per_completed_delivery",
+    "primary_model_weight",
+    "ccny_indicator",
+    "log_avg_weight_per_delivery_kg",
+    "log_avg_volume_per_delivery_m3",
+    "route_year_week"
+  )
+  missing <- setdiff(required, names(model_dataset))
+  if (length(missing) > 0) {
+    stop(
+      "Central 7 / 3 km KPI-aligned model dataset is missing: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  model_data <- model_dataset[
+    stats::complete.cases(model_dataset[, required, drop = FALSE]) &
+      model_dataset$route_distance_km > 0 &
+      model_dataset$completed_delivery_rows > 0 &
+      model_dataset$primary_model_weight > 0,
+    ,
+    drop = FALSE
+  ]
+  if (nrow(model_data) == 0 || length(unique(model_data$delivery_mode)) < 2) {
+    stop("Central 7 / 3 km KPI-aligned model requires eligible routes from both modes.", call. = FALSE)
+  }
+  model_data$route_year_week <- factor(model_data$route_year_week)
+  model_data
+}
+
+fit_central7_3km_kpi_aligned_models <- function(
+    model_dataset,
+    analysis_sample = "central7_3km_cleaned_primary") {
+  model_data <- build_central7_3km_primary_model_data(model_dataset)
+  definitions <- h_a1_v2_primary_model_definitions()
+  fits <- lapply(definitions, function(definition) {
+    fit_h_a1_v2_weighted_gamma(
+      model_data,
+      definition,
+      analysis_sample
+    )
+  })
+  names(fits) <- names(definitions)
+  diagnostics <- do.call(rbind, lapply(fits, build_h_a1_v2_gamma_diagnostics))
+  diagnostics$direct_likelihood_reason <- paste(
+    "direct optimization retained for exact estimator consistency with H-A1 v2;",
+    "not evidence that standard Gamma IRLS failed on the cleaned central sample"
+  )
+  list(
+    model_data = model_data,
+    fits = fits,
+    coefficients = do.call(rbind, lapply(fits, build_h_a1_v2_gamma_coefficients)),
+    comparison = do.call(rbind, lapply(fits, build_h_a1_v2_gamma_comparison)),
+    standardized_results = do.call(rbind, lapply(fits, build_h_a1_v2_standardized_results)),
+    joint_tests = build_h_a1_v2_joint_tests(fits),
+    diagnostics = diagnostics,
+    influence_audit = do.call(rbind, lapply(fits, build_h_a1_v2_influence_audit))
+  )
+}
+
+fit_central7_3km_route_size_model <- function(
+    model_dataset,
+    analysis_sample = "central7_3km_cleaned_shared_count_support") {
+  primary_data <- build_central7_3km_primary_model_data(model_dataset)
+  support <- build_h_a1_v2_route_size_support(primary_data)
+  shared_counts <- support$completed_delivery_rows[support$supported_by_both_modes]
+  if (length(shared_counts) < 4) {
+    stop("Central 7 / 3 km route-size model has insufficient shared delivery-count support.", call. = FALSE)
+  }
+  route_size_data <- primary_data[
+    primary_data$completed_delivery_rows %in% shared_counts,
+    ,
+    drop = FALSE
+  ]
+  fit <- fit_h_a1_v2_route_size_gamma(
+    route_size_data,
+    analysis_sample = analysis_sample
+  )
+  list(
+    model_data = route_size_data,
+    fit = fit,
+    support_audit = support,
+    coefficients = build_h_a1_v2_route_size_coefficients(fit),
+    interaction_test = build_h_a1_v2_route_size_interaction_test(fit),
+    predictions = build_h_a1_v2_route_size_predictions(fit),
+    contrasts = build_h_a1_v2_route_size_contrasts(list(primary = fit)),
+    diagnostics = build_h_a1_v2_route_size_diagnostics(fit),
+    influence_audit = build_h_a1_v2_route_size_influence_audit(fit)
+  )
+}
+
+fit_central7_3km_route_model <- function(
+    model_dataset,
+    sample_label = "central_7_pickup_points_3km") {
   required <- c(
     "log_km_per_completed_delivery",
     "ccny_indicator",
@@ -3814,11 +5783,20 @@ fit_central7_3km_route_model <- function(model_dataset) {
     )
   }
   fit <- stats::lm(formula, data = model_data)
-  coefficient_table <- build_central7_3km_model_coefficients(fit, model_data, formula)
+  coefficient_table <- build_central7_3km_model_coefficients(
+    fit,
+    model_data,
+    formula,
+    sample_label = sample_label
+  )
   list(fit = fit, model_data = model_data, coefficients = coefficient_table)
 }
 
-build_central7_3km_model_coefficients <- function(fit, model_data, formula) {
+build_central7_3km_model_coefficients <- function(
+    fit,
+    model_data,
+    formula,
+    sample_label = "central_7_pickup_points_3km") {
   summary_fit <- summary(fit)
   coefficients <- as.data.frame(summary_fit$coefficients)
   coefficients$term <- rownames(coefficients)
@@ -3834,10 +5812,10 @@ build_central7_3km_model_coefficients <- function(fit, model_data, formula) {
   coefficients$exp_conf_low <- exp(coefficients$conf_low)
   coefficients$exp_conf_high <- exp(coefficients$conf_high)
   coefficients$percent_difference <- (coefficients$exp_estimate - 1) * 100
-  coefficients$model_id <- "central7_3km_weight_adjusted_log"
-  coefficients$model_family <- "log_linear_lm"
+  coefficients$model_id <- "central7_3km_legacy_weight_max_week_ols_sensitivity"
+  coefficients$model_family <- "legacy_equal_route_log_linear_ols"
   coefficients$model_target <- "route_km_per_completed_delivery"
-  coefficients$sample <- "central_7_pickup_points_3km"
+  coefficients$sample <- sample_label
   coefficients$formula_label <- paste(deparse(formula), collapse = " ")
   coefficients$n <- nrow(model_data)
   coefficients <- coefficients[, c(
@@ -4026,10 +6004,12 @@ build_central7_3km_model_dataset_audit <- function(model_dataset, model_data) {
     dplyr::summarise(
       route_count = dplyr::n(),
       model_route_count = sum(route_key %in% model_data$route_key),
+      positive_distance_route_count = sum(is.finite(route_distance_km) & route_distance_km > 0),
+      nonpositive_distance_route_count = sum(!is.finite(route_distance_km) | route_distance_km <= 0),
       completed_deliveries = sum(completed_delivery_rows, na.rm = TRUE),
       total_route_km = sum(route_distance_km, na.rm = TRUE),
       aggregate_km_per_delivery = h_a1_safe_ratio(total_route_km, completed_deliveries),
-      missing_model_inputs = route_count - model_route_count,
+      primary_model_excluded_routes = route_count - model_route_count,
       .groups = "drop"
     )
   data.frame(
@@ -4045,53 +6025,170 @@ build_central7_3km_model_dataset_audit <- function(model_dataset, model_data) {
   )
 }
 
-build_central7_3km_model_figure <- function(coefficients, figures_dir) {
-  ccny <- coefficients[coefficients$term == "ccny_indicator", , drop = FALSE]
+build_central7_3km_model_figure <- function(comparison, figures_dir) {
   path <- file.path(figures_dir, "central7_3km_adjusted_route_km_ratio.png")
-  if (nrow(ccny) == 0) {
+  keep_ids <- c(
+    "P0_mode_only",
+    "P3_mode_plus_weight_volume_primary",
+    "P4_primary_plus_week_sensitivity"
+  )
+  plot_data <- comparison[comparison$model_id %in% keep_ids, , drop = FALSE]
+  if (nrow(plot_data) == 0) {
     return(path)
   }
-  plot_data <- data.frame(
-    estimate = ccny$exp_estimate,
-    low = ccny$exp_conf_low,
-    high = ccny$exp_conf_high,
-    label = "CCNY vs home delivery",
-    stringsAsFactors = FALSE
+  plot_data$label <- factor(
+    plot_data$model_id,
+    levels = rev(keep_ids),
+    labels = rev(c(
+      "P0: mode only",
+      "P3: mode + average weight + volume",
+      "P4: P3 + calendar week"
+    ))
   )
-  figure <- ggplot2::ggplot(plot_data, ggplot2::aes(x = label, y = estimate)) +
+  figure <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = label, y = ccny_home_ratio)
+  ) +
     ggplot2::geom_hline(yintercept = 1, linetype = "dashed", color = "grey45", linewidth = 0.5) +
-    ggplot2::geom_errorbar(ggplot2::aes(ymin = low, ymax = high), width = 0.12, linewidth = 0.7, color = "#315f72") +
+    ggplot2::geom_errorbar(
+      ggplot2::aes(ymin = robust_conf_low, ymax = robust_conf_high),
+      width = 0.12,
+      linewidth = 0.7,
+      color = "#315f72"
+    ) +
     ggplot2::geom_point(size = 3.2, color = "#315f72") +
     ggplot2::coord_flip() +
     ggplot2::scale_y_continuous(labels = function(x) format(round(x, 2), nsmall = 2, trim = TRUE)) +
     ggplot2::labs(
-      title = "Central 7 / 3 km adjusted route-km intensity",
-      subtitle = "Log-linear route-level association; values below 1 indicate lower route-km per delivery for CCNY.",
+      title = "Central 7 / 3 km KPI-aligned route-efficiency models",
+      subtitle = "Delivery-weighted Gamma log-link; values below 1 indicate lower route-km per delivery for CCNY.",
       x = NULL,
-      y = "Adjusted route-km-per-delivery ratio"
+      y = "CCNY / home route-km-per-delivery ratio"
     ) +
     ggplot2::theme_minimal(base_size = 12)
   ggplot2::ggsave(path, figure, width = 7, height = 4.2, dpi = 180)
   path
 }
 
-build_central7_3km_modeling_notes <- function(coefficients, bootstrap_ratios, audit) {
-  ccny <- coefficients[coefficients$term == "ccny_indicator", , drop = FALSE]
-  ccny_line <- if (nrow(ccny) > 0) {
-    paste0(
-      "- Adjusted CCNY/home route-km-per-completed-delivery ratio: ",
-      round(ccny$exp_estimate, 3),
-      " (95% CI ",
-      round(ccny$exp_conf_low, 3),
-      " to ",
-      round(ccny$exp_conf_high, 3),
-      "; p = ",
-      format.pval(ccny$p_value_two_sided, digits = 3),
-      ")."
-    )
-  } else {
-    "- CCNY coefficient was not estimated."
+build_central7_3km_route_size_figure <- function(predictions,
+                                                  contrasts,
+                                                  figures_dir) {
+  path <- file.path(figures_dir, "central7_3km_route_size_decomposition.png")
+  mode_panel <- data.frame(
+    completed_delivery_rows = predictions$completed_delivery_rows,
+    metric = "Standardized route distance, km",
+    estimate = predictions$standardized_route_distance_km,
+    conf_low = predictions$route_distance_conf_low,
+    conf_high = predictions$route_distance_conf_high,
+    series = ifelse(predictions$delivery_mode == "ccny", "CCNY", "Home delivery"),
+    stringsAsFactors = FALSE
+  )
+  ratio_panel <- data.frame(
+    completed_delivery_rows = contrasts$completed_delivery_rows,
+    metric = "CCNY / home route-distance ratio",
+    estimate = contrasts$ccny_home_route_distance_ratio,
+    conf_low = contrasts$ratio_conf_low,
+    conf_high = contrasts$ratio_conf_high,
+    series = "CCNY / home ratio",
+    stringsAsFactors = FALSE
+  )
+  plot_data <- rbind(mode_panel, ratio_panel)
+  figure <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = completed_delivery_rows, y = estimate, color = series, fill = series)
+  ) +
+    ggplot2::geom_hline(
+      data = data.frame(metric = "CCNY / home route-distance ratio", reference = 1),
+      ggplot2::aes(yintercept = reference),
+      inherit.aes = FALSE,
+      linetype = "dashed",
+      color = "grey45"
+    ) +
+    ggplot2::geom_ribbon(
+      ggplot2::aes(ymin = conf_low, ymax = conf_high),
+      alpha = 0.12,
+      color = NA
+    ) +
+    ggplot2::geom_line(linewidth = 0.85) +
+    ggplot2::facet_wrap(~metric, scales = "free_y", ncol = 1) +
+    ggplot2::scale_color_manual(values = c(
+      "CCNY" = "#006D77",
+      "Home delivery" = "#C44536",
+      "CCNY / home ratio" = "#30343F"
+    )) +
+    ggplot2::scale_fill_manual(values = c(
+      "CCNY" = "#006D77",
+      "Home delivery" = "#C44536",
+      "CCNY / home ratio" = "#30343F"
+    )) +
+    ggplot2::scale_x_continuous(
+      breaks = seq(
+        min(plot_data$completed_delivery_rows),
+        max(plot_data$completed_delivery_rows),
+        by = 2
+      )
+    ) +
+    ggplot2::labs(
+      title = "Central 7 / 3 km route-size decomposition",
+      subtitle = "Equal-route Gamma log-link with mode-specific delivery-count splines and payload-standardized predictions.",
+      x = "Completed deliveries per route",
+      y = NULL,
+      color = NULL,
+      fill = NULL
+    ) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(legend.position = "bottom")
+  ggplot2::ggsave(path, figure, width = 9, height = 7.5, dpi = 180)
+  path
+}
+
+build_central7_3km_modeling_notes <- function(primary_models,
+                                              route_size_model,
+                                              legacy_coefficients,
+                                              bootstrap_ratios,
+                                              audit,
+                                              distance_outlier_summary) {
+  comparison <- primary_models$comparison
+  row_by_model <- function(model_id) {
+    comparison[comparison$model_id == model_id, , drop = FALSE][1, , drop = FALSE]
   }
+  p0 <- row_by_model("P0_mode_only")
+  p3 <- row_by_model("P3_mode_plus_weight_volume_primary")
+  p4 <- row_by_model("P4_primary_plus_week_sensitivity")
+  p3_standardized <- primary_models$standardized_results[
+    primary_models$standardized_results$model_id == "P3_mode_plus_weight_volume_primary",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  payload_joint <- primary_models$joint_tests[
+    primary_models$joint_tests$test_id == "weight_and_volume_jointly",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
+  route_size_test <- route_size_model$interaction_test[1, , drop = FALSE]
+  home_audit <- audit[audit$delivery_mode == "home_delivery", , drop = FALSE][1, , drop = FALSE]
+  shared_counts <- route_size_model$support_audit$completed_delivery_rows[
+    route_size_model$support_audit$supported_by_both_modes
+  ]
+  selected_counts <- intersect(c(1, 5, 10, 15), shared_counts)
+  route_size_lines <- vapply(selected_counts, function(count) {
+    row <- route_size_model$contrasts[
+      route_size_model$contrasts$completed_delivery_rows == count,
+      ,
+      drop = FALSE
+    ][1, , drop = FALSE]
+    paste0(
+      "- At N = ", count, ", standardized CCNY/home route-distance ratio: ",
+      round(row$ccny_home_route_distance_ratio, 3),
+      " (pointwise 95% CI ", round(row$ratio_conf_low, 3),
+      " to ", round(row$ratio_conf_high, 3), ")."
+    )
+  }, character(1))
+  legacy_ccny <- legacy_coefficients[
+    legacy_coefficients$term == "ccny_indicator",
+    ,
+    drop = FALSE
+  ][1, , drop = FALSE]
   bootstrap_lines <- paste0(
     "- ",
     bootstrap_ratios$metric_label,
@@ -4108,7 +6205,9 @@ build_central7_3km_modeling_notes <- function(coefficients, bootstrap_ratios, au
     audit$delivery_mode,
     ": ",
     audit$route_count,
-    " routes, ",
+    " retained distance routes (", audit$model_route_count,
+    " model-eligible; ", audit$nonpositive_distance_route_count,
+    " nonpositive-distance exclusions), ",
     audit$completed_deliveries,
     " completed deliveries, ",
     round(audit$aggregate_km_per_delivery, 3),
@@ -4119,11 +6218,98 @@ build_central7_3km_modeling_notes <- function(coefficients, bootstrap_ratios, au
     "",
     "## Purpose",
     "",
-    "This exploratory model tests whether the central 7 pickup-point / 3 km route-efficiency comparison still points in the same direction after simple route-level weight and week adjustment.",
+    "This module applies the pre-specified H-A1 v2 model family to the cleaned central-seven / 3 km population. It contains a KPI-aligned delivery-weighted P0-P4 sequence, a separate equal-route route-size interaction model, and the former central OLS specification retained only as a legacy sensitivity.",
+    "",
+    "## Notation",
+    "",
+    "For route i: D_i is route distance in km; N_i is completed deliveries; M_i is 1 for CCNY and 0 for home delivery; Wbar_i and Vbar_i are average delivery weight and volume; and B_k(log N_i) are the three natural-spline basis terms for route size.",
+    "",
+    "## P0: KPI-Reproduction Baseline",
+    "",
+    "$$",
+    "\\log E(D_i) = \\log(N_i) + \\alpha + \\beta M_i",
+    "$$",
+    "",
+    "P0 uses a Gamma working mean with log link, offset log(N_i), and analysis weight N_i. The implemented parameterization fits D_i/N_i with weight N_i; for the Gamma log-link coefficient objective this is algebraically equivalent to fitting D_i with offset log(N_i) and the same weight. Route-level HC1 sandwich uncertainty is used.",
+    "",
+    "## P1-P3: Payload Adjustment",
+    "",
+    "P1 adds log(1 + Wbar_i), P2 adds log(1 + Vbar_i), and the primary adjusted P3 model includes both:",
+    "",
+    "$$",
+    "\\log E(D_i) = \\log(N_i) + \\alpha + \\beta M_i + \\gamma_W\\log(1+\\bar W_i) + \\gamma_V\\log(1+\\bar V_i)",
+    "$$",
+    "",
+    "Average weight and volume are adjustment controls. Their coefficients are not interpreted as causal payload effects or proof that all confounding is removed.",
+    "",
+    "## P4: Calendar-Week Sensitivity",
+    "",
+    "P4 adds calendar-week fixed effects to P3. It is a temporal sensitivity, not the primary payload-adjusted model.",
+    "",
+    "## R1: Route-Size Decomposition",
+    "",
+    "$$",
+    "\\log E(D_i) = \\alpha + \\beta M_i + \\sum_{k=1}^{3}\\gamma_k B_k(\\log N_i) + \\sum_{k=1}^{3}\\delta_k M_i B_k(\\log N_i) + \\theta_W\\log(1+\\bar W_i) + \\theta_V\\log(1+\\bar V_i)",
+    "$$",
+    "",
+    "R1 models route distance directly with a Gamma log link, equal route weights, no offset, a three-degree natural spline for log delivery count, and the full mode-by-spline interaction. Predictions are restricted to delivery counts observed in both modes.",
+    "",
+    "## Legacy OLS Sensitivity",
+    "",
+    "The former central model is retained but is no longer the headline model: log(D_i/N_i) is regressed on mode, log average weight, log maximum weight, and calendar-week fixed effects with equal route weights.",
     "",
     "## Main Result",
     "",
-    ccny_line,
+    paste0(
+      "- P0 model-eligible CCNY/home ratio: ", round(p0$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p0$robust_conf_low, 3), " to ",
+      round(p0$robust_conf_high, 3), "; p ",
+      format.pval(p0$robust_p_value_two_sided, digits = 3), ")."
+    ),
+    paste0(
+      "- P0 uses ", p0$n_routes, " positive-distance routes representing ",
+      p0$weighted_deliveries, " completed deliveries. ",
+      home_audit$nonpositive_distance_route_count,
+      " retained home-delivery routes",
+      " have nonpositive recorded distance and remain in the descriptive scope audit but",
+      " cannot enter the Gamma model."
+    ),
+    paste0(
+      "- P3 primary adjusted CCNY/home ratio: ", round(p3$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p3$robust_conf_low, 3), " to ",
+      round(p3$robust_conf_high, 3), "; p ",
+      format.pval(p3$robust_p_value_two_sided, digits = 3), ")."
+    ),
+    paste0(
+      "- P3 standardized km per delivery: CCNY ",
+      round(p3_standardized$standardized_ccny_km_per_delivery, 3),
+      "; home delivery ",
+      round(p3_standardized$standardized_home_km_per_delivery, 3), "."
+    ),
+    paste0(
+      "- P4 week-adjusted sensitivity ratio: ", round(p4$ccny_home_ratio, 3),
+      " (95% robust CI ", round(p4$robust_conf_low, 3), " to ",
+      round(p4$robust_conf_high, 3), ")."
+    ),
+    paste0(
+      "- P3 joint robust Wald test for average weight and volume controls: p = ",
+      format.pval(payload_joint$p_value, digits = 3), "."
+    ),
+    paste0(
+      "- Legacy OLS sensitivity ratio: ", round(legacy_ccny$exp_estimate, 3),
+      " (95% conventional OLS CI ", round(legacy_ccny$exp_conf_low, 3),
+      " to ", round(legacy_ccny$exp_conf_high, 3), ")."
+    ),
+    "",
+    "## Route-Size Result",
+    "",
+    paste0(
+      "The shared delivery-count support is N = ", min(shared_counts), " to ",
+      max(shared_counts), ". The joint robust test of the three mode-by-count-spline terms gives chi-square ",
+      round(route_size_test$chi_square, 3), " on ", route_size_test$df,
+      " df (p = ", format.pval(route_size_test$p_value, digits = 3), ")."
+    ),
+    route_size_lines,
     "",
     "## Bootstrap Diagnostics",
     "",
@@ -4133,11 +6319,38 @@ build_central7_3km_modeling_notes <- function(coefficients, bootstrap_ratios, au
     "",
     audit_lines,
     "",
+    "## Home-Delivery Distance Quality",
+    "",
+    paste0(
+      "- The central-7 / 3 km distance screen excludes ",
+      distance_outlier_summary$routes_temporarily_excluded,
+      " reviewed home-delivery routes (",
+      distance_outlier_summary$completed_deliveries_temporarily_excluded,
+      " completed deliveries) above the area-specific high-tail review fence of ",
+      round(distance_outlier_summary$raw_inner_fence_km, 3), " km."
+    ),
+    paste0(
+      "- The quarantined set contains ", distance_outlier_summary$statistical_extreme_routes,
+      " probable reporting errors and ", distance_outlier_summary$unresolved_high_distance_routes,
+      " unresolved scope/provenance cases. Excluded routes remain in time, coverage, recorded-distance sensitivity, and other non-distance analyses; no replacement distance is imputed."
+    ),
+    "",
+    "## Generated Model Artifacts",
+    "",
+    "- `central7_3km_model_coefficients.csv`: P0-P4 delivery-weighted Gamma coefficient table.",
+    "- `central7_3km_primary_model_comparison.csv`: headline mode ratios for P0-P4.",
+    "- `central7_3km_primary_standardized_results.csv`: model-standardized km-per-delivery results.",
+    "- `central7_3km_route_size_interaction_test.csv`, predictions, and contrasts: R1 route-size decomposition.",
+    "- `central7_3km_legacy_ols_model_coefficients.csv`: former central model retained as sensitivity only.",
+    "",
     "## Guardrails",
     "",
     "- This is an adjusted association, not a causal estimate.",
     "- The home-delivery geography uses publishable postcode-centroid stop proxies, not exact home coordinates.",
     "- The 3 km catchment is a straight-line circular catchment, not a walking-network service area and not clipped to an official Oslo boundary.",
+    "- P0-P4 and R1 are adjusted observational association models, not causal effects of delivery mode, payload, or route size.",
+    "- P4 has a substantially higher information-matrix condition number because it adds 30 week indicators; it is retained as a sensitivity, and its mode ratio remains close to P3.",
+    "- CCNY route distances remain partly route-pattern modelled while home-delivery distances are recorded; the current route-level HC1 uncertainty does not account for reuse of recurring CCNY route patterns.",
     "- Delivery-company time and congestion-pressure diagnostics exclude customer pickup travel and waiting time.",
     "- Bootstrap intervals are route-level uncertainty diagnostics, not causal confidence intervals."
   )

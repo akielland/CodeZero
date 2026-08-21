@@ -359,6 +359,8 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
     "route_inclusion_rule",
     "route_count",
     "delivery_count",
+    "distance_eligible_route_count",
+    "distance_eligible_delivery_count",
     "total_route_km",
     "share_of_all_home_delivery_routes",
     "share_of_all_home_delivery_deliveries",
@@ -386,8 +388,23 @@ test_that("pickup area coverage estimates produce de-overlapped catchment areas"
   ]
   summary_key <- paste(summary_primary$operational_scope, summary_primary$pickup_point_group, summary_primary$catchment_radius_m)
   benchmark_key <- paste(benchmark_primary$operational_scope, benchmark_primary$pickup_point_group, benchmark_primary$catchment_radius_m)
-  expect_equal(summary_primary$route_count[match(benchmark_key, summary_key)], benchmark_primary$route_count)
-  expect_equal(summary_primary$delivery_count[match(benchmark_key, summary_key)], benchmark_primary$delivery_count)
+  expect_equal(
+    summary_primary$distance_eligible_route_count[match(benchmark_key, summary_key)],
+    benchmark_primary$route_count
+  )
+  expect_equal(
+    summary_primary$distance_eligible_delivery_count[match(benchmark_key, summary_key)],
+    benchmark_primary$delivery_count
+  )
+  central_summary <- summary_primary[
+    summary_primary$operational_scope == "full_oslo_pilot_scope" &
+      summary_primary$pickup_point_group == "central_7_pickup_points" &
+      summary_primary$catchment_radius_m == 3000,
+    ,
+    drop = FALSE
+  ]
+  expect_equal(central_summary$route_count - central_summary$distance_eligible_route_count, 19)
+  expect_equal(central_summary$delivery_count - central_summary$distance_eligible_delivery_count, 63)
   primary_home <- spatial_benchmark[
     spatial_benchmark$delivery_mode == "home_delivery" &
       spatial_benchmark$route_inclusion_rule == "all_stops_inside_selected_catchment",

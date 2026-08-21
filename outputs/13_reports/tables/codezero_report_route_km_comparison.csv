@@ -4,4 +4,4 @@
 "Payload-harmonized ccny_p95","payload_sensitivity","ccny",245,1991,8852.736,4.446377,"not_area_filtered","carry_forward_payload_common_support_finding","CCNY"
 "Payload-harmonized ccny_p95","payload_sensitivity","home_delivery",1068,8078,129325.45,16.009588,"not_area_filtered","carry_forward_payload_common_support_finding","Home delivery"
 "Central 7 pickup points / 3 km","main_urban_core_case","ccny",204,2025,7775.195,3.839602,"all_ccny_pickup_stops_in_central_7","exploratory_area_filtered_comparison","CCNY"
-"Central 7 pickup points / 3 km","main_urban_core_case","home_delivery",514,2589,58675.59,22.663418,"publishable_postcode_centroid_all_stops_inside_3km","exploratory_area_filtered_comparison","Home delivery"
+"Central 7 pickup points / 3 km","main_urban_core_case","home_delivery",495,2526,52254.91,20.686821,"publishable_postcode_centroid_all_stops_inside_3km","exploratory_area_filtered_comparison","Home delivery"

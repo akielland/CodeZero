@@ -100,10 +100,24 @@ h_a1_v2_joint_tests <- read_existing_csv("outputs/09_statistical_analysis/h_a1_o
 h_a1_v2_route_size_tests <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_route_size_interaction_tests.csv")
 h_a1_v2_route_size_predictions <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_route_size_predictions.csv")
 h_a1_v2_route_size_contrasts <- read_existing_csv("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/tables/h_a1_v2_route_size_contrasts.csv")
-central_model <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_model_coefficients.csv")
+central_primary <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_primary_model_comparison.csv")
+central_standardized <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_primary_standardized_results.csv")
+central_joint_tests <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_primary_term_joint_tests.csv")
+central_route_size_tests <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_route_size_interaction_test.csv")
+central_route_size_contrasts <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_route_size_contrasts.csv")
+central_legacy <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_legacy_ols_model_coefficients.csv")
+central_model_audit <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/audit/central7_3km_model_dataset_audit.csv")
 central_bootstrap <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_bootstrap_ratios.csv")
+central_strict_primary <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/tables/central7_3km_strict_record_primary_model_comparison.csv")
+central_strict_standardized <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/tables/central7_3km_strict_record_primary_standardized_results.csv")
+central_strict_dataset_audit <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/audit/central7_3km_strict_record_dataset_audit.csv")
+central_home_record_audit <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/audit/central7_3km_home_record_completeness_audit.csv")
+central_home_raw_reconciliation <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/audit/central7_3km_home_record_raw_harmonized_reconciliation.csv")
+central_home_route_orders_crosscheck <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/audit/central7_3km_home_record_route_orders_crosscheck.csv")
+home_stop_number_comparison <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/home_delivery_stop_number_km_per_n_comparison.csv")
 ghg <- read_existing_csv("outputs/12_decision_outputs/tables/electric_van_ghg_by_mode.csv")
 coverage <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv")
+central_distance_outliers <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/audit/home_delivery_distance_outlier_summary_central7_3km.csv")
 
 full_ccny <- row_for(route_km, scope = "Full Oslo/pilot scope", delivery_mode = "ccny")
 full_home <- row_for(route_km, scope = "Full Oslo/pilot scope", delivery_mode = "home_delivery")
@@ -130,7 +144,35 @@ h_a1_v2_route_size_1 <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = 
 h_a1_v2_route_size_10 <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = "recorded_distance_primary", completed_delivery_rows = 10)
 h_a1_v2_route_size_19 <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = "recorded_distance_primary", completed_delivery_rows = 19)
 h_a1_v2_route_size_19_sensitivity <- row_for(h_a1_v2_route_size_contrasts, analysis_sample = "distance_le_500km_post_audit_sensitivity", completed_delivery_rows = 19)
-central_model_ccny <- row_for(central_model, term = "ccny_indicator")
+central_p0 <- row_for(central_primary, model_id = "P0_mode_only")
+central_p3 <- row_for(central_primary, model_id = "P3_mode_plus_weight_volume_primary")
+central_p4 <- row_for(central_primary, model_id = "P4_primary_plus_week_sensitivity")
+central_p3_standardized <- row_for(central_standardized, model_id = "P3_mode_plus_weight_volume_primary")
+central_payload_joint <- row_for(central_joint_tests, test_id = "weight_and_volume_jointly")
+central_route_size_test <- row_for(central_route_size_tests, analysis_sample = "central7_3km_cleaned_shared_count_support")
+central_route_size_1 <- row_for(central_route_size_contrasts, completed_delivery_rows = 1)
+central_route_size_10 <- row_for(central_route_size_contrasts, completed_delivery_rows = 10)
+central_route_size_max_n <- max(central_route_size_contrasts$completed_delivery_rows)
+central_route_size_max <- row_for(central_route_size_contrasts, completed_delivery_rows = central_route_size_max_n)
+central_legacy_ccny <- row_for(central_legacy, term = "ccny_indicator")
+central_home_model_audit <- row_for(central_model_audit, delivery_mode = "home_delivery")
+central_strict_p0 <- row_for(central_strict_primary, model_id = "P0_mode_only")
+central_strict_p3 <- row_for(central_strict_primary, model_id = "P3_mode_plus_weight_volume_primary")
+central_strict_p4 <- row_for(central_strict_primary, model_id = "P4_primary_plus_week_sensitivity")
+central_strict_p3_standardized <- row_for(central_strict_standardized, model_id = "P3_mode_plus_weight_volume_primary")
+central_strict_ccny <- row_for(central_strict_dataset_audit, delivery_mode = "ccny")
+central_strict_home <- row_for(central_strict_dataset_audit, delivery_mode = "home_delivery")
+central_stop_l1 <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", comparison_role = "primary_level", evidence_level = "L1_broad_visible")
+central_stop_l2_visible <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", comparison_role = "matched_sample_diagnostic")
+central_stop_l2_bound <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", comparison_role = "preferred_completed_delivery_bound")
+central_stop_l3 <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", evidence_level = "L3_strict_continuous", comparison_role = "primary_level")
+full_stop_l3 <- row_for(home_stop_number_comparison, scope_id = "full_oslo_pilot_visible_scope", evidence_level = "L3_strict_continuous", comparison_role = "primary_level")
+full_stop_ccny <- row_for(home_stop_number_comparison, scope_id = "full_oslo_pilot_visible_scope", comparison_role = "reference")
+central_home_internal_missing <- pmax(
+  central_home_record_audit$maximum_stop_number - central_home_record_audit$minimum_stop_number + 1 -
+    central_home_record_audit$distinct_stop_number_count,
+  0
+)
 
 central_coverage <- row_for(coverage, pickup_point_group = "central_7_pickup_points", catchment_radius_m = 3000)
 central_minutes_ccny <- row_for(central_kpis, metric_id = "vehicle_minutes_per_delivery", delivery_mode = "ccny")
@@ -191,9 +233,9 @@ th {
 
 This living report summarizes the current evidence from the CodeZero CCNY pilot. It is designed for decision-makers considering whether neighborhood pickup-point logistics could be useful in future city logistics systems. It should be updated as analysis improves.
 
-The most robust current finding is operational: CCNY used fewer route kilometres per completed delivery than home delivery in the observed Oslo/pilot data. In the full scoped comparison, CCNY used **`r fmt(full_ccny$km_per_delivery, 2)` km per delivery** versus **`r fmt(full_home$km_per_delivery, 2)`** for home delivery. The same direction holds under the `ccny_p95` payload common-support rule: **`r fmt(payload_ccny$km_per_delivery, 2)`** versus **`r fmt(payload_home$km_per_delivery, 2)`**.
+The recorded operational tables consistently show fewer route kilometres per visible completed delivery for CCNY than for home delivery. In the full scoped comparison, the recorded values are **`r fmt(full_ccny$km_per_delivery, 2)` km per delivery** for CCNY and **`r fmt(full_home$km_per_delivery, 2)`** for home delivery; the same direction holds under the `ccny_p95` payload rule. These broad home-delivery values now require source reconciliation because the underlying files contain systematic missing route context. They are recorded-file evidence, not yet claim-ready route-efficiency estimates.
 
-The central urban case is the **7 central pickup points with a 3 km straight-line catchment**. In this scope, CCNY used **`r fmt(central_ccny$km_per_delivery, 2)` route km per delivery**, while filtered home-delivery routes used **`r fmt(central_home$km_per_delivery, 2)`**. This is the clearest current example of the consolidation pattern: concentrated pickup locations appear to support much denser delivery-company routing.
+The central urban case is the **7 central pickup points with a 3 km straight-line catchment**, but its home-delivery files contain systematic missing route context. Only **`r sum(central_home_record_audit$strict_record_inclusion)` of `r nrow(central_home_record_audit)`** cleaned home records can be certified as continuous Pickup-to-Return records. In that strict subset, CCNY used **`r fmt(central_strict_ccny$aggregate_km_per_delivery, 2)` route km per delivery** versus **`r fmt(central_strict_home$aggregate_km_per_delivery, 2)`** for home delivery. The direction still favours CCNY, but this is a selected, origin-unmatched comparison rather than a representative estimate for every home route.
 
 The report does **not** make a final emissions, congestion, staffing, or net-impact claim. Customer pickup travel, without-CCNY behavior, exact address geography, network walking access, and causal identification all remain limitations.
 
@@ -207,6 +249,7 @@ Evidence status:
 
 - **Carry-forward descriptive evidence:** route-km efficiency in full and payload-harmonized scopes.
 - **Adjusted association evidence:** H-A1 and the central 7 / 3 km route model.
+- **Data-validity finding:** most central home-delivery records cannot be certified as complete route logs; broad central route-km results are recorded-file sensitivities.
 - **Exploratory first-pass evidence:** customer counterfactual vehicle-km, delivery-company time, driver-week involvement, PM/GHG arithmetic, and congestion-pressure proxy.
 - **Not claimed:** final net impact, final emissions reductions, causal effects, staffing requirements, or network congestion effects.
 
@@ -216,7 +259,47 @@ Evidence status:
 report_img(fig_map, "Central 7 pickup points with 3 km catchments", "90%")
 ```
 
-The central 7 / 3 km scope gives the most coherent current decision story. It compares CCNY routes where all pickup stops are in the central 7 group with home-delivery routes whose publishable postcode-centroid stop proxies all fall inside the same selected catchment.
+The central 7 / 3 km scope is the main urban-core decision lens. CCNY routes can be classified from their complete pickup-point pattern. For home delivery, the original broad filter establishes only that all *visible* publishable postcode-centroid stop proxies fall inside the selected catchment; it does not establish that every operational stop on an incomplete route lies inside it.
+
+## Home-Delivery Route-Record Completeness
+
+The delivered home-route files contain a systematic route-context problem. Among **`r nrow(central_home_record_audit)` cleaned central home records**, **`r sum(central_home_record_audit$stop_numbers_start_at_one)` contain stop 1**, **`r sum(central_home_record_audit$stop_number_sequence_continuous)` contain every numbered position from 1 through the visible maximum**, and only **`r sum(central_home_record_audit$strict_record_inclusion)` are certifiable continuous Pickup-to-Return records**. **`r sum(central_home_internal_missing > 0)` routes contain internal numbered gaps**, comprising **`r sum(central_home_internal_missing)` absent positions between the first and last visible stops**.
+
+This was not introduced by the analytical cleaning. The raw workbooks and the row-preserving harmonized table both contain **`r sum(central_home_raw_reconciliation$raw_source_row_count)` rows** for these routes, and **`r sum(!central_home_raw_reconciliation$row_count_reconciled)` routes** have a raw-versus-harmonized row-count difference. The separate RouteOrders workbook covers **`r sum(central_home_route_orders_crosscheck$route_orders_route_covered)` routes** but supplies a missing numbered position for **`r sum(central_home_route_orders_crosscheck$route_orders_adds_missing_stop_context)`**.
+
+The problem has two direct consequences. First, absent stops may lie outside the central catchment, so an incomplete route cannot be certified as a complete central-area route. Second, `RouteActualDistance` may describe a fuller vehicle route than the visible completed-delivery rows. The relevant observed calculation can therefore be `D_full_or_unknown / N_visible`, rather than the intended `D_central / N_central`. The visible N is correctly counted from received rows; it is not verified as the denominator corresponding to the recorded distance.
+
+```{r central-home-record-completeness-figure, out.width='100%', fig.cap='Recorded distance versus visible completed deliveries. Points in panel A are individual positive-distance home-route records; panel B shows medians and interquartile ranges by visible N. The plot illustrates the analytical consequence of incomplete records; the raw numbered gaps and source reconciliation are the primary evidence of missing route context.'}
+knitr::include_graphics(
+  project_path("outputs/09_statistical_analysis/central7_3km_strict_record/figures/central7_3km_recorded_distance_vs_visible_deliveries.png"),
+  rel_path = FALSE
+)
+```
+
+This is an important data-validity result rather than a minor limitation. It affects central geography, km per delivery, payload controls, route-size models, outlier interpretation, and any time, GHG, PM, congestion, or other indicator divided by visible deliveries. Model confidence intervals condition on the supplied records and do not include this systematic uncertainty. Stop-number maxima cannot be used to replace the observed delivery count as if the missing positions were known. They can, however, support a deliberately optimistic bound when that assumption is made explicit.
+
+## Three-Level StopNumber Sensitivity
+
+The home-delivery data are therefore compared at three evidence levels. **L1** divides recorded distance by visible completed deliveries. **L2** is restricted to records whose final visible numbered stop is Return and calculates a maximum potentially completed-delivery denominator: the final Return StopNumber minus distinct visible Pickup, Return, Break, Charging, and visibly non-completed Delivery positions. Every remaining unexplained position is assumed to be a completed delivery, making L2 deliberately favourable to home delivery. **L3** uses only continuous Pickup-to-Return records and retains the observed completed-delivery count.
+
+```{r home-stop-number-three-level-figure, out.width='100%', fig.cap='Home-delivery route km per N under three StopNumber interpretations. L2 is an optimistic bound, not a corrected delivery count; the levels use different route subsets.'}
+knitr::include_graphics(
+  project_path("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/home_delivery_stop_number_three_level_km_per_n.png"),
+  rel_path = FALSE
+)
+```
+
+In the central visible-stop scope, L1 gives **`r fmt(central_stop_l1$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position** across **`r central_stop_l1$route_count` positive-distance routes**. Restricting to the **`r central_stop_l2_visible$route_count` terminal-Return-eligible routes** gives **`r fmt(central_stop_l2_visible$aggregate_km_per_n, 2)`** with the visible stop-position denominator. Replacing that denominator with the deliberately optimistic L2 upper count gives **`r fmt(central_stop_l2_bound$aggregate_km_per_n, 2)` km per potentially completed delivery**, or **`r fmt(central_stop_l2_bound$home_to_ccny_ratio, 2)` times the central CCNY reference**. L3 gives **`r fmt(central_stop_l3$aggregate_km_per_n, 2)`** across **`r central_stop_l3$route_count` strict records**. The formal strict P0-P4 models below retain the existing primary shipment-table N and therefore give 7.551 rather than the stop-position value; two strict central routes contain one additional visible completed Delivery position without a retained shipment ID.
+
+Applying the strict L3 sequence rule across the full Oslo/pilot visible scope retains **`r full_stop_l3$route_count` positive-distance home routes** and gives **`r fmt(full_stop_l3$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position**, versus **`r fmt(full_stop_ccny$aggregate_km_per_n, 2)`** for CCNY. This is useful corroboration, but it remains a selected comparison. The full-scope L2 calculation also retains an unverified recorded distance above 500 km and is therefore a sensitivity rather than a preferred result.
+
+The comparison supports a robust directional interpretation: even the maximally home-favourable central L2 bound remains above the CCNY reference. It does not identify the true missing-delivery count or prove that missing positions were inside the central catchment.
+
+The current internally safer comparison therefore retains all central CCNY routes but restricts home delivery to the **`r central_strict_home$route_count` continuous Pickup-to-Return records**. It gives **`r fmt(central_strict_ccny$aggregate_km_per_delivery, 3)` km per completed delivery for CCNY** and **`r fmt(central_strict_home$aggregate_km_per_delivery, 3)` for home delivery**. Strict P0 gives a CCNY/home ratio of **`r fmt(central_strict_p0$ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(central_strict_p0$robust_conf_low, 3)` to `r fmt(central_strict_p0$robust_conf_high, 3)`**); payload-adjusted P3 gives **`r fmt(central_strict_p3$ccny_home_ratio, 3)`** (**`r fmt(central_strict_p3$robust_conf_low, 3)` to `r fmt(central_strict_p3$robust_conf_high, 3)`**), and P4 gives **`r fmt(central_strict_p4$ccny_home_ratio, 3)`**. Its standardized P3 means are **`r fmt(central_strict_p3_standardized$standardized_ccny_km_per_delivery, 3)` for CCNY** and **`r fmt(central_strict_p3_standardized$standardized_home_km_per_delivery, 3)` for home delivery**.
+
+This strict result is still selected and origin-unmatched. All retained home routes are Furuset / sender 095, while current central CCNY route patterns originate at Billingstad; no Billingstad / sender-091 home record passes the completeness rule. It is stronger internal evidence of numerator-denominator alignment, not proof of representativeness or causality. The earlier broad central results remain in the audit trail as recorded-file sensitivities pending an IKEA source-system reconciliation.
+
+The earlier distance-tail audit remains relevant but should now be interpreted in this wider context. Among **`r central_distance_outliers$central_home_routes` visible-stop central records**, **`r central_distance_outliers$positive_distance_routes` have positive recorded distance**. The area-specific high-tail review identifies **`r central_distance_outliers$routes_temporarily_excluded` routes (`r central_distance_outliers$completed_deliveries_temporarily_excluded` visible deliveries)** above **`r fmt(central_distance_outliers$raw_inner_fence_km, 2)` km**. Two are isolated statistical extremes and probable reporting errors; the other 17 may reflect distance-scope or attribution problems rather than incorrect distance values. No replacement distance is imputed.
 
 ```{r route-km-figure, results='asis'}
 report_img(fig_route, "Route kilometres per completed delivery across broad and central scopes", "90%")
@@ -255,14 +338,45 @@ The mode-by-flexible-count terms are jointly associated with route distance (`p 
 The exact high-count shape is not stable. At nineteen deliveries, excluding the five post-audit home-delivery distance records above 500 km changes the ratio to **`r fmt(h_a1_v2_route_size_19_sensitivity$ccny_home_route_distance_ratio, 3)`**. The recorded-distance model shows an upward home-delivery turn at large route sizes, while the diagnostic sensitivity does not. This tail should not be interpreted operationally until the source distances are verified. The decomposition remains observational and does not estimate what would causally happen if deliveries were added to a route.
 
 ```{r h-a1-v2-route-size-figure, out.width='100%', fig.cap='H-A1 v2 route-size decomposition. Point size shows observed route counts; shaded bands are pointwise route-level robust intervals.'}
-knitr::include_graphics(project_path("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/figures/h_a1_v2_route_size_decomposition.png"))
+knitr::include_graphics(
+  project_path("outputs/09_statistical_analysis/h_a1_operational_efficiency/v2/figures/h_a1_v2_route_size_decomposition.png"),
+  rel_path = FALSE
+)
 ```
 
 The reported interaction test and pointwise intervals use route-level robust uncertainty. They do not yet account for CCNY distance reuse within 17 recurring route patterns. Pattern-aware resampling remains required before treating the narrow p-value as publication-level evidence.
 
-The new central 7 / 3 km exploratory model applies the same basic logic to the urban-core comparison. It estimates a CCNY/home route-km-per-delivery ratio of **`r fmt(central_model_ccny$exp_estimate, 3)`** with 95% CI **`r fmt(central_model_ccny$exp_conf_low, 3)` to `r fmt(central_model_ccny$exp_conf_high, 3)`**.
+## Central 7 / 3 km Model Family
 
-Both models are observational adjusted associations. They do not prove that CCNY caused the difference, because delivery mode is still entangled with geography, route planning, service eligibility, product mix, customer selection, and pilot operations.
+The agreed three-part model logic is retained, but the former cleaned urban-core population is now a **recorded-file sensitivity** because most home records do not establish complete route geography or denominator alignment. The strict-record P0-P4 results above are the preferred internal-validity analysis. The equations below document the common model family and the earlier broad sensitivity. Let \(D_i\) be route distance, \(N_i\) visible completed deliveries, \(M_i\) the CCNY indicator, and \(\bar W_i\) and \(\bar V_i\) average visible delivery weight and volume.
+
+The mode-only KPI baseline is
+
+$$
+\log E(D_i) = \log(N_i) + \alpha + \beta M_i.
+$$
+
+It is fitted as a Gamma log-link model with delivery-count analysis weight \(N_i\). The equivalent implementation models \(D_i/N_i\) with weight \(N_i\), so P0 reproduces the model-eligible aggregate recorded-distance-per-visible-delivery ratio. In the earlier broad sensitivity its CCNY/home ratio is **`r fmt(central_p0$ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(central_p0$robust_conf_low, 3)` to `r fmt(central_p0$robust_conf_high, 3)`**). This estimate is not preferred because incomplete home-route records may pair whole- or unknown-scope distance with only visible deliveries.
+
+The primary P3 model adds average payload controls:
+
+$$
+\log E(D_i) = \log(N_i) + \alpha + \beta M_i
++ \gamma_W\log(1+\bar W_i) + \gamma_V\log(1+\bar V_i).
+$$
+
+Its broad-sensitivity adjusted CCNY/home ratio is **`r fmt(central_p3$ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(central_p3$robust_conf_low, 3)` to `r fmt(central_p3$robust_conf_high, 3)`**). These payload controls may themselves be incomplete if omitted deliveries also carry omitted weight and volume. The broad P3, P4, legacy OLS, and R1 results are therefore retained for source reconciliation, not as the headline central estimates.
+
+The separate R1 route-size model uses route distance as the outcome, equal route weights, no offset, and a three-degree natural spline for \(\log N_i\) interacted with delivery mode, plus average weight and volume. Its joint mode-by-count test has `p = `r format.pval(central_route_size_test$p_value, digits = 3)``. The standardized CCNY/home route-distance ratio is **`r fmt(central_route_size_1$ccny_home_route_distance_ratio, 3)` at one delivery**, **`r fmt(central_route_size_10$ccny_home_route_distance_ratio, 3)` at ten deliveries**, and **`r fmt(central_route_size_max$ccny_home_route_distance_ratio, 3)` at `r central_route_size_max_n` deliveries**, the largest count shared by both modes.
+
+```{r central-route-size-figure, out.width='100%', fig.cap='Central 7 / 3 km route-size decomposition after the audited distance exclusions. Shaded bands are pointwise route-level robust intervals.'}
+knitr::include_graphics(
+  project_path("outputs/09_statistical_analysis/central7_3km_route_efficiency/figures/central7_3km_route_size_decomposition.png"),
+  rel_path = FALSE
+)
+```
+
+All models are observational adjusted associations. They do not prove that CCNY caused the difference, because delivery mode is still entangled with geography, route planning, service eligibility, product mix, customer selection, and pilot operations. The route-level robust uncertainty also does not account for incomplete home-route context or reuse of recurring CCNY route-distance patterns.
 
 # Payload And Filtering
 
@@ -332,7 +446,9 @@ aggregate_km_per_delivery = total_route_km / completed_deliveries
 
 For home delivery, `route_distance_km` uses recorded route distance from the home-delivery operational data. For CCNY, route distance uses route-level matched or modelled route evidence: observed or context route distance is used where available, and remaining CCNY route patterns are supported by routed route-pattern evidence. Source and quality fields are kept upstream so observed-only and observed-plus-modelled sensitivity checks can be audited.
 
-This calculation produces three report views: the full Oslo/pilot scope, the payload-harmonized `ccny_p95` scope, and the central 7 / 3 km urban-core scope. The central 7 / 3 km route-km comparison is especially strong descriptively: **`r fmt(central_ccny$km_per_delivery, 2)` km per delivery for CCNY** versus **`r fmt(central_home$km_per_delivery, 2)` for home delivery**.
+For the central 7 / 3 km view, the home-delivery distance screen is area-specific. Positive recorded distances above `exp(Q3(log(distance)) + 3 * IQR(log(distance)))` are excluded from distance calculations only; the raw-scale `Q3 + 3 * IQR` cross-check identifies the same two records. Candidate source-entry corrections, including a possible decimal shift, are not applied without source confirmation.
+
+This calculation produces full Oslo/pilot, payload-harmonized, and central recorded-file views. The broad central value of **`r fmt(central_ccny$km_per_delivery, 2)` km per delivery for CCNY** versus **`r fmt(central_home$km_per_delivery, 2)` for home delivery** is no longer treated as the internally valid central headline because most home routes have incomplete stop context. The strict-record comparison is reported in the central findings section; the broad value remains an audit sensitivity.
 
 ## Calculation Of Delivery Time
 

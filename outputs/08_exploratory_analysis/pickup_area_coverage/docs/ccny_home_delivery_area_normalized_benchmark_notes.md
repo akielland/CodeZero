@@ -44,6 +44,15 @@ Routes with some stops inside and some stops outside the catchment are counted i
 
 The route audit also reports edge-sensitive postcode classifications. A postcode centroid is edge-sensitive when it falls within 100 m of the selected catchment radius, because small centroid or address-location differences can flip the inside/outside classification.
 
+## Central 7 / 3 km Recorded-Distance Quality
+
+The distance-quality reference population is restricted to 514 in-scope home-delivery routes whose publishable postcode-centroid stops all fall inside the central-7 / 3 km catchment; 504 have positive recorded distance.
+The median recorded distance is 103.76 km, p95 is 227.21 km, and p99 is 269.09 km.
+The high-tail review fence is raw-scale `Q3 + 1.5 * IQR` = 230.11 km. All routes above it are temporarily quarantined from distance outcomes pending source verification. Of these, 2 exceed both outer-fence checks and are treated as probable reporting errors; 17 remain unresolved scope/provenance cases rather than confirmed errors.
+19 routes representing 63 completed deliveries and 6420.68 recorded km are excluded only from central-7 / 3 km distance calculations. Their routes remain available for time, coverage, recorded-distance sensitivity, and other non-distance analyses.
+The largest retained distance is 229.62 km and the smallest excluded distance is 231.33 km, a gap of 1.71 km.
+The source values are not silently corrected. A route can be reinstated only after its recorded value is confirmed as attributable to the observed central delivery task or a corrected source value is supplied.
+
 ## Geography Tracks
 
 - Publishable postcode-centroid track status: `coordinate_input_loaded`. This track is intended for public or stakeholder reporting because it avoids home-address disclosure.

@@ -19,86 +19,86 @@
 "P0_mode_only","recorded_distance_primary",18,"Uke 51:9:M367564-02","ccny","2025-12-20",19,42.837,2.25457894736842,-0.00470409999426884,TRUE,"ccny_pattern_010"
 "P0_mode_only","recorded_distance_primary",19,"Uke 15:5:M412356-02","ccny","2026-04-11",18,38.905,2.16138888888889,-0.00464599630765083,TRUE,"ccny_pattern_005"
 "P0_mode_only","recorded_distance_primary",20,"Uke5:3:M381606-04","ccny","2026-01-27",18,39.602,2.20011111111111,-0.00456726358592503,TRUE,"ccny_pattern_004"
-"P1_mode_plus_average_weight","recorded_distance_primary",1,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.0644654836471966,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",2,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.056650955362394,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",3,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.0158399213799168,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",4,"M390726-04","home_delivery","2026-02-17",13,2281.06,175.466153846154,-0.0155554097061826,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",5,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0145515969720681,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",6,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00969998980225664,TRUE,"ccny_pattern_004"
-"P1_mode_plus_average_weight","recorded_distance_primary",7,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.00933965980918807,TRUE,"ccny_pattern_007"
-"P1_mode_plus_average_weight","recorded_distance_primary",8,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.0090462405238818,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",9,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.00902484111215715,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",10,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00875829744253022,TRUE,"ccny_pattern_004"
-"P1_mode_plus_average_weight","recorded_distance_primary",11,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00829103188681583,TRUE,"ccny_pattern_004"
-"P1_mode_plus_average_weight","recorded_distance_primary",12,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00805501524555215,TRUE,"ccny_pattern_004"
-"P1_mode_plus_average_weight","recorded_distance_primary",13,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.00789816042574965,TRUE,"ccny_pattern_004"
-"P1_mode_plus_average_weight","recorded_distance_primary",14,"M392586-01","home_delivery","2026-02-23",1,152.8,152.8,-0.00766591740990574,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",15,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.00757631515840921,TRUE,"ccny_pattern_007"
-"P1_mode_plus_average_weight","recorded_distance_primary",16,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00716559408128891,TRUE,"ccny_pattern_006"
-"P1_mode_plus_average_weight","recorded_distance_primary",17,"M394472-04","home_delivery","2026-02-26",1,187.66,187.66,-0.00700323773661511,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",18,"M386218-04","home_delivery","2026-02-09",1,193.84,193.84,-0.00689175744386674,FALSE,NA
-"P1_mode_plus_average_weight","recorded_distance_primary",19,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.0067453145981839,TRUE,"ccny_pattern_001"
-"P1_mode_plus_average_weight","recorded_distance_primary",20,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.0066681066542743,TRUE,"ccny_pattern_015"
-"P2_mode_plus_average_volume","recorded_distance_primary",1,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.179273432660626,FALSE,NA
-"P2_mode_plus_average_volume","recorded_distance_primary",2,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.0427799580306428,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",1,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.064465483647194,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",2,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.0566509553623957,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",3,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.015839921379917,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",4,"M390726-04","home_delivery","2026-02-17",13,2281.06,175.466153846154,-0.0155554097061825,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",5,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0145515969720683,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",6,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00969998980225665,TRUE,"ccny_pattern_004"
+"P1_mode_plus_average_weight","recorded_distance_primary",7,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.00933965980918806,TRUE,"ccny_pattern_007"
+"P1_mode_plus_average_weight","recorded_distance_primary",8,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.00904624052388172,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",9,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.00902484111215693,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",10,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00875829744253018,TRUE,"ccny_pattern_004"
+"P1_mode_plus_average_weight","recorded_distance_primary",11,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00829103188681576,TRUE,"ccny_pattern_004"
+"P1_mode_plus_average_weight","recorded_distance_primary",12,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00805501524555219,TRUE,"ccny_pattern_004"
+"P1_mode_plus_average_weight","recorded_distance_primary",13,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.00789816042574958,TRUE,"ccny_pattern_004"
+"P1_mode_plus_average_weight","recorded_distance_primary",14,"M392586-01","home_delivery","2026-02-23",1,152.8,152.8,-0.00766591740990558,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",15,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.00757631515840915,TRUE,"ccny_pattern_007"
+"P1_mode_plus_average_weight","recorded_distance_primary",16,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00716559408128856,TRUE,"ccny_pattern_006"
+"P1_mode_plus_average_weight","recorded_distance_primary",17,"M394472-04","home_delivery","2026-02-26",1,187.66,187.66,-0.00700323773661486,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",18,"M386218-04","home_delivery","2026-02-09",1,193.84,193.84,-0.00689175744386649,FALSE,NA
+"P1_mode_plus_average_weight","recorded_distance_primary",19,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.00674531459818389,TRUE,"ccny_pattern_001"
+"P1_mode_plus_average_weight","recorded_distance_primary",20,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.00666810665427427,TRUE,"ccny_pattern_015"
+"P2_mode_plus_average_volume","recorded_distance_primary",1,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.179273432660627,FALSE,NA
+"P2_mode_plus_average_volume","recorded_distance_primary",2,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.0427799580306427,FALSE,NA
 "P2_mode_plus_average_volume","recorded_distance_primary",3,"M390726-04","home_delivery","2026-02-17",13,2281.06,175.466153846154,-0.0184166583082529,FALSE,NA
-"P2_mode_plus_average_volume","recorded_distance_primary",4,"M393617-06","home_delivery","2026-02-24",8,939.86,117.4825,-0.00991358057671073,FALSE,NA
-"P2_mode_plus_average_volume","recorded_distance_primary",5,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00905779085190807,TRUE,"ccny_pattern_004"
-"P2_mode_plus_average_volume","recorded_distance_primary",6,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.00866479856472268,TRUE,"ccny_pattern_007"
-"P2_mode_plus_average_volume","recorded_distance_primary",7,"Uke 47:2:M355494-01","ccny","2025-11-18",1,28.099,28.099,0.00761288919343408,TRUE,"ccny_pattern_003"
-"P2_mode_plus_average_volume","recorded_distance_primary",8,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00738309812759776,TRUE,"ccny_pattern_004"
-"P2_mode_plus_average_volume","recorded_distance_primary",9,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00734845719427863,TRUE,"ccny_pattern_004"
-"P2_mode_plus_average_volume","recorded_distance_primary",10,"Uke 43:5:M345348-02","ccny","2025-10-21",1,30.581,30.581,0.00727888254322509,TRUE,"ccny_pattern_014"
-"P2_mode_plus_average_volume","recorded_distance_primary",11,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00704444537428427,TRUE,"ccny_pattern_004"
-"P2_mode_plus_average_volume","recorded_distance_primary",12,"Uke 48:4:M358458-01","ccny","2025-11-26",1,31.44,31.44,0.00634588820498901,TRUE,"ccny_pattern_008"
-"P2_mode_plus_average_volume","recorded_distance_primary",13,"Uke 12:4:M402893-02","ccny","2026-03-18",24,44.059,1.83579166666667,-0.00626862847107939,TRUE,"ccny_pattern_007"
+"P2_mode_plus_average_volume","recorded_distance_primary",4,"M393617-06","home_delivery","2026-02-24",8,939.86,117.4825,-0.00991358057671076,FALSE,NA
+"P2_mode_plus_average_volume","recorded_distance_primary",5,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00905779085190809,TRUE,"ccny_pattern_004"
+"P2_mode_plus_average_volume","recorded_distance_primary",6,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.0086647985647227,TRUE,"ccny_pattern_007"
+"P2_mode_plus_average_volume","recorded_distance_primary",7,"Uke 47:2:M355494-01","ccny","2025-11-18",1,28.099,28.099,0.00761288919343396,TRUE,"ccny_pattern_003"
+"P2_mode_plus_average_volume","recorded_distance_primary",8,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00738309812759775,TRUE,"ccny_pattern_004"
+"P2_mode_plus_average_volume","recorded_distance_primary",9,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00734845719427864,TRUE,"ccny_pattern_004"
+"P2_mode_plus_average_volume","recorded_distance_primary",10,"Uke 43:5:M345348-02","ccny","2025-10-21",1,30.581,30.581,0.00727888254322501,TRUE,"ccny_pattern_014"
+"P2_mode_plus_average_volume","recorded_distance_primary",11,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00704444537428429,TRUE,"ccny_pattern_004"
+"P2_mode_plus_average_volume","recorded_distance_primary",12,"Uke 48:4:M358458-01","ccny","2025-11-26",1,31.44,31.44,0.00634588820498895,TRUE,"ccny_pattern_008"
+"P2_mode_plus_average_volume","recorded_distance_primary",13,"Uke 12:4:M402893-02","ccny","2026-03-18",24,44.059,1.83579166666667,-0.00626862847107938,TRUE,"ccny_pattern_007"
 "P2_mode_plus_average_volume","recorded_distance_primary",14,"Uke 2:5:M374012-02","ccny","2026-01-07",22,44.059,2.00268181818182,-0.00599883394476895,TRUE,"ccny_pattern_007"
-"P2_mode_plus_average_volume","recorded_distance_primary",15,"Uke 17:6:M418101-03","ccny","2026-04-24",18,32.23,1.79055555555556,-0.00596564621076381,TRUE,"ccny_pattern_001"
-"P2_mode_plus_average_volume","recorded_distance_primary",16,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.005957927623765,TRUE,"ccny_pattern_015"
-"P2_mode_plus_average_volume","recorded_distance_primary",17,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.00579060258187208,TRUE,"ccny_pattern_007"
-"P2_mode_plus_average_volume","recorded_distance_primary",18,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.00569299641904449,TRUE,"ccny_pattern_001"
-"P2_mode_plus_average_volume","recorded_distance_primary",19,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.00567495698155992,TRUE,"ccny_pattern_004"
-"P2_mode_plus_average_volume","recorded_distance_primary",20,"Uke 51:9:M367564-02","ccny","2025-12-20",19,42.837,2.25457894736842,-0.00549488386319687,TRUE,"ccny_pattern_010"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",1,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.0748135724957541,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",2,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.0639162218966263,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",3,"M390726-04","home_delivery","2026-02-17",13,2281.06,175.466153846154,-0.0160159363653289,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",4,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.0159643041300487,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",5,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0147566386652808,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",6,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00971356018855709,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",7,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.0093573183167916,TRUE,"ccny_pattern_007"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",8,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.00899998399517768,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",9,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.00894939682728697,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",10,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00871274432651914,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",11,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00829425130228854,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",12,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00801679233203099,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",13,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.0078187369652857,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",14,"M392586-01","home_delivery","2026-02-23",1,152.8,152.8,-0.00760181580726678,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",15,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.00754956324942256,TRUE,"ccny_pattern_007"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",16,"M394472-04","home_delivery","2026-02-26",1,187.66,187.66,-0.00697850399641063,FALSE,NA
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",17,"Uke 47:2:M355494-01","ccny","2025-11-18",1,28.099,28.099,0.00696031820654833,TRUE,"ccny_pattern_003"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",18,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00668632471002784,TRUE,"ccny_pattern_006"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",19,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.00668294394281043,TRUE,"ccny_pattern_001"
-"P3_mode_plus_weight_volume_primary","recorded_distance_primary",20,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.00667931338792718,TRUE,"ccny_pattern_015"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",1,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.0210733257159147,FALSE,NA
+"P2_mode_plus_average_volume","recorded_distance_primary",15,"Uke 17:6:M418101-03","ccny","2026-04-24",18,32.23,1.79055555555556,-0.00596564621076382,TRUE,"ccny_pattern_001"
+"P2_mode_plus_average_volume","recorded_distance_primary",16,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.00595792762376502,TRUE,"ccny_pattern_015"
+"P2_mode_plus_average_volume","recorded_distance_primary",17,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.0057906025818721,TRUE,"ccny_pattern_007"
+"P2_mode_plus_average_volume","recorded_distance_primary",18,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.00569299641904448,TRUE,"ccny_pattern_001"
+"P2_mode_plus_average_volume","recorded_distance_primary",19,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.00567495698155993,TRUE,"ccny_pattern_004"
+"P2_mode_plus_average_volume","recorded_distance_primary",20,"Uke 51:9:M367564-02","ccny","2025-12-20",19,42.837,2.25457894736842,-0.0054948838631969,TRUE,"ccny_pattern_010"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",1,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.074813572495739,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",2,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.0639162218966293,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",3,"M390726-04","home_delivery","2026-02-17",13,2281.06,175.466153846154,-0.0160159363653286,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",4,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.0159643041300505,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",5,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0147566386652826,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",6,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.0097135601885572,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",7,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.0093573183167917,TRUE,"ccny_pattern_007"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",8,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.00899998399517852,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",9,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.00894939682728764,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",10,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00871274432651935,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",11,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00829425130228872,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",12,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.0080167923320311,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",13,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.00781873696528603,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",14,"M392586-01","home_delivery","2026-02-23",1,152.8,152.8,-0.00760181580726739,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",15,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.00754956324942283,TRUE,"ccny_pattern_007"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",16,"M394472-04","home_delivery","2026-02-26",1,187.66,187.66,-0.00697850399641103,FALSE,NA
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",17,"Uke 47:2:M355494-01","ccny","2025-11-18",1,28.099,28.099,0.00696031820654832,TRUE,"ccny_pattern_003"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",18,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00668632471002817,TRUE,"ccny_pattern_006"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",19,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.00668294394281058,TRUE,"ccny_pattern_001"
+"P3_mode_plus_weight_volume_primary","recorded_distance_primary",20,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.00667931338792729,TRUE,"ccny_pattern_015"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",1,"M388348-04","home_delivery","2026-02-12",15,4467.6,297.84,-0.0210733257159144,FALSE,NA
 "P4_primary_plus_week_sensitivity","recorded_distance_primary",2,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.0148831198000881,TRUE,"ccny_pattern_007"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",3,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0138581658885844,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",4,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.0125045835408105,TRUE,"ccny_pattern_015"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",5,"M390726-04","home_delivery","2026-02-17",13,2281.06,175.466153846154,-0.0116644730701071,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",6,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.0116125850036985,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",7,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00998952703877751,TRUE,"ccny_pattern_006"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",8,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.00975522630344014,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",9,"Uke 6:8:M385874-03","ccny","2026-02-06",16,32.23,2.014375,-0.00951815835964502,TRUE,"ccny_pattern_001"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",10,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00934007722809072,TRUE,"ccny_pattern_004"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",11,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.00915486935519999,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",12,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.00910801101207667,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",13,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.00882110815139669,TRUE,"ccny_pattern_007"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",14,"Uke 8:5:M391220-02","ccny","2026-02-18",20,44.059,2.20295,-0.00837119490557679,TRUE,"ccny_pattern_007"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",15,"M379297-03","home_delivery","2026-01-21",2,223.01,111.505,-0.0079773002383588,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",16,"M400175-04","home_delivery","2026-03-12",1,218.21,218.21,-0.00794210459545485,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",17,"M393617-06","home_delivery","2026-02-24",8,939.86,117.4825,-0.00770567423784925,FALSE,NA
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",18,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00761164935421869,TRUE,"ccny_pattern_004"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",19,"Uke 7:3:M387273-03","ccny","2026-02-10",16,39.602,2.475125,-0.00749296504018346,TRUE,"ccny_pattern_004"
-"P4_primary_plus_week_sensitivity","recorded_distance_primary",20,"Uke5:4:M382040-01","ccny","2026-01-28",1,31.44,31.44,0.00745919473734997,TRUE,"ccny_pattern_008"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",3,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0138581658885841,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",4,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.0125045835408106,TRUE,"ccny_pattern_015"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",5,"M390726-04","home_delivery","2026-02-17",13,2281.06,175.466153846154,-0.011664473070107,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",6,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.0116125850036982,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",7,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00998952703877737,TRUE,"ccny_pattern_006"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",8,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.00975522630343992,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",9,"Uke 6:8:M385874-03","ccny","2026-02-06",16,32.23,2.014375,-0.00951815835964507,TRUE,"ccny_pattern_001"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",10,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00934007722809069,TRUE,"ccny_pattern_004"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",11,"M384791-03","home_delivery","2026-02-04",2,11120.93,5560.465,-0.00915486935520017,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",12,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.0091080110120765,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",13,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.00882110815139666,TRUE,"ccny_pattern_007"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",14,"Uke 8:5:M391220-02","ccny","2026-02-18",20,44.059,2.20295,-0.00837119490557676,TRUE,"ccny_pattern_007"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",15,"M379297-03","home_delivery","2026-01-21",2,223.01,111.505,-0.00797730023835864,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",16,"M400175-04","home_delivery","2026-03-12",1,218.21,218.21,-0.00794210459545474,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",17,"M393617-06","home_delivery","2026-02-24",8,939.86,117.4825,-0.00770567423784927,FALSE,NA
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",18,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00761164935421866,TRUE,"ccny_pattern_004"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",19,"Uke 7:3:M387273-03","ccny","2026-02-10",16,39.602,2.475125,-0.0074929650401834,TRUE,"ccny_pattern_004"
+"P4_primary_plus_week_sensitivity","recorded_distance_primary",20,"Uke5:4:M382040-01","ccny","2026-01-28",1,31.44,31.44,0.00745919473734983,TRUE,"ccny_pattern_008"
 "P0_mode_only_distance_le_500km_sensitivity","distance_le_500km_sensitivity",1,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.0085853049615571,TRUE,"ccny_pattern_004"
 "P0_mode_only_distance_le_500km_sensitivity","distance_le_500km_sensitivity",2,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.0080818447883406,TRUE,"ccny_pattern_007"
 "P0_mode_only_distance_le_500km_sensitivity","distance_le_500km_sensitivity",3,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00758078771136501,TRUE,"ccny_pattern_004"
@@ -119,23 +119,23 @@
 "P0_mode_only_distance_le_500km_sensitivity","distance_le_500km_sensitivity",18,"Uke 6:8:M385874-03","ccny","2026-02-06",16,32.23,2.014375,-0.00439545561814702,TRUE,"ccny_pattern_001"
 "P0_mode_only_distance_le_500km_sensitivity","distance_le_500km_sensitivity",19,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00432551439332448,TRUE,"ccny_pattern_006"
 "P0_mode_only_distance_le_500km_sensitivity","distance_le_500km_sensitivity",20,"Uke 43:13:M346941-03","ccny","2025-10-25",1,42.739,42.739,0.00432551439332448,TRUE,"ccny_pattern_006"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",1,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.0127898533427893,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",2,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0110410631507158,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",3,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.0102043409878401,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",4,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00960911582780648,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",5,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.00929468534954008,TRUE,"ccny_pattern_007"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",6,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.00893609756058675,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",7,"M394472-04","home_delivery","2026-02-26",1,187.66,187.66,-0.0087625389081474,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",8,"M392586-01","home_delivery","2026-02-23",1,152.8,152.8,-0.00841573496275981,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",9,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00833842697689245,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",10,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00825673083525805,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",11,"M400175-04","home_delivery","2026-03-12",1,218.21,218.21,-0.00805775095816848,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",12,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00787408483058469,TRUE,"ccny_pattern_006"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",13,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00772421698371409,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",14,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.00716464685196025,TRUE,"ccny_pattern_007"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",15,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.00697691666495792,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",16,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.00669466862828864,TRUE,"ccny_pattern_015"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",17,"M339465-09","home_delivery","2025-10-06",1,143.62,143.62,-0.00652820686986814,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",18,"M357258-06","home_delivery","2025-11-24",1,186.02,186.02,-0.00641828780505858,FALSE,NA
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",19,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.00627991993192097,TRUE,"ccny_pattern_001"
-"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",20,"M379297-03","home_delivery","2026-01-21",2,223.01,111.505,-0.00627380790939636,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",1,"M347934-05","home_delivery","2025-10-28",1,193.34,193.34,-0.0127898533427891,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",2,"M419237-07","home_delivery","2026-04-28",1,168.36,168.36,-0.0110410631507156,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",3,"M342843-03","home_delivery","2025-10-14",1,186.32,186.32,-0.01020434098784,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",4,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.00960911582780647,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",5,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.00929468534954006,TRUE,"ccny_pattern_007"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",6,"M361583-03","home_delivery","2025-12-04",1,148.42,148.42,-0.00893609756058666,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",7,"M394472-04","home_delivery","2026-02-26",1,187.66,187.66,-0.00876253890814732,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",8,"M392586-01","home_delivery","2026-02-23",1,152.8,152.8,-0.00841573496275973,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",9,"Uke 15:1:M410639-03","ccny","2026-04-07",23,39.602,1.72182608695652,-0.00833842697689243,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",10,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.00825673083525802,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",11,"M400175-04","home_delivery","2026-03-12",1,218.21,218.21,-0.00805775095816842,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",12,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.00787408483058471,TRUE,"ccny_pattern_006"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",13,"Uke 17:3:M416386-01","ccny","2026-04-21",24,39.602,1.65008333333333,-0.00772421698371407,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",14,"Uke 6:4:M384799-02","ccny","2026-02-04",20,44.059,2.20295,-0.00716464685196022,TRUE,"ccny_pattern_007"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",15,"Uke 3:3:M376245-04","ccny","2026-01-13",20,39.602,1.9801,-0.00697691666495789,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",16,"Uke 6:1:M383899-02","ccny","2026-02-02",19,37.544,1.976,-0.00669466862828861,TRUE,"ccny_pattern_015"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",17,"M339465-09","home_delivery","2025-10-06",1,143.62,143.62,-0.00652820686986808,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",18,"M357258-06","home_delivery","2025-11-24",1,186.02,186.02,-0.00641828780505852,FALSE,NA
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",19,"Uke 16:6:M415071-02","ccny","2026-04-17",19,32.23,1.69631578947368,-0.00627991993192096,TRUE,"ccny_pattern_001"
+"P3_mode_plus_weight_volume_primary_distance_le_500km_sensitivity","distance_le_500km_sensitivity",20,"M379297-03","home_delivery","2026-01-21",2,223.01,111.505,-0.00627380790939632,FALSE,NA

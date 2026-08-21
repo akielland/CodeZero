@@ -4,7 +4,7 @@
 
 - Full Oslo/pilot scope baseline: CCNY is 0.1087 g PM per delivery; home delivery is 0.3924 g PM per delivery.
 - Payload-harmonized `ccny_p95` baseline: CCNY is 0.1112 g PM per delivery; home delivery is 0.4002 g PM per delivery.
-- Central 7 / 3 km baseline: CCNY is 0.0960 g PM per delivery; home delivery is 0.5666 g PM per delivery.
+- Central 7 / 3 km baseline: CCNY is 0.0960 g PM per delivery; home delivery is 0.5172 g PM per delivery.
 
 ## Method
 

@@ -1,0 +1,6 @@
+"model_id","model_label","analysis_sample","n_routes","weighted_deliveries","ccny_home_ratio","robust_conf_low","robust_conf_high","robust_p_value_two_sided","ccny_percent_difference","converged"
+"P0_mode_only","Mode only; reproduces the model-eligible delivery-weighted descriptive KPI ratio","central7_3km_strict_record_primary",252,2370,0.508459559390136,0.41528991158962,0.622531673224669,5.77616532104546e-11,-49.1540440609864,TRUE
+"P1_mode_plus_average_weight","Mode plus log average delivery weight","central7_3km_strict_record_primary",252,2370,0.505798842500677,0.366684699335865,0.697690603230475,3.2731585581077e-05,-49.4201157499323,TRUE
+"P2_mode_plus_average_volume","Mode plus log average delivery volume","central7_3km_strict_record_primary",252,2370,0.776913430428399,0.594262055984258,1.01570422055688,0.0648906892304389,-22.3086569571601,TRUE
+"P3_mode_plus_weight_volume_primary","Primary adjusted model: mode plus log average weight and volume","central7_3km_strict_record_primary",252,2370,0.684688450660629,0.520596222775676,0.900502642851592,0.0067352285343549,-31.5311549339371,TRUE
+"P4_primary_plus_week_sensitivity","P3 plus calendar-week fixed effects sensitivity","central7_3km_strict_record_primary",252,2370,0.616611632794511,0.456253821990274,0.833329798836442,0.00165276479847931,-38.3388367205489,TRUE

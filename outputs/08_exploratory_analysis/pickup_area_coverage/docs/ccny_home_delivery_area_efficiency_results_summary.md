@@ -1,8 +1,3 @@
----
-output:
-  pdf_document: default
-  html_document: default
----
 # CCNY vs Home Delivery Area Efficiency Results Summary
 
 ## What This Table Answers
@@ -24,14 +19,14 @@ For CCNY, `route_count` is treated as tours. For home delivery, `route_count` is
 | CCNY | Central 7 pickup points | 1 km | 204 | 2,025 | 9.93 | 7775.195 | 16.793 | 3.840 | 463.002 | 120.586 | 0.228643 |
 | Home delivery | Central 7 pickup points | 1 km | 98 | 297 | 3.03 | 12194.880 | 16.793 | 41.060 | 726.188 | 17.686 | 2.445078 |
 | CCNY | Central 7 pickup points | 3 km | 204 | 2,025 | 9.93 | 7775.195 | 66.439 | 3.840 | 117.028 | 30.479 | 0.057791 |
-| Home delivery | Central 7 pickup points | 3 km | 514 | 2,589 | 5.04 | 58675.590 | 66.439 | 22.663 | 883.150 | 38.968 | 0.341116 |
+| Home delivery | Central 7 pickup points | 3 km | 495 | 2,526 | 5.10 | 52254.910 | 66.439 | 20.687 | 786.510 | 38.020 | 0.311366 |
 
 ## Result Highlights
 
 - All 10 pickup points, 1 km: CCNY has 4.347 km per delivery and 8.38 deliveries per tour; filtered home delivery has 42.811 km per delivery and 2.92 deliveries per tour.
 - All 10 pickup points, 3 km: CCNY has 4.347 km per delivery and 8.38 deliveries per tour; filtered home delivery has 21.629 km per delivery and 5.23 deliveries per tour.
 - Central 7 pickup points, 1 km: CCNY has 3.840 km per delivery and 9.93 deliveries per tour; filtered home delivery has 41.060 km per delivery and 3.03 deliveries per tour.
-- Central 7 pickup points, 3 km: CCNY has 3.840 km per delivery and 9.93 deliveries per tour; filtered home delivery has 22.663 km per delivery and 5.04 deliveries per tour.
+- Central 7 pickup points, 3 km: CCNY has 3.840 km per delivery and 9.93 deliveries per tour; filtered home delivery has 20.687 km per delivery and 5.10 deliveries per tour.
 
 Across these route-only comparisons, CCNY has lower km per delivery than filtered home delivery. CCNY also has higher deliveries per tour in the current area definitions, which is another route-efficiency indicator.
 

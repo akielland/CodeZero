@@ -10,9 +10,11 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
   analysis_ready_docs_dir <- codezero_analysis_ready_topic_dir(config, "docs", "pickup_area_coverage")
   coverage_dir <- file.path(codezero_output_stage_dir(config, "exploratory_analysis"), "pickup_area_coverage")
   tables_dir <- file.path(coverage_dir, "tables")
+  audit_dir <- file.path(coverage_dir, "audit")
   figures_dir <- file.path(coverage_dir, "figures")
   docs_dir <- file.path(coverage_dir, "docs")
   dir.create(tables_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(audit_dir, recursive = TRUE, showWarnings = FALSE)
   dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
   dir.create(docs_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -53,12 +55,20 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     home_spatial_inputs = home_spatial_inputs,
     home_delivery_postcode_stops = home_delivery_postcode_stops,
     home_delivery_postcode_inventory = home_delivery_postcode_inventory,
+    home_delivery_shipments = if (
+      !is.null(analysis_tables) && !is.null(analysis_tables$ikea_delivery_shipments)
+    ) {
+      analysis_tables$ikea_delivery_shipments
+    } else {
+      NULL
+    },
     benchmark_radii_m = c(1000, 3000),
     area_unit_m2 = 30000
   )
   home_delivery_route_filtering_summary <- build_pickup_area_home_delivery_route_filtering_summary(
     benchmark_table = spatial_benchmark$benchmark_table,
     operational_routes = operational_routes,
+    distance_outlier_summary = spatial_benchmark$home_delivery_distance_outlier_summary,
     area_unit_m2 = 30000
   )
   area_normalized_summary <- build_pickup_area_ccny_home_delivery_area_normalized_summary(
@@ -157,6 +167,25 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     row.names = FALSE
   )
   write.csv(
+    spatial_benchmark$home_delivery_distance_outlier_audit,
+    file.path(audit_dir, "home_delivery_distance_outlier_audit_central7_3km.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    spatial_benchmark$home_delivery_distance_outlier_audit,
+    file.path(audit_dir, "home_delivery_distance_exclusion_review_central7_3km.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    spatial_benchmark$home_delivery_distance_outlier_summary,
+    file.path(audit_dir, "home_delivery_distance_outlier_summary_central7_3km.csv"),
+    row.names = FALSE
+  )
+  writeLines(
+    spatial_benchmark$home_delivery_distance_exclusion_audit_note,
+    file.path(audit_dir, "home_delivery_distance_exclusion_audit_note_central7_3km.md")
+  )
+  write.csv(
     spatial_benchmark$home_delivery_geography_track_audit,
     file.path(tables_dir, "home_delivery_geography_track_audit.csv"),
     row.names = FALSE
@@ -212,6 +241,10 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_route_filtering_summary.csv`: simple summary of home-delivery routes inside the CCNY pickup catchment areas.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_audit.csv`: home-delivery route counts by pickup-catchment spatial classification.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_pickup_catchment_route_classifications.csv`: route-level home-delivery pickup-catchment classification without addresses or coordinates.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/audit/home_delivery_distance_outlier_audit_central7_3km.csv`: privacy-safe review of high and excluded recorded home-delivery distances in the central-7 / 3 km all-stops-inside scope.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/audit/home_delivery_distance_exclusion_review_central7_3km.csv`: canonical 19-route decision dataset with statistical and operational evidence, uncertainty, treatment, and reinstatement conditions.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/audit/home_delivery_distance_outlier_summary_central7_3km.csv`: area-specific distribution, fences, tail gap, and exclusion totals.",
+      "- `outputs/08_exploratory_analysis/pickup_area_coverage/audit/home_delivery_distance_exclusion_audit_note_central7_3km.md`: decision record explaining why the 19 reviewed routes are temporarily excluded, what remains uncertain, and how a route can be reinstated.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_geography_track_audit.csv`: availability audit for internal exact-coordinate and publishable postcode-centroid geography tracks.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_inventory.csv`: non-address inventory of home-delivery postcodes available for centroid matching.",
       "- `outputs/08_exploratory_analysis/pickup_area_coverage/tables/home_delivery_postcode_centroids_kartverket.csv`: official Kartverket/Geonorge postcode-polygon centroid cache; no home addresses.",
@@ -276,6 +309,9 @@ pickup_area_coverage_estimates <- function(analysis_tables = NULL,
     home_delivery_route_filtering_summary = home_delivery_route_filtering_summary,
     home_delivery_route_spatial_audit = spatial_benchmark$home_delivery_route_spatial_audit,
     home_delivery_route_classifications = spatial_benchmark$home_delivery_route_classifications,
+    home_delivery_distance_outlier_audit = spatial_benchmark$home_delivery_distance_outlier_audit,
+    home_delivery_distance_outlier_summary = spatial_benchmark$home_delivery_distance_outlier_summary,
+    home_delivery_distance_exclusion_audit_note = spatial_benchmark$home_delivery_distance_exclusion_audit_note,
     home_delivery_geography_track_audit = spatial_benchmark$home_delivery_geography_track_audit,
     home_delivery_postcode_inventory = spatial_benchmark$home_delivery_postcode_inventory,
     home_delivery_postcode_centroids = postcode_centroid_outputs$centroids,
@@ -1399,6 +1435,7 @@ build_pickup_area_spatial_efficiency_benchmark <- function(projected_sites,
                                                            home_spatial_inputs,
                                                            home_delivery_postcode_stops,
                                                            home_delivery_postcode_inventory,
+                                                           home_delivery_shipments = NULL,
                                                            benchmark_radii_m,
                                                            area_unit_m2) {
   route_scopes <- list(full_oslo_pilot_scope = operational_routes$full_oslo_pilot_scope)
@@ -1432,6 +1469,12 @@ build_pickup_area_spatial_efficiency_benchmark <- function(projected_sites,
     home_delivery_postcode_inventory = home_delivery_postcode_inventory,
     benchmark_coverage = benchmark_coverage
   )
+  home_distance_quality <- classify_central7_3km_home_delivery_distance_outliers(
+    routes = route_scopes$full_oslo_pilot_scope,
+    route_classifications = home_classifications$route_classifications,
+    home_delivery_shipments = home_delivery_shipments
+  )
+  home_classifications$route_classifications <- home_distance_quality$route_classifications
   home_rows <- build_pickup_area_home_delivery_benchmark_rows(
     route_scopes = route_scopes,
     benchmark_coverage = benchmark_coverage,
@@ -1452,6 +1495,9 @@ build_pickup_area_spatial_efficiency_benchmark <- function(projected_sites,
     benchmark_table = benchmark_table,
     ccny_pickup_point_route_audit = ccny_route_group_audit,
     home_delivery_route_classifications = home_classifications$route_classifications,
+    home_delivery_distance_outlier_audit = home_distance_quality$audit,
+    home_delivery_distance_outlier_summary = home_distance_quality$summary,
+    home_delivery_distance_exclusion_audit_note = home_distance_quality$audit_note,
     home_delivery_route_spatial_audit = home_classifications$route_spatial_audit,
     home_delivery_geography_track_audit = home_classifications$geography_track_audit,
     home_delivery_postcode_inventory = home_classifications$postcode_inventory
@@ -1932,6 +1978,7 @@ summarize_pickup_area_routes_with_unique_orders <- function(routes) {
 
 build_pickup_area_home_delivery_route_filtering_summary <- function(benchmark_table,
                                                                     operational_routes,
+                                                                    distance_outlier_summary = NULL,
                                                                     area_unit_m2 = 30000) {
   publishable <- benchmark_table[
     benchmark_table$delivery_mode == "home_delivery" &
@@ -1941,6 +1988,31 @@ build_pickup_area_home_delivery_route_filtering_summary <- function(benchmark_ta
   ]
   if (nrow(publishable) == 0) {
     return(empty_pickup_area_home_delivery_route_filtering_summary())
+  }
+  publishable$distance_eligible_route_count <- publishable$route_count
+  publishable$distance_eligible_delivery_count <- publishable$delivery_count
+  if (!is.null(distance_outlier_summary) && nrow(distance_outlier_summary) == 1) {
+    restore_spatial_counts <-
+      publishable$operational_scope == "full_oslo_pilot_scope" &
+      publishable$pickup_point_group == "central_7_pickup_points" &
+      publishable$catchment_radius_m == 3000 &
+      publishable$route_inclusion_rule %in% c(
+        "all_stops_inside_selected_catchment",
+        "any_stop_inside_selected_catchment"
+      )
+    publishable$route_count[restore_spatial_counts] <-
+      publishable$route_count[restore_spatial_counts] +
+      distance_outlier_summary$routes_temporarily_excluded
+    publishable$delivery_count[restore_spatial_counts] <-
+      publishable$delivery_count[restore_spatial_counts] +
+      distance_outlier_summary$completed_deliveries_temporarily_excluded
+    publishable$deliveries_per_30000m2[restore_spatial_counts] <- round(
+      safe_pickup_area_ratio(
+        publishable$delivery_count[restore_spatial_counts],
+        publishable$covered_area_km2[restore_spatial_counts]
+      ) * (area_unit_m2 / 1e6),
+      6
+    )
   }
 
   scope_totals <- build_pickup_area_home_delivery_scope_totals(operational_routes)
@@ -1966,7 +2038,11 @@ build_pickup_area_home_delivery_route_filtering_summary <- function(benchmark_ta
   key_columns <- c("operational_scope", "pickup_point_group", "catchment_radius_m")
   mixed <- dplyr::left_join(
     any_inside,
-    primary[, c(key_columns, "route_count", "delivery_count", "total_route_km"), drop = FALSE],
+    primary[, c(
+      key_columns,
+      "route_count", "delivery_count", "total_route_km",
+      "distance_eligible_route_count", "distance_eligible_delivery_count"
+    ), drop = FALSE],
     by = key_columns,
     suffix = c("_any", "_all")
   )
@@ -1974,6 +2050,14 @@ build_pickup_area_home_delivery_route_filtering_summary <- function(benchmark_ta
     mixed$route_count <- pmax(mixed$route_count_any - mixed$route_count_all, 0)
     mixed$delivery_count <- pmax(mixed$delivery_count_any - mixed$delivery_count_all, 0)
     mixed$total_route_km <- pmax(mixed$total_route_km_any - mixed$total_route_km_all, 0)
+    mixed$distance_eligible_route_count <- pmax(
+      mixed$distance_eligible_route_count_any - mixed$distance_eligible_route_count_all,
+      0
+    )
+    mixed$distance_eligible_delivery_count <- pmax(
+      mixed$distance_eligible_delivery_count_any - mixed$distance_eligible_delivery_count_all,
+      0
+    )
     mixed$route_inclusion_rule <- "some_stops_inside_selected_catchment"
     mixed$route_classification <- "some_stops_inside_selected_catchment"
     mixed$route_km_per_30000m2 <- round(safe_pickup_area_ratio(mixed$total_route_km, mixed$covered_area_km2) * (area_unit_m2 / 1e6), 6)
@@ -2009,6 +2093,8 @@ empty_pickup_area_home_delivery_route_filtering_summary <- function() {
     primary_comparison_inclusion = logical(),
     route_count = integer(),
     delivery_count = numeric(),
+    distance_eligible_route_count = integer(),
+    distance_eligible_delivery_count = numeric(),
     total_route_km = numeric(),
     all_home_delivery_route_count = integer(),
     all_home_delivery_delivery_count = numeric(),
@@ -2055,9 +2141,13 @@ format_pickup_area_home_delivery_route_filtering_rows <- function(rows,
   rows <- dplyr::left_join(rows, scope_totals, by = "operational_scope")
   rows$route_count <- suppressWarnings(as.integer(rows$route_count))
   rows$delivery_count <- suppressWarnings(as.numeric(rows$delivery_count))
+  rows$distance_eligible_route_count <- suppressWarnings(as.integer(rows$distance_eligible_route_count))
+  rows$distance_eligible_delivery_count <- suppressWarnings(as.numeric(rows$distance_eligible_delivery_count))
   rows$total_route_km <- suppressWarnings(as.numeric(rows$total_route_km))
   rows$route_count[is.na(rows$route_count)] <- 0L
   rows$delivery_count[is.na(rows$delivery_count)] <- 0
+  rows$distance_eligible_route_count[is.na(rows$distance_eligible_route_count)] <- 0L
+  rows$distance_eligible_delivery_count[is.na(rows$distance_eligible_delivery_count)] <- 0
   rows$total_route_km[is.na(rows$total_route_km)] <- 0
   data.frame(
     operational_scope = rows$operational_scope,
@@ -2070,6 +2160,8 @@ format_pickup_area_home_delivery_route_filtering_rows <- function(rows,
     primary_comparison_inclusion = primary_comparison_inclusion,
     route_count = rows$route_count,
     delivery_count = rows$delivery_count,
+    distance_eligible_route_count = rows$distance_eligible_route_count,
+    distance_eligible_delivery_count = rows$distance_eligible_delivery_count,
     total_route_km = round(rows$total_route_km, 3),
     all_home_delivery_route_count = rows$all_home_delivery_route_count,
     all_home_delivery_delivery_count = rows$all_home_delivery_delivery_count,
@@ -2623,7 +2715,8 @@ build_pickup_area_home_delivery_benchmark_rows <- function(route_scopes,
         ]
         for (rule_index in seq_len(nrow(rules))) {
           included_route_keys <- route_class$route_key[
-            route_class$route_classification %in% rules$included_classes[[rule_index]]
+            route_class$route_classification %in% rules$included_classes[[rule_index]] &
+              !(route_class$central7_3km_distance_excluded_from_analysis %in% TRUE)
           ]
           included_routes <- home_routes[home_routes$route_key %in% included_route_keys, , drop = FALSE]
           route_summary <- summarize_pickup_area_routes(included_routes)
@@ -2658,6 +2751,430 @@ build_pickup_area_home_delivery_benchmark_rows <- function(route_scopes,
     }
   }
   dplyr::bind_rows(rows)
+}
+
+build_central7_3km_home_distance_telemetry <- function(home_delivery_shipments) {
+  empty <- data.frame(
+    route_key = character(),
+    source_row_count = integer(),
+    planned_leg_distance_sum_km = numeric(),
+    recorded_driving_time_sum_min = numeric(),
+    recorded_total_time_sum_min = numeric(),
+    pickup_row_count = integer(),
+    return_row_count = integer(),
+    sender_code = character(),
+    route_origin_context = character(),
+    telemetry_scope_status = character(),
+    stringsAsFactors = FALSE
+  )
+  if (is.null(home_delivery_shipments) || nrow(home_delivery_shipments) == 0) {
+    return(empty)
+  }
+  required <- c("delivery_mode", "route_slug")
+  if (length(setdiff(required, names(home_delivery_shipments))) > 0) {
+    return(empty)
+  }
+
+  home <- home_delivery_shipments[
+    home_delivery_shipments$delivery_mode == "home_delivery" &
+      !is.na(home_delivery_shipments$route_slug) &
+      trimws(as.character(home_delivery_shipments$route_slug)) != "",
+    ,
+    drop = FALSE
+  ]
+  if (nrow(home) == 0) {
+    return(empty)
+  }
+
+  numeric_field <- function(data, field) {
+    if (!field %in% names(data)) {
+      return(rep(NA_real_, nrow(data)))
+    }
+    suppressWarnings(as.numeric(data[[field]]))
+  }
+  character_field <- function(data, field) {
+    if (!field %in% names(data)) {
+      return(rep(NA_character_, nrow(data)))
+    }
+    as.character(data[[field]])
+  }
+  sum_or_na <- function(values) {
+    values <- values[is.finite(values)]
+    if (length(values) == 0) NA_real_ else sum(values)
+  }
+  first_text <- function(values) {
+    values <- trimws(as.character(values))
+    values <- values[!is.na(values) & values != ""]
+    if (length(values) == 0) NA_character_ else values[[1]]
+  }
+  extract_sender_code <- function(values) {
+    text <- paste(values[!is.na(values)], collapse = ",")
+    match <- regmatches(text, regexpr("Sender:[0-9]{3}", text))
+    if (length(match) == 0 || match == "") NA_character_ else sub("Sender:", "", match)
+  }
+
+  rows <- lapply(split(home, as.character(home$route_slug)), function(data) {
+    planned <- numeric_field(data, "home_EstimatedDistance (km)")
+    driving <- numeric_field(data, "home_ActualDrivingTime (min)")
+    total_time <- numeric_field(data, "home_ActualTotalTime (min)")
+    stop_type <- tolower(trimws(character_field(data, "home_StopType")))
+    sender_code <- extract_sender_code(character_field(data, "home_RouteTag"))
+    pickup_count <- sum(stop_type == "pickup", na.rm = TRUE)
+    return_count <- sum(stop_type == "return", na.rm = TRUE)
+    telemetry_scope_status <- if (pickup_count > 0 && return_count > 0) {
+      "pickup_and_return_rows_present"
+    } else if (pickup_count > 0) {
+      "pickup_present_return_missing"
+    } else if (return_count > 0) {
+      "pickup_missing_return_present"
+    } else {
+      "pickup_and_return_rows_missing"
+    }
+    origin <- dplyr::case_when(
+      sender_code == "091" ~ "IKEA Billingstad (sender 091)",
+      sender_code == "095" ~ "IKEA Furuset (sender 095)",
+      TRUE ~ "source origin not identified from route tag"
+    )
+    data.frame(
+      route_key = first_text(data$route_slug),
+      source_row_count = nrow(data),
+      planned_leg_distance_sum_km = sum_or_na(planned),
+      recorded_driving_time_sum_min = sum_or_na(driving),
+      recorded_total_time_sum_min = sum_or_na(total_time),
+      pickup_row_count = pickup_count,
+      return_row_count = return_count,
+      sender_code = sender_code,
+      route_origin_context = origin,
+      telemetry_scope_status = telemetry_scope_status,
+      stringsAsFactors = FALSE
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+classify_central7_3km_home_delivery_distance_outliers <- function(routes,
+                                                                   route_classifications,
+                                                                   home_delivery_shipments = NULL) {
+  required_route_columns <- c(
+    "route_key", "delivery_mode", "route_distance_km", "completed_delivery_rows"
+  )
+  missing_route_columns <- setdiff(required_route_columns, names(routes))
+  if (length(missing_route_columns) > 0) {
+    stop(
+      "Central 7 / 3 km distance outlier classification is missing route fields: ",
+      paste(missing_route_columns, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  central_rows <- route_classifications[
+    route_classifications$geography_track == "publishable_postcode_centroid_first_pass" &
+      route_classifications$pickup_point_group == "central_7_pickup_points" &
+      route_classifications$catchment_radius_m == 3000 &
+      route_classifications$route_classification == "all_stops_inside_selected_catchment",
+    ,
+    drop = FALSE
+  ]
+  central_keys <- unique(central_rows$route_key)
+  central_routes <- routes[
+    routes$delivery_mode == "home_delivery" & routes$route_key %in% central_keys,
+    ,
+    drop = FALSE
+  ]
+  distance_values <- suppressWarnings(as.numeric(central_routes$route_distance_km))
+  positive <- is.finite(distance_values) & distance_values > 0
+  reference_values <- distance_values[positive]
+  if (length(reference_values) < 8) {
+    stop(
+      "At least eight positive-distance central 7 / 3 km home-delivery routes are required for outlier classification.",
+      call. = FALSE
+    )
+  }
+
+  raw_q1 <- as.numeric(stats::quantile(reference_values, 0.25, names = FALSE))
+  raw_q3 <- as.numeric(stats::quantile(reference_values, 0.75, names = FALSE))
+  raw_iqr <- stats::IQR(reference_values)
+  raw_inner_fence_km <- raw_q3 + 1.5 * raw_iqr
+  raw_outer_fence_km <- raw_q3 + 3 * raw_iqr
+
+  log_values <- log(reference_values)
+  log_q1 <- as.numeric(stats::quantile(log_values, 0.25, names = FALSE))
+  log_q3 <- as.numeric(stats::quantile(log_values, 0.75, names = FALSE))
+  log_iqr <- stats::IQR(log_values)
+  log_outer_fence_km <- exp(log_q3 + 3 * log_iqr)
+
+  central_routes$central7_3km_distance_km <- distance_values
+  central_routes$central7_3km_distance_candidate_for_review <- positive &
+    distance_values > raw_inner_fence_km
+  central_routes$central7_3km_distance_statistical_extreme <- positive &
+    distance_values > log_outer_fence_km
+  central_routes$central7_3km_distance_excluded_from_analysis <- positive &
+    distance_values > raw_inner_fence_km
+  central_routes$central7_3km_distance_tail_status <- dplyr::case_when(
+    !positive ~ "nonpositive_or_missing_not_assessed",
+    central_routes$central7_3km_distance_statistical_extreme ~ "isolated_extreme_error_temporarily_excluded",
+    central_routes$central7_3km_distance_candidate_for_review ~ "unresolved_high_distance_temporarily_excluded",
+    TRUE ~ "within_central7_3km_distance_distribution"
+  )
+  central_routes$central7_3km_distance_exclusion_reason_code <- dplyr::case_when(
+    central_routes$central7_3km_distance_statistical_extreme ~ "isolated_statistical_extreme_probable_reporting_error",
+    central_routes$central7_3km_distance_candidate_for_review ~ "central_area_distance_scope_unresolved",
+    TRUE ~ NA_character_
+  )
+
+  route_status <- central_routes[, c(
+    "route_key",
+    "central7_3km_distance_candidate_for_review",
+    "central7_3km_distance_statistical_extreme",
+    "central7_3km_distance_excluded_from_analysis",
+    "central7_3km_distance_tail_status",
+    "central7_3km_distance_exclusion_reason_code"
+  ), drop = FALSE]
+  route_classifications <- dplyr::left_join(
+    route_classifications,
+    route_status,
+    by = "route_key"
+  )
+  target_classification <-
+    route_classifications$geography_track == "publishable_postcode_centroid_first_pass" &
+    route_classifications$pickup_point_group == "central_7_pickup_points" &
+    route_classifications$catchment_radius_m == 3000 &
+    route_classifications$route_classification == "all_stops_inside_selected_catchment"
+  route_classifications$central7_3km_distance_candidate_for_review <-
+    target_classification &
+    (route_classifications$central7_3km_distance_candidate_for_review %in% TRUE)
+  route_classifications$central7_3km_distance_statistical_extreme <-
+    target_classification &
+    (route_classifications$central7_3km_distance_statistical_extreme %in% TRUE)
+  route_classifications$central7_3km_distance_excluded_from_analysis <-
+    target_classification &
+    (route_classifications$central7_3km_distance_excluded_from_analysis %in% TRUE)
+  route_classifications$central7_3km_distance_tail_status[!target_classification] <-
+    "not_applicable_outside_central7_3km_all_stops_scope"
+  route_classifications$central7_3km_distance_candidate_for_review[
+    is.na(route_classifications$central7_3km_distance_candidate_for_review)
+  ] <- FALSE
+  route_classifications$central7_3km_distance_statistical_extreme[
+    is.na(route_classifications$central7_3km_distance_statistical_extreme)
+  ] <- FALSE
+  route_classifications$central7_3km_distance_excluded_from_analysis[
+    is.na(route_classifications$central7_3km_distance_excluded_from_analysis)
+  ] <- FALSE
+  route_classifications$central7_3km_distance_tail_status[
+    is.na(route_classifications$central7_3km_distance_tail_status)
+  ] <- "not_applicable_outside_central7_3km_all_stops_scope"
+  route_classifications$central7_3km_distance_exclusion_reason_code[!target_classification] <- NA_character_
+
+  audit_columns <- intersect(c(
+    "route_key", "route_slug", "route_id", "route_date",
+    "completed_delivery_rows", "unique_orders", "unique_shipments",
+    "delivery_address_count", "central7_3km_distance_km",
+    "route_distance_source", "route_distance_quality", "vehicle_type",
+    "central7_3km_distance_candidate_for_review",
+    "central7_3km_distance_statistical_extreme",
+    "central7_3km_distance_excluded_from_analysis",
+    "central7_3km_distance_tail_status",
+    "central7_3km_distance_exclusion_reason_code"
+  ), names(central_routes))
+  audit <- central_routes[
+    central_routes$central7_3km_distance_candidate_for_review,
+    audit_columns,
+    drop = FALSE
+  ]
+  audit$central7_3km_raw_inner_fence_km <- raw_inner_fence_km
+  audit$central7_3km_raw_outer_fence_km <- raw_outer_fence_km
+  audit$central7_3km_log_outer_fence_km <- log_outer_fence_km
+  telemetry <- build_central7_3km_home_distance_telemetry(home_delivery_shipments)
+  audit <- dplyr::left_join(audit, telemetry, by = "route_key")
+  audit$recorded_to_planned_leg_distance_ratio <- safe_pickup_area_ratio(
+    audit$central7_3km_distance_km,
+    audit$planned_leg_distance_sum_km
+  )
+  audit$distance_implied_speed_kmh <- safe_pickup_area_ratio(
+    audit$central7_3km_distance_km,
+    audit$recorded_driving_time_sum_min / 60
+  )
+  audit$statistical_evidence <- ifelse(
+    audit$central7_3km_distance_statistical_extreme,
+    paste0(
+      "Recorded distance exceeds both outer-fence checks; log outer fence = ",
+      round(log_outer_fence_km, 3), " km and raw outer fence = ",
+      round(raw_outer_fence_km, 3), " km."
+    ),
+    paste0(
+      "Recorded distance exceeds the central-area high-tail review fence Q3 + 1.5*IQR = ",
+      round(raw_inner_fence_km, 3), " km."
+    )
+  )
+  audit$operational_scope_evidence <- paste0(
+    "Every classified delivery postcode centroid is inside the central-seven / 3 km catchment; recorded route distance = ",
+    round(audit$central7_3km_distance_km, 2), " km."
+  )
+  telemetry_available <- is.finite(audit$planned_leg_distance_sum_km)
+  audit$telemetry_evidence <- ifelse(
+    telemetry_available,
+    paste0(
+      "Source stop rows sum to ", round(audit$planned_leg_distance_sum_km, 2),
+      " planned leg km and ", round(audit$recorded_driving_time_sum_min, 2),
+      " recorded driving minutes; pickup/return coverage = ", audit$telemetry_scope_status,
+      ". These fields may omit unobserved route activity."
+    ),
+    "Stop-level planned-distance and driving-time telemetry was unavailable to this run."
+  )
+  audit$arguments_for_exclusion <- ifelse(
+    audit$central7_3km_distance_statistical_extreme,
+    "Isolated extreme relative to the area-specific distribution, incompatible with the central delivery geography, and treated as a probable reporting error pending source correction.",
+    "High recorded distance is not adequately attributable to the observed central delivery task; temporarily quarantine it to avoid assigning possible whole-shift, unobserved-work, or source-system distance to the central pilot comparison."
+  )
+  audit$uncertainty_note <- ifelse(
+    audit$central7_3km_distance_statistical_extreme,
+    "A decimal-position or other source error is plausible but unconfirmed; no corrected value is imputed.",
+    "This is an unresolved scope/provenance issue, not a confirmed data error. A genuine long tour or additional driver activity remains possible."
+  )
+  audit$audit_decision <- "temporarily_excluded_pending_source_verification"
+  audit$analysis_treatment <- "exclude distance from central7_3km route-km calculations and modeling; retain route for non-distance analysis and recorded-distance sensitivity"
+  audit$reinstatement_condition <- "Reinstate with the recorded or corrected distance only after source confirmation that it represents the complete attributable route for the observed central delivery task."
+  audit <- audit[order(-audit$central7_3km_distance_km), , drop = FALSE]
+  rownames(audit) <- NULL
+
+  retained_values <- reference_values[reference_values <= raw_inner_fence_km]
+  excluded_values <- reference_values[reference_values > raw_inner_fence_km]
+  maximum_retained_distance_km <- if (length(retained_values) > 0) {
+    max(retained_values)
+  } else {
+    NA_real_
+  }
+  minimum_excluded_distance_km <- if (length(excluded_values) > 0) {
+    min(excluded_values)
+  } else {
+    NA_real_
+  }
+  raw_outer_excluded <- distance_values[positive & distance_values > raw_outer_fence_km]
+  statistical_extreme_values <- distance_values[
+    positive & distance_values > log_outer_fence_km
+  ]
+  cross_check <- if (identical(sort(statistical_extreme_values), sort(raw_outer_excluded))) {
+    "raw-scale Q3 + 3 * IQR identifies the same excluded records"
+  } else {
+    "raw-scale and log-scale outer fences identify different records; review required"
+  }
+  summary <- data.frame(
+    geography_track = "publishable_postcode_centroid_first_pass",
+    pickup_point_group = "central_7_pickup_points",
+    catchment_radius_m = 3000,
+    route_inclusion_rule = "all_stops_inside_selected_catchment",
+    central_home_routes = nrow(central_routes),
+    positive_distance_routes = length(reference_values),
+    median_distance_km = stats::median(reference_values),
+    p95_distance_km = as.numeric(stats::quantile(reference_values, 0.95, names = FALSE)),
+    p99_distance_km = as.numeric(stats::quantile(reference_values, 0.99, names = FALSE)),
+    raw_q1_km = raw_q1,
+    raw_q3_km = raw_q3,
+    raw_iqr_km = raw_iqr,
+    raw_inner_fence_km = raw_inner_fence_km,
+    raw_outer_fence_km = raw_outer_fence_km,
+    log_q1 = log_q1,
+    log_q3 = log_q3,
+    log_iqr = log_iqr,
+    log_outer_fence_km = log_outer_fence_km,
+    candidate_routes_reviewed = sum(central_routes$central7_3km_distance_candidate_for_review),
+    statistical_extreme_routes = sum(central_routes$central7_3km_distance_statistical_extreme),
+    statistical_extreme_completed_deliveries = sum(
+      suppressWarnings(as.numeric(central_routes$completed_delivery_rows[
+        central_routes$central7_3km_distance_statistical_extreme
+      ])),
+      na.rm = TRUE
+    ),
+    unresolved_high_distance_routes = sum(
+      central_routes$central7_3km_distance_candidate_for_review &
+        !central_routes$central7_3km_distance_statistical_extreme
+    ),
+    unresolved_high_distance_completed_deliveries = sum(
+      suppressWarnings(as.numeric(central_routes$completed_delivery_rows[
+        central_routes$central7_3km_distance_candidate_for_review &
+          !central_routes$central7_3km_distance_statistical_extreme
+      ])),
+      na.rm = TRUE
+    ),
+    routes_temporarily_excluded = sum(central_routes$central7_3km_distance_excluded_from_analysis),
+    completed_deliveries_temporarily_excluded = sum(
+      suppressWarnings(as.numeric(central_routes$completed_delivery_rows[
+        central_routes$central7_3km_distance_excluded_from_analysis
+      ])),
+      na.rm = TRUE
+    ),
+    route_km_temporarily_excluded = sum(
+      central_routes$central7_3km_distance_km[
+        central_routes$central7_3km_distance_excluded_from_analysis
+      ],
+      na.rm = TRUE
+    ),
+    maximum_retained_distance_km = maximum_retained_distance_km,
+    minimum_excluded_distance_km = minimum_excluded_distance_km,
+    retained_to_excluded_gap_km = minimum_excluded_distance_km - maximum_retained_distance_km,
+    exclusion_rule = "temporarily exclude positive central7_3km distances above Q3 + 1.5 * IQR pending route-level source verification",
+    exclusion_scope = "distance outcomes and modeling only; retain routes for non-distance analysis and recorded-distance sensitivity",
+    reinstatement_rule = "source confirms the recorded distance is attributable to the observed central delivery task or supplies a corrected distance",
+    cross_check = cross_check,
+    stringsAsFactors = FALSE
+  )
+
+  audit_note <- build_central7_3km_home_distance_exclusion_audit_note(audit, summary)
+  list(
+    route_classifications = route_classifications,
+    audit = audit,
+    summary = summary,
+    audit_note = audit_note
+  )
+}
+
+build_central7_3km_home_distance_exclusion_audit_note <- function(audit, summary) {
+  c(
+    "# Central 7 / 3 km Home-Delivery Distance Exclusion Audit Note",
+    "",
+    "## Decision",
+    "",
+    paste0(
+      "Temporarily exclude ", summary$routes_temporarily_excluded,
+      " reviewed home-delivery routes representing ",
+      summary$completed_deliveries_temporarily_excluded,
+      " completed deliveries and ", round(summary$route_km_temporarily_excluded, 2),
+      " recorded km from central-seven / 3 km distance arithmetic and modeling."
+    ),
+    "The routes remain in delivery counts, time, geography, driver-involvement, and other non-distance analyses. The original recorded values remain in this audit for sensitivity analysis and possible reinstatement.",
+    "",
+    "## Scope",
+    "",
+    "The reference population contains home-delivery routes for which every publishable postcode-centroid delivery-stop proxy lies inside the combined 3 km straight-line catchment around the seven central CCNY pickup points.",
+    "This is an outcome-specific data-quality decision. It is not a global deletion from the source data or from the full Oslo/pilot route population.",
+    "",
+    "## Two Evidence Tiers",
+    "",
+    paste0(
+      "- ", summary$statistical_extreme_routes,
+      " isolated statistical extremes exceed both area-specific outer-fence checks. They are treated as probable reporting errors, but no decimal shift or replacement value is imputed without source confirmation."
+    ),
+    paste0(
+      "- ", summary$unresolved_high_distance_routes,
+      " additional routes exceed the high-tail review fence of ",
+      round(summary$raw_inner_fence_km, 3),
+      " km. They are not labelled confirmed errors. Their recorded distance cannot currently be attributed adequately to the observed central delivery task and may include unobserved work, whole-shift movement, unusual operations, or a source-system issue."
+    ),
+    "",
+    "## Evidence Available Per Route",
+    "",
+    "The companion `home_delivery_distance_exclusion_review_central7_3km.csv` records the route identifier and date, completed-delivery count, recorded distance, statistical tier, source-distance provenance, planned-leg and driving-time telemetry when available, arguments for exclusion, uncertainty, treatment, and reinstatement condition.",
+    "Stop telemetry is supporting evidence only because pickup/return and other route activity are incomplete for many routes. It must not be used as a complete reconstructed route distance.",
+    "The public audit intentionally omits home addresses, postcodes, customer details, driver identifiers, and vehicle names.",
+    "",
+    "## Reinstatement",
+    "",
+    "A route can be reinstated with its recorded value if the source owner confirms that the value represents the complete distance attributable to the observed central delivery task. It can instead be reinstated with a corrected value if the correction is source-confirmed and documented. Until then, no replacement distance is imputed.",
+    "",
+    "## Guardrail",
+    "",
+    "Report both the temporarily quarantined primary distance result and a recorded-distance sensitivity when the distinction is decision-relevant. Do not describe all 19 routes as confirmed errors."
+  )
 }
 
 summarize_pickup_area_routes <- function(routes) {
@@ -2842,6 +3359,7 @@ build_pickup_area_coverage_notes <- function(coverage_table, pairwise_distances)
 build_pickup_area_spatial_benchmark_notes <- function(spatial_benchmark) {
   benchmark <- spatial_benchmark$benchmark_table
   geography_audit <- spatial_benchmark$home_delivery_geography_track_audit
+  distance_outlier_summary <- spatial_benchmark$home_delivery_distance_outlier_summary
   publishable_status <- geography_audit$coordinate_input_status[
     geography_audit$geography_track == "publishable_postcode_centroid_first_pass"
   ]
@@ -2903,6 +3421,46 @@ build_pickup_area_spatial_benchmark_notes <- function(spatial_benchmark) {
     "Routes with some stops inside and some stops outside the catchment are counted in the audit and in an `any_stop_inside_selected_catchment` sensitivity row, but the first implementation does not split route kilometres across individual stops.",
     "",
     "The route audit also reports edge-sensitive postcode classifications. A postcode centroid is edge-sensitive when it falls within 100 m of the selected catchment radius, because small centroid or address-location differences can flip the inside/outside classification.",
+    "",
+    "## Central 7 / 3 km Recorded-Distance Quality",
+    "",
+    paste0(
+      "The distance-quality reference population is restricted to ",
+      distance_outlier_summary$central_home_routes,
+      " in-scope home-delivery routes whose publishable postcode-centroid stops all fall inside the central-7 / 3 km catchment; ",
+      distance_outlier_summary$positive_distance_routes,
+      " have positive recorded distance."
+    ),
+    paste0(
+      "The median recorded distance is ", round(distance_outlier_summary$median_distance_km, 2),
+      " km, p95 is ", round(distance_outlier_summary$p95_distance_km, 2),
+      " km, and p99 is ", round(distance_outlier_summary$p99_distance_km, 2), " km."
+    ),
+    paste0(
+      "The high-tail review fence is raw-scale `Q3 + 1.5 * IQR` = ",
+      round(distance_outlier_summary$raw_inner_fence_km, 2),
+      " km. All routes above it are temporarily quarantined from distance outcomes pending source verification. Of these, ",
+      distance_outlier_summary$statistical_extreme_routes,
+      " exceed both outer-fence checks and are treated as probable reporting errors; ",
+      distance_outlier_summary$unresolved_high_distance_routes,
+      " remain unresolved scope/provenance cases rather than confirmed errors."
+    ),
+    paste0(
+      distance_outlier_summary$routes_temporarily_excluded,
+      " routes representing ",
+      distance_outlier_summary$completed_deliveries_temporarily_excluded,
+      " completed deliveries and ",
+      round(distance_outlier_summary$route_km_temporarily_excluded, 2),
+      " recorded km are excluded only from central-7 / 3 km distance calculations. Their routes remain available for time, coverage, recorded-distance sensitivity, and other non-distance analyses."
+    ),
+    paste0(
+      "The largest retained distance is ",
+      round(distance_outlier_summary$maximum_retained_distance_km, 2),
+      " km and the smallest excluded distance is ",
+      round(distance_outlier_summary$minimum_excluded_distance_km, 2),
+      " km, a gap of ", round(distance_outlier_summary$retained_to_excluded_gap_km, 2), " km."
+    ),
+    "The source values are not silently corrected. A route can be reinstated only after its recorded value is confirmed as attributable to the observed central delivery task or a corrected source value is supplied.",
     "",
     "## Geography Tracks",
     "",
