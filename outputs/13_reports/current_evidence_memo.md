@@ -1,6 +1,6 @@
 ---
 title: "CodeZero Current Evidence Memo"
-date: "2026-08-24"
+date: "2026-08-25"
 output:
   html_document:
     toc: true
@@ -63,9 +63,17 @@ The secondary route-size decomposition models route distance across the shared 1
 
 The central home-delivery route audit changes the status of the earlier cleaned central model. Only 176 of 495 records contain stop 1, 53 contain the complete numbered sequence from 1 through the visible maximum, and 48 can be certified as continuous Pickup-to-Return records. An incomplete record cannot establish that every route stop is inside the central catchment, and its recorded route distance may not correspond to its visible completed-delivery denominator. The former cleaned central P0-P4 and R1 results are therefore retained as recorded-file sensitivities rather than the preferred internally valid central analysis.
 
-The strict central comparison retains 48 home routes / 345 deliveries and all 204 central CCNY routes / 2025 deliveries. Aggregate intensity is 7.551 km per visible completed home delivery versus 3.840 for CCNY. Strict P0 gives a CCNY/home ratio of 0.508 (95% route-robust CI 0.415 to 0.623); payload-adjusted P3 gives 0.685 (0.521 to 0.901), and week-adjusted P4 gives 0.617. This remains a selected, origin-unmatched association: every retained home route is Furuset / sender 095, while current central CCNY patterns originate at Billingstad.
+The current Level 3 models now use the visible-position denominator throughout. In the central comparison, 48 home routes / 347 verified deliveries are compared with 204 CCNY routes / 2025 deliveries. Observed aggregate intensity is 7.508 km per home delivery versus 3.840 for CCNY. Payload-adjusted P3 standardizes to 5.894 versus 4.011 and gives a CCNY/home ratio of 0.681 (95% route-robust CI 0.517 to 0.896). The full-scope Level 3 P3 ratio is 0.904 (0.795 to 1.029). These remain selected, origin-unmatched associations; the earlier 345-delivery strict-model files are retained as historical audit outputs.
 
-A three-level StopNumber sensitivity now makes the denominator uncertainty explicit. In the central visible-stop scope, L1 gives 20.98 km per visible numbered completed Delivery position. L2 assumes every unexplained position before the final Return is a completed delivery after subtracting visible pickups, returns, breaks, charging events, and non-completed deliveries; this deliberately home-favourable bound gives 10.87. L3, the strict continuous-record subset, gives 7.51. The full Oslo/pilot L3 extension gives 7.07 for home delivery versus 4.35 for CCNY. The formal strict models retain their primary shipment-table N, which differs slightly where visible completed stops lack shipment IDs. L2 is a bound, not a corrected delivery count, and L3 remains selected; neither resolves the geography of absent stops.
+A three-level StopNumber sensitivity now makes the denominator uncertainty explicit. In the central visible-stop scope, L1 gives 20.98 km per visible numbered completed Delivery position. L2 assumes every unexplained position before the final Return is a completed delivery after subtracting visible pickups, returns, breaks, charging events, and non-completed deliveries; this deliberately home-favourable bound gives 10.87. L3, the strict continuous-record subset, gives 7.51. The full Oslo/pilot L3 extension gives 7.07 for home delivery versus 4.35 for CCNY. The current Level 3 P0-P4 models use the same visible completed-position N as these L3 descriptive rows, including completed positions without shipment IDs. L2 is a bound, not a corrected delivery count, and L3 remains selected; neither resolves the geography of absent stops.
+
+
+Table: Current Level 3 observed and payload-adjusted route-efficiency results
+
+|Scope                                                       | CCNY routes| Home routes| CCNY deliveries| Home deliveries| Observed CCNY km/delivery| Observed home km/delivery| P3 adjusted CCNY km/delivery| P3 adjusted home km/delivery| P3 CCNY/home ratio| P3 CI low| P3 CI high| P4 week-adjusted ratio|
+|:-----------------------------------------------------------|-----------:|-----------:|---------------:|---------------:|-------------------------:|-------------------------:|----------------------------:|----------------------------:|------------------:|---------:|----------:|----------------------:|
+|Full Oslo/pilot Level 3 home versus full CCNY reference     |         270|         487|            2262|            4595|                     4.347|                     7.065|                        5.699|                        6.304|              0.904|     0.795|      1.029|                  0.890|
+|Central 7 / 3 km Level 3 home versus central CCNY reference |         204|          48|            2025|             347|                     3.840|                     7.508|                        4.011|                        5.894|              0.681|     0.517|      0.896|                  0.611|
 
 The operational summary has therefore been rebuilt from one internally consistent definition. The earlier draft mixed route counts from the central sample with payload medians from a separate payload-harmonized sample, labelled total km divided by total deliveries as a median, and labelled mean deliveries per route as a median. The corrected values are:
 

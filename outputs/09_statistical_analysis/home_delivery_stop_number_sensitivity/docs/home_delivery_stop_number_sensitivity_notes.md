@@ -48,6 +48,29 @@ The full audit contains 22 routes where visible completed-position count differs
 
 The table `tables/level3_operational_summary.csv` recalculates route, delivery, distance, and payload metrics on one internally consistent definition. It labels total route km divided by total deliveries as aggregate km per delivery and reports mean and median deliveries per route separately. Home payload uses weights on the same visible numbered completed Delivery positions used for N, and route-total weight medians require complete position weights; CCNY is a central reference rather than an L3 record because the source-specific completeness test has no direct analogue.
 
+## Observed Level 3 KPI and P3 Status
+
+P0-P4 have now been fitted canonically to the latest Level 3 delivery denominator for both reporting scopes. Home delivery is restricted to verified continuous Pickup-to-Return records. CCNY is the corresponding scope-matched reference and does not have a directly analogous home StopNumber completeness test.
+
+| Scope | Mode | Routes | Deliveries | Observed km/delivery | P3 adjusted km/delivery |
+|---|---|---:|---:|---:|---:|
+| Full Oslo/pilot | CCNY | 270 | 2262 | 4.347 | 5.699 |
+| Full Oslo/pilot | Home | 487 | 4595 | 7.065 | 6.304 |
+| Central 7 / 3 km | CCNY | 204 | 2025 | 3.840 | 4.011 |
+| Central 7 / 3 km | Home | 48 | 347 | 7.508 | 5.894 |
+
+| Scope | P3 CCNY/home ratio | 95% robust CI | P3 p-value | P4 week-adjusted ratio |
+|---|---:|---:|---:|---:|
+| Full Oslo/pilot | 0.904 | 0.795-1.029 | 0.126 | 0.890 |
+| Central 7 / 3 km | 0.681 | 0.517-0.896 | 0.006 | 0.611 |
+
+In the full-scope Level 3 comparison, P3 attenuates the observed difference to 9.6% lower standardized CCNY km per delivery; its robust interval includes one (p = 0.126). In the central comparison, P3 estimates 31.9% lower standardized CCNY km per delivery and its interval remains below one (p = 0.006).
+Recorded weight/volume position coverage is 97.7% for full-scope home, 99.1% for central home, and approximately 99.6% for CCNY. Every selected route has a finite route-average payload control, but not every delivery position has recorded payload.
+The observed values are total route kilometres divided by completed deliveries and remain the primary auditable stakeholder KPI. P0 reproduces their CCNY/home ratio.
+P3 adds route-average delivery weight and volume and is the preferred adjusted association within each selected Level 3 comparison. Its standardized km-per-delivery values are model-derived comparisons over the pooled delivery-weighted payload distribution; they do not replace the kilometres actually observed.
+P4 adds calendar-week fixed effects as a sensitivity. All intervals use route-level HC1 sandwich uncertainty with delivery-count analysis weights. These models remain selected, origin-unmatched, observational associations and must not be interpreted causally.
+The earlier strict-record P3 files based on 345 central home deliveries are retained as historical audit outputs. For current reporting use `tables/level3_p3_reporting_summary.csv`, which uses all 347 verified central Level 3 delivery positions and the 4,595 verified full-scope positions.
+
 ## Route-Level Level 3 Analysis Dataset
 
 The file `data/level3_operational_route_dataset.csv` is the reusable route-level analysis dataset. It contains 487 full-pilot home Level 3 rows, 48 central-seven / 3 km home Level 3 rows, and 204 central CCNY reference rows. The 48 central home routes also occur in the full-pilot group, so `route_record_id`, not `route_key`, is unique across the long-form file.

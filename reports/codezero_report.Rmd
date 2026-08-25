@@ -121,6 +121,7 @@ level3_payload_p95_context <- read_existing_csv("outputs/09_statistical_analysis
 level3_load_factor_75pct <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_load_factor_75pct_summary.csv")
 level3_time_per_delivery <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_time_per_delivery_summary.csv")
 level3_weight_overlap <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_weight_overlap_summary.csv")
+level3_p3_reporting <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv")
 level3_weight_overlap_figure <- project_path("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/level3_weight_overlap_by_mode.png")
 level3_weight_delivery_home <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "home_delivery", ][1, ]
 level3_weight_delivery_ccny <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "ccny", ][1, ]
@@ -173,6 +174,8 @@ central_strict_p4 <- row_for(central_strict_primary, model_id = "P4_primary_plus
 central_strict_p3_standardized <- row_for(central_strict_standardized, model_id = "P3_mode_plus_weight_volume_primary")
 central_strict_ccny <- row_for(central_strict_dataset_audit, delivery_mode = "ccny")
 central_strict_home <- row_for(central_strict_dataset_audit, delivery_mode = "home_delivery")
+level3_p3_full <- row_for(level3_p3_reporting, model_scope_id = "full_oslo_pilot_l3")
+level3_p3_central <- row_for(level3_p3_reporting, model_scope_id = "central7_3km_l3")
 central_stop_l1 <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", comparison_role = "primary_level", evidence_level = "L1_broad_visible")
 central_stop_l2_visible <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", comparison_role = "matched_sample_diagnostic")
 central_stop_l2_bound <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", comparison_role = "preferred_completed_delivery_bound")
@@ -436,13 +439,36 @@ knitr::include_graphics(
 )
 ```
 
-In the central visible-stop scope, L1 gives **`r fmt(central_stop_l1$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position** across **`r central_stop_l1$route_count` positive-distance routes**. Restricting to the **`r central_stop_l2_visible$route_count` terminal-Return-eligible routes** gives **`r fmt(central_stop_l2_visible$aggregate_km_per_n, 2)`** with the visible stop-position denominator. Replacing that denominator with the deliberately optimistic L2 upper count gives **`r fmt(central_stop_l2_bound$aggregate_km_per_n, 2)` km per potentially completed delivery**, or **`r fmt(central_stop_l2_bound$home_to_ccny_ratio, 2)` times the central CCNY reference**. L3 gives **`r fmt(central_stop_l3$aggregate_km_per_n, 2)`** across **`r central_stop_l3$route_count` strict records**. The formal strict P0-P4 models below retain the existing primary shipment-table N and therefore give 7.551 rather than the stop-position value; two strict central routes contain one additional visible completed Delivery position without a retained shipment ID.
+In the central visible-stop scope, L1 gives **`r fmt(central_stop_l1$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position** across **`r central_stop_l1$route_count` positive-distance routes**. Restricting to the **`r central_stop_l2_visible$route_count` terminal-Return-eligible routes** gives **`r fmt(central_stop_l2_visible$aggregate_km_per_n, 2)`** with the visible stop-position denominator. Replacing that denominator with the deliberately optimistic L2 upper count gives **`r fmt(central_stop_l2_bound$aggregate_km_per_n, 2)` km per potentially completed delivery**, or **`r fmt(central_stop_l2_bound$home_to_ccny_ratio, 2)` times the central CCNY reference**. L3 gives **`r fmt(central_stop_l3$aggregate_km_per_n, 2)`** across **`r central_stop_l3$route_count` strict records**. The current Level 3 P0-P4 models use this same visible completed-position denominator, including two central positions that lacked shipment IDs in the earlier primary analysis table.
 
 Applying the strict L3 sequence rule across the full Oslo/pilot visible scope retains **`r full_stop_l3$route_count` positive-distance home routes** and gives **`r fmt(full_stop_l3$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position**, versus **`r fmt(full_stop_ccny$aggregate_km_per_n, 2)`** for CCNY. This is useful corroboration, but it remains a selected comparison. The full-scope L2 calculation also retains an unverified recorded distance above 500 km and is therefore a sensitivity rather than a preferred result.
 
 The comparison supports a robust directional interpretation: even the maximally home-favourable central L2 bound remains above the CCNY reference. It does not identify the true missing-delivery count or prove that missing positions were inside the central catchment.
 
-The current internally safer comparison therefore retains all central CCNY routes but restricts home delivery to the **`r central_strict_home$route_count` continuous Pickup-to-Return records**. It gives **`r fmt(central_strict_ccny$aggregate_km_per_delivery, 3)` km per completed delivery for CCNY** and **`r fmt(central_strict_home$aggregate_km_per_delivery, 3)` for home delivery**. Strict P0 gives a CCNY/home ratio of **`r fmt(central_strict_p0$ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(central_strict_p0$robust_conf_low, 3)` to `r fmt(central_strict_p0$robust_conf_high, 3)`**); payload-adjusted P3 gives **`r fmt(central_strict_p3$ccny_home_ratio, 3)`** (**`r fmt(central_strict_p3$robust_conf_low, 3)` to `r fmt(central_strict_p3$robust_conf_high, 3)`**), and P4 gives **`r fmt(central_strict_p4$ccny_home_ratio, 3)`**. Its standardized P3 means are **`r fmt(central_strict_p3_standardized$standardized_ccny_km_per_delivery, 3)` for CCNY** and **`r fmt(central_strict_p3_standardized$standardized_home_km_per_delivery, 3)` for home delivery**.
+The current internally safer central comparison therefore retains all **`r level3_p3_central$ccny_routes` CCNY routes / `r level3_p3_central$ccny_deliveries` deliveries** but restricts home delivery to **`r level3_p3_central$home_routes` continuous Pickup-to-Return records / `r level3_p3_central$home_deliveries` verified deliveries**. Observed intensity is **`r fmt(level3_p3_central$observed_ccny_km_per_delivery, 3)` km per delivery for CCNY** and **`r fmt(level3_p3_central$observed_home_km_per_delivery, 3)` for home delivery**. Payload-adjusted P3 gives a CCNY/home ratio of **`r fmt(level3_p3_central$p3_ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(level3_p3_central$p3_robust_conf_low, 3)` to `r fmt(level3_p3_central$p3_robust_conf_high, 3)`**) and standardized means of **`r fmt(level3_p3_central$p3_adjusted_ccny_km_per_delivery, 3)` for CCNY** and **`r fmt(level3_p3_central$p3_adjusted_home_km_per_delivery, 3)` for home delivery**. P4 gives **`r fmt(level3_p3_central$p4_week_adjusted_ccny_home_ratio, 3)`**.
+
+Across the full Oslo/pilot Level 3 comparison, observed intensity is **`r fmt(level3_p3_full$observed_ccny_km_per_delivery, 3)` for CCNY** versus **`r fmt(level3_p3_full$observed_home_km_per_delivery, 3)` for home delivery**. Full-scope P3 gives **`r fmt(level3_p3_full$p3_ccny_home_ratio, 3)`** (95% route-robust CI **`r fmt(level3_p3_full$p3_robust_conf_low, 3)` to `r fmt(level3_p3_full$p3_robust_conf_high, 3)`**) with standardized means of **`r fmt(level3_p3_full$p3_adjusted_ccny_km_per_delivery, 3)`** and **`r fmt(level3_p3_full$p3_adjusted_home_km_per_delivery, 3)`**, respectively. Thus payload adjustment substantially attenuates the full-scope descriptive difference, while the central adjusted association remains below one.
+
+```{r level3-p3-reporting-table}
+report_level3_p3 <- level3_p3_reporting[, c(
+  "model_scope_label", "ccny_routes", "home_routes", "ccny_deliveries",
+  "home_deliveries", "observed_ccny_km_per_delivery",
+  "observed_home_km_per_delivery", "p3_adjusted_ccny_km_per_delivery",
+  "p3_adjusted_home_km_per_delivery", "p3_ccny_home_ratio",
+  "p3_robust_conf_low", "p3_robust_conf_high", "p4_week_adjusted_ccny_home_ratio"
+)]
+display_table(
+  report_level3_p3,
+  c(
+    "Scope", "CCNY routes", "Home routes", "CCNY deliveries", "Home deliveries",
+    "Observed CCNY km/delivery", "Observed home km/delivery",
+    "P3 adjusted CCNY km/delivery", "P3 adjusted home km/delivery",
+    "P3 ratio", "P3 CI low", "P3 CI high", "P4 ratio"
+  ),
+  "Current Level 3 observed and payload-adjusted route-efficiency results.",
+  digits = 3
+)
+```
 
 This strict result is still selected and origin-unmatched. All retained home routes are Furuset / sender 095, while current central CCNY route patterns originate at Billingstad; no Billingstad / sender-091 home record passes the completeness rule. It is stronger internal evidence of numerator-denominator alignment, not proof of representativeness or causality. The earlier broad central results remain in the audit trail as recorded-file sensitivities pending an IKEA source-system reconciliation.
 

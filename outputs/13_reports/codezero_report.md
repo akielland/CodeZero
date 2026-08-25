@@ -341,10 +341,9 @@ gives **18.74** with the visible stop-position denominator. Replacing
 that denominator with the deliberately optimistic L2 upper count gives
 **10.87 km per potentially completed delivery**, or **2.83 times the
 central CCNY reference**. L3 gives **7.51** across **48 strict
-records**. The formal strict P0-P4 models below retain the existing
-primary shipment-table N and therefore give 7.551 rather than the
-stop-position value; two strict central routes contain one additional
-visible completed Delivery position without a retained shipment ID.
+records**. The current Level 3 P0-P4 models use this same visible
+completed-position denominator, including two central positions that
+lacked shipment IDs in the earlier primary analysis table.
 
 Applying the strict L3 sequence rule across the full Oslo/pilot visible
 scope retains **487 positive-distance home routes** and gives **7.07 km
@@ -359,14 +358,40 @@ maximally home-favourable central L2 bound remains above the CCNY
 reference. It does not identify the true missing-delivery count or prove
 that missing positions were inside the central catchment.
 
-The current internally safer comparison therefore retains all central
-CCNY routes but restricts home delivery to the **48 continuous
-Pickup-to-Return records**. It gives **3.840 km per completed delivery
-for CCNY** and **7.551 for home delivery**. Strict P0 gives a CCNY/home
-ratio of **0.508** (95% route-robust CI **0.415 to 0.623**);
-payload-adjusted P3 gives **0.685** (**0.521 to 0.901**), and P4 gives
-**0.617**. Its standardized P3 means are **4.014 for CCNY** and **5.863
-for home delivery**.
+The current internally safer central comparison therefore retains all
+**204 CCNY routes / 2025 deliveries** but restricts home delivery to
+**48 continuous Pickup-to-Return records / 347 verified deliveries**.
+Observed intensity is **3.840 km per delivery for CCNY** and **7.508 for
+home delivery**. Payload-adjusted P3 gives a CCNY/home ratio of
+**0.681** (95% route-robust CI **0.517 to 0.896**) and standardized
+means of **4.011 for CCNY** and **5.894 for home delivery**. P4 gives
+**0.611**.
+
+Across the full Oslo/pilot Level 3 comparison, observed intensity is
+**4.347 for CCNY** versus **7.065 for home delivery**. Full-scope P3
+gives **0.904** (95% route-robust CI **0.795 to 1.029**) with
+standardized means of **5.699** and **6.304**, respectively. Thus
+payload adjustment substantially attenuates the full-scope descriptive
+difference, while the central adjusted association remains below one.
+
+  ----------------------------------------------------------------------------------------------------------------------------------------------------
+  Scope                CCNY     Home         CCNY         Home Observed CCNY Observed home   P3 adjusted   P3 adjusted      P3   P3 CI   P3 CI      P4
+                     routes   routes   deliveries   deliveries   km/delivery   km/delivery          CCNY          home   ratio     low    high   ratio
+                                                                                             km/delivery   km/delivery
+  ---------------- -------- -------- ------------ ------------ ------------- ------------- ------------- ------------- ------- ------- ------- -------
+  Full Oslo/pilot       270      487         2262         4595         4.347         7.065         5.699         6.304   0.904   0.795   1.029   0.890
+  Level 3 home
+  versus full CCNY
+  reference
+
+  Central 7 / 3 km      204       48         2025          347         3.840         7.508         4.011         5.894   0.681   0.517   0.896   0.611
+  Level 3 home
+  versus central
+  CCNY reference
+  ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+  : Current Level 3 observed and payload-adjusted route-efficiency
+  results.
 
 This strict result is still selected and origin-unmatched. All retained
 home routes are Furuset / sender 095, while current central CCNY route

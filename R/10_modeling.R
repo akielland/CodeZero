@@ -3988,6 +3988,35 @@ run_central7_3km_strict_record_modeling <- function(
   )
 }
 
+load_central7_3km_strict_record_reporting_outputs <- function(
+    config = codezero_config()) {
+  output_dir <- file.path(
+    codezero_output_stage_dir(config, "statistical_analysis"),
+    "central7_3km_strict_record"
+  )
+  read_if_available <- function(path) {
+    if (!file.exists(path)) return(NULL)
+    read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+  }
+  list(
+    dataset_audit = read_if_available(file.path(
+      output_dir,
+      "audit",
+      "central7_3km_strict_record_dataset_audit.csv"
+    )),
+    model_comparison = read_if_available(file.path(
+      output_dir,
+      "tables",
+      "central7_3km_strict_record_primary_model_comparison.csv"
+    )),
+    standardized_results = read_if_available(file.path(
+      output_dir,
+      "tables",
+      "central7_3km_strict_record_primary_standardized_results.csv"
+    ))
+  )
+}
+
 run_home_delivery_stop_number_sensitivity <- function(
     central_model_dataset,
     payload_comparability = NULL,
@@ -4058,6 +4087,12 @@ run_home_delivery_stop_number_sensitivity <- function(
     home_time_diagnostic = time_diagnostics$home,
     ccny_time_diagnostic = time_diagnostics$ccny
   )
+  level3_model_dataset <- build_level3_p3_model_dataset(
+    route_dataset = level3_analysis$route_dataset,
+    full_routes = full_routes,
+    ccny_delivery_master = ccny_delivery_master
+  )
+  level3_models <- fit_level3_p0_p4_models(level3_model_dataset)
   level3_payload_p95_context <- build_level3_payload_p95_context_audit(
     route_dataset = level3_analysis$route_dataset,
     ccny_delivery_master = ccny_delivery_master
@@ -4074,6 +4109,9 @@ run_home_delivery_stop_number_sensitivity <- function(
     ccny_delivery_master = ccny_delivery_master,
     figures_dir = figures_dir
   )
+  strict_record_model_reporting <- load_central7_3km_strict_record_reporting_outputs(
+    config
+  )
   figure_path <- build_home_delivery_stop_number_sensitivity_figure(
     summary_table,
     figures_dir
@@ -4087,7 +4125,11 @@ run_home_delivery_stop_number_sensitivity <- function(
     level3_payload_p95_context,
     level3_load_factor_75pct_summary,
     level3_time_per_delivery_summary,
-    level3_weight_overlap$summary
+    level3_weight_overlap$summary,
+    strict_record_model_reporting$dataset_audit,
+    strict_record_model_reporting$model_comparison,
+    strict_record_model_reporting$standardized_results,
+    level3_models$reporting_summary
   )
 
   write.csv(
@@ -4108,6 +4150,51 @@ run_home_delivery_stop_number_sensitivity <- function(
   write.csv(
     level3_analysis$route_dataset,
     file.path(data_dir, "level3_operational_route_dataset.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_model_dataset,
+    file.path(data_dir, "level3_p3_model_dataset.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$dataset_audit,
+    file.path(audit_dir, "level3_p3_model_dataset_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$diagnostics,
+    file.path(audit_dir, "level3_p0_p4_model_diagnostics.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$influence_audit,
+    file.path(audit_dir, "level3_p0_p4_model_influence_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$coefficients,
+    file.path(tables_dir, "level3_p0_p4_model_coefficients.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$comparison,
+    file.path(tables_dir, "level3_p0_p4_model_comparison.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$standardized_results,
+    file.path(tables_dir, "level3_p0_p4_standardized_results.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$joint_tests,
+    file.path(tables_dir, "level3_p0_p4_term_joint_tests.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_models$reporting_summary,
+    file.path(tables_dir, "level3_p3_reporting_summary.csv"),
     row.names = FALSE
   )
   write.csv(
@@ -4165,6 +4252,15 @@ run_home_delivery_stop_number_sensitivity <- function(
     comparison = summary_table,
     level3_operational_summary = level3_operational_summary,
     level3_route_dataset = level3_analysis$route_dataset,
+    level3_p3_model_dataset = level3_model_dataset,
+    level3_p3_model_dataset_audit = level3_models$dataset_audit,
+    level3_p0_p4_model_coefficients = level3_models$coefficients,
+    level3_p0_p4_model_comparison = level3_models$comparison,
+    level3_p0_p4_standardized_results = level3_models$standardized_results,
+    level3_p0_p4_term_joint_tests = level3_models$joint_tests,
+    level3_p0_p4_model_diagnostics = level3_models$diagnostics,
+    level3_p0_p4_model_influence_audit = level3_models$influence_audit,
+    level3_p3_reporting_summary = level3_models$reporting_summary,
     level3_driver_week_summary = level3_analysis$driver_week_summary,
     level3_vehicle_week_summary = level3_analysis$vehicle_week_summary,
     level3_service_summary = level3_analysis$service_summary,
@@ -4952,6 +5048,398 @@ build_level3_operational_analysis_data <- function(
     driver_week_summary = driver_week_summary,
     vehicle_week_summary = vehicle_week_summary,
     service_summary = service_summary
+  )
+}
+
+build_level3_p3_model_dataset <- function(
+    route_dataset,
+    full_routes,
+    ccny_delivery_master) {
+  required_route_fields <- c(
+    "analysis_group_id", "delivery_mode", "route_key", "route_date",
+    "route_year_week", "route_distance_km", "route_distance_is_modelled",
+    "analysis_delivery_count", "mean_delivery_weight_kg",
+    "mean_delivery_volume_m3", "delivery_weight_complete",
+    "delivery_volume_complete", "delivery_positions_with_weight",
+    "delivery_positions_with_volume", "total_route_weight_kg",
+    "total_route_volume_m3"
+  )
+  missing_route_fields <- setdiff(required_route_fields, names(route_dataset))
+  if (length(missing_route_fields) > 0) {
+    stop(
+      "Level 3 P3 route dataset is missing: ",
+      paste(missing_route_fields, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  required_full_fields <- c(
+    "delivery_mode", "route_key", "route_date", "completed_delivery_rows",
+    "route_distance_km", "route_distance_source", "route_distance_quality",
+    "route_distance_is_modelled", "ccny_route_pattern_id"
+  )
+  missing_full_fields <- setdiff(required_full_fields, names(full_routes))
+  if (length(missing_full_fields) > 0) {
+    stop(
+      "Level 3 full-scope CCNY reference is missing: ",
+      paste(missing_full_fields, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  make_existing_scope <- function(group_id, scope_id, scope_label) {
+    rows <- route_dataset[route_dataset$analysis_group_id == group_id, , drop = FALSE]
+    data.frame(
+      model_scope_id = scope_id,
+      model_scope_label = scope_label,
+      delivery_mode = as.character(rows$delivery_mode),
+      evidence_level = as.character(rows$evidence_level),
+      route_record_id = paste(scope_id, rows$delivery_mode, rows$route_key, sep = "::"),
+      route_key = as.character(rows$route_key),
+      route_date = as.character(rows$route_date),
+      route_year_week = as.character(rows$route_year_week),
+      route_origin_context = as.character(rows$route_origin_context),
+      completed_delivery_rows = suppressWarnings(as.numeric(rows$analysis_delivery_count)),
+      route_distance_km = suppressWarnings(as.numeric(rows$route_distance_km)),
+      route_distance_source = as.character(rows$route_distance_source),
+      route_distance_quality = as.character(rows$route_distance_quality),
+      route_distance_is_modelled = as.logical(rows$route_distance_is_modelled),
+      ccny_route_pattern_id = NA_character_,
+      payload_delivery_positions = suppressWarnings(as.numeric(rows$analysis_delivery_count)),
+      payload_positions_with_weight = suppressWarnings(as.numeric(
+        rows$delivery_positions_with_weight
+      )),
+      payload_positions_with_volume = suppressWarnings(as.numeric(
+        rows$delivery_positions_with_volume
+      )),
+      payload_weight_complete = as.logical(rows$delivery_weight_complete),
+      payload_volume_complete = as.logical(rows$delivery_volume_complete),
+      total_route_weight_kg = suppressWarnings(as.numeric(rows$total_route_weight_kg)),
+      total_route_volume_m3 = suppressWarnings(as.numeric(rows$total_route_volume_m3)),
+      avg_weight_per_delivery_kg = suppressWarnings(as.numeric(
+        rows$mean_delivery_weight_kg
+      )),
+      avg_volume_per_delivery_m3 = suppressWarnings(as.numeric(
+        rows$mean_delivery_volume_m3
+      )),
+      comparator_status = ifelse(
+        rows$delivery_mode == "home_delivery",
+        "home Level 3 strict continuous Pickup-to-Return record",
+        "CCNY reference; no directly analogous home StopNumber completeness test"
+      ),
+      stringsAsFactors = FALSE
+    )
+  }
+
+  full_ccny <- full_routes[full_routes$delivery_mode == "ccny", , drop = FALSE]
+  if ("pilot_scope_status" %in% names(full_ccny)) {
+    full_ccny <- full_ccny[full_ccny$pilot_scope_status == "in_pilot_scope", , drop = FALSE]
+  }
+  full_ccny <- full_ccny[
+    is.finite(full_ccny$route_distance_km) & full_ccny$route_distance_km > 0 &
+      is.finite(full_ccny$completed_delivery_rows) & full_ccny$completed_delivery_rows > 0,
+    , drop = FALSE
+  ]
+  full_ccny <- full_ccny[!duplicated(full_ccny$route_key), , drop = FALSE]
+  full_ccny_features <- build_level3_ccny_position_features(
+    ccny_delivery_master,
+    full_ccny$route_key
+  )
+  feature_for <- function(column, default = NA) {
+    if (!column %in% names(full_ccny_features)) {
+      return(rep(default, nrow(full_ccny)))
+    }
+    full_ccny_features[[column]][match(
+      as.character(full_ccny$route_key),
+      as.character(full_ccny_features$route_key)
+    )]
+  }
+  full_ccny_date <- as.character(as.Date(full_ccny$route_date))
+  full_ccny_group <- data.frame(
+    model_scope_id = "full_oslo_pilot_l3",
+    model_scope_label = "Full Oslo/pilot Level 3 home versus full CCNY reference",
+    delivery_mode = "ccny",
+    evidence_level = "CCNY_reference",
+    route_record_id = paste("full_oslo_pilot_l3", "ccny", full_ccny$route_key, sep = "::"),
+    route_key = as.character(full_ccny$route_key),
+    route_date = full_ccny_date,
+    route_year_week = ifelse(
+      is.na(full_ccny_date),
+      NA_character_,
+      paste0(
+        format(as.Date(full_ccny_date), "%G"),
+        "-W",
+        format(as.Date(full_ccny_date), "%V")
+      )
+    ),
+    route_origin_context = "IKEA Billingstad",
+    completed_delivery_rows = suppressWarnings(as.numeric(
+      full_ccny$completed_delivery_rows
+    )),
+    route_distance_km = suppressWarnings(as.numeric(full_ccny$route_distance_km)),
+    route_distance_source = as.character(full_ccny$route_distance_source),
+    route_distance_quality = as.character(full_ccny$route_distance_quality),
+    route_distance_is_modelled = as.logical(full_ccny$route_distance_is_modelled),
+    ccny_route_pattern_id = as.character(full_ccny$ccny_route_pattern_id),
+    payload_delivery_positions = suppressWarnings(as.numeric(feature_for(
+      "completed_delivery_position_count"
+    ))),
+    payload_positions_with_weight = suppressWarnings(as.numeric(feature_for(
+      "delivery_positions_with_weight"
+    ))),
+    payload_positions_with_volume = suppressWarnings(as.numeric(feature_for(
+      "delivery_positions_with_volume"
+    ))),
+    payload_weight_complete = as.logical(feature_for(
+      "delivery_weight_complete", FALSE
+    )),
+    payload_volume_complete = as.logical(feature_for(
+      "delivery_volume_complete", FALSE
+    )),
+    total_route_weight_kg = suppressWarnings(as.numeric(feature_for(
+      "total_route_weight_kg"
+    ))),
+    total_route_volume_m3 = suppressWarnings(as.numeric(feature_for(
+      "total_route_volume_m3"
+    ))),
+    avg_weight_per_delivery_kg = suppressWarnings(as.numeric(feature_for(
+      "mean_delivery_weight_kg"
+    ))),
+    avg_volume_per_delivery_m3 = suppressWarnings(as.numeric(feature_for(
+      "mean_delivery_volume_m3"
+    ))),
+    comparator_status = paste(
+      "full Oslo/pilot CCNY reference; no directly analogous home",
+      "StopNumber completeness test"
+    ),
+    stringsAsFactors = FALSE
+  )
+  if (!isTRUE(all.equal(
+    full_ccny_group$completed_delivery_rows,
+    full_ccny_group$payload_delivery_positions,
+    check.attributes = FALSE
+  ))) {
+    stop("Full-scope CCNY Level 3 model counts do not reconcile.", call. = FALSE)
+  }
+
+  dataset <- dplyr::bind_rows(
+    make_existing_scope(
+      "home_full_oslo_pilot_l3",
+      "full_oslo_pilot_l3",
+      "Full Oslo/pilot Level 3 home versus full CCNY reference"
+    ),
+    full_ccny_group,
+    make_existing_scope(
+      "home_central7_3km_l3",
+      "central7_3km_l3",
+      "Central 7 / 3 km Level 3 home versus central CCNY reference"
+    ),
+    make_existing_scope(
+      "ccny_central7_reference",
+      "central7_3km_l3",
+      "Central 7 / 3 km Level 3 home versus central CCNY reference"
+    )
+  )
+  dataset$km_per_completed_delivery <- h_a1_safe_ratio(
+    dataset$route_distance_km,
+    dataset$completed_delivery_rows
+  )
+  dataset$primary_model_weight <- dataset$completed_delivery_rows
+  dataset$ccny_indicator <- as.integer(dataset$delivery_mode == "ccny")
+  dataset$log_avg_weight_per_delivery_kg <- log1p(
+    dataset$avg_weight_per_delivery_kg
+  )
+  dataset$log_avg_volume_per_delivery_m3 <- log1p(
+    dataset$avg_volume_per_delivery_m3
+  )
+  dataset$model_eligible <- with(
+    dataset,
+    is.finite(route_distance_km) & route_distance_km > 0 &
+      is.finite(completed_delivery_rows) & completed_delivery_rows > 0 &
+      is.finite(avg_weight_per_delivery_kg) & avg_weight_per_delivery_kg >= 0 &
+      is.finite(avg_volume_per_delivery_m3) & avg_volume_per_delivery_m3 >= 0 &
+      !is.na(route_year_week) & route_year_week != ""
+  )
+  dataset$model_specification <- paste(
+    "delivery-weighted Gamma log-link P0-P4; P3 adjusts for log(1 + route-average",
+    "delivery weight) and log(1 + route-average delivery volume)"
+  )
+  dataset$analysis_status <- paste(
+    "selected Level 3 adjusted association; home records are strict continuous;",
+    "CCNY is a scope-matched reference without an analogous StopNumber test; not causal"
+  )
+  dataset
+}
+
+build_level3_p3_model_dataset_audit <- function(model_dataset) {
+  model_dataset |>
+    dplyr::group_by(model_scope_id, model_scope_label, delivery_mode, evidence_level) |>
+    dplyr::summarise(
+      route_count = dplyr::n(),
+      model_eligible_routes = sum(model_eligible),
+      completed_deliveries = sum(completed_delivery_rows),
+      model_eligible_deliveries = sum(completed_delivery_rows[model_eligible]),
+      total_route_km = sum(route_distance_km),
+      model_eligible_route_km = sum(route_distance_km[model_eligible]),
+      observed_aggregate_km_per_delivery = h_a1_safe_ratio(
+        total_route_km,
+        completed_deliveries
+      ),
+      complete_weight_routes = sum(payload_weight_complete %in% TRUE),
+      complete_volume_routes = sum(payload_volume_complete %in% TRUE),
+      delivery_positions = sum(payload_delivery_positions),
+      delivery_positions_with_weight = sum(payload_positions_with_weight),
+      delivery_positions_with_volume = sum(payload_positions_with_volume),
+      route_distance_modelled_routes = sum(route_distance_is_modelled %in% TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      weight_position_coverage = h_a1_safe_ratio(
+        delivery_positions_with_weight,
+        delivery_positions
+      ),
+      volume_position_coverage = h_a1_safe_ratio(
+        delivery_positions_with_volume,
+        delivery_positions
+      ),
+      interpretation_status = paste(
+        "model eligibility requires positive distance and delivery count, finite route-average",
+        "weight and volume, and ISO week; payload-completeness coverage is audited separately"
+      )
+    )
+}
+
+fit_level3_p0_p4_models <- function(model_dataset) {
+  audit <- build_level3_p3_model_dataset_audit(model_dataset)
+  scope_ids <- c("full_oslo_pilot_l3", "central7_3km_l3")
+  scope_results <- lapply(scope_ids, function(scope_id) {
+    rows <- model_dataset[
+      model_dataset$model_scope_id == scope_id & model_dataset$model_eligible,
+      , drop = FALSE
+    ]
+    all_rows <- model_dataset[model_dataset$model_scope_id == scope_id, , drop = FALSE]
+    if (nrow(rows) != nrow(all_rows)) {
+      stop(
+        "Level 3 P0-P4 model eligibility removed routes from ", scope_id,
+        "; reconcile payload/week completeness before treating P0 as the observed KPI.",
+        call. = FALSE
+      )
+    }
+    fit <- fit_central7_3km_kpi_aligned_models(
+      rows,
+      analysis_sample = scope_id
+    )
+    add_scope <- function(table) {
+      table$model_scope_id <- scope_id
+      table$model_scope_label <- unique(rows$model_scope_label)[[1]]
+      table
+    }
+    fit$coefficients <- add_scope(fit$coefficients)
+    fit$comparison <- add_scope(fit$comparison)
+    fit$standardized_results <- add_scope(fit$standardized_results)
+    fit$joint_tests <- add_scope(fit$joint_tests)
+    fit$diagnostics <- add_scope(fit$diagnostics)
+    fit$influence_audit <- add_scope(fit$influence_audit)
+    fit
+  })
+  names(scope_results) <- scope_ids
+  bind_result <- function(name) {
+    dplyr::bind_rows(lapply(scope_results, `[[`, name))
+  }
+  comparison <- bind_result("comparison")
+  standardized <- bind_result("standardized_results")
+  joint_tests <- bind_result("joint_tests")
+
+  reporting <- dplyr::bind_rows(lapply(scope_ids, function(scope_id) {
+    scope_audit <- audit[audit$model_scope_id == scope_id, , drop = FALSE]
+    home <- scope_audit[scope_audit$delivery_mode == "home_delivery", , drop = FALSE]
+    ccny <- scope_audit[scope_audit$delivery_mode == "ccny", , drop = FALSE]
+    row_for <- function(table, model_id) {
+      table[
+        table$model_scope_id == scope_id & table$model_id == model_id,
+        , drop = FALSE
+      ][1, , drop = FALSE]
+    }
+    p0 <- row_for(comparison, "P0_mode_only")
+    p3 <- row_for(comparison, "P3_mode_plus_weight_volume_primary")
+    p4 <- row_for(comparison, "P4_primary_plus_week_sensitivity")
+    p3_standardized <- row_for(
+      standardized,
+      "P3_mode_plus_weight_volume_primary"
+    )
+    payload_joint <- joint_tests[
+      joint_tests$model_scope_id == scope_id &
+        joint_tests$test_id == "weight_and_volume_jointly",
+      , drop = FALSE
+    ][1, , drop = FALSE]
+    observed_ratio <- h_a1_safe_ratio(
+      ccny$observed_aggregate_km_per_delivery,
+      home$observed_aggregate_km_per_delivery
+    )
+    if (!isTRUE(all.equal(
+      as.numeric(p0$ccny_home_ratio),
+      as.numeric(observed_ratio),
+      tolerance = 1e-5
+    ))) {
+      stop("Level 3 P0 does not reproduce the observed KPI ratio for ", scope_id, call. = FALSE)
+    }
+    data.frame(
+      model_scope_id = scope_id,
+      model_scope_label = unique(scope_audit$model_scope_label)[[1]],
+      ccny_evidence_level = ccny$evidence_level,
+      home_evidence_level = home$evidence_level,
+      ccny_routes = ccny$route_count,
+      home_routes = home$route_count,
+      ccny_deliveries = ccny$completed_deliveries,
+      home_deliveries = home$completed_deliveries,
+      ccny_total_route_km = ccny$total_route_km,
+      home_total_route_km = home$total_route_km,
+      observed_ccny_km_per_delivery = ccny$observed_aggregate_km_per_delivery,
+      observed_home_km_per_delivery = home$observed_aggregate_km_per_delivery,
+      observed_ccny_home_ratio = observed_ratio,
+      observed_ccny_percent_difference = 100 * (observed_ratio - 1),
+      p0_ccny_home_ratio = p0$ccny_home_ratio,
+      p0_robust_conf_low = p0$robust_conf_low,
+      p0_robust_conf_high = p0$robust_conf_high,
+      p3_adjusted_ccny_km_per_delivery =
+        p3_standardized$standardized_ccny_km_per_delivery,
+      p3_adjusted_home_km_per_delivery =
+        p3_standardized$standardized_home_km_per_delivery,
+      p3_adjusted_ccny_minus_home_km_per_delivery =
+        p3_standardized$standardized_ccny_minus_home_km_per_delivery,
+      p3_ccny_home_ratio = p3$ccny_home_ratio,
+      p3_robust_conf_low = p3$robust_conf_low,
+      p3_robust_conf_high = p3$robust_conf_high,
+      p3_robust_p_value = p3$robust_p_value_two_sided,
+      p3_ccny_percent_difference = p3$ccny_percent_difference,
+      p3_payload_joint_robust_p_value = payload_joint$p_value,
+      p4_week_adjusted_ccny_home_ratio = p4$ccny_home_ratio,
+      p4_robust_conf_low = p4$robust_conf_low,
+      p4_robust_conf_high = p4$robust_conf_high,
+      model_routes = p3$n_routes,
+      model_weighted_deliveries = p3$weighted_deliveries,
+      ccny_weight_position_coverage = ccny$weight_position_coverage,
+      home_weight_position_coverage = home$weight_position_coverage,
+      ccny_volume_position_coverage = ccny$volume_position_coverage,
+      home_volume_position_coverage = home$volume_position_coverage,
+      uncertainty_method = "route-level HC1 sandwich with delivery-count analysis weights",
+      interpretation_status = paste(
+        "P3 is a payload-adjusted association within the selected Level 3 comparison;",
+        "P0 is the observed KPI-aligned model; P4 is a week sensitivity; not causal"
+      ),
+      stringsAsFactors = FALSE
+    )
+  }))
+
+  list(
+    dataset_audit = audit,
+    fits = scope_results,
+    coefficients = bind_result("coefficients"),
+    comparison = comparison,
+    standardized_results = standardized,
+    joint_tests = joint_tests,
+    diagnostics = bind_result("diagnostics"),
+    influence_audit = bind_result("influence_audit"),
+    reporting_summary = reporting
   )
 }
 
@@ -6079,6 +6567,207 @@ build_home_delivery_stop_number_sensitivity_figure <- function(
   path
 }
 
+build_level3_p3_reporting_section <- function(
+    level3_operational_summary,
+    strict_record_model_dataset_audit = NULL,
+    strict_record_model_comparison = NULL,
+    strict_record_standardized_results = NULL,
+    level3_p3_reporting_summary = NULL) {
+  heading <- c("## Observed Level 3 KPI and P3 Status", "")
+  if (!is.null(level3_p3_reporting_summary) && nrow(level3_p3_reporting_summary) > 0) {
+    expected_scopes <- c("full_oslo_pilot_l3", "central7_3km_l3")
+    rows <- level3_p3_reporting_summary[
+      match(expected_scopes, level3_p3_reporting_summary$model_scope_id),
+      , drop = FALSE
+    ]
+    if (nrow(rows) == 2 && !any(is.na(rows$model_scope_id))) {
+      fmt <- function(x, digits = 3) {
+        format(round(x, digits), nsmall = digits, trim = TRUE)
+      }
+      scope_label <- c("Full Oslo/pilot", "Central 7 / 3 km")
+      mode_rows <- unlist(lapply(seq_len(nrow(rows)), function(i) {
+        c(
+          paste0(
+            "| ", scope_label[[i]], " | CCNY | ", rows$ccny_routes[[i]],
+            " | ", rows$ccny_deliveries[[i]],
+            " | ", fmt(rows$observed_ccny_km_per_delivery[[i]]),
+            " | ", fmt(rows$p3_adjusted_ccny_km_per_delivery[[i]]), " |"
+          ),
+          paste0(
+            "| ", scope_label[[i]], " | Home | ", rows$home_routes[[i]],
+            " | ", rows$home_deliveries[[i]],
+            " | ", fmt(rows$observed_home_km_per_delivery[[i]]),
+            " | ", fmt(rows$p3_adjusted_home_km_per_delivery[[i]]), " |"
+          )
+        )
+      }), use.names = FALSE)
+      ratio_rows <- vapply(seq_len(nrow(rows)), function(i) {
+        paste0(
+          "| ", scope_label[[i]],
+          " | ", fmt(rows$p3_ccny_home_ratio[[i]]),
+          " | ", fmt(rows$p3_robust_conf_low[[i]]), "-",
+          fmt(rows$p3_robust_conf_high[[i]]),
+          " | ", fmt(rows$p3_robust_p_value[[i]]),
+          " | ", fmt(rows$p4_week_adjusted_ccny_home_ratio[[i]]), " |"
+        )
+      }, character(1))
+      return(c(
+        heading,
+        paste(
+          "P0-P4 have now been fitted canonically to the latest Level 3 delivery denominator",
+          "for both reporting scopes. Home delivery is restricted to verified continuous",
+          "Pickup-to-Return records. CCNY is the corresponding scope-matched reference and",
+          "does not have a directly analogous home StopNumber completeness test."
+        ),
+        "",
+        "| Scope | Mode | Routes | Deliveries | Observed km/delivery | P3 adjusted km/delivery |",
+        "|---|---|---:|---:|---:|---:|",
+        mode_rows,
+        "",
+        "| Scope | P3 CCNY/home ratio | 95% robust CI | P3 p-value | P4 week-adjusted ratio |",
+        "|---|---:|---:|---:|---:|",
+        ratio_rows,
+        "",
+        paste0(
+          "In the full-scope Level 3 comparison, P3 attenuates the observed difference to ",
+          fmt(abs(rows$p3_ccny_percent_difference[[1]]), 1),
+          "% lower standardized CCNY km per delivery; its robust interval includes one",
+          " (p = ", fmt(rows$p3_robust_p_value[[1]], 3),
+          "). In the central comparison, P3 estimates ",
+          fmt(abs(rows$p3_ccny_percent_difference[[2]]), 1),
+          "% lower standardized CCNY km per delivery and its interval remains below one",
+          " (p = ", fmt(rows$p3_robust_p_value[[2]], 3), ")."
+        ),
+        paste0(
+          "Recorded weight/volume position coverage is ",
+          fmt(100 * rows$home_weight_position_coverage[[1]], 1),
+          "% for full-scope home, ",
+          fmt(100 * rows$home_weight_position_coverage[[2]], 1),
+          "% for central home, and approximately ",
+          fmt(100 * min(rows$ccny_weight_position_coverage), 1),
+          "% for CCNY. Every selected route has a finite route-average payload control,",
+          " but not every delivery position has recorded payload."
+        ),
+        paste(
+          "The observed values are total route kilometres divided by completed deliveries and",
+          "remain the primary auditable stakeholder KPI. P0 reproduces their CCNY/home ratio."
+        ),
+        paste(
+          "P3 adds route-average delivery weight and volume and is the preferred adjusted",
+          "association within each selected Level 3 comparison. Its standardized km-per-delivery",
+          "values are model-derived comparisons over the pooled delivery-weighted payload",
+          "distribution; they do not replace the kilometres actually observed."
+        ),
+        paste(
+          "P4 adds calendar-week fixed effects as a sensitivity. All intervals use route-level",
+          "HC1 sandwich uncertainty with delivery-count analysis weights. These models remain",
+          "selected, origin-unmatched, observational associations and must not be interpreted causally."
+        ),
+        paste(
+          "The earlier strict-record P3 files based on 345 central home deliveries are retained",
+          "as historical audit outputs. For current reporting use",
+          "`tables/level3_p3_reporting_summary.csv`, which uses all 347 verified central Level 3",
+          "delivery positions and the 4,595 verified full-scope positions."
+        )
+      ))
+    }
+  }
+  inputs_available <- !is.null(level3_operational_summary) &&
+    !is.null(strict_record_model_dataset_audit) &&
+    !is.null(strict_record_model_comparison) &&
+    !is.null(strict_record_standardized_results)
+  if (!inputs_available) {
+    return(c(
+      heading,
+      paste(
+        "The strict-record P3 reporting inputs were not all available. Do not describe",
+        "the existing P3 result as updated to the latest Level 3 denominator until the",
+        "formal model outputs and Level 3 operational summary have been reconciled."
+      )
+    ))
+  }
+  level3_home <- level3_operational_summary[
+    level3_operational_summary$delivery_mode_scope ==
+      "Home Delivery (Central 7 / 3 km; Level 3)",
+    , drop = FALSE
+  ]
+  level3_ccny <- level3_operational_summary[
+    level3_operational_summary$evidence_level == "CCNY_reference",
+    , drop = FALSE
+  ]
+  model_home <- strict_record_model_dataset_audit[
+    strict_record_model_dataset_audit$delivery_mode == "home_delivery",
+    , drop = FALSE
+  ]
+  p3 <- strict_record_model_comparison[
+    strict_record_model_comparison$model_id ==
+      "P3_mode_plus_weight_volume_primary",
+    , drop = FALSE
+  ]
+  p3_standardized <- strict_record_standardized_results[
+    strict_record_standardized_results$model_id ==
+      "P3_mode_plus_weight_volume_primary",
+    , drop = FALSE
+  ]
+  if (any(vapply(
+    list(level3_home, level3_ccny, model_home, p3, p3_standardized),
+    nrow,
+    integer(1)
+  ) != 1L)) {
+    return(c(
+      heading,
+      paste(
+        "The strict-record P3 reporting inputs did not identify one unambiguous row for",
+        "each required result. Reconcile the model outputs before reporting P3 as the",
+        "latest Level 3 adjusted result."
+      )
+    ))
+  }
+  fmt <- function(x, digits = 3) {
+    format(round(x, digits), nsmall = digits, trim = TRUE)
+  }
+  delivery_difference <- level3_home$delivery_count - model_home$completed_deliveries
+  c(
+    heading,
+    paste0(
+      "The latest central Level 3 descriptive KPI uses ",
+      level3_home$route_count, " home routes / ", level3_home$delivery_count,
+      " visible numbered completed Delivery positions and ",
+      level3_ccny$route_count, " CCNY routes / ", level3_ccny$delivery_count,
+      " completed deliveries. Observed aggregate intensity is ",
+      fmt(level3_home$aggregate_km_per_delivery),
+      " km per delivery for home delivery and ",
+      fmt(level3_ccny$aggregate_km_per_delivery), " for CCNY."
+    ),
+    paste0(
+      "The existing formal strict-record P3 model predates this denominator update. It uses ",
+      model_home$completed_deliveries, " home deliveries, ",
+      abs(delivery_difference), " fewer than the latest Level 3 dataset, because those visible",
+      " completed positions lacked shipment IDs in the earlier primary analysis table. P3 adds",
+      " route-average delivery weight and volume to the delivery-weighted Gamma log-link P0 model."
+    ),
+    paste0(
+      "On that earlier denominator, P3 estimates a CCNY/home adjusted ratio of ",
+      fmt(p3$ccny_home_ratio), " (95% route-robust CI ",
+      fmt(p3$robust_conf_low), " to ", fmt(p3$robust_conf_high),
+      ") and standardized means of ",
+      fmt(p3_standardized$standardized_ccny_km_per_delivery),
+      " km per delivery for CCNY and ",
+      fmt(p3_standardized$standardized_home_km_per_delivery),
+      " for home delivery. These values and their confidence interval must not be described",
+      " as a formal fit to the latest ", level3_home$delivery_count,
+      "-delivery Level 3 denominator until P0-P4 are rerun using that denominator."
+    ),
+    paste(
+      "For reporting, retain the latest observed aggregate km per delivery as the primary",
+      "auditable stakeholder KPI. After a canonical rerun, use P3 as the supporting",
+      "payload-adjusted association. P3 standardized means are model-derived comparisons",
+      "over a pooled delivery-weighted payload distribution; they do not replace the kilometres",
+      "actually observed and must not be interpreted causally."
+    )
+  )
+}
+
 build_home_delivery_stop_number_sensitivity_notes <- function(
     summary_table,
     route_audit,
@@ -6088,7 +6777,11 @@ build_home_delivery_stop_number_sensitivity_notes <- function(
     level3_payload_p95_context = NULL,
     level3_load_factor_75pct_summary = NULL,
     level3_time_per_delivery_summary = NULL,
-    level3_weight_overlap_summary = NULL) {
+    level3_weight_overlap_summary = NULL,
+    strict_record_model_dataset_audit = NULL,
+    strict_record_model_comparison = NULL,
+    strict_record_standardized_results = NULL,
+    level3_p3_reporting_summary = NULL) {
   get_row <- function(scope, role) {
     rows <- summary_table$scope_id == scope & summary_table$comparison_role == role
     summary_table[rows, , drop = FALSE][1, , drop = FALSE]
@@ -6309,6 +7002,14 @@ build_home_delivery_stop_number_sensitivity_notes <- function(
         "has no direct analogue."
       )
     },
+    "",
+    build_level3_p3_reporting_section(
+      level3_operational_summary = level3_operational_summary,
+      strict_record_model_dataset_audit = strict_record_model_dataset_audit,
+      strict_record_model_comparison = strict_record_model_comparison,
+      strict_record_standardized_results = strict_record_standardized_results,
+      level3_p3_reporting_summary = level3_p3_reporting_summary
+    ),
     "",
     "## Route-Level Level 3 Analysis Dataset",
     "",

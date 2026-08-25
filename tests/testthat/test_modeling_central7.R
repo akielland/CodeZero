@@ -417,6 +417,124 @@ test_that("Level 3 operational summary uses one reconciled record definition", {
   expect_equal(ccny$median_total_route_weight_kg, 20)
 })
 
+test_that("Level 3 reporting distinguishes the latest KPI from the older P3 fit", {
+  level3_summary <- data.frame(
+    delivery_mode_scope = c(
+      "Home Delivery (Central 7 / 3 km; Level 3)",
+      "CCNY (Central 7 pickup points)"
+    ),
+    evidence_level = c("L3_strict_continuous", "CCNY_reference"),
+    route_count = c(48, 204),
+    delivery_count = c(347, 2025),
+    aggregate_km_per_delivery = c(7.507925, 3.839602),
+    stringsAsFactors = FALSE
+  )
+  model_audit <- data.frame(
+    delivery_mode = c("home_delivery", "ccny"),
+    completed_deliveries = c(345, 2025),
+    stringsAsFactors = FALSE
+  )
+  model_comparison <- data.frame(
+    model_id = "P3_mode_plus_weight_volume_primary",
+    ccny_home_ratio = 0.684688,
+    robust_conf_low = 0.520596,
+    robust_conf_high = 0.900503,
+    stringsAsFactors = FALSE
+  )
+  standardized <- data.frame(
+    model_id = "P3_mode_plus_weight_volume_primary",
+    standardized_ccny_km_per_delivery = 4.014479,
+    standardized_home_km_per_delivery = 5.863220,
+    stringsAsFactors = FALSE
+  )
+
+  section <- build_level3_p3_reporting_section(
+    level3_summary,
+    model_audit,
+    model_comparison,
+    standardized
+  )
+  text <- paste(section, collapse = "\n")
+
+  expect_match(text, "48 home routes / 347")
+  expect_match(text, "uses 345 home deliveries, 2 fewer")
+  expect_match(text, "adjusted ratio of 0.685")
+  expect_match(text, "95% route-robust CI 0.521 to 0.901")
+  expect_match(text, "must not be described as a formal fit to the latest 347-delivery")
+  expect_match(text, "primary auditable stakeholder KPI")
+  expect_match(text, "must not be interpreted causally")
+})
+
+test_that("Level 3 P0-P4 models keep scope-matched denominators and P0 reconciliation", {
+  make_scope <- function(scope_id, start_index) {
+    delivery_mode <- rep(c("ccny", "home_delivery"), each = 5)
+    completed <- c(2, 4, 6, 8, 10, 3, 5, 7, 9, 11)
+    avg_weight <- c(12, 18, 25, 31, 38, 20, 29, 35, 44, 52) + start_index
+    avg_volume <- c(0.10, 0.16, 0.22, 0.29, 0.36, 0.14, 0.20, 0.27, 0.34, 0.43)
+    intensity <- ifelse(delivery_mode == "ccny", 4.2, 7.4) *
+      exp(0.05 * log1p(avg_weight) + 0.03 * log1p(avg_volume))
+    data.frame(
+      model_scope_id = scope_id,
+      model_scope_label = scope_id,
+      delivery_mode = delivery_mode,
+      evidence_level = ifelse(
+        delivery_mode == "ccny", "CCNY_reference", "L3_strict_continuous"
+      ),
+      route_record_id = paste(scope_id, seq_along(delivery_mode), sep = "::"),
+      route_key = paste0("route_", start_index + seq_along(delivery_mode)),
+      route_date = rep(c("2026-01-05", "2026-01-12"), length.out = 10),
+      route_year_week = rep(c("2026-W02", "2026-W03"), length.out = 10),
+      route_origin_context = ifelse(delivery_mode == "ccny", "Billingstad", "Furuset"),
+      completed_delivery_rows = completed,
+      route_distance_km = completed * intensity,
+      route_distance_source = "test",
+      route_distance_quality = "test",
+      route_distance_is_modelled = delivery_mode == "ccny",
+      ccny_route_pattern_id = ifelse(delivery_mode == "ccny", "pattern", NA),
+      payload_delivery_positions = completed,
+      payload_positions_with_weight = completed,
+      payload_positions_with_volume = completed,
+      payload_weight_complete = TRUE,
+      payload_volume_complete = TRUE,
+      total_route_weight_kg = completed * avg_weight,
+      total_route_volume_m3 = completed * avg_volume,
+      avg_weight_per_delivery_kg = avg_weight,
+      avg_volume_per_delivery_m3 = avg_volume,
+      comparator_status = "test",
+      km_per_completed_delivery = intensity,
+      primary_model_weight = completed,
+      ccny_indicator = as.integer(delivery_mode == "ccny"),
+      log_avg_weight_per_delivery_kg = log1p(avg_weight),
+      log_avg_volume_per_delivery_m3 = log1p(avg_volume),
+      model_eligible = TRUE,
+      model_specification = "test",
+      analysis_status = "test",
+      stringsAsFactors = FALSE
+    )
+  }
+  dataset <- rbind(
+    make_scope("full_oslo_pilot_l3", 0),
+    make_scope("central7_3km_l3", 100)
+  )
+
+  result <- fit_level3_p0_p4_models(dataset)
+
+  expect_setequal(
+    result$reporting_summary$model_scope_id,
+    c("full_oslo_pilot_l3", "central7_3km_l3")
+  )
+  expect_equal(nrow(result$comparison), 10)
+  expect_equal(nrow(result$reporting_summary), 2)
+  expect_equal(
+    result$reporting_summary$p0_ccny_home_ratio,
+    result$reporting_summary$observed_ccny_home_ratio,
+    tolerance = 1e-5
+  )
+  expect_true(all(result$reporting_summary$model_routes == 10))
+  expect_true(all(result$dataset_audit$model_eligible_routes == 5))
+  expect_true(all(result$comparison$converged))
+})
+
 test_that("Level 3 service summary keeps driver, load, and time guardrails", {
   routes <- data.frame(
     analysis_group_id = c("home_l3", "home_l3", "ccny_ref"),
