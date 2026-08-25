@@ -39,12 +39,6 @@ unique routes: 270 CCNY and 2,995 home-delivery routes.
     weight is at or below 224.864 kg and maximum single-delivery volume
     is at or below 1.236699 m3. It is an upper-tail eligibility filter,
     not a two-sided overlap interval.
--   All 270 CCNY route distances are modeled values from 17 recurring
-    clean route patterns, whereas all 2,995 home-delivery route distances
-    are recorded as observed actual distances. Distance measurement method
-    is therefore perfectly confounded with delivery mode. Within each CCNY
-    pattern, the same modeled distance is reused while delivery count and
-    payload can vary.
 
 The lower end of payload overlap has not been formally restricted.
 Whether very small deliveries are operationally relevant for both modes
@@ -78,7 +72,7 @@ estimand before naming a primary model family.
 ## Current Model Inventory
 
 | Current component | Question actually answered | Proposed v2 role |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | Descriptive full and `ccny_p95` aggregates | What route-km per delivery was observed in each system? | Descriptive benchmark |
 | M0 unadjusted log-linear model | How do route-level geometric means differ by mode in the full scope? | Unadjusted model benchmark |
 | M1/M2 weight-and-week log-linear models | How do route-level geometric means differ conditional on average weight, maximum weight, and week? | Primary candidate, subject to redesign |
@@ -119,11 +113,6 @@ canonical outputs.
     distance/intensity, the weight-gap interaction is not supported. It
     must not currently be reported as evidence that CCNY is less
     efficient for heterogeneous payloads.
--   Ordinary route-level standard errors treat 270 CCNY rows as independent
-    even though their distance information comes from only 17 route patterns.
-    Current confidence intervals and p-values do not fully represent this
-    distance-data structure and should not be treated as final inferential
-    uncertainty.
 
 ## Important Statistical Clarifications
 
@@ -192,11 +181,7 @@ assessed for volume.
 9.  Decide whether geography can be controlled or stratified using
     defensible route-level variables without introducing proxy
     precision.
-10. Quantify sensitivity to the systematic difference between modeled CCNY
-    distance and observed home-delivery distance; no regression adjustment
-    can identify that measurement-method effect separately from delivery
-    mode.
-11. Replace stale report language only after the v2 model hierarchy is
+10. Replace stale report language only after the v2 model hierarchy is
     agreed.
 
 ## Current Documentation Inconsistencies

@@ -10,7 +10,7 @@
 
 
 
-<meta name="date" content="2026-08-19" />
+<meta name="date" content="2026-08-24" />
 
 <title>CodeZero CCNY Pilot Findings</title>
 
@@ -164,7 +164,7 @@ pre code {
 <h1 class="title toc-ignore">CodeZero CCNY Pilot Findings</h1>
 <h3 class="subtitle">Living interim report with central 7 / 3 km
 urban-core focus</h3>
-<h4 class="date">2026-08-19</h4>
+<h4 class="date">2026-08-24</h4>
 
 </div>
 
@@ -175,7 +175,15 @@ Summary</a></li>
 <li><a href="#pilot-scope-and-guardrails"
 id="toc-pilot-scope-and-guardrails">Pilot Scope And Guardrails</a></li>
 <li><a href="#central-7-3-km-findings"
-id="toc-central-7-3-km-findings">Central 7 / 3 km Findings</a></li>
+id="toc-central-7-3-km-findings">Central 7 / 3 km Findings</a>
+<ul>
+<li><a href="#home-delivery-route-record-completeness"
+id="toc-home-delivery-route-record-completeness">Home-Delivery
+Route-Record Completeness</a></li>
+<li><a href="#three-level-stopnumber-sensitivity"
+id="toc-three-level-stopnumber-sensitivity">Three-Level StopNumber
+Sensitivity</a></li>
+</ul></li>
 <li><a href="#statistical-evidence"
 id="toc-statistical-evidence">Statistical Evidence</a>
 <ul>
@@ -238,19 +246,24 @@ th {
 CCNY pilot. It is designed for decision-makers considering whether
 neighborhood pickup-point logistics could be useful in future city
 logistics systems. It should be updated as analysis improves.</p>
-<p>The most robust current finding is operational: CCNY used fewer route
-kilometres per completed delivery than home delivery in the observed
-Oslo/pilot data. In the full scoped comparison, CCNY used <strong>4.35
-km per delivery</strong> versus <strong>15.70</strong> for home
-delivery. The same direction holds under the <code>ccny_p95</code>
-payload common-support rule: <strong>4.45</strong> versus
-<strong>16.01</strong>.</p>
+<p>The recorded operational tables consistently show fewer route
+kilometres per visible completed delivery for CCNY than for home
+delivery. In the full scoped comparison, the recorded values are
+<strong>4.35 km per delivery</strong> for CCNY and
+<strong>15.70</strong> for home delivery; the same direction holds under
+the <code>ccny_p95</code> payload rule. These broad home-delivery values
+now require source reconciliation because the underlying files contain
+systematic missing route context. They are recorded-file evidence, not
+yet claim-ready route-efficiency estimates.</p>
 <p>The central urban case is the <strong>7 central pickup points with a
-3 km straight-line catchment</strong>. In this scope, CCNY used
-<strong>3.84 route km per delivery</strong>, while filtered
-home-delivery routes used <strong>20.69</strong>. This is the clearest
-current example of the consolidation pattern: concentrated pickup
-locations appear to support much denser delivery-company routing.</p>
+3 km straight-line catchment</strong>, but its home-delivery files
+contain systematic missing route context. Only <strong>48 of
+495</strong> cleaned home records can be certified as continuous
+Pickup-to-Return records. In that strict subset, CCNY used <strong>3.84
+route km per delivery</strong> versus <strong>7.55</strong> for home
+delivery. The direction still favours CCNY, but this is a selected,
+origin-unmatched comparison rather than a representative estimate for
+every home route.</p>
 <p>The report does <strong>not</strong> make a final emissions,
 congestion, staffing, or net-impact claim. Customer pickup travel,
 without-CCNY behavior, exact address geography, network walking access,
@@ -273,6 +286,9 @@ to an official Oslo municipal boundary.</p>
 efficiency in full and payload-harmonized scopes.</li>
 <li><strong>Adjusted association evidence:</strong> H-A1 and the central
 7 / 3 km route model.</li>
+<li><strong>Data-validity finding:</strong> most central home-delivery
+records cannot be certified as complete route logs; broad central
+route-km results are recorded-file sensitivities.</li>
 <li><strong>Exploratory first-pass evidence:</strong> customer
 counterfactual vehicle-km, delivery-company time, driver-week
 involvement, PM/GHG arithmetic, and congestion-pressure proxy.</li>
@@ -290,22 +306,470 @@ alt="Central 7 pickup points with 3 km catchments" />
 <div class="figcaption">Central 7 pickup points with 3 km
 catchments</div>
 </div>
-<p>The central 7 / 3 km scope gives the most coherent current decision
-story. It compares CCNY routes where all pickup stops are in the central
-7 group with home-delivery routes whose publishable postcode-centroid
-stop proxies all fall inside the same selected catchment.</p>
-<p>Recorded home-delivery distance quality is assessed inside that same
-geography, not across the full Oslo/pilot population. Among <strong>514
-central-area routes</strong>, <strong>504 have positive recorded
+<p>The central 7 / 3 km scope is the main urban-core decision lens. CCNY
+routes can be classified from their complete pickup-point pattern. For
+home delivery, the original broad filter establishes only that all
+<em>visible</em> publishable postcode-centroid stop proxies fall inside
+the selected catchment; it does not establish that every operational
+stop on an incomplete route lies inside it.</p>
+<div id="home-delivery-route-record-completeness"
+class="section level2">
+<h2>Home-Delivery Route-Record Completeness</h2>
+<p>The delivered home-route files contain a systematic route-context
+problem. Among <strong>495 cleaned central home records</strong>,
+<strong>176 contain stop 1</strong>, <strong>53 contain every numbered
+position from 1 through the visible maximum</strong>, and only
+<strong>48 are certifiable continuous Pickup-to-Return records</strong>.
+<strong>241 routes contain internal numbered gaps</strong>, comprising
+<strong>842 absent positions between the first and last visible
+stops</strong>.</p>
+<p>This was not introduced by the analytical cleaning. The raw workbooks
+and the row-preserving harmonized table both contain <strong>3440
+rows</strong> for these routes, and <strong>0 routes</strong> have a
+raw-versus-harmonized row-count difference. The separate RouteOrders
+workbook covers <strong>258 routes</strong> but supplies a missing
+numbered position for <strong>0</strong>.</p>
+<p>The problem has two direct consequences. First, absent stops may lie
+outside the central catchment, so an incomplete route cannot be
+certified as a complete central-area route. Second,
+<code>RouteActualDistance</code> may describe a fuller vehicle route
+than the visible completed-delivery rows. The relevant observed
+calculation can therefore be <code>D_full_or_unknown / N_visible</code>,
+rather than the intended <code>D_central / N_central</code>. The visible
+N is correctly counted from received rows; it is not verified as the
+denominator corresponding to the recorded distance.</p>
+<div class="figure">
+<img src="/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/outputs/09_statistical_analysis/central7_3km_strict_record/figures/central7_3km_recorded_distance_vs_visible_deliveries.png" alt="Recorded distance versus visible completed deliveries. Points in panel A are individual positive-distance home-route records; panel B shows medians and interquartile ranges by visible N. The plot illustrates the analytical consequence of incomplete records; the raw numbered gaps and source reconciliation are the primary evidence of missing route context." width="100%" />
+<p class="caption">
+Recorded distance versus visible completed deliveries. Points in panel A
+are individual positive-distance home-route records; panel B shows
+medians and interquartile ranges by visible N. The plot illustrates the
+analytical consequence of incomplete records; the raw numbered gaps and
+source reconciliation are the primary evidence of missing route context.
+</p>
+</div>
+<p>This is an important data-validity result rather than a minor
+limitation. It affects central geography, km per delivery, payload
+controls, route-size models, outlier interpretation, and any time, GHG,
+PM, congestion, or other indicator divided by visible deliveries. Model
+confidence intervals condition on the supplied records and do not
+include this systematic uncertainty. Stop-number maxima cannot be used
+to replace the observed delivery count as if the missing positions were
+known. They can, however, support a deliberately optimistic bound when
+that assumption is made explicit.</p>
+</div>
+<div id="three-level-stopnumber-sensitivity" class="section level2">
+<h2>Three-Level StopNumber Sensitivity</h2>
+<p>The home-delivery data are therefore compared at three evidence
+levels. <strong>L1</strong> divides recorded distance by visible
+completed deliveries. <strong>L2</strong> is restricted to records whose
+final visible numbered stop is Return and calculates a maximum
+potentially completed-delivery denominator: the final Return StopNumber
+minus distinct visible Pickup, Return, Break, Charging, and visibly
+non-completed Delivery positions. Every remaining unexplained position
+is assumed to be a completed delivery, making L2 deliberately favourable
+to home delivery. <strong>L3</strong> uses only continuous
+Pickup-to-Return records and retains the observed completed-delivery
+count.</p>
+<p>The earlier descriptive table mixed central-area route counts with
+payload medians from a different common-support sample. The corrected
+table below recalculates every metric from the selected L3 home records
+and the corresponding central CCNY reference. “Aggregate km per
+delivery” is total route km divided by total deliveries; it is not a
+median. The table shows both the mean and median delivery count per
+route because the earlier values labelled as medians were actually
+means.</p>
+<table>
+<caption>Level 3 operational summary and central CCNY
+reference</caption>
+<colgroup>
+<col width="18%" />
+<col width="3%" />
+<col width="4%" />
+<col width="4%" />
+<col width="7%" />
+<col width="11%" />
+<col width="11%" />
+<col width="12%" />
+<col width="12%" />
+<col width="13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Delivery mode / scope</th>
+<th align="right">Routes</th>
+<th align="right">Deliveries</th>
+<th align="right">Total km</th>
+<th align="right">Median route km</th>
+<th align="right">Aggregate km per delivery</th>
+<th align="right">Mean deliveries per route</th>
+<th align="right">Median deliveries per route</th>
+<th align="right">Median delivery weight (kg)</th>
+<th align="right">Median total route weight (kg)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Home Delivery (Full Oslo pilot; Level 3)</td>
+<td align="right">487</td>
+<td align="right">4595</td>
+<td align="right">32464.88</td>
+<td align="right">65.12</td>
+<td align="right">7.07</td>
+<td align="right">9.44</td>
+<td align="right">9</td>
+<td align="right">67.02</td>
+<td align="right">924.91</td>
+</tr>
+<tr class="even">
+<td align="left">Home Delivery (Central 7 / 3 km; Level 3)</td>
+<td align="right">48</td>
+<td align="right">347</td>
+<td align="right">2605.25</td>
+<td align="right">53.12</td>
+<td align="right">7.51</td>
+<td align="right">7.23</td>
+<td align="right">6</td>
+<td align="right">76.28</td>
+<td align="right">938.29</td>
+</tr>
+<tr class="odd">
+<td align="left">CCNY (Central 7 pickup points)</td>
+<td align="right">204</td>
+<td align="right">2025</td>
+<td align="right">7775.20</td>
+<td align="right">38.91</td>
+<td align="right">3.84</td>
+<td align="right">9.93</td>
+<td align="right">9</td>
+<td align="right">13.90</td>
+<td align="right">227.73</td>
+</tr>
+</tbody>
+</table>
+<p>For home delivery, payload medians use weights attached to the same
+visible numbered completed Delivery positions used for N. Total route
+weight is included in its median only when every selected delivery
+position on the route has a weight. Weight is present for 6850 of 6967
+displayed deliveries, and 654 of 739 displayed route rows have complete
+payload. CCNY is a central reference rather than an L3 record: the
+home-specific StopNumber completeness rule has no direct CCNY analogue,
+and CCNY route distance is constructed differently.</p>
+<p>The reusable route-level source for this table is
+<code>outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv</code>.
+It contains one row per route per reporting group. The 48 central home
+routes also occur within the broader full-pilot group, so
+<code>route_record_id</code>, rather than <code>route_key</code>, is
+unique across the long-form file.</p>
+<div id="level-3-workforce-load-tour-size-and-time"
+class="section level3">
+<h3>Level 3 Workforce, Load, Tour Size, and Time</h3>
+<table>
+<caption>Level 3 operational service indicators with explicit
+coverage</caption>
+<colgroup>
+<col width="13%" />
+<col width="6%" />
+<col width="13%" />
+<col width="7%" />
+<col width="14%" />
+<col width="7%" />
+<col width="8%" />
+<col width="9%" />
+<col width="5%" />
+<col width="9%" />
+<col width="4%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Delivery mode / scope</th>
+<th align="left">Distinct driver units</th>
+<th align="right">Mean weekly driver units per 100 deliveries</th>
+<th align="right">Distinct vehicle units</th>
+<th align="right">Mean weekly vehicle units per 100 deliveries</th>
+<th align="right">Mean deliveries per tour</th>
+<th align="right">Median deliveries per tour</th>
+<th align="right">Median headline load factor (%)</th>
+<th align="left">Load-factor routes</th>
+<th align="right">Vehicle minutes per delivery</th>
+<th align="left">Timed routes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Home Delivery (Full Oslo pilot; Level 3)</td>
+<td align="left">53 observed</td>
+<td align="right">7.51</td>
+<td align="right">31</td>
+<td align="right">7.20</td>
+<td align="right">9.44</td>
+<td align="right">9</td>
+<td align="right">78.78</td>
+<td align="left">151/487</td>
+<td align="right">32.76</td>
+<td align="left">475/487</td>
+</tr>
+<tr class="even">
+<td align="left">Home Delivery (Central 7 / 3 km; Level 3)</td>
+<td align="left">22 observed</td>
+<td align="right">17.58</td>
+<td align="right">16</td>
+<td align="right">18.28</td>
+<td align="right">7.23</td>
+<td align="right">6</td>
+<td align="right">84.93</td>
+<td align="left">16/48</td>
+<td align="right">40.84</td>
+<td align="left">47/48</td>
+</tr>
+<tr class="odd">
+<td align="left">CCNY (Central 7 reference)</td>
+<td align="left">Not available</td>
+<td align="right">NA</td>
+<td align="right">2</td>
+<td align="right">3.48</td>
+<td align="right">9.93</td>
+<td align="right">9</td>
+<td align="right">23.97</td>
+<td align="left">197/204</td>
+<td align="right">26.01</td>
+<td align="left">204/204</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Eligible vehicle departures at or above 75% of assumed carrying
+capacity</caption>
+<colgroup>
+<col width="26%" />
+<col width="15%" />
+<col width="11%" />
+<col width="12%" />
+<col width="13%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Delivery mode / scope</th>
+<th align="right">Capacity assumption (kg)</th>
+<th align="right">75% threshold (kg)</th>
+<th align="left">Eligible departures</th>
+<th align="right">At or above threshold</th>
+<th align="right">Share of eligible departures (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Home Delivery (Full Oslo pilot; Level 3)</td>
+<td align="right">950</td>
+<td align="right">712.5</td>
+<td align="left">151/487</td>
+<td align="right">86</td>
+<td align="right">56.95</td>
+</tr>
+<tr class="even">
+<td align="left">Home Delivery (Central 7 / 3 km; Level 3)</td>
+<td align="right">950</td>
+<td align="right">712.5</td>
+<td align="left">16/48</td>
+<td align="right">11</td>
+<td align="right">68.75</td>
+</tr>
+<tr class="odd">
+<td align="left">CCNY (Central 7 reference)</td>
+<td align="right">950</td>
+<td align="right">712.5</td>
+<td align="left">197/204</td>
+<td align="right">8</td>
+<td align="right">4.06</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Delivery-company route-window time per completed
+delivery</caption>
+<colgroup>
+<col width="26%" />
+<col width="19%" />
+<col width="8%" />
+<col width="15%" />
+<col width="16%" />
+<col width="13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Delivery mode / scope</th>
+<th align="right">Minutes per completed delivery</th>
+<th align="left">Timed routes</th>
+<th align="right">Timed-route coverage (%)</th>
+<th align="right">Deliveries on timed routes</th>
+<th align="right">Delivery coverage (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Home Delivery (Full Oslo pilot; Level 3)</td>
+<td align="right">32.76</td>
+<td align="left">475/487</td>
+<td align="right">97.54</td>
+<td align="right">4482</td>
+<td align="right">97.54</td>
+</tr>
+<tr class="even">
+<td align="left">Home Delivery (Central 7 / 3 km; Level 3)</td>
+<td align="right">40.84</td>
+<td align="left">47/48</td>
+<td align="right">97.92</td>
+<td align="right">333</td>
+<td align="right">95.97</td>
+</tr>
+<tr class="odd">
+<td align="left">CCNY (Central 7 reference)</td>
+<td align="right">26.01</td>
+<td align="left">204/204</td>
+<td align="right">100.00</td>
+<td align="right">2025</td>
+<td align="right">100.00</td>
+</tr>
+</tbody>
+</table>
+<p>The driver count is 53 observed IDs in the full home L3 sample and 22
+in the central home L3 sample. CCNY driver counts are not available: the
+documented value of two refers to vehicles, not drivers. For home
+delivery, the reported KPI first calculates
+<code>100 * distinct drivers / completed deliveries</code> within each
+observed week and then takes the arithmetic mean across weeks. It
+describes involvement and fragmentation, not staffing, payroll FTE, or
+simultaneous drivers.</p>
+<p>The vehicle KPI is calculated in the same way. Home delivery counts
+distinct observed <code>home_VehicleName</code> values within each week.
+CCNY uses the project information that two vehicles served the
+operation, applied as two vehicle units in every observed week;
+route-level contextual vehicle labels inherited from route-distance
+evidence are not treated as verified physical vehicle IDs. This measures
+normalized weekly vehicle involvement, not minimum fleet size or
+simultaneous vehicle requirements.</p>
+<p>For the load-threshold KPI, the confirmed vehicle carrying capacity
+is <strong>950 kg</strong>, so 75% equals <strong>712.5 kg</strong>. For
+each eligible departure,
+<code>load factor = complete route payload in kg / 950</code>; the KPI
+is
+<code>departures with payload &gt;= 712.5 kg / all eligible departures</code>.
+The unit is an eligible departure record, not a distinct physical
+vehicle. Home records require complete payload and exactly one visible
+Pickup; multiple-Pickup routes are excluded because their route-total
+payload may span several warehouse loading waves. CCNY requires complete
+payload and assumes one depot departure per route record. This leaves
+only <strong>16 of 48</strong> central home route records eligible, so
+the percentage must always be reported with its denominator.</p>
+<p>Time per completed delivery is calculated as
+<code>total eligible route-window minutes / completed deliveries on the same timed routes</code>.
+This is the pooled delivery-company vehicle/driver-time requirement per
+delivery, not the unweighted mean of route-level ratios. Home delivery
+uses strict first-Pickup-to-final-Return elapsed time; CCNY uses valid
+RouteStart-to-RouteEnd elapsed time. The metric excludes customer time
+and is not a staffing estimate or the literal wall-clock time required
+to finish one delivery.</p>
+<p>Level 3 currently applies <strong>no p95 payload exclusion</strong>.
+The established broader <code>ccny_p95</code> route-maximum thresholds
+are <strong>224.864 kg</strong> and <strong>1.236699 m3</strong>.
+Recalculating the same route-maximum percentiles on the new 204-route
+central CCNY reference gives <strong>234.448 kg</strong> and
+<strong>1.341978 m3</strong>. At individual-delivery-row grain, the
+corresponding p95 values are <strong>97.108 kg</strong> and
+<strong>0.494106 m3</strong>. These values are documented for audit
+context only and do not alter the current Level 3 selection.</p>
+<div class="figure">
+<img src="/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/level3_weight_overlap_by_mode.png" alt="Recorded delivery-weight overlap in the new central comparison. Density curves are normalized within mode; CCNY p95 lines are descriptive and are not applied as Level 3 filters." width="100%" />
+<p class="caption">
+Recorded delivery-weight overlap in the new central comparison. Density
+curves are normalized within mode; CCNY p95 lines are descriptive and
+are not applied as Level 3 filters.
+</p>
+</div>
+<p>The product-weight distributions differ materially. Median individual
+delivery weight is <strong>76.3 kg for central Level 3 home
+delivery</strong> and <strong>13.9 kg for CCNY</strong>. The descriptive
+CCNY delivery-row p95 is <strong>97.1 kg</strong>, exceeded by
+<strong>39.8%</strong> of finite positive central-home delivery weights.
+At route-maximum grain, median maximum weight is <strong>371.9 kg for
+home</strong> and <strong>73.4 kg for CCNY</strong>;
+<strong>62.5%</strong> of central-home route maxima exceed the
+descriptive CCNY route p95.</p>
+<p>This is important stakeholder context: observed home delivery handled
+a substantially heavier product mix, so the unadjusted mode comparison
+is partly a comparison of different shipments. It supports reporting
+payload-adjusted models and overlap-restricted sensitivities alongside
+descriptive results. It does not show that delivery mode causes heavier
+products, and it does not justify deleting heavy deliveries from the
+Level 3 dataset.</p>
+<p>Home headline load factor is limited to complete-payload routes with
+exactly one visible Pickup: multiple Pickup positions can represent
+reloading waves, making total route payload divided by one 950 kg
+vehicle capacity misleading. CCNY uses complete-payload routes under a
+one-depot-departure assumption. Home time uses strict
+first-Pickup-to-final-Return elapsed time, while CCNY uses
+RouteStart-to-RouteEnd. Both measure delivery-company vehicle/driver
+route-window time and exclude customer pickup time.</p>
+<div class="figure">
+<img src="/Users/anderskielland/Documents/CodeZero/CodeZero_Codex/outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/home_delivery_stop_number_three_level_km_per_n.png" alt="Home-delivery route km per N under three StopNumber interpretations. L2 is an optimistic bound, not a corrected delivery count; the levels use different route subsets." width="100%" />
+<p class="caption">
+Home-delivery route km per N under three StopNumber interpretations. L2
+is an optimistic bound, not a corrected delivery count; the levels use
+different route subsets.
+</p>
+</div>
+<p>In the central visible-stop scope, L1 gives <strong>20.98 km per
+visible numbered completed Delivery position</strong> across <strong>485
+positive-distance routes</strong>. Restricting to the <strong>215
+terminal-Return-eligible routes</strong> gives <strong>18.74</strong>
+with the visible stop-position denominator. Replacing that denominator
+with the deliberately optimistic L2 upper count gives <strong>10.87 km
+per potentially completed delivery</strong>, or <strong>2.83 times the
+central CCNY reference</strong>. L3 gives <strong>7.51</strong> across
+<strong>48 strict records</strong>. The formal strict P0-P4 models below
+retain the existing primary shipment-table N and therefore give 7.551
+rather than the stop-position value; two strict central routes contain
+one additional visible completed Delivery position without a retained
+shipment ID.</p>
+<p>Applying the strict L3 sequence rule across the full Oslo/pilot
+visible scope retains <strong>487 positive-distance home routes</strong>
+and gives <strong>7.07 km per visible numbered completed Delivery
+position</strong>, versus <strong>4.35</strong> for CCNY. This is useful
+corroboration, but it remains a selected comparison. The full-scope L2
+calculation also retains an unverified recorded distance above 500 km
+and is therefore a sensitivity rather than a preferred result.</p>
+<p>The comparison supports a robust directional interpretation: even the
+maximally home-favourable central L2 bound remains above the CCNY
+reference. It does not identify the true missing-delivery count or prove
+that missing positions were inside the central catchment.</p>
+<p>The current internally safer comparison therefore retains all central
+CCNY routes but restricts home delivery to the <strong>48 continuous
+Pickup-to-Return records</strong>. It gives <strong>3.840 km per
+completed delivery for CCNY</strong> and <strong>7.551 for home
+delivery</strong>. Strict P0 gives a CCNY/home ratio of
+<strong>0.508</strong> (95% route-robust CI <strong>0.415 to
+0.623</strong>); payload-adjusted P3 gives <strong>0.685</strong>
+(<strong>0.521 to 0.901</strong>), and P4 gives <strong>0.617</strong>.
+Its standardized P3 means are <strong>4.014 for CCNY</strong> and
+<strong>5.863 for home delivery</strong>.</p>
+<p>This strict result is still selected and origin-unmatched. All
+retained home routes are Furuset / sender 095, while current central
+CCNY route patterns originate at Billingstad; no Billingstad /
+sender-091 home record passes the completeness rule. It is stronger
+internal evidence of numerator-denominator alignment, not proof of
+representativeness or causality. The earlier broad central results
+remain in the audit trail as recorded-file sensitivities pending an IKEA
+source-system reconciliation.</p>
+<p>The earlier distance-tail audit remains relevant but should now be
+interpreted in this wider context. Among <strong>514 visible-stop
+central records</strong>, <strong>504 have positive recorded
 distance</strong>. The area-specific high-tail review identifies
-<strong>19 routes (63 deliveries)</strong> above <strong>230.11
+<strong>19 routes (63 visible deliveries)</strong> above <strong>230.11
 km</strong>. Two are isolated statistical extremes and probable
-reporting errors; the other 17 are unresolved distance-scope/provenance
-cases, not confirmed errors. All 19 are temporarily excluded from
-central route-km calculations pending source verification. The largest
-retained value is <strong>229.62 km</strong>. The routes remain in time,
-coverage, recorded-distance sensitivity, and other non-distance
-analyses, and no replacement distance is imputed.</p>
+reporting errors; the other 17 may reflect distance-scope or attribution
+problems rather than incorrect distance values. No replacement distance
+is imputed.</p>
 <div class="float">
 <img
 src="figures/codezero_report/figure_02_route_km_per_delivery_comparison.png"
@@ -325,10 +789,16 @@ style="width:95.0%" alt="Central 7 / 3 km operational indicators" />
 delivery on the home/CCNY ratio</strong>.</li>
 <li>Delivery-company vehicle time is <strong>26.0 minutes per delivery
 for CCNY</strong> versus <strong>70.4</strong> for home delivery.</li>
-<li>Driver-week involvement is <strong>2.86 driver-week units per 100
-deliveries for CCNY</strong> versus <strong>15.45</strong> for home
-delivery. This is a fragmentation/involvement proxy, not a staffing
-requirement.</li>
+<li>Mean weekly driver involvement is <strong>not available for
+CCNY</strong> because driver IDs were not supplied. For Level 3 central
+home delivery it is <strong>17.58 driver units per 100 weekly
+deliveries</strong>. This is a fragmentation/involvement proxy, not a
+staffing requirement.</li>
+<li>Mean weekly vehicle involvement is <strong>3.48 vehicle units per
+100 weekly deliveries for CCNY</strong> versus <strong>18.28 for Level 3
+central home delivery</strong>. The CCNY value assumes both project
+vehicles in every observed week; the home value uses observed vehicle
+names.</li>
 <li>First-pass PM arithmetic is <strong>0.096 g PM per delivery for
 CCNY</strong> versus <strong>0.517</strong> for home delivery.</li>
 <li>The delivery-vehicle footprint-minute proxy is <strong>327.8 m2-min
@@ -341,6 +811,8 @@ home/CCNY ratio is <strong>5.39</strong> for route-km per delivery,
 <strong>2.71</strong> for delivery-vehicle footprint-minutes. These
 intervals are uncertainty diagnostics only, not causal confidence
 intervals.</p>
+</div>
+</div>
 </div>
 <div id="statistical-evidence" class="section level1">
 <h1>Statistical Evidence</h1>
@@ -416,14 +888,18 @@ evidence.</p>
 </div>
 <div id="central-7-3-km-model-family" class="section level2">
 <h2>Central 7 / 3 km Model Family</h2>
-<p>The cleaned urban-core population now uses the same three-part model
-logic agreed for this decision lens. Let <span
-class="math inline">\(D_i\)</span> be route distance, <span
-class="math inline">\(N_i\)</span> completed deliveries, <span
-class="math inline">\(M_i\)</span> the CCNY indicator, and <span
-class="math inline">\(\bar W_i\)</span> and <span
-class="math inline">\(\bar V_i\)</span> average delivery weight and
-volume.</p>
+<p>The agreed three-part model logic is retained, but the former cleaned
+urban-core population is now a <strong>recorded-file
+sensitivity</strong> because most home records do not establish complete
+route geography or denominator alignment. The strict-record P0-P4
+results above are the preferred internal-validity analysis. The
+equations below document the common model family and the earlier broad
+sensitivity. Let <span class="math inline">\(D_i\)</span> be route
+distance, <span class="math inline">\(N_i\)</span> visible completed
+deliveries, <span class="math inline">\(M_i\)</span> the CCNY indicator,
+and <span class="math inline">\(\bar W_i\)</span> and <span
+class="math inline">\(\bar V_i\)</span> average visible delivery weight
+and volume.</p>
 <p>The mode-only KPI baseline is</p>
 <p><span class="math display">\[
 \log E(D_i) = \log(N_i) + \alpha + \beta M_i.
@@ -432,25 +908,23 @@ volume.</p>
 weight <span class="math inline">\(N_i\)</span>. The equivalent
 implementation models <span class="math inline">\(D_i/N_i\)</span> with
 weight <span class="math inline">\(N_i\)</span>, so P0 reproduces the
-model-eligible aggregate route-km-per-delivery ratio. Its CCNY/home
-ratio is <strong>0.182</strong> (95% route-robust CI <strong>0.164 to
-0.203</strong>). This differs slightly from the all-retained descriptive
-ratio because <strong>10 retained home-delivery routes have nonpositive
-recorded distance</strong> and cannot enter a Gamma model.</p>
+model-eligible aggregate recorded-distance-per-visible-delivery ratio.
+In the earlier broad sensitivity its CCNY/home ratio is
+<strong>0.182</strong> (95% route-robust CI <strong>0.164 to
+0.203</strong>). This estimate is not preferred because incomplete
+home-route records may pair whole- or unknown-scope distance with only
+visible deliveries.</p>
 <p>The primary P3 model adds average payload controls:</p>
 <p><span class="math display">\[
 \log E(D_i) = \log(N_i) + \alpha + \beta M_i
 + \gamma_W\log(1+\bar W_i) + \gamma_V\log(1+\bar V_i).
 \]</span></p>
-<p>Its adjusted CCNY/home ratio is <strong>0.252</strong> (95%
-route-robust CI <strong>0.209 to 0.304</strong>). Standardized over the
-pooled delivery-weighted payload distribution, the fitted means are
-<strong>4.62 km per delivery for CCNY</strong> and <strong>18.32 for
-home delivery</strong>. The joint payload-control test has
-<code>p = &lt;2e-16</code>. Adding calendar-week fixed effects in P4
-changes the ratio to <strong>0.258</strong>. The former equal-route
-log-linear model is retained only as a legacy sensitivity; its ratio is
-<strong>0.541</strong>.</p>
+<p>Its broad-sensitivity adjusted CCNY/home ratio is
+<strong>0.252</strong> (95% route-robust CI <strong>0.209 to
+0.304</strong>). These payload controls may themselves be incomplete if
+omitted deliveries also carry omitted weight and volume. The broad P3,
+P4, legacy OLS, and R1 results are therefore retained for source
+reconciliation, not as the headline central estimates.</p>
 <p>The separate R1 route-size model uses route distance as the outcome,
 equal route weights, no offset, and a three-degree natural spline for
 <span class="math inline">\(\log N_i\)</span> interacted with delivery
@@ -470,10 +944,8 @@ exclusions. Shaded bands are pointwise route-level robust intervals.
 that CCNY caused the difference, because delivery mode is still
 entangled with geography, route planning, service eligibility, product
 mix, customer selection, and pilot operations. The route-level robust
-uncertainty also does not account for reuse of recurring CCNY
-route-distance patterns. P4 is a sensitivity rather than the preferred
-model: its 30 week indicators make its information matrix substantially
-more ill-conditioned, although its mode ratio remains close to P3.</p>
+uncertainty also does not account for incomplete home-route context or
+reuse of recurring CCNY route-distance patterns.</p>
 </div>
 </div>
 <div id="payload-and-filtering" class="section level1">
@@ -701,12 +1173,13 @@ excluded from distance calculations only; the raw-scale
 <code>Q3 + 3 * IQR</code> cross-check identifies the same two records.
 Candidate source-entry corrections, including a possible decimal shift,
 are not applied without source confirmation.</p>
-<p>This calculation produces three report views: the full Oslo/pilot
-scope, the payload-harmonized <code>ccny_p95</code> scope, and the
-central 7 / 3 km urban-core scope. The central 7 / 3 km route-km
-comparison is especially strong descriptively: <strong>3.84 km per
-delivery for CCNY</strong> versus <strong>20.69 for home
-delivery</strong>.</p>
+<p>This calculation produces full Oslo/pilot, payload-harmonized, and
+central recorded-file views. The broad central value of <strong>3.84 km
+per delivery for CCNY</strong> versus <strong>20.69 for home
+delivery</strong> is no longer treated as the internally valid central
+headline because most home routes have incomplete stop context. The
+strict-record comparison is reported in the central findings section;
+the broad value remains an audit sensitivity.</p>
 </div>
 <div id="calculation-of-delivery-time" class="section level2">
 <h2>Calculation Of Delivery Time</h2>
@@ -997,11 +1470,11 @@ it remains a living decision document.</li>
 <table>
 <caption>Central 7 / 3 km KPI table used in this report.</caption>
 <colgroup>
-<col width="24%" />
-<col width="13%" />
-<col width="9%" />
+<col width="17%" />
+<col width="8%" />
 <col width="5%" />
-<col width="47%" />
+<col width="3%" />
+<col width="64%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1042,18 +1515,39 @@ it remains a living decision document.</li>
 <td align="left">Exploratory</td>
 </tr>
 <tr class="odd">
-<td align="left">Driver-week units per 100 deliveries</td>
+<td align="left">Mean weekly driver units per 100 deliveries</td>
 <td align="left">units/100 deliveries</td>
 <td align="left">Home delivery</td>
-<td align="right">15.450</td>
-<td align="left">Exploratory</td>
+<td align="right">17.581</td>
+<td align="left">arithmetic mean of weekly distinct-driver IDs / weekly
+completed deliveries * 100; involvement/fragmentation, not staffing or
+FTE</td>
 </tr>
 <tr class="even">
-<td align="left">Driver-week units per 100 deliveries</td>
+<td align="left">Mean weekly driver units per 100 deliveries</td>
 <td align="left">units/100 deliveries</td>
 <td align="left">CCNY</td>
-<td align="right">2.864</td>
-<td align="left">Exploratory</td>
+<td align="right">NA</td>
+<td align="left">not available because CCNY driver IDs are absent; two
+vehicles is not a driver count</td>
+</tr>
+<tr class="odd">
+<td align="left">Mean weekly vehicle units per 100 deliveries</td>
+<td align="left">units/100 deliveries</td>
+<td align="left">Home delivery</td>
+<td align="right">18.280</td>
+<td align="left">arithmetic mean of weekly distinct home_VehicleName
+values / weekly completed deliveries * 100; observed involvement, not
+fleet capacity or concurrent requirement</td>
+</tr>
+<tr class="even">
+<td align="left">Mean weekly vehicle units per 100 deliveries</td>
+<td align="left">units/100 deliveries</td>
+<td align="left">CCNY</td>
+<td align="right">3.475</td>
+<td align="left">arithmetic mean of weekly 2 vehicles / weekly completed
+deliveries * 100; two-vehicle count is project information applied to
+each observed week</td>
 </tr>
 <tr class="odd">
 <td align="left">First-pass delivery-van PM</td>

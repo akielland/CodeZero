@@ -353,3 +353,280 @@ test_that("terminal Return reconstruction is an optimistic bound rather than an 
     fixed = TRUE
   )
 })
+
+test_that("Level 3 operational summary uses one reconciled record definition", {
+  route_audit <- data.frame(
+    route_key = c("home_full", "home_central", "home_central"),
+    scope_id = c(
+      "full_oslo_pilot_visible_scope",
+      "full_oslo_pilot_visible_scope",
+      "central7_3km_visible_scope"
+    ),
+    route_distance_km = c(30, 20, 20),
+    visible_completed_delivery_position_count = c(2, 1, 1),
+    strict_continuous_record_eligible = TRUE,
+    distance_analysis_eligible = TRUE,
+    stringsAsFactors = FALSE
+  )
+  shipments <- data.frame(
+    delivery_mode = "home_delivery",
+    route_slug = c("home_full", "home_full", "home_central"),
+    stop_type = "Delivery",
+    status = "Completed",
+    home_StopNumber = c(2, 3, 2),
+    weight_kg = c(10, NA, 30),
+    stringsAsFactors = FALSE
+  )
+  central_model_dataset <- data.frame(
+    delivery_mode = "ccny",
+    route_key = "ccny_1",
+    route_distance_km = 12,
+    completed_delivery_rows = 2,
+    stringsAsFactors = FALSE
+  )
+  ccny_delivery_master <- data.frame(
+    ccny_route_id = c("ccny_1", "ccny_1"),
+    included_in_ccny_delivery_analysis = TRUE,
+    Act_kg = c(5, 15),
+    stringsAsFactors = FALSE
+  )
+
+  summary <- build_level3_operational_summary(
+    route_audit,
+    shipments,
+    central_model_dataset,
+    ccny_delivery_master
+  )
+  full_home <- summary[grepl("Full Oslo", summary$delivery_mode_scope), ]
+  central_home <- summary[grepl("Central 7 / 3 km", summary$delivery_mode_scope), ]
+  ccny <- summary[summary$evidence_level == "CCNY_reference", ]
+
+  expect_equal(full_home$route_count, 2)
+  expect_equal(full_home$delivery_count, 3)
+  expect_equal(full_home$total_route_km, 50)
+  expect_equal(full_home$aggregate_km_per_delivery, 50 / 3)
+  expect_equal(full_home$mean_deliveries_per_route, 1.5)
+  expect_equal(full_home$median_deliveries_per_route, 1.5)
+  expect_equal(full_home$median_delivery_weight_kg, 20)
+  expect_equal(full_home$median_total_route_weight_kg, 30)
+  expect_equal(full_home$routes_with_complete_payload, 1)
+  expect_equal(full_home$complete_route_payload_coverage, 0.5)
+  expect_equal(central_home$delivery_count, 1)
+  expect_equal(ccny$aggregate_km_per_delivery, 6)
+  expect_equal(ccny$median_delivery_weight_kg, 10)
+  expect_equal(ccny$median_total_route_weight_kg, 20)
+})
+
+test_that("Level 3 service summary keeps driver, load, and time guardrails", {
+  routes <- data.frame(
+    analysis_group_id = c("home_l3", "home_l3", "ccny_ref"),
+    analysis_group_label = c("Home L3", "Home L3", "CCNY reference"),
+    delivery_mode = c("home_delivery", "home_delivery", "ccny"),
+    evidence_level = c("L3_strict_continuous", "L3_strict_continuous", "CCNY_reference"),
+    route_year_week = c("2026-W01", "2026-W02", "2026-W01"),
+    analysis_delivery_count = c(2, 3, 4),
+    route_distance_km = c(10, 15, 8),
+    driver_ids = c("driver_a", "driver_a | driver_b", ""),
+    observed_driver_id_count = c(1, 2, NA),
+    vehicle_name = c("vehicle_a", "vehicle_b", "context_route_label"),
+    delivery_weight_complete = TRUE,
+    route_total_load_factor_arithmetic = c(0.5, 1.2, 0.25),
+    headline_load_factor_eligible = c(TRUE, FALSE, TRUE),
+    headline_load_factor = c(0.5, NA, 0.25),
+    delivery_company_time_eligible = c(TRUE, FALSE, TRUE),
+    delivery_company_elapsed_min = c(20, NA, 40),
+    delivery_company_minutes_per_delivery = c(10, NA, 10),
+    stringsAsFactors = FALSE
+  )
+
+  weekly <- build_level3_driver_week_summary(routes)
+  vehicle_weekly <- build_level3_vehicle_week_summary(routes)
+  summary <- build_level3_operational_service_summary(routes, weekly, vehicle_weekly)
+  home <- summary[summary$analysis_group_id == "home_l3", ]
+  ccny <- summary[summary$analysis_group_id == "ccny_ref", ]
+
+  expect_equal(home$full_period_distinct_driver_units, 2)
+  expect_equal(home$total_driver_week_units, 3)
+  expect_equal(home$driver_week_units_per_100_deliveries, mean(c(50, 200 / 3)))
+  expect_equal(home$pooled_driver_week_units_per_100_deliveries, 60)
+  expect_equal(home$mean_deliveries_per_tour, 2.5)
+  expect_equal(home$headline_load_factor_routes, 1)
+  expect_equal(home$median_headline_load_factor, 0.5)
+  expect_equal(home$aggregate_delivery_company_minutes_per_delivery, 10)
+  expect_equal(home$time_route_coverage_share, 0.5)
+  expect_true(is.na(ccny$full_period_distinct_driver_units))
+  expect_true(is.na(ccny$driver_week_units_per_100_deliveries))
+  expect_match(ccny$full_period_driver_basis, "two vehicles is not a driver count")
+  expect_equal(home$full_period_distinct_vehicle_units, 2)
+  expect_equal(home$vehicle_week_units_per_100_deliveries, mean(c(50, 100 / 3)))
+  expect_equal(home$pooled_vehicle_week_units_per_100_deliveries, 40)
+  expect_equal(ccny$full_period_distinct_vehicle_units, 2)
+  expect_equal(ccny$vehicle_week_units_per_100_deliveries, 50)
+  expect_match(ccny$full_period_vehicle_basis, "contextual vehicle labels")
+  expect_equal(ccny$contextual_route_vehicle_label_count, 1)
+  expect_false(ccny$contextual_vehicle_labels_used_for_kpi)
+})
+
+test_that("Level 3 75% load KPI uses the confirmed 950 kg capacity", {
+  routes <- data.frame(
+    analysis_group_id = c("home_l3", "home_l3", "home_l3", "ccny_ref", "ccny_ref"),
+    analysis_group_label = c("Home L3", "Home L3", "Home L3", "CCNY", "CCNY"),
+    delivery_mode = c("home_delivery", "home_delivery", "home_delivery", "ccny", "ccny"),
+    evidence_level = c(rep("L3_strict_continuous", 3), rep("CCNY_reference", 2)),
+    delivery_weight_complete = c(TRUE, TRUE, TRUE, TRUE, FALSE),
+    total_route_weight_kg = c(720, 680, 800, 700, NA),
+    headline_load_factor_eligible = c(TRUE, TRUE, FALSE, TRUE, FALSE),
+    pickup_position_count = c(1, 1, 2, 1, 1),
+    stringsAsFactors = FALSE
+  )
+
+  summary <- build_level3_load_factor_75pct_summary(routes)
+  home_950 <- summary[
+    summary$analysis_group_id == "home_l3" & summary$capacity_scenario == "confirmed_950kg",
+  ]
+  ccny_950 <- summary[
+    summary$analysis_group_id == "ccny_ref" & summary$capacity_scenario == "confirmed_950kg",
+  ]
+
+  expect_equal(nrow(summary), 2)
+  expect_equal(home_950$threshold_payload_kg, 712.5)
+  expect_equal(home_950$eligible_departure_records, 2)
+  expect_equal(home_950$excluded_complete_multiple_pickup_records, 1)
+  expect_equal(home_950$at_or_above_threshold_departure_records, 1)
+  expect_equal(home_950$share_eligible_departures_at_or_above_threshold, 0.5)
+  expect_equal(ccny_950$excluded_incomplete_payload_records, 1)
+  expect_equal(ccny_950$share_eligible_departures_at_or_above_threshold, 0)
+  expect_match(home_950$capacity_evidence_status, "confirmed project definition")
+  expect_match(home_950$interpretation_status, "not share of distinct physical vehicles")
+})
+
+test_that("Level 3 time KPI uses pooled timed-route minutes and matching deliveries", {
+  service <- data.frame(
+    analysis_group_id = c("home_l3", "ccny_ref"),
+    analysis_group_label = c("Home L3", "CCNY"),
+    delivery_mode = c("home_delivery", "ccny"),
+    evidence_level = c("L3_strict_continuous", "CCNY_reference"),
+    route_count = c(3, 2),
+    completed_deliveries = c(6, 3),
+    routes_with_delivery_company_time = c(2, 2),
+    time_route_coverage_share = c(2 / 3, 1),
+    completed_deliveries_on_timed_routes = c(4, 3),
+    time_delivery_coverage_share = c(2 / 3, 1),
+    total_delivery_company_vehicle_minutes = c(100, 60),
+    aggregate_delivery_company_minutes_per_delivery = c(25, 20),
+    median_route_minutes_per_delivery = c(27, 21),
+    median_route_elapsed_minutes = c(50, 30),
+    stringsAsFactors = FALSE
+  )
+
+  summary <- build_level3_time_per_delivery_summary(service)
+  home <- summary[summary$analysis_group_id == "home_l3", ]
+  ccny <- summary[summary$analysis_group_id == "ccny_ref", ]
+
+  expect_equal(home$time_needed_per_completed_delivery_minutes, 25)
+  expect_equal(home$timed_route_records, 2)
+  expect_equal(home$completed_deliveries_on_timed_routes, 4)
+  expect_equal(home$time_window_definition, "strict first-Pickup-to-final-Return elapsed time")
+  expect_equal(ccny$time_needed_per_completed_delivery_minutes, 20)
+  expect_equal(ccny$time_window_definition, "valid positive RouteStart-to-RouteEnd elapsed time")
+  expect_match(home$metric_formula, "sum eligible route-window minutes")
+  expect_match(home$interpretation_status, "not customer time")
+
+  service$aggregate_delivery_company_minutes_per_delivery[[1]] <- 99
+  expect_error(
+    build_level3_time_per_delivery_summary(service),
+    "numerator/denominator audit"
+  )
+})
+
+test_that("Level 3 payload p95 audit is contextual and does not apply a cutoff", {
+  routes <- data.frame(
+    analysis_group_id = c("ccny_central7_reference", "ccny_central7_reference"),
+    route_key = c("route_1", "route_2"),
+    max_delivery_weight_kg = c(100, 300),
+    max_delivery_volume_m3 = c(1, 3),
+    stringsAsFactors = FALSE
+  )
+  deliveries <- data.frame(
+    ccny_route_id = c("route_1", "route_2"),
+    included_in_ccny_delivery_analysis = c(TRUE, TRUE),
+    Act_kg = c(10, 20),
+    Act_m3 = c(0.2, 0.4),
+    stringsAsFactors = FALSE
+  )
+
+  audit <- build_level3_payload_p95_context_audit(routes, deliveries)
+
+  expect_equal(nrow(audit), 6)
+  expect_false(any(audit$used_as_level3_cutoff))
+  expect_true(all(audit$level3_payload_filter_rule == "no p95 weight or volume exclusion"))
+  expect_equal(
+    audit$value[audit$context_id == "established_ccny_p95_route_max_weight"],
+    224.864
+  )
+  expect_equal(
+    audit$value[audit$context_id == "level3_central_ccny_route_max_weight_p95"],
+    290
+  )
+  expect_equal(
+    audit$value[audit$context_id == "level3_central_ccny_delivery_volume_p95"],
+    0.39
+  )
+})
+
+test_that("Level 3 weight-overlap analysis uses central delivery and route-max grains", {
+  routes <- data.frame(
+    analysis_group_id = c("home_central7_3km_l3", "home_central7_3km_l3", "ccny_central7_reference", "ccny_central7_reference"),
+    analysis_group_label = c("Home", "Home", "CCNY", "CCNY"),
+    delivery_mode = c("home_delivery", "home_delivery", "ccny", "ccny"),
+    evidence_level = c("L3_strict_continuous", "L3_strict_continuous", "CCNY_reference", "CCNY_reference"),
+    route_record_id = c("home::h1", "home::h2", "ccny::c1", "ccny::c2"),
+    route_key = c("h1", "h2", "c1", "c2"),
+    max_delivery_weight_kg = c(120, 300, 50, 100),
+    stringsAsFactors = FALSE
+  )
+  shipments <- data.frame(
+    delivery_mode = rep("home_delivery", 4),
+    route_slug = c("h1", "h1", "h2", "h2"),
+    home_StopNumber = c(1, 2, 1, 2),
+    stop_type = rep("Delivery", 4),
+    status = c("Completed", "Completed", "Completed", "Failed"),
+    weight_kg = c(60, 120, 300, 999),
+    stringsAsFactors = FALSE
+  )
+  ccny <- data.frame(
+    ccny_route_id = c("c1", "c1", "c2", "c2"),
+    included_in_ccny_delivery_analysis = TRUE,
+    Act_kg = c(10, 20, 50, 100),
+    .source_row = 1:4,
+    stringsAsFactors = FALSE
+  )
+
+  result <- build_level3_weight_overlap_analysis(
+    route_dataset = routes,
+    shipments = shipments,
+    ccny_delivery_master = ccny,
+    figures_dir = tempdir()
+  )
+  delivery_home <- result$summary[
+    result$summary$record_grain == "individual_delivery" &
+      result$summary$delivery_mode == "home_delivery",
+  ]
+  delivery_ccny <- result$summary[
+    result$summary$record_grain == "individual_delivery" &
+      result$summary$delivery_mode == "ccny",
+  ]
+  route_home <- result$summary[
+    result$summary$record_grain == "route_maximum" &
+      result$summary$delivery_mode == "home_delivery",
+  ]
+
+  expect_equal(delivery_home$selected_records, 3)
+  expect_equal(delivery_ccny$selected_records, 4)
+  expect_equal(delivery_ccny$central_ccny_p95_threshold_kg, 92.5)
+  expect_equal(delivery_home$share_above_central_ccny_p95, 2 / 3)
+  expect_equal(route_home$share_above_central_ccny_p95, 1)
+  expect_equal(nrow(result$plot_data), 11)
+  expect_true(file.exists(result$figure))
+  expect_match(route_home$threshold_status, "not applied as a Level 3")
+})

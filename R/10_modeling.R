@@ -47,6 +47,7 @@ run_modeling <- function(analysis_tables = NULL,
     central_model_dataset = central7_3km$model_dataset,
     payload_comparability = payload_comparability,
     analysis_tables = analysis_tables,
+    delivery_time = delivery_time,
     config = config
   )
 
@@ -3991,16 +3992,18 @@ run_home_delivery_stop_number_sensitivity <- function(
     central_model_dataset,
     payload_comparability = NULL,
     analysis_tables = NULL,
+    delivery_time = NULL,
     config = codezero_config()) {
   output_dir <- file.path(
     codezero_output_stage_dir(config, "statistical_analysis"),
     "home_delivery_stop_number_sensitivity"
   )
   data_dir <- file.path(output_dir, "data")
+  audit_dir <- file.path(output_dir, "audit")
   tables_dir <- file.path(output_dir, "tables")
   docs_dir <- file.path(output_dir, "docs")
   figures_dir <- file.path(output_dir, "figures")
-  for (directory in c(data_dir, tables_dir, docs_dir, figures_dir)) {
+  for (directory in c(data_dir, audit_dir, tables_dir, docs_dir, figures_dir)) {
     dir.create(directory, recursive = TRUE, showWarnings = FALSE)
   }
 
@@ -4033,6 +4036,44 @@ run_home_delivery_stop_number_sensitivity <- function(
     scope_id = "full_oslo_pilot_visible_scope"
   )
   summary_table <- dplyr::bind_rows(central_summary, full_summary)
+  ccny_delivery_master <- load_ccny_delivery_master_for_stop_number_summary(
+    config
+  )
+  level3_operational_summary <- build_level3_operational_summary(
+    route_audit = route_audit,
+    shipments = shipments,
+    central_model_dataset = central_model_dataset,
+    ccny_delivery_master = ccny_delivery_master
+  )
+  time_diagnostics <- load_level3_operational_time_diagnostics(
+    delivery_time = delivery_time,
+    config = config
+  )
+  level3_analysis <- build_level3_operational_analysis_data(
+    route_audit = route_audit,
+    shipments = shipments,
+    full_routes = full_routes,
+    central_model_dataset = central_model_dataset,
+    ccny_delivery_master = ccny_delivery_master,
+    home_time_diagnostic = time_diagnostics$home,
+    ccny_time_diagnostic = time_diagnostics$ccny
+  )
+  level3_payload_p95_context <- build_level3_payload_p95_context_audit(
+    route_dataset = level3_analysis$route_dataset,
+    ccny_delivery_master = ccny_delivery_master
+  )
+  level3_load_factor_75pct_summary <- build_level3_load_factor_75pct_summary(
+    route_dataset = level3_analysis$route_dataset
+  )
+  level3_time_per_delivery_summary <- build_level3_time_per_delivery_summary(
+    service_summary = level3_analysis$service_summary
+  )
+  level3_weight_overlap <- build_level3_weight_overlap_analysis(
+    route_dataset = level3_analysis$route_dataset,
+    shipments = shipments,
+    ccny_delivery_master = ccny_delivery_master,
+    figures_dir = figures_dir
+  )
   figure_path <- build_home_delivery_stop_number_sensitivity_figure(
     summary_table,
     figures_dir
@@ -4040,7 +4081,13 @@ run_home_delivery_stop_number_sensitivity <- function(
   notes <- build_home_delivery_stop_number_sensitivity_notes(
     summary_table,
     route_audit,
-    approved_exclusions
+    approved_exclusions,
+    level3_operational_summary,
+    level3_analysis$service_summary,
+    level3_payload_p95_context,
+    level3_load_factor_75pct_summary,
+    level3_time_per_delivery_summary,
+    level3_weight_overlap$summary
   )
 
   write.csv(
@@ -4051,6 +4098,56 @@ run_home_delivery_stop_number_sensitivity <- function(
   write.csv(
     summary_table,
     file.path(tables_dir, "home_delivery_stop_number_km_per_n_comparison.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_operational_summary,
+    file.path(tables_dir, "level3_operational_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_analysis$route_dataset,
+    file.path(data_dir, "level3_operational_route_dataset.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_analysis$driver_week_summary,
+    file.path(tables_dir, "level3_driver_week_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_analysis$vehicle_week_summary,
+    file.path(tables_dir, "level3_vehicle_week_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_analysis$service_summary,
+    file.path(tables_dir, "level3_operational_service_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_load_factor_75pct_summary,
+    file.path(tables_dir, "level3_load_factor_75pct_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_time_per_delivery_summary,
+    file.path(tables_dir, "level3_time_per_delivery_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_weight_overlap$plot_data,
+    file.path(data_dir, "level3_weight_overlap_plot_data.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_weight_overlap$summary,
+    file.path(tables_dir, "level3_weight_overlap_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    level3_payload_p95_context,
+    file.path(audit_dir, "level3_payload_p95_context.csv"),
     row.names = FALSE
   )
   writeLines(
@@ -4066,9 +4163,1505 @@ run_home_delivery_stop_number_sensitivity <- function(
     ),
     route_audit = route_audit,
     comparison = summary_table,
+    level3_operational_summary = level3_operational_summary,
+    level3_route_dataset = level3_analysis$route_dataset,
+    level3_driver_week_summary = level3_analysis$driver_week_summary,
+    level3_vehicle_week_summary = level3_analysis$vehicle_week_summary,
+    level3_service_summary = level3_analysis$service_summary,
+    level3_payload_p95_context = level3_payload_p95_context,
+    level3_load_factor_75pct_summary = level3_load_factor_75pct_summary,
+    level3_time_per_delivery_summary = level3_time_per_delivery_summary,
+    level3_weight_overlap_plot_data = level3_weight_overlap$plot_data,
+    level3_weight_overlap_summary = level3_weight_overlap$summary,
+    level3_weight_overlap_figure = level3_weight_overlap$figure,
     figure = figure_path,
     notes = notes,
     output_dir = output_dir
+  )
+}
+
+build_level3_payload_p95_context_audit <- function(
+    route_dataset,
+    ccny_delivery_master,
+    established_weight_cutoff_kg = 224.864,
+    established_volume_cutoff_m3 = 1.236699) {
+  central_ccny <- route_dataset[
+    route_dataset$analysis_group_id == "ccny_central7_reference",
+    ,
+    drop = FALSE
+  ]
+  central_keys <- unique(as.character(central_ccny$route_key))
+  delivery_rows <- ccny_delivery_master[
+    as.character(ccny_delivery_master$ccny_route_id) %in% central_keys &
+      ccny_delivery_master$included_in_ccny_delivery_analysis %in% TRUE,
+    ,
+    drop = FALSE
+  ]
+  delivery_weight <- suppressWarnings(as.numeric(delivery_rows$Act_kg))
+  delivery_volume <- suppressWarnings(as.numeric(delivery_rows$Act_m3))
+  route_weight <- suppressWarnings(as.numeric(central_ccny$max_delivery_weight_kg))
+  route_volume <- suppressWarnings(as.numeric(central_ccny$max_delivery_volume_m3))
+  p95 <- function(x) {
+    x <- x[is.finite(x)]
+    if (length(x) == 0) return(NA_real_)
+    as.numeric(stats::quantile(x, 0.95, names = FALSE, type = 7))
+  }
+  make_row <- function(context_id,
+                       reference_scope,
+                       calculation_grain,
+                       metric,
+                       value,
+                       unit,
+                       observation_count,
+                       status,
+                       source_basis) {
+    data.frame(
+      context_id = context_id,
+      reference_scope = reference_scope,
+      calculation_grain = calculation_grain,
+      metric = metric,
+      quantile = 0.95,
+      value = value,
+      unit = unit,
+      observation_count = observation_count,
+      used_as_level3_cutoff = FALSE,
+      level3_payload_filter_rule = "no p95 weight or volume exclusion",
+      status = status,
+      source_basis = source_basis,
+      stringsAsFactors = FALSE
+    )
+  }
+  dplyr::bind_rows(
+    make_row(
+      "established_ccny_p95_route_max_weight",
+      "broader established ccny_p95 service envelope",
+      "route maximum single-delivery payload",
+      "weight",
+      established_weight_cutoff_kg,
+      "kg",
+      NA_integer_,
+      "established historical threshold retained as context; not applied to Level 3",
+      "existing ccny_p95 payload-harmonization rule"
+    ),
+    make_row(
+      "established_ccny_p95_route_max_volume",
+      "broader established ccny_p95 service envelope",
+      "route maximum single-delivery payload",
+      "volume",
+      established_volume_cutoff_m3,
+      "m3",
+      NA_integer_,
+      "established historical threshold retained as context; not applied to Level 3",
+      "existing ccny_p95 payload-harmonization rule"
+    ),
+    make_row(
+      "level3_central_ccny_route_max_weight_p95",
+      "new Level 3 central CCNY reference",
+      "route maximum single-delivery payload",
+      "weight",
+      p95(route_weight),
+      "kg",
+      sum(is.finite(route_weight)),
+      "recalculated descriptive p95; not applied as a cutoff",
+      "level3_operational_route_dataset.csv"
+    ),
+    make_row(
+      "level3_central_ccny_route_max_volume_p95",
+      "new Level 3 central CCNY reference",
+      "route maximum single-delivery payload",
+      "volume",
+      p95(route_volume),
+      "m3",
+      sum(is.finite(route_volume)),
+      "recalculated descriptive p95; not applied as a cutoff",
+      "level3_operational_route_dataset.csv"
+    ),
+    make_row(
+      "level3_central_ccny_delivery_weight_p95",
+      "new Level 3 central CCNY reference",
+      "individual included delivery row",
+      "weight",
+      p95(delivery_weight),
+      "kg",
+      sum(is.finite(delivery_weight)),
+      "delivery-row descriptive p95; not equivalent to the route cutoff",
+      "ccny_delivery_master.csv"
+    ),
+    make_row(
+      "level3_central_ccny_delivery_volume_p95",
+      "new Level 3 central CCNY reference",
+      "individual included delivery row",
+      "volume",
+      p95(delivery_volume),
+      "m3",
+      sum(is.finite(delivery_volume)),
+      "delivery-row descriptive p95; not equivalent to the route cutoff",
+      "ccny_delivery_master.csv"
+    )
+  )
+}
+
+build_level3_weight_overlap_analysis <- function(
+    route_dataset,
+    shipments,
+    ccny_delivery_master,
+    figures_dir) {
+  central_home_routes <- route_dataset[
+    route_dataset$analysis_group_id == "home_central7_3km_l3",
+    ,
+    drop = FALSE
+  ]
+  central_ccny_routes <- route_dataset[
+    route_dataset$analysis_group_id == "ccny_central7_reference",
+    ,
+    drop = FALSE
+  ]
+  if (nrow(central_home_routes) == 0 || nrow(central_ccny_routes) == 0) {
+    stop("Level 3 weight-overlap analysis requires central home and CCNY route rows.", call. = FALSE)
+  }
+
+  home_rows <- shipments[
+    shipments$delivery_mode == "home_delivery" &
+      as.character(shipments$route_slug) %in% as.character(central_home_routes$route_key),
+    ,
+    drop = FALSE
+  ]
+  home_stop_number <- suppressWarnings(as.numeric(home_rows$home_StopNumber))
+  valid_home_position <- is.finite(home_stop_number) & home_stop_number >= 1 &
+    abs(home_stop_number - round(home_stop_number)) < 1e-8
+  home_rows <- home_rows[valid_home_position, , drop = FALSE]
+  home_rows$level3_stop_number <- as.integer(round(home_stop_number[valid_home_position]))
+  home_rows <- home_rows[
+    !duplicated(paste(home_rows$route_slug, home_rows$level3_stop_number, sep = "::")),
+    ,
+    drop = FALSE
+  ]
+  home_rows <- home_rows[
+    home_rows$stop_type == "Delivery" & home_rows$status == "Completed",
+    ,
+    drop = FALSE
+  ]
+  home_weight <- suppressWarnings(as.numeric(home_rows$weight_kg))
+  home_delivery_data <- data.frame(
+    record_grain = "individual_delivery",
+    analysis_group_id = "home_central7_3km_l3",
+    analysis_group_label = "Home Delivery (Central 7 / 3 km; Level 3)",
+    delivery_mode = "home_delivery",
+    delivery_mode_label = "Home delivery",
+    evidence_level = "L3_strict_continuous",
+    record_id = paste(
+      "home", home_rows$route_slug, home_rows$level3_stop_number, sep = "::"
+    ),
+    route_key = as.character(home_rows$route_slug),
+    weight_kg = home_weight,
+    weight_available = is.finite(home_weight),
+    positive_weight_for_figure = is.finite(home_weight) & home_weight > 0,
+    selection_rule = paste(
+      "visible numbered completed Delivery positions on central Level 3",
+      "continuous Pickup-to-Return routes"
+    ),
+    stringsAsFactors = FALSE
+  )
+
+  ccny_rows <- ccny_delivery_master[
+    as.character(ccny_delivery_master$ccny_route_id) %in%
+      as.character(central_ccny_routes$route_key) &
+      ccny_delivery_master$included_in_ccny_delivery_analysis %in% TRUE,
+    ,
+    drop = FALSE
+  ]
+  ccny_weight <- suppressWarnings(as.numeric(ccny_rows$Act_kg))
+  ccny_delivery_data <- data.frame(
+    record_grain = "individual_delivery",
+    analysis_group_id = "ccny_central7_reference",
+    analysis_group_label = "CCNY (Central 7 reference)",
+    delivery_mode = "ccny",
+    delivery_mode_label = "CCNY",
+    evidence_level = "CCNY_reference",
+    record_id = paste(
+      "ccny", ccny_rows$ccny_route_id, ccny_rows$.source_row, sep = "::"
+    ),
+    route_key = as.character(ccny_rows$ccny_route_id),
+    weight_kg = ccny_weight,
+    weight_available = is.finite(ccny_weight),
+    positive_weight_for_figure = is.finite(ccny_weight) & ccny_weight > 0,
+    selection_rule = "included delivery rows on central CCNY reference routes",
+    stringsAsFactors = FALSE
+  )
+
+  make_route_data <- function(rows, mode_label) {
+    weight <- suppressWarnings(as.numeric(rows$max_delivery_weight_kg))
+    data.frame(
+      record_grain = "route_maximum",
+      analysis_group_id = rows$analysis_group_id,
+      analysis_group_label = rows$analysis_group_label,
+      delivery_mode = rows$delivery_mode,
+      delivery_mode_label = mode_label,
+      evidence_level = rows$evidence_level,
+      record_id = paste("route_max", rows$route_record_id, sep = "::"),
+      route_key = as.character(rows$route_key),
+      weight_kg = weight,
+      weight_available = is.finite(weight),
+      positive_weight_for_figure = is.finite(weight) & weight > 0,
+      selection_rule = paste(
+        "maximum finite single-delivery weight on each selected central analysis route;",
+        "descriptive only, not a Level 3 exclusion rule"
+      ),
+      stringsAsFactors = FALSE
+    )
+  }
+  route_data <- dplyr::bind_rows(
+    make_route_data(central_home_routes, "Home delivery"),
+    make_route_data(central_ccny_routes, "CCNY")
+  )
+  plot_data <- dplyr::bind_rows(home_delivery_data, ccny_delivery_data, route_data)
+
+  grain_order <- c("individual_delivery", "route_maximum")
+  mode_order <- c("ccny", "home_delivery")
+  thresholds <- vapply(grain_order, function(grain) {
+    values <- plot_data$weight_kg[
+      plot_data$record_grain == grain &
+        plot_data$delivery_mode == "ccny" &
+        plot_data$positive_weight_for_figure %in% TRUE
+    ]
+    as.numeric(stats::quantile(values, probs = 0.95, names = FALSE, type = 7))
+  }, numeric(1))
+
+  summary <- dplyr::bind_rows(lapply(grain_order, function(grain) {
+    dplyr::bind_rows(lapply(mode_order, function(mode) {
+      rows <- plot_data[
+        plot_data$record_grain == grain & plot_data$delivery_mode == mode,
+        ,
+        drop = FALSE
+      ]
+      values <- rows$weight_kg[rows$positive_weight_for_figure %in% TRUE]
+      threshold <- thresholds[[grain]]
+      data.frame(
+        record_grain = grain,
+        record_grain_label = ifelse(
+          grain == "individual_delivery",
+          "Individual completed delivery weight",
+          "Maximum single-delivery weight on route"
+        ),
+        analysis_group_id = rows$analysis_group_id[[1]],
+        analysis_group_label = rows$analysis_group_label[[1]],
+        delivery_mode = mode,
+        delivery_mode_label = rows$delivery_mode_label[[1]],
+        selected_records = nrow(rows),
+        records_with_finite_positive_weight = length(values),
+        weight_record_coverage_share = h_a1_safe_ratio(length(values), nrow(rows)),
+        p25_weight_kg = as.numeric(stats::quantile(values, 0.25, names = FALSE)),
+        median_weight_kg = stats::median(values),
+        mean_weight_kg = mean(values),
+        p75_weight_kg = as.numeric(stats::quantile(values, 0.75, names = FALSE)),
+        p95_weight_kg = as.numeric(stats::quantile(values, 0.95, names = FALSE)),
+        max_weight_kg = max(values),
+        central_ccny_p95_threshold_kg = threshold,
+        records_within_central_ccny_p95 = sum(values <= threshold),
+        share_within_central_ccny_p95 = mean(values <= threshold),
+        records_above_central_ccny_p95 = sum(values > threshold),
+        share_above_central_ccny_p95 = mean(values > threshold),
+        threshold_status = paste(
+          "descriptive central CCNY p95 envelope;",
+          "not applied as a Level 3 eligibility filter"
+        ),
+        interpretation_status = paste(
+          "descriptive product-weight overlap;",
+          "does not identify a causal delivery-mode effect"
+        ),
+        stringsAsFactors = FALSE
+      )
+    }))
+  }))
+
+  figure_data <- plot_data[
+    plot_data$positive_weight_for_figure %in% TRUE,
+    ,
+    drop = FALSE
+  ]
+  figure_data$record_grain_label <- factor(
+    ifelse(
+      figure_data$record_grain == "individual_delivery",
+      "A. Individual completed delivery weight",
+      "B. Maximum single-delivery weight on route"
+    ),
+    levels = c(
+      "A. Individual completed delivery weight",
+      "B. Maximum single-delivery weight on route"
+    )
+  )
+  figure_data$delivery_mode_label <- factor(
+    figure_data$delivery_mode_label,
+    levels = c("CCNY", "Home delivery")
+  )
+  threshold_data <- data.frame(
+    record_grain_label = factor(
+      c(
+        "A. Individual completed delivery weight",
+        "B. Maximum single-delivery weight on route"
+      ),
+      levels = levels(figure_data$record_grain_label)
+    ),
+    threshold_kg = unname(thresholds),
+    threshold_label = c(
+      paste0("CCNY p95 = ", round(thresholds[["individual_delivery"]], 1), " kg"),
+      paste0("CCNY p95 = ", round(thresholds[["route_maximum"]], 1), " kg")
+    ),
+    stringsAsFactors = FALSE
+  )
+  home_delivery_above <- summary$share_above_central_ccny_p95[
+    summary$record_grain == "individual_delivery" &
+      summary$delivery_mode == "home_delivery"
+  ]
+  home_route_above <- summary$share_above_central_ccny_p95[
+    summary$record_grain == "route_maximum" &
+      summary$delivery_mode == "home_delivery"
+  ]
+  figure_path <- file.path(figures_dir, "level3_weight_overlap_by_mode.png")
+  dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
+  plot <- ggplot2::ggplot(
+    figure_data,
+    ggplot2::aes(
+      x = weight_kg,
+      color = delivery_mode_label,
+      fill = delivery_mode_label
+    )
+  ) +
+    ggplot2::geom_density(alpha = 0.22, linewidth = 1.1, adjust = 1.05) +
+    ggplot2::geom_vline(
+      data = threshold_data,
+      ggplot2::aes(xintercept = threshold_kg),
+      inherit.aes = FALSE,
+      linetype = "dashed",
+      linewidth = 0.8,
+      color = "#333333"
+    ) +
+    ggplot2::geom_text(
+      data = threshold_data,
+      ggplot2::aes(x = threshold_kg, y = Inf, label = threshold_label),
+      inherit.aes = FALSE,
+      hjust = -0.04,
+      vjust = 1.5,
+      size = 3.5,
+      color = "#333333"
+    ) +
+    ggplot2::facet_wrap(~record_grain_label, ncol = 1, scales = "free_y") +
+    ggplot2::scale_x_log10(
+      breaks = c(0.1, 1, 10, 100, 1000),
+      labels = c("0.1", "1", "10", "100", "1,000")
+    ) +
+    ggplot2::scale_y_continuous(labels = NULL) +
+    ggplot2::scale_color_manual(values = c("CCNY" = "#2f6f73", "Home delivery" = "#b8553c")) +
+    ggplot2::scale_fill_manual(values = c("CCNY" = "#2f6f73", "Home delivery" = "#b8553c")) +
+    ggplot2::labs(
+      title = "Delivery weights differ between central home delivery and CCNY",
+      subtitle = paste(
+        "New central comparison: Level 3 home routes and the CCNY central reference;",
+        "dashed lines mark descriptive CCNY p95 values"
+      ),
+      x = "Weight, kg (log scale)",
+      y = "Normalized density",
+      color = NULL,
+      fill = NULL,
+      caption = paste0(
+        "Density is normalized within mode. Home records above the CCNY p95: ",
+        round(100 * home_delivery_above, 1), "% of delivery rows with recorded weight and ",
+        round(100 * home_route_above, 1), "% of route maxima.\n",
+        "The p95 lines describe overlap; Level 3 applies no p95 payload exclusion."
+      )
+    ) +
+    ggplot2::theme_minimal(base_size = 12.5) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(face = "bold", size = 16),
+      plot.subtitle = ggplot2::element_text(size = 10.5),
+      strip.text = ggplot2::element_text(face = "bold", hjust = 0),
+      strip.background = ggplot2::element_blank(),
+      legend.position = "top",
+      panel.grid.minor = ggplot2::element_blank(),
+      plot.caption = ggplot2::element_text(hjust = 0, size = 9.5)
+    )
+  ggplot2::ggsave(figure_path, plot, width = 9.5, height = 7.8, dpi = 200)
+
+  list(
+    plot_data = plot_data,
+    summary = summary,
+    figure = figure_path
+  )
+}
+
+load_ccny_delivery_master_for_stop_number_summary <- function(
+    config = codezero_config()) {
+  path <- file.path(
+    codezero_output_stage_dir(config, "feature_engineering"),
+    "data", "ccny_delivery_master.csv"
+  )
+  if (!file.exists(path)) {
+    stop("Missing CCNY delivery master for Level 3 summary: ", path, call. = FALSE)
+  }
+  read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+}
+
+load_level3_operational_time_diagnostics <- function(
+    delivery_time = NULL,
+    config = codezero_config()) {
+  time_dir <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "delivery_time", "tables"
+  )
+  load_table <- function(object_name, file_name) {
+    if (!is.null(delivery_time) && !is.null(delivery_time[[object_name]])) {
+      return(delivery_time[[object_name]])
+    }
+    path <- file.path(time_dir, file_name)
+    if (!file.exists(path)) {
+      stop("Missing Level 3 route-time input: ", path, call. = FALSE)
+    }
+    read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
+  }
+  list(
+    home = load_table(
+      "home_delivery_route_time_diagnostic",
+      "home_delivery_route_time_diagnostic.csv"
+    ),
+    ccny = load_table(
+      "ccny_route_time_diagnostic",
+      "ccny_route_time_diagnostic.csv"
+    )
+  )
+}
+
+build_level3_operational_analysis_data <- function(
+    route_audit,
+    shipments,
+    full_routes,
+    central_model_dataset,
+    ccny_delivery_master,
+    home_time_diagnostic,
+    ccny_time_diagnostic,
+    vehicle_capacity_kg = 950) {
+  strict_home <- route_audit[
+    route_audit$strict_continuous_record_eligible %in% TRUE &
+      route_audit$distance_analysis_eligible %in% TRUE,
+    ,
+    drop = FALSE
+  ]
+  full_home <- strict_home[
+    strict_home$scope_id == "full_oslo_pilot_visible_scope",
+    ,
+    drop = FALSE
+  ]
+  central_home <- strict_home[
+    strict_home$scope_id == "central7_3km_visible_scope",
+    ,
+    drop = FALSE
+  ]
+  ccny_routes <- central_model_dataset[
+    central_model_dataset$delivery_mode == "ccny" &
+      is.finite(central_model_dataset$route_distance_km) &
+      central_model_dataset$route_distance_km > 0 &
+      is.finite(central_model_dataset$completed_delivery_rows) &
+      central_model_dataset$completed_delivery_rows > 0,
+    ,
+    drop = FALSE
+  ]
+
+  home_position_features <- build_level3_home_position_features(
+    shipments,
+    unique(c(full_home$route_key, central_home$route_key))
+  )
+  ccny_position_features <- build_level3_ccny_position_features(
+    ccny_delivery_master,
+    ccny_routes$route_key
+  )
+  home_driver_features <- build_level3_home_driver_features(
+    shipments,
+    unique(c(full_home$route_key, central_home$route_key))
+  )
+
+  route_metadata <- full_routes[!duplicated(full_routes$route_key), , drop = FALSE]
+  metadata_for <- function(route_keys, column, default = NA) {
+    if (!column %in% names(route_metadata)) return(rep(default, length(route_keys)))
+    route_metadata[[column]][match(as.character(route_keys), as.character(route_metadata$route_key))]
+  }
+  feature_for <- function(features, route_keys, column, default = NA) {
+    if (!column %in% names(features)) return(rep(default, length(route_keys)))
+    features[[column]][match(as.character(route_keys), as.character(features$route_key))]
+  }
+
+  make_home_group <- function(audit_rows, group_id, group_label, geographic_scope) {
+    route_keys <- as.character(audit_rows$route_key)
+    analysis_n <- suppressWarnings(as.numeric(
+      audit_rows$visible_completed_delivery_position_count
+    ))
+    position_n <- suppressWarnings(as.numeric(feature_for(
+      home_position_features, route_keys, "completed_delivery_position_count"
+    )))
+    if (!isTRUE(all.equal(analysis_n, position_n, check.attributes = FALSE))) {
+      stop("Level 3 route dataset home delivery counts do not reconcile for ", group_id, call. = FALSE)
+    }
+    route_date <- as.character(as.Date(audit_rows$route_date))
+    time_index <- match(route_keys, as.character(home_time_diagnostic$route_key))
+    time_eligible <- home_time_diagnostic$strict_primary_candidate[time_index] %in% TRUE
+    elapsed <- suppressWarnings(as.numeric(
+      home_time_diagnostic$pickup_to_return_elapsed_min[time_index]
+    ))
+    elapsed[!time_eligible] <- NA_real_
+    total_weight <- suppressWarnings(as.numeric(feature_for(
+      home_position_features, route_keys, "total_route_weight_kg"
+    )))
+    pickup_count <- suppressWarnings(as.numeric(feature_for(
+      home_position_features, route_keys, "pickup_position_count"
+    )))
+    route_load_factor <- ifelse(
+      is.finite(total_weight), total_weight / vehicle_capacity_kg, NA_real_
+    )
+    headline_load_eligible <- is.finite(route_load_factor) & pickup_count == 1
+
+    data.frame(
+      analysis_group_id = group_id,
+      analysis_group_label = group_label,
+      geographic_scope = geographic_scope,
+      delivery_mode = "home_delivery",
+      evidence_level = "L3_strict_continuous",
+      route_record_id = paste(group_id, route_keys, sep = "::"),
+      route_key = route_keys,
+      route_slug = as.character(metadata_for(route_keys, "route_slug")),
+      route_date = route_date,
+      route_year_week = ifelse(
+        is.na(route_date), NA_character_,
+        paste0(format(as.Date(route_date), "%G"), "-W", format(as.Date(route_date), "%V"))
+      ),
+      route_origin_context = as.character(audit_rows$route_origin_context),
+      route_distance_km = suppressWarnings(as.numeric(audit_rows$route_distance_km)),
+      route_distance_source = as.character(metadata_for(route_keys, "route_distance_source")),
+      route_distance_quality = as.character(metadata_for(route_keys, "route_distance_quality")),
+      route_distance_is_modelled = as.logical(metadata_for(
+        route_keys, "route_distance_is_modelled", FALSE
+      )),
+      analysis_delivery_count = analysis_n,
+      source_primary_delivery_count = suppressWarnings(as.numeric(
+        audit_rows$completed_delivery_rows
+      )),
+      analysis_minus_source_delivery_count = analysis_n - suppressWarnings(as.numeric(
+        audit_rows$completed_delivery_rows
+      )),
+      route_km_per_delivery = h_a1_safe_ratio(
+        suppressWarnings(as.numeric(audit_rows$route_distance_km)), analysis_n
+      ),
+      pickup_position_count = pickup_count,
+      multiple_pickup_positions = pickup_count > 1,
+      delivery_positions_with_weight = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "delivery_positions_with_weight"
+      ))),
+      delivery_weight_complete = as.logical(feature_for(
+        home_position_features, route_keys, "delivery_weight_complete", FALSE
+      )),
+      total_route_weight_kg = total_weight,
+      mean_delivery_weight_kg = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "mean_delivery_weight_kg"
+      ))),
+      median_delivery_weight_kg = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "median_delivery_weight_kg"
+      ))),
+      max_delivery_weight_kg = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "max_delivery_weight_kg"
+      ))),
+      delivery_positions_with_volume = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "delivery_positions_with_volume"
+      ))),
+      delivery_volume_complete = as.logical(feature_for(
+        home_position_features, route_keys, "delivery_volume_complete", FALSE
+      )),
+      total_route_volume_m3 = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "total_route_volume_m3"
+      ))),
+      mean_delivery_volume_m3 = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "mean_delivery_volume_m3"
+      ))),
+      max_delivery_volume_m3 = suppressWarnings(as.numeric(feature_for(
+        home_position_features, route_keys, "max_delivery_volume_m3"
+      ))),
+      vehicle_capacity_kg = vehicle_capacity_kg,
+      route_total_load_factor_arithmetic = route_load_factor,
+      headline_load_factor_eligible = headline_load_eligible,
+      headline_load_factor = ifelse(headline_load_eligible, route_load_factor, NA_real_),
+      load_factor_interpretation = ifelse(
+        pickup_count == 1,
+        "single visible Pickup; route-total payload used as one-departure load arithmetic",
+        "multiple visible Pickups; route-total payload may span loading waves and is sensitivity only"
+      ),
+      driver_ids = as.character(feature_for(
+        home_driver_features, route_keys, "driver_ids", ""
+      )),
+      observed_driver_id_count = suppressWarnings(as.numeric(feature_for(
+        home_driver_features, route_keys, "observed_driver_id_count", 0
+      ))),
+      driver_data_type = "observed_home_Driver",
+      vehicle_type = as.character(metadata_for(route_keys, "vehicle_type")),
+      vehicle_name = as.character(metadata_for(route_keys, "vehicle_name")),
+      vehicle_kpi_data_type = "observed_home_VehicleName",
+      vehicle_class = as.character(metadata_for(route_keys, "vehicle_class")),
+      fuel_type = as.character(metadata_for(route_keys, "fuel_type")),
+      delivery_company_time_metric = "first Pickup ActualArrival to last Return ActualArrival",
+      delivery_company_time_eligible = time_eligible,
+      delivery_company_elapsed_min = elapsed,
+      delivery_company_minutes_per_delivery = h_a1_safe_ratio(elapsed, analysis_n),
+      time_interpretation = "vehicle/driver route-window minutes; excludes customer time and is not wall-clock staffing",
+      route_selection_rule = paste(
+        "positive-distance continuous StopNumber sequence from 1 through final Return;",
+        "Pickup and Return visible; approved distance exclusions removed"
+      ),
+      analysis_status = "selected exploratory internal-validity dataset; not causal or representative",
+      stringsAsFactors = FALSE
+    )
+  }
+
+  ccny_keys <- as.character(ccny_routes$route_key)
+  ccny_n <- suppressWarnings(as.numeric(ccny_routes$completed_delivery_rows))
+  ccny_position_n <- suppressWarnings(as.numeric(feature_for(
+    ccny_position_features, ccny_keys, "completed_delivery_position_count"
+  )))
+  if (!isTRUE(all.equal(ccny_n, ccny_position_n, check.attributes = FALSE))) {
+    stop("Level 3 route dataset CCNY delivery counts do not reconcile.", call. = FALSE)
+  }
+  ccny_time_index <- match(ccny_keys, as.character(ccny_time_diagnostic$route_key))
+  ccny_time_eligible <- ccny_time_diagnostic$valid_route_start_end_pair[ccny_time_index] %in% TRUE
+  ccny_elapsed <- suppressWarnings(as.numeric(
+    ccny_time_diagnostic$ccny_route_elapsed_min[ccny_time_index]
+  ))
+  ccny_elapsed[!ccny_time_eligible] <- NA_real_
+  ccny_weight <- suppressWarnings(as.numeric(feature_for(
+    ccny_position_features, ccny_keys, "total_route_weight_kg"
+  )))
+  ccny_load <- ifelse(
+    is.finite(ccny_weight), ccny_weight / vehicle_capacity_kg, NA_real_
+  )
+  ccny_load_eligible <- is.finite(ccny_load)
+  ccny_date <- as.character(as.Date(ccny_routes$route_date))
+  ccny_group <- data.frame(
+    analysis_group_id = "ccny_central7_reference",
+    analysis_group_label = "CCNY (Central 7 reference)",
+    geographic_scope = "central_7_pickup_points",
+    delivery_mode = "ccny",
+    evidence_level = "CCNY_reference",
+    route_record_id = paste("ccny_central7_reference", ccny_keys, sep = "::"),
+    route_key = ccny_keys,
+    route_slug = as.character(metadata_for(ccny_keys, "route_slug")),
+    route_date = ccny_date,
+    route_year_week = as.character(ccny_routes$route_year_week),
+    route_origin_context = "IKEA Billingstad",
+    route_distance_km = suppressWarnings(as.numeric(ccny_routes$route_distance_km)),
+    route_distance_source = as.character(metadata_for(ccny_keys, "route_distance_source")),
+    route_distance_quality = as.character(metadata_for(ccny_keys, "route_distance_quality")),
+    route_distance_is_modelled = as.logical(ccny_routes$route_distance_is_modelled),
+    analysis_delivery_count = ccny_n,
+    source_primary_delivery_count = ccny_n,
+    analysis_minus_source_delivery_count = 0,
+    route_km_per_delivery = h_a1_safe_ratio(
+      suppressWarnings(as.numeric(ccny_routes$route_distance_km)), ccny_n
+    ),
+    pickup_position_count = 1,
+    multiple_pickup_positions = FALSE,
+    delivery_positions_with_weight = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "delivery_positions_with_weight"
+    ))),
+    delivery_weight_complete = as.logical(feature_for(
+      ccny_position_features, ccny_keys, "delivery_weight_complete", FALSE
+    )),
+    total_route_weight_kg = ccny_weight,
+    mean_delivery_weight_kg = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "mean_delivery_weight_kg"
+    ))),
+    median_delivery_weight_kg = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "median_delivery_weight_kg"
+    ))),
+    max_delivery_weight_kg = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "max_delivery_weight_kg"
+    ))),
+    delivery_positions_with_volume = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "delivery_positions_with_volume"
+    ))),
+    delivery_volume_complete = as.logical(feature_for(
+      ccny_position_features, ccny_keys, "delivery_volume_complete", FALSE
+    )),
+    total_route_volume_m3 = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "total_route_volume_m3"
+    ))),
+    mean_delivery_volume_m3 = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "mean_delivery_volume_m3"
+    ))),
+    max_delivery_volume_m3 = suppressWarnings(as.numeric(feature_for(
+      ccny_position_features, ccny_keys, "max_delivery_volume_m3"
+    ))),
+    vehicle_capacity_kg = vehicle_capacity_kg,
+    route_total_load_factor_arithmetic = ccny_load,
+    headline_load_factor_eligible = ccny_load_eligible,
+    headline_load_factor = ifelse(ccny_load_eligible, ccny_load, NA_real_),
+    load_factor_interpretation = paste(
+      "one depot departure assumed; collection/pickup-point stops are deliveries,",
+      "not reloading waves"
+    ),
+    driver_ids = "",
+    observed_driver_id_count = NA_real_,
+    driver_data_type = "driver_ids_unavailable_two_vehicles_not_driver_count",
+    vehicle_type = as.character(metadata_for(ccny_keys, "vehicle_type")),
+    vehicle_name = as.character(metadata_for(ccny_keys, "vehicle_name")),
+    vehicle_kpi_data_type = paste(
+      "project_assumption_two_vehicles_per_observed_week;",
+      "contextual route vehicle labels not used as physical IDs"
+    ),
+    vehicle_class = as.character(metadata_for(ccny_keys, "vehicle_class")),
+    fuel_type = as.character(metadata_for(ccny_keys, "fuel_type")),
+    delivery_company_time_metric = "CCNY RouteStart to RouteEnd",
+    delivery_company_time_eligible = ccny_time_eligible,
+    delivery_company_elapsed_min = ccny_elapsed,
+    delivery_company_minutes_per_delivery = h_a1_safe_ratio(ccny_elapsed, ccny_n),
+    time_interpretation = "vehicle/driver route-window minutes; excludes customer time and is not wall-clock staffing",
+    route_selection_rule = paste(
+      "positive-distance CCNY routes whose pickup-point stops are all in the central 7;",
+      "no home-specific StopNumber completeness filter"
+    ),
+    analysis_status = "central CCNY reference; modelled distance patterns; driver KPI unavailable",
+    stringsAsFactors = FALSE
+  )
+
+  route_dataset <- dplyr::bind_rows(
+    make_home_group(
+      full_home,
+      "home_full_oslo_pilot_l3",
+      "Home Delivery (Full Oslo pilot; Level 3)",
+      "full_oslo_pilot_visible_scope"
+    ),
+    make_home_group(
+      central_home,
+      "home_central7_3km_l3",
+      "Home Delivery (Central 7 / 3 km; Level 3)",
+      "central7_3km_visible_scope"
+    ),
+    ccny_group
+  )
+  driver_week_summary <- build_level3_driver_week_summary(route_dataset)
+  vehicle_week_summary <- build_level3_vehicle_week_summary(route_dataset)
+  service_summary <- build_level3_operational_service_summary(
+    route_dataset,
+    driver_week_summary,
+    vehicle_week_summary
+  )
+  list(
+    route_dataset = route_dataset,
+    driver_week_summary = driver_week_summary,
+    vehicle_week_summary = vehicle_week_summary,
+    service_summary = service_summary
+  )
+}
+
+build_level3_home_position_features <- function(shipments, route_keys) {
+  rows <- shipments[
+    shipments$delivery_mode == "home_delivery" &
+      as.character(shipments$route_slug) %in% as.character(route_keys),
+    ,
+    drop = FALSE
+  ]
+  stop_number <- suppressWarnings(as.numeric(rows$home_StopNumber))
+  valid <- is.finite(stop_number) & stop_number >= 1 &
+    abs(stop_number - round(stop_number)) < 1e-8
+  rows <- rows[valid, , drop = FALSE]
+  rows$level3_stop_number <- as.integer(round(stop_number[valid]))
+  rows <- rows[!duplicated(paste(rows$route_slug, rows$level3_stop_number, sep = "::")), , drop = FALSE]
+  rows$weight_kg <- suppressWarnings(as.numeric(rows$weight_kg))
+  rows$volume_m3 <- suppressWarnings(as.numeric(rows$volume_m3))
+  split_rows <- split(rows, as.character(rows$route_slug))
+  dplyr::bind_rows(lapply(route_keys, function(route_key) {
+    x <- split_rows[[as.character(route_key)]]
+    if (is.null(x)) x <- rows[FALSE, , drop = FALSE]
+    deliveries <- x[x$stop_type == "Delivery" & x$status == "Completed", , drop = FALSE]
+    weight_complete <- nrow(deliveries) > 0 && all(is.finite(deliveries$weight_kg))
+    volume_complete <- nrow(deliveries) > 0 && all(is.finite(deliveries$volume_m3))
+    finite_weight <- deliveries$weight_kg[is.finite(deliveries$weight_kg)]
+    finite_volume <- deliveries$volume_m3[is.finite(deliveries$volume_m3)]
+    data.frame(
+      route_key = as.character(route_key),
+      completed_delivery_position_count = nrow(deliveries),
+      pickup_position_count = sum(x$stop_type == "Pickup", na.rm = TRUE),
+      return_position_count = sum(x$stop_type == "Return", na.rm = TRUE),
+      break_position_count = sum(x$stop_type == "Break", na.rm = TRUE),
+      delivery_positions_with_weight = length(finite_weight),
+      delivery_weight_complete = weight_complete,
+      total_route_weight_kg = if (weight_complete) sum(finite_weight) else NA_real_,
+      mean_delivery_weight_kg = if (length(finite_weight) > 0) mean(finite_weight) else NA_real_,
+      median_delivery_weight_kg = if (length(finite_weight) > 0) stats::median(finite_weight) else NA_real_,
+      max_delivery_weight_kg = if (length(finite_weight) > 0) max(finite_weight) else NA_real_,
+      delivery_positions_with_volume = length(finite_volume),
+      delivery_volume_complete = volume_complete,
+      total_route_volume_m3 = if (volume_complete) sum(finite_volume) else NA_real_,
+      mean_delivery_volume_m3 = if (length(finite_volume) > 0) mean(finite_volume) else NA_real_,
+      max_delivery_volume_m3 = if (length(finite_volume) > 0) max(finite_volume) else NA_real_,
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+build_level3_ccny_position_features <- function(ccny_delivery_master, route_keys) {
+  rows <- ccny_delivery_master[
+    as.character(ccny_delivery_master$ccny_route_id) %in% as.character(route_keys) &
+      ccny_delivery_master$included_in_ccny_delivery_analysis %in% TRUE,
+    ,
+    drop = FALSE
+  ]
+  rows$Act_kg <- suppressWarnings(as.numeric(rows$Act_kg))
+  rows$Act_m3 <- suppressWarnings(as.numeric(rows$Act_m3))
+  split_rows <- split(rows, as.character(rows$ccny_route_id))
+  dplyr::bind_rows(lapply(route_keys, function(route_key) {
+    x <- split_rows[[as.character(route_key)]]
+    if (is.null(x)) x <- rows[FALSE, , drop = FALSE]
+    finite_weight <- x$Act_kg[is.finite(x$Act_kg)]
+    finite_volume <- x$Act_m3[is.finite(x$Act_m3)]
+    weight_complete <- nrow(x) > 0 && all(is.finite(x$Act_kg))
+    volume_complete <- nrow(x) > 0 && all(is.finite(x$Act_m3))
+    data.frame(
+      route_key = as.character(route_key),
+      completed_delivery_position_count = nrow(x),
+      pickup_position_count = 1,
+      return_position_count = NA_real_,
+      break_position_count = NA_real_,
+      delivery_positions_with_weight = length(finite_weight),
+      delivery_weight_complete = weight_complete,
+      total_route_weight_kg = if (weight_complete) sum(finite_weight) else NA_real_,
+      mean_delivery_weight_kg = if (length(finite_weight) > 0) mean(finite_weight) else NA_real_,
+      median_delivery_weight_kg = if (length(finite_weight) > 0) stats::median(finite_weight) else NA_real_,
+      max_delivery_weight_kg = if (length(finite_weight) > 0) max(finite_weight) else NA_real_,
+      delivery_positions_with_volume = length(finite_volume),
+      delivery_volume_complete = volume_complete,
+      total_route_volume_m3 = if (volume_complete) sum(finite_volume) else NA_real_,
+      mean_delivery_volume_m3 = if (length(finite_volume) > 0) mean(finite_volume) else NA_real_,
+      max_delivery_volume_m3 = if (length(finite_volume) > 0) max(finite_volume) else NA_real_,
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+build_level3_home_driver_features <- function(shipments, route_keys) {
+  rows <- shipments[
+    shipments$delivery_mode == "home_delivery" &
+      as.character(shipments$route_slug) %in% as.character(route_keys),
+    ,
+    drop = FALSE
+  ]
+  split_rows <- split(rows, as.character(rows$route_slug))
+  dplyr::bind_rows(lapply(route_keys, function(route_key) {
+    x <- split_rows[[as.character(route_key)]]
+    if (is.null(x)) x <- rows[FALSE, , drop = FALSE]
+    ids <- unique(as.character(x$home_Driver))
+    ids <- sort(ids[!is.na(ids) & ids != ""])
+    data.frame(
+      route_key = as.character(route_key),
+      driver_ids = paste(ids, collapse = " | "),
+      observed_driver_id_count = length(ids),
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+build_level3_driver_week_summary <- function(route_dataset) {
+  group_rows <- lapply(unique(route_dataset$analysis_group_id), function(group_id) {
+    route_dataset[route_dataset$analysis_group_id == group_id, , drop = FALSE]
+  })
+  dplyr::bind_rows(lapply(group_rows, function(rows) {
+    weeks <- sort(unique(rows$route_year_week[!is.na(rows$route_year_week) & rows$route_year_week != ""]))
+    dplyr::bind_rows(lapply(weeks, function(week) {
+      x <- rows[rows$route_year_week == week, , drop = FALSE]
+      if (all(x$delivery_mode == "ccny")) {
+        driver_units <- NA_real_
+        basis <- "not available: CCNY driver IDs were not supplied; two vehicles is not a driver count"
+      } else {
+        ids <- unlist(strsplit(x$driver_ids, " \\| ", fixed = FALSE))
+        ids <- unique(ids[!is.na(ids) & ids != ""])
+        driver_units <- length(ids)
+        basis <- "distinct observed home_Driver IDs in the week"
+      }
+      completed <- sum(x$analysis_delivery_count)
+      data.frame(
+        analysis_group_id = x$analysis_group_id[[1]],
+        analysis_group_label = x$analysis_group_label[[1]],
+        route_year_week = week,
+        route_count = nrow(x),
+        completed_deliveries = completed,
+        driver_units = driver_units,
+        driver_units_per_100_deliveries = 100 * h_a1_safe_ratio(driver_units, completed),
+        deliveries_per_driver_week = h_a1_safe_ratio(completed, driver_units),
+        driver_basis = basis,
+        interpretation_status = ifelse(
+          all(x$delivery_mode == "ccny"),
+          "driver KPI unavailable; vehicle count must not be used as driver count",
+          "weekly involvement/fragmentation; not staffing, FTE, or concurrency"
+        ),
+        stringsAsFactors = FALSE
+      )
+    }))
+  }))
+}
+
+build_level3_vehicle_week_summary <- function(route_dataset) {
+  group_rows <- lapply(unique(route_dataset$analysis_group_id), function(group_id) {
+    route_dataset[route_dataset$analysis_group_id == group_id, , drop = FALSE]
+  })
+  dplyr::bind_rows(lapply(group_rows, function(rows) {
+    weeks <- sort(unique(rows$route_year_week[!is.na(rows$route_year_week) & rows$route_year_week != ""]))
+    dplyr::bind_rows(lapply(weeks, function(week) {
+      x <- rows[rows$route_year_week == week, , drop = FALSE]
+      if (all(x$delivery_mode == "ccny")) {
+        vehicle_units <- 2
+        basis <- paste(
+          "project information: two vehicles in the CCNY operation;",
+          "applied as two vehicle units in each observed week"
+        )
+        status <- "weekly vehicle involvement based on explicit two-vehicle project assumption"
+      } else {
+        ids <- unique(trimws(as.character(x$vehicle_name)))
+        ids <- ids[!is.na(ids) & ids != ""]
+        vehicle_units <- length(ids)
+        basis <- "distinct observed home_VehicleName values in the week"
+        status <- "weekly observed vehicle-name involvement; not fleet capacity or concurrency"
+      }
+      completed <- sum(x$analysis_delivery_count)
+      data.frame(
+        analysis_group_id = x$analysis_group_id[[1]],
+        analysis_group_label = x$analysis_group_label[[1]],
+        route_year_week = week,
+        route_count = nrow(x),
+        completed_deliveries = completed,
+        vehicle_units = vehicle_units,
+        vehicle_units_per_100_deliveries = 100 * h_a1_safe_ratio(vehicle_units, completed),
+        deliveries_per_vehicle_week = h_a1_safe_ratio(completed, vehicle_units),
+        vehicle_basis = basis,
+        interpretation_status = status,
+        stringsAsFactors = FALSE
+      )
+    }))
+  }))
+}
+
+build_level3_load_factor_75pct_summary <- function(route_dataset) {
+  capacity_kg <- 950
+  load_factor_threshold <- 0.75
+  threshold_payload_kg <- capacity_kg * load_factor_threshold
+
+  group_rows <- lapply(unique(route_dataset$analysis_group_id), function(group_id) {
+    route_dataset[route_dataset$analysis_group_id == group_id, , drop = FALSE]
+  })
+  dplyr::bind_rows(lapply(group_rows, function(rows) {
+    complete_payload <- rows$delivery_weight_complete %in% TRUE &
+      is.finite(rows$total_route_weight_kg)
+    eligible <- rows$headline_load_factor_eligible %in% TRUE & complete_payload
+    is_ccny <- all(rows$delivery_mode == "ccny")
+    complete_multi_pickup <- if (is_ccny) {
+      rep(FALSE, nrow(rows))
+    } else {
+      complete_payload & (!is.finite(rows$pickup_position_count) |
+        rows$pickup_position_count != 1)
+    }
+    payload_kg <- rows$total_route_weight_kg[eligible]
+    load_factor <- payload_kg / capacity_kg
+    data.frame(
+      analysis_group_id = rows$analysis_group_id[[1]],
+      analysis_group_label = rows$analysis_group_label[[1]],
+      delivery_mode = rows$delivery_mode[[1]],
+      evidence_level = rows$evidence_level[[1]],
+      capacity_scenario = "confirmed_950kg",
+      vehicle_capacity_kg = capacity_kg,
+      load_factor_threshold = load_factor_threshold,
+      threshold_payload_kg = threshold_payload_kg,
+      route_records = nrow(rows),
+      complete_payload_route_records = sum(complete_payload),
+      eligible_departure_records = sum(eligible),
+      eligible_departure_coverage_share = h_a1_safe_ratio(sum(eligible), nrow(rows)),
+      excluded_incomplete_payload_records = sum(!complete_payload),
+      excluded_complete_multiple_pickup_records = sum(complete_multi_pickup),
+      at_or_above_threshold_departure_records = sum(payload_kg >= threshold_payload_kg),
+      share_eligible_departures_at_or_above_threshold = if (length(payload_kg) > 0) {
+        mean(payload_kg >= threshold_payload_kg)
+      } else {
+        NA_real_
+      },
+      mean_load_factor = if (length(load_factor) > 0) mean(load_factor) else NA_real_,
+      median_load_factor = if (length(load_factor) > 0) stats::median(load_factor) else NA_real_,
+      over_capacity_departure_records = sum(payload_kg > capacity_kg),
+      share_eligible_departures_over_capacity = if (length(payload_kg) > 0) {
+        mean(payload_kg > capacity_kg)
+      } else {
+        NA_real_
+      },
+      departure_definition = ifelse(
+        is_ccny,
+        "one complete-payload CCNY route record; one depot departure assumed",
+        paste(
+          "one complete-payload home route record with exactly one visible Pickup;",
+          "multiple-Pickup routes excluded because route payload may span loading waves"
+        )
+      ),
+      capacity_evidence_status = paste(
+        "confirmed project definition: 950 kg carrying capacity;",
+        "75% threshold equals 712.5 kg"
+      ),
+      interpretation_status = paste(
+        "share of eligible departure records, not share of distinct physical vehicles;",
+        "exploratory load-utilization KPI"
+      ),
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+build_level3_operational_service_summary <- function(
+    route_dataset,
+    driver_week_summary,
+    vehicle_week_summary) {
+  group_rows <- lapply(unique(route_dataset$analysis_group_id), function(group_id) {
+    route_dataset[route_dataset$analysis_group_id == group_id, , drop = FALSE]
+  })
+  dplyr::bind_rows(lapply(group_rows, function(rows) {
+    weekly <- driver_week_summary[
+      driver_week_summary$analysis_group_id == rows$analysis_group_id[[1]],
+      ,
+      drop = FALSE
+    ]
+    vehicle_weekly <- vehicle_week_summary[
+      vehicle_week_summary$analysis_group_id == rows$analysis_group_id[[1]],
+      ,
+      drop = FALSE
+    ]
+    total_n <- sum(rows$analysis_delivery_count)
+    timed <- rows$delivery_company_time_eligible %in% TRUE &
+      is.finite(rows$delivery_company_elapsed_min)
+    timed_n <- sum(rows$analysis_delivery_count[timed])
+    headline_load <- rows$headline_load_factor[
+      rows$headline_load_factor_eligible %in% TRUE &
+        is.finite(rows$headline_load_factor)
+    ]
+    arithmetic_load <- rows$route_total_load_factor_arithmetic[
+      is.finite(rows$route_total_load_factor_arithmetic)
+    ]
+    if (all(rows$delivery_mode == "ccny")) {
+      full_period_drivers <- NA_real_
+      driver_basis <- "not available: driver IDs unavailable; two vehicles is not a driver count"
+      driver_route_coverage <- NA_real_
+    } else {
+      ids <- unlist(strsplit(rows$driver_ids, " \\| ", fixed = FALSE))
+      ids <- unique(ids[!is.na(ids) & ids != ""])
+      full_period_drivers <- length(ids)
+      driver_basis <- "distinct observed home_Driver IDs"
+      driver_route_coverage <- mean(rows$observed_driver_id_count > 0)
+    }
+    total_driver_week_units <- if (all(is.na(weekly$driver_units))) {
+      NA_real_
+    } else {
+      sum(weekly$driver_units, na.rm = TRUE)
+    }
+    weekly_driver_units <- weekly$driver_units[is.finite(weekly$driver_units)]
+    weekly_driver_rates <- weekly$driver_units_per_100_deliveries[
+      is.finite(weekly$driver_units_per_100_deliveries)
+    ]
+    weekly_deliveries_per_driver <- weekly$deliveries_per_driver_week[
+      is.finite(weekly$deliveries_per_driver_week)
+    ]
+    mean_or_na <- function(x) if (length(x) > 0) mean(x) else NA_real_
+    median_or_na <- function(x) if (length(x) > 0) stats::median(x) else NA_real_
+    pooled_driver_rate <- 100 * h_a1_safe_ratio(total_driver_week_units, total_n)
+    contextual_vehicle_labels <- unique(trimws(as.character(rows$vehicle_name)))
+    contextual_vehicle_labels <- contextual_vehicle_labels[
+      !is.na(contextual_vehicle_labels) & contextual_vehicle_labels != ""
+    ]
+    if (all(rows$delivery_mode == "ccny")) {
+      full_period_vehicles <- 2
+      vehicle_basis <- paste(
+        "project information: two CCNY vehicles;",
+        "route-level contextual vehicle labels are not treated as physical vehicle IDs"
+      )
+      vehicle_route_coverage <- NA_real_
+      contextual_vehicle_labels_used_for_kpi <- FALSE
+      vehicle_identifier_audit <- paste(
+        length(contextual_vehicle_labels),
+        "contextual labels retained for route provenance but excluded from the physical-vehicle KPI"
+      )
+    } else {
+      full_period_vehicles <- length(contextual_vehicle_labels)
+      vehicle_basis <- "distinct observed home_VehicleName values"
+      vehicle_route_coverage <- mean(!is.na(rows$vehicle_name) & trimws(as.character(rows$vehicle_name)) != "")
+      contextual_vehicle_labels_used_for_kpi <- TRUE
+      vehicle_identifier_audit <- "observed home_VehicleName used as the vehicle-unit identifier"
+    }
+    total_vehicle_week_units <- sum(vehicle_weekly$vehicle_units, na.rm = TRUE)
+    weekly_vehicle_units <- vehicle_weekly$vehicle_units[is.finite(vehicle_weekly$vehicle_units)]
+    weekly_vehicle_rates <- vehicle_weekly$vehicle_units_per_100_deliveries[
+      is.finite(vehicle_weekly$vehicle_units_per_100_deliveries)
+    ]
+    weekly_deliveries_per_vehicle <- vehicle_weekly$deliveries_per_vehicle_week[
+      is.finite(vehicle_weekly$deliveries_per_vehicle_week)
+    ]
+    pooled_vehicle_rate <- 100 * h_a1_safe_ratio(total_vehicle_week_units, total_n)
+    data.frame(
+      analysis_group_id = rows$analysis_group_id[[1]],
+      analysis_group_label = rows$analysis_group_label[[1]],
+      delivery_mode = rows$delivery_mode[[1]],
+      evidence_level = rows$evidence_level[[1]],
+      route_count = nrow(rows),
+      completed_deliveries = total_n,
+      total_route_km = sum(rows$route_distance_km),
+      aggregate_km_per_delivery = h_a1_safe_ratio(sum(rows$route_distance_km), total_n),
+      mean_deliveries_per_tour = h_a1_safe_ratio(total_n, nrow(rows)),
+      median_deliveries_per_tour = stats::median(rows$analysis_delivery_count),
+      observed_weeks = nrow(weekly),
+      full_period_distinct_driver_units = full_period_drivers,
+      full_period_driver_basis = driver_basis,
+      driver_route_coverage_share = driver_route_coverage,
+      total_driver_week_units = total_driver_week_units,
+      mean_weekly_driver_units = mean_or_na(weekly_driver_units),
+      median_weekly_driver_units = median_or_na(weekly_driver_units),
+      driver_week_units_per_100_deliveries = mean_or_na(weekly_driver_rates),
+      mean_weekly_driver_units_per_100_deliveries = mean_or_na(weekly_driver_rates),
+      median_weekly_driver_units_per_100_deliveries = median_or_na(weekly_driver_rates),
+      pooled_driver_week_units_per_100_deliveries = pooled_driver_rate,
+      deliveries_per_driver_week = mean_or_na(weekly_deliveries_per_driver),
+      full_period_distinct_vehicle_units = full_period_vehicles,
+      full_period_vehicle_basis = vehicle_basis,
+      vehicle_route_coverage_share = vehicle_route_coverage,
+      contextual_route_vehicle_label_count = length(contextual_vehicle_labels),
+      contextual_vehicle_labels_used_for_kpi = contextual_vehicle_labels_used_for_kpi,
+      vehicle_identifier_audit = vehicle_identifier_audit,
+      total_vehicle_week_units = total_vehicle_week_units,
+      mean_weekly_vehicle_units = mean_or_na(weekly_vehicle_units),
+      median_weekly_vehicle_units = median_or_na(weekly_vehicle_units),
+      vehicle_week_units_per_100_deliveries = mean_or_na(weekly_vehicle_rates),
+      mean_weekly_vehicle_units_per_100_deliveries = mean_or_na(weekly_vehicle_rates),
+      median_weekly_vehicle_units_per_100_deliveries = median_or_na(weekly_vehicle_rates),
+      pooled_vehicle_week_units_per_100_deliveries = pooled_vehicle_rate,
+      deliveries_per_vehicle_week = mean_or_na(weekly_deliveries_per_vehicle),
+      routes_with_complete_payload = sum(rows$delivery_weight_complete %in% TRUE),
+      complete_payload_route_coverage_share = mean(rows$delivery_weight_complete %in% TRUE),
+      route_total_load_factor_arithmetic_routes = length(arithmetic_load),
+      mean_route_total_load_factor_arithmetic = if (length(arithmetic_load) > 0) mean(arithmetic_load) else NA_real_,
+      median_route_total_load_factor_arithmetic = if (length(arithmetic_load) > 0) stats::median(arithmetic_load) else NA_real_,
+      headline_load_factor_routes = length(headline_load),
+      headline_load_factor_route_coverage_share = h_a1_safe_ratio(length(headline_load), nrow(rows)),
+      mean_headline_load_factor = if (length(headline_load) > 0) mean(headline_load) else NA_real_,
+      median_headline_load_factor = if (length(headline_load) > 0) stats::median(headline_load) else NA_real_,
+      share_headline_routes_at_or_above_75pct = if (length(headline_load) > 0) mean(headline_load >= 0.75) else NA_real_,
+      share_headline_routes_over_950kg = if (length(headline_load) > 0) mean(headline_load > 1) else NA_real_,
+      headline_load_factor_scope = ifelse(
+        all(rows$delivery_mode == "ccny"),
+        "complete-payload routes; one depot departure assumed",
+        "complete-payload routes with exactly one visible Pickup; multiple-loading-wave routes excluded"
+      ),
+      routes_with_delivery_company_time = sum(timed),
+      time_route_coverage_share = mean(timed),
+      completed_deliveries_on_timed_routes = timed_n,
+      time_delivery_coverage_share = h_a1_safe_ratio(timed_n, total_n),
+      total_delivery_company_vehicle_minutes = sum(rows$delivery_company_elapsed_min[timed]),
+      aggregate_delivery_company_minutes_per_delivery = h_a1_safe_ratio(
+        sum(rows$delivery_company_elapsed_min[timed]), timed_n
+      ),
+      median_route_minutes_per_delivery = stats::median(
+        rows$delivery_company_minutes_per_delivery[timed], na.rm = TRUE
+      ),
+      median_route_elapsed_minutes = stats::median(
+        rows$delivery_company_elapsed_min[timed], na.rm = TRUE
+      ),
+      driver_interpretation = ifelse(
+        all(rows$delivery_mode == "ccny"),
+        "not available because CCNY driver IDs are absent; two vehicles is not a driver count",
+        paste(
+          "arithmetic mean of weekly distinct-driver IDs / weekly completed deliveries * 100;",
+          "involvement/fragmentation, not staffing or FTE"
+        )
+      ),
+      vehicle_interpretation = ifelse(
+        all(rows$delivery_mode == "ccny"),
+        paste(
+          "arithmetic mean of weekly 2 vehicles / weekly completed deliveries * 100;",
+          "two-vehicle count is project information applied to each observed week"
+        ),
+        paste(
+          "arithmetic mean of weekly distinct home_VehicleName values / weekly completed deliveries * 100;",
+          "observed involvement, not fleet capacity or concurrent requirement"
+        )
+      ),
+      time_interpretation = "delivery-company vehicle/driver route-window time; customer time excluded",
+      analysis_status = "exploratory selected comparison; not causal or representative",
+      stringsAsFactors = FALSE
+    )
+  }))
+}
+
+build_level3_time_per_delivery_summary <- function(service_summary) {
+  required <- c(
+    "analysis_group_id", "analysis_group_label", "delivery_mode", "evidence_level",
+    "route_count", "completed_deliveries", "routes_with_delivery_company_time",
+    "time_route_coverage_share", "completed_deliveries_on_timed_routes",
+    "time_delivery_coverage_share", "total_delivery_company_vehicle_minutes",
+    "aggregate_delivery_company_minutes_per_delivery", "median_route_minutes_per_delivery",
+    "median_route_elapsed_minutes"
+  )
+  missing <- setdiff(required, names(service_summary))
+  if (length(missing) > 0) {
+    stop(
+      "Missing Level 3 service-summary fields for time KPI: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  recalculated <- h_a1_safe_ratio(
+    service_summary$total_delivery_company_vehicle_minutes,
+    service_summary$completed_deliveries_on_timed_routes
+  )
+  mismatch <- is.finite(recalculated) &
+    is.finite(service_summary$aggregate_delivery_company_minutes_per_delivery) &
+    abs(recalculated - service_summary$aggregate_delivery_company_minutes_per_delivery) > 1e-9
+  if (any(mismatch)) {
+    stop("Level 3 time-per-delivery KPI failed its numerator/denominator audit.", call. = FALSE)
+  }
+
+  data.frame(
+    analysis_group_id = service_summary$analysis_group_id,
+    analysis_group_label = service_summary$analysis_group_label,
+    delivery_mode = service_summary$delivery_mode,
+    evidence_level = service_summary$evidence_level,
+    route_records = service_summary$route_count,
+    timed_route_records = service_summary$routes_with_delivery_company_time,
+    timed_route_coverage_share = service_summary$time_route_coverage_share,
+    completed_deliveries = service_summary$completed_deliveries,
+    completed_deliveries_on_timed_routes = service_summary$completed_deliveries_on_timed_routes,
+    timed_delivery_coverage_share = service_summary$time_delivery_coverage_share,
+    total_delivery_company_route_window_minutes = service_summary$total_delivery_company_vehicle_minutes,
+    time_needed_per_completed_delivery_minutes = recalculated,
+    median_route_level_minutes_per_delivery = service_summary$median_route_minutes_per_delivery,
+    median_timed_route_elapsed_minutes = service_summary$median_route_elapsed_minutes,
+    numerator_definition = "sum of eligible delivery-company route-window minutes",
+    denominator_definition = "Level 3 completed deliveries on the same eligible timed routes",
+    metric_formula = paste(
+      "sum eligible route-window minutes /",
+      "sum completed deliveries on eligible timed routes"
+    ),
+    time_window_definition = ifelse(
+      service_summary$delivery_mode == "ccny",
+      "valid positive RouteStart-to-RouteEnd elapsed time",
+      "strict first-Pickup-to-final-Return elapsed time"
+    ),
+    interpretation_status = paste(
+      "delivery-company vehicle/driver route-window minutes per completed delivery;",
+      "not customer time, staffing time, or wall-clock time to finish one delivery"
+    ),
+    analysis_status = "exploratory selected comparison; not causal or representative",
+    stringsAsFactors = FALSE
+  )
+}
+
+build_level3_operational_summary <- function(
+    route_audit,
+    shipments,
+    central_model_dataset,
+    ccny_delivery_master) {
+  required_audit <- c(
+    "route_key", "scope_id", "route_distance_km",
+    "visible_completed_delivery_position_count",
+    "strict_continuous_record_eligible", "distance_analysis_eligible"
+  )
+  required_shipments <- c(
+    "delivery_mode", "route_slug", "stop_type", "status",
+    "home_StopNumber", "weight_kg"
+  )
+  required_central <- c(
+    "delivery_mode", "route_key", "route_distance_km",
+    "completed_delivery_rows"
+  )
+  required_ccny_master <- c(
+    "ccny_route_id", "included_in_ccny_delivery_analysis", "Act_kg"
+  )
+  missing_fields <- c(
+    setdiff(required_audit, names(route_audit)),
+    setdiff(required_shipments, names(shipments)),
+    setdiff(required_central, names(central_model_dataset)),
+    setdiff(required_ccny_master, names(ccny_delivery_master))
+  )
+  if (length(missing_fields) > 0) {
+    stop(
+      "Level 3 operational summary is missing fields: ",
+      paste(unique(missing_fields), collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  finite_median <- function(x) {
+    x <- suppressWarnings(as.numeric(x))
+    x <- x[is.finite(x)]
+    if (length(x) == 0) NA_real_ else stats::median(x)
+  }
+  summarize_home <- function(scope_id, label) {
+    routes <- route_audit[
+      route_audit$scope_id == scope_id &
+        route_audit$strict_continuous_record_eligible %in% TRUE &
+        route_audit$distance_analysis_eligible %in% TRUE,
+      ,
+      drop = FALSE
+    ]
+    home_rows <- shipments[
+      shipments$delivery_mode == "home_delivery" &
+        as.character(shipments$route_slug) %in% as.character(routes$route_key) &
+        shipments$stop_type == "Delivery" & shipments$status == "Completed",
+      ,
+      drop = FALSE
+    ]
+    stop_number <- suppressWarnings(as.numeric(home_rows$home_StopNumber))
+    valid_position <- is.finite(stop_number) & stop_number >= 1 &
+      abs(stop_number - round(stop_number)) < 1e-8
+    home_rows <- home_rows[valid_position, , drop = FALSE]
+    stop_number <- as.integer(round(stop_number[valid_position]))
+    position_key <- paste(home_rows$route_slug, stop_number, sep = "::")
+    duplicate_position_rows <- sum(duplicated(position_key))
+    home_rows <- home_rows[!duplicated(position_key), , drop = FALSE]
+    home_rows$weight_kg <- suppressWarnings(as.numeric(home_rows$weight_kg))
+
+    observed_n <- nrow(home_rows)
+    audited_n <- sum(routes$visible_completed_delivery_position_count)
+    if (!identical(as.numeric(observed_n), as.numeric(audited_n))) {
+      stop(
+        "Level 3 home position count does not reconcile for ", scope_id,
+        ": ", observed_n, " versus ", audited_n, ".",
+        call. = FALSE
+      )
+    }
+    route_weight <- vapply(
+      split(home_rows$weight_kg, as.character(home_rows$route_slug)),
+      function(x) {
+        if (length(x) > 0 && all(is.finite(x))) sum(x) else NA_real_
+      },
+      numeric(1)
+    )
+    route_weight <- route_weight[match(as.character(routes$route_key), names(route_weight))]
+
+    data.frame(
+      delivery_mode_scope = label,
+      evidence_level = "L3_strict_continuous",
+      route_count = nrow(routes),
+      delivery_count = observed_n,
+      total_route_km = sum(routes$route_distance_km),
+      median_route_km = finite_median(routes$route_distance_km),
+      aggregate_km_per_delivery = h_a1_safe_ratio(
+        sum(routes$route_distance_km), observed_n
+      ),
+      mean_deliveries_per_route = h_a1_safe_ratio(observed_n, nrow(routes)),
+      median_deliveries_per_route = finite_median(
+        routes$visible_completed_delivery_position_count
+      ),
+      median_delivery_weight_kg = finite_median(home_rows$weight_kg),
+      delivery_positions_with_weight = sum(is.finite(home_rows$weight_kg)),
+      delivery_weight_coverage = mean(is.finite(home_rows$weight_kg)),
+      median_total_route_weight_kg = finite_median(route_weight),
+      routes_with_complete_payload = sum(is.finite(route_weight)),
+      complete_route_payload_coverage = mean(is.finite(route_weight)),
+      duplicate_numbered_delivery_rows_removed = duplicate_position_rows,
+      route_selection = paste(
+        "positive-distance continuous StopNumber sequence from 1 through final Return;",
+        "Pickup and Return visible; approved distance exclusions removed"
+      ),
+      delivery_count_definition = paste(
+        "distinct visible numbered Delivery positions with Completed status",
+        "on selected routes"
+      ),
+      payload_definition = paste(
+        "visible completed Delivery-position weights; total route weight is summed",
+        "and included in its median only when every selected position has weight"
+      ),
+      interpretation_status = paste(
+        "selected Level 3 internal-validity subset; not representative or causal;",
+        "full missing-stop geography remains unresolved outside selected records"
+      ),
+      stringsAsFactors = FALSE
+    )
+  }
+
+  ccny_routes <- central_model_dataset[
+    central_model_dataset$delivery_mode == "ccny" &
+      is.finite(central_model_dataset$route_distance_km) &
+      central_model_dataset$route_distance_km > 0 &
+      is.finite(central_model_dataset$completed_delivery_rows) &
+      central_model_dataset$completed_delivery_rows > 0,
+    ,
+    drop = FALSE
+  ]
+  ccny_rows <- ccny_delivery_master[
+    as.character(ccny_delivery_master$ccny_route_id) %in%
+      as.character(ccny_routes$route_key) &
+      ccny_delivery_master$included_in_ccny_delivery_analysis %in% TRUE,
+    ,
+    drop = FALSE
+  ]
+  ccny_rows$Act_kg <- suppressWarnings(as.numeric(ccny_rows$Act_kg))
+  ccny_n <- sum(ccny_routes$completed_delivery_rows)
+  if (!identical(as.numeric(nrow(ccny_rows)), as.numeric(ccny_n))) {
+    stop(
+      "Central CCNY delivery master does not reconcile to route N: ",
+      nrow(ccny_rows), " versus ", ccny_n, ".",
+      call. = FALSE
+    )
+  }
+  ccny_route_weight <- vapply(
+    split(ccny_rows$Act_kg, as.character(ccny_rows$ccny_route_id)),
+    function(x) {
+      if (length(x) > 0 && all(is.finite(x))) sum(x) else NA_real_
+    },
+    numeric(1)
+  )
+  ccny_route_weight <- ccny_route_weight[
+    match(as.character(ccny_routes$route_key), names(ccny_route_weight))
+  ]
+  ccny_summary <- data.frame(
+    delivery_mode_scope = "CCNY (Central 7 pickup points)",
+    evidence_level = "CCNY_reference",
+    route_count = nrow(ccny_routes),
+    delivery_count = ccny_n,
+    total_route_km = sum(ccny_routes$route_distance_km),
+    median_route_km = finite_median(ccny_routes$route_distance_km),
+    aggregate_km_per_delivery = h_a1_safe_ratio(
+      sum(ccny_routes$route_distance_km), ccny_n
+    ),
+    mean_deliveries_per_route = h_a1_safe_ratio(ccny_n, nrow(ccny_routes)),
+    median_deliveries_per_route = finite_median(
+      ccny_routes$completed_delivery_rows
+    ),
+    median_delivery_weight_kg = finite_median(ccny_rows$Act_kg),
+    delivery_positions_with_weight = sum(is.finite(ccny_rows$Act_kg)),
+    delivery_weight_coverage = mean(is.finite(ccny_rows$Act_kg)),
+    median_total_route_weight_kg = finite_median(ccny_route_weight),
+    routes_with_complete_payload = sum(is.finite(ccny_route_weight)),
+    complete_route_payload_coverage = mean(is.finite(ccny_route_weight)),
+    duplicate_numbered_delivery_rows_removed = 0L,
+    route_selection = paste(
+      "positive-distance CCNY routes whose pickup stops are all in the central 7;",
+      "no home-specific StopNumber completeness filter"
+    ),
+    delivery_count_definition = "completed delivery rows in the CCNY delivery master",
+    payload_definition = paste(
+      "CCNY completed-delivery Act_kg; total route weight is summed and included",
+      "in its median only when every selected delivery has weight"
+    ),
+    interpretation_status = paste(
+      "central CCNY reference; distance construction differs from recorded home",
+      "distance and there is no directly analogous StopNumber record test"
+    ),
+    stringsAsFactors = FALSE
+  )
+
+  dplyr::bind_rows(
+    summarize_home(
+      "full_oslo_pilot_visible_scope",
+      "Home Delivery (Full Oslo pilot; Level 3)"
+    ),
+    summarize_home(
+      "central7_3km_visible_scope",
+      "Home Delivery (Central 7 / 3 km; Level 3)"
+    ),
+    ccny_summary
   )
 }
 
@@ -4489,7 +6082,13 @@ build_home_delivery_stop_number_sensitivity_figure <- function(
 build_home_delivery_stop_number_sensitivity_notes <- function(
     summary_table,
     route_audit,
-    approved_exclusions) {
+    approved_exclusions,
+    level3_operational_summary = NULL,
+    level3_service_summary = NULL,
+    level3_payload_p95_context = NULL,
+    level3_load_factor_75pct_summary = NULL,
+    level3_time_per_delivery_summary = NULL,
+    level3_weight_overlap_summary = NULL) {
   get_row <- function(scope, role) {
     rows <- summary_table$scope_id == scope & summary_table$comparison_role == role
     summary_table[rows, , drop = FALSE][1, , drop = FALSE]
@@ -4538,6 +6137,38 @@ build_home_delivery_stop_number_sensitivity_notes <- function(
       full_audit$completed_delivery_rows,
     0
   )
+  p95_audit_value <- function(context_id) {
+    if (is.null(level3_payload_p95_context)) return(NA_real_)
+    rows <- level3_payload_p95_context$context_id == context_id
+    level3_payload_p95_context$value[rows][[1]]
+  }
+  load_factor_row <- function(group_id, scenario_id) {
+    if (is.null(level3_load_factor_75pct_summary)) return(NULL)
+    rows <- level3_load_factor_75pct_summary$analysis_group_id == group_id &
+      level3_load_factor_75pct_summary$capacity_scenario == scenario_id
+    level3_load_factor_75pct_summary[rows, , drop = FALSE][1, , drop = FALSE]
+  }
+  load_full_950 <- load_factor_row("home_full_oslo_pilot_l3", "confirmed_950kg")
+  load_central_950 <- load_factor_row("home_central7_3km_l3", "confirmed_950kg")
+  load_ccny_950 <- load_factor_row("ccny_central7_reference", "confirmed_950kg")
+  time_row <- function(group_id) {
+    if (is.null(level3_time_per_delivery_summary)) return(NULL)
+    rows <- level3_time_per_delivery_summary$analysis_group_id == group_id
+    level3_time_per_delivery_summary[rows, , drop = FALSE][1, , drop = FALSE]
+  }
+  time_full_home <- time_row("home_full_oslo_pilot_l3")
+  time_central_home <- time_row("home_central7_3km_l3")
+  time_ccny <- time_row("ccny_central7_reference")
+  weight_row <- function(grain, mode) {
+    if (is.null(level3_weight_overlap_summary)) return(NULL)
+    rows <- level3_weight_overlap_summary$record_grain == grain &
+      level3_weight_overlap_summary$delivery_mode == mode
+    level3_weight_overlap_summary[rows, , drop = FALSE][1, , drop = FALSE]
+  }
+  weight_delivery_home <- weight_row("individual_delivery", "home_delivery")
+  weight_delivery_ccny <- weight_row("individual_delivery", "ccny")
+  weight_route_home <- weight_row("route_maximum", "home_delivery")
+  weight_route_ccny <- weight_row("route_maximum", "ccny")
   c(
     "# Home-Delivery StopNumber Three-Level Sensitivity",
     "",
@@ -4661,6 +6292,201 @@ build_home_delivery_stop_number_sensitivity_notes <- function(
       " unverified recorded distance(s) above 500 km. It should remain a sensitivity until a full-scope distance audit is completed."
     ),
     "- None of the three levels resolves whether RouteActualDistance includes depot access, multiple loading waves, absent deliveries, or other driver work.",
+    "",
+    "## Corrected Level 3 Operational Summary",
+    "",
+    if (is.null(level3_operational_summary)) {
+      "The reproducible Level 3 operational summary was not supplied to this note builder."
+    } else {
+      paste(
+        "The table `tables/level3_operational_summary.csv` recalculates route, delivery,",
+        "distance, and payload metrics on one internally consistent definition. It labels",
+        "total route km divided by total deliveries as aggregate km per delivery and reports",
+        "mean and median deliveries per route separately. Home payload uses weights on the",
+        "same visible numbered completed Delivery positions used for N, and route-total",
+        "weight medians require complete position weights; CCNY is a central",
+        "reference rather than an L3 record because the source-specific completeness test",
+        "has no direct analogue."
+      )
+    },
+    "",
+    "## Route-Level Level 3 Analysis Dataset",
+    "",
+    paste(
+      "The file `data/level3_operational_route_dataset.csv` is the reusable route-level",
+      "analysis dataset. It contains 487 full-pilot home Level 3 rows, 48 central-seven /",
+      "3 km home Level 3 rows, and 204 central CCNY reference rows. The 48 central home",
+      "routes also occur in the full-pilot group, so `route_record_id`, not `route_key`,",
+      "is unique across the long-form file."
+    ),
+    paste(
+      "The route file carries the Level 3 delivery denominator, distance, payload completeness,",
+      "visible Pickup count, observed home driver IDs, the CCNY driver-data-unavailable label,",
+      "vehicle metadata, load-factor eligibility, and route-time eligibility. Missing time or",
+      "payload is retained and flagged rather than silently deleting the route."
+    ),
+    "",
+    "## Payload P95 Context",
+    "",
+    if (is.null(level3_payload_p95_context)) {
+      "The payload-p95 context audit was not supplied to this note builder."
+    } else {
+      paste0(
+        "Level 3 currently applies no p95 weight or volume exclusion. The established broader ",
+        "`ccny_p95` route-maximum thresholds are ",
+        fmt(p95_audit_value("established_ccny_p95_route_max_weight"), 3), " kg and ",
+        fmt(p95_audit_value("established_ccny_p95_route_max_volume"), 6), " m3. ",
+        "Recalculated on the 204-route Level 3 central CCNY reference, the route-maximum ",
+        "p95 values are ",
+        fmt(p95_audit_value("level3_central_ccny_route_max_weight_p95"), 3), " kg and ",
+        fmt(p95_audit_value("level3_central_ccny_route_max_volume_p95"), 6), " m3. ",
+        "At individual-delivery-row grain they are ",
+        fmt(p95_audit_value("level3_central_ccny_delivery_weight_p95"), 3), " kg and ",
+        fmt(p95_audit_value("level3_central_ccny_delivery_volume_p95"), 6), " m3. ",
+        "The delivery-row percentiles are descriptive and are not equivalent to a ",
+        "route-maximum eligibility rule. See `audit/level3_payload_p95_context.csv`."
+      )
+    },
+    "",
+    "## Level 3 Weight Overlap",
+    "",
+    if (is.null(level3_weight_overlap_summary)) {
+      "The Level 3 weight-overlap summary was not supplied to this note builder."
+    } else {
+      c(
+        paste0(
+          "At individual-delivery grain, median recorded weight is ",
+          fmt(weight_delivery_home$median_weight_kg, 2), " kg for central Level 3 home delivery and ",
+          fmt(weight_delivery_ccny$median_weight_kg, 2), " kg for the central CCNY reference. ",
+          "The descriptive central CCNY p95 is ",
+          fmt(weight_delivery_ccny$central_ccny_p95_threshold_kg, 2), " kg; ",
+          fmt(100 * weight_delivery_home$share_above_central_ccny_p95, 1),
+          "% of finite positive home-delivery weights exceed it."
+        ),
+        paste0(
+          "At route-maximum grain, median maximum single-delivery weight is ",
+          fmt(weight_route_home$median_weight_kg, 2), " kg for central home and ",
+          fmt(weight_route_ccny$median_weight_kg, 2), " kg for CCNY. The CCNY p95 is ",
+          fmt(weight_route_ccny$central_ccny_p95_threshold_kg, 2), " kg, exceeded by ",
+          fmt(100 * weight_route_home$share_above_central_ccny_p95, 1),
+          "% of central home route maxima."
+        ),
+        paste(
+          "These descriptive differences show that the observed product mix is not balanced",
+          "between modes and therefore supports payload-adjusted and overlap-restricted",
+          "sensitivity analyses. They do not show that delivery mode causes product weight.",
+          "Level 3 continues to apply no p95 payload exclusion. See",
+          "`tables/level3_weight_overlap_summary.csv`,",
+          "`data/level3_weight_overlap_plot_data.csv`, and",
+          "`figures/level3_weight_overlap_by_mode.png`."
+        )
+      )
+    },
+    "",
+    "## Vehicle Departures At Or Above 75% Load Factor",
+    "",
+    if (is.null(level3_load_factor_75pct_summary)) {
+      "The 75% load-factor summary was not supplied to this note builder."
+    } else {
+      c(
+        paste0(
+          "Using the confirmed 950 kg carrying capacity (75% = 712.5 kg), ",
+          load_full_950$at_or_above_threshold_departure_records, " of ",
+          load_full_950$eligible_departure_records, " eligible full-pilot home departures (",
+          fmt(100 * load_full_950$share_eligible_departures_at_or_above_threshold, 2),
+          "%), ", load_central_950$at_or_above_threshold_departure_records, " of ",
+          load_central_950$eligible_departure_records, " eligible central home departures (",
+          fmt(100 * load_central_950$share_eligible_departures_at_or_above_threshold, 2),
+          "%), and ", load_ccny_950$at_or_above_threshold_departure_records, " of ",
+          load_ccny_950$eligible_departure_records, " eligible central CCNY departures (",
+          fmt(100 * load_ccny_950$share_eligible_departures_at_or_above_threshold, 2),
+          "%) meet the threshold."
+        ),
+        paste(
+          "For each eligible departure, load factor equals complete route payload in kg",
+          "divided by 950. The KPI is the number with payload at least 712.5 kg divided",
+          "by all eligible departure records."
+        ),
+        paste(
+          "The denominator is eligible departure records, not distinct physical vehicles.",
+          "Home records require complete payload and exactly one visible Pickup; CCNY",
+          "requires complete payload and assumes one depot departure. The analysis uses the",
+          "confirmed 950 kg carrying capacity throughout. See",
+          "`tables/level3_load_factor_75pct_summary.csv`."
+        )
+      )
+    },
+    "",
+    "## Delivery-Company Time Per Completed Delivery",
+    "",
+    if (is.null(level3_time_per_delivery_summary)) {
+      "The Level 3 time-per-delivery summary was not supplied to this note builder."
+    } else {
+      c(
+        paste0(
+          "The pooled Level 3 result is ",
+          fmt(time_full_home$time_needed_per_completed_delivery_minutes, 2),
+          " delivery-company vehicle/driver minutes per completed delivery for full-pilot home delivery, ",
+          fmt(time_central_home$time_needed_per_completed_delivery_minutes, 2),
+          " for central-seven / 3 km home delivery, and ",
+          fmt(time_ccny$time_needed_per_completed_delivery_minutes, 2),
+          " for the central CCNY reference."
+        ),
+        paste(
+          "The KPI equals total eligible route-window minutes divided by completed deliveries",
+          "on the same timed routes. It is not the unweighted mean of route-level ratios."
+        ),
+        paste0(
+          "Timed-route coverage is ",
+          time_full_home$timed_route_records, "/", time_full_home$route_records,
+          " for full-pilot home, ",
+          time_central_home$timed_route_records, "/", time_central_home$route_records,
+          " for central home, and ",
+          time_ccny$timed_route_records, "/", time_ccny$route_records,
+          " for CCNY. Delivery coverage is ",
+          fmt(100 * time_full_home$timed_delivery_coverage_share, 2), "%, ",
+          fmt(100 * time_central_home$timed_delivery_coverage_share, 2), "%, and ",
+          fmt(100 * time_ccny$timed_delivery_coverage_share, 2), "%, respectively."
+        ),
+        paste(
+          "Home time is strict first-Pickup-to-final-Return elapsed time; CCNY time is valid",
+          "RouteStart-to-RouteEnd elapsed time. The metric is delivery-company route-window",
+          "time, not customer time, staffing time, or literal wall-clock time to complete one",
+          "delivery. See `tables/level3_time_per_delivery_summary.csv`."
+        )
+      )
+    },
+    "",
+    "## Further Operational Metrics",
+    "",
+    if (is.null(level3_service_summary)) {
+      "The service summary was not supplied to this note builder."
+    } else {
+      paste(
+        "The file `tables/level3_operational_service_summary.csv` reports driver involvement,",
+        "vehicle involvement, deliveries per tour, load factor, and delivery-company minutes",
+        "per delivery for the three analysis groups. `tables/level3_driver_week_summary.csv`",
+        "is the weekly driver",
+        "audit behind the arithmetic mean of the weekly per-100-delivery ratios; the pooled",
+        "ratio is retained as a diagnostic. `tables/level3_vehicle_week_summary.csv` provides",
+        "the analogous weekly vehicle audit."
+      )
+    },
+    paste(
+      "For home delivery, the headline load factor is limited to complete-payload records with",
+      "exactly one visible Pickup because multiple Pickup positions can represent reloading waves;",
+      "route-total payload divided by 950 kg on multi-pickup routes is retained only as arithmetic",
+      "sensitivity. CCNY assumes one depot departure."
+    ),
+    paste(
+      "Home time uses strict first-Pickup-to-final-Return elapsed time; CCNY uses RouteStart-to-",
+      "RouteEnd. Both are vehicle/driver route-window measures, exclude customer time, and are",
+      "reported with route and delivery coverage. CCNY driver metrics are unavailable because",
+      "two vehicles is not a driver count. Home driver-week units measure involvement and",
+      "fragmentation, not staffing, payroll FTE, or concurrent drivers. The vehicle KPI uses",
+      "observed home VehicleName values and an explicit two-vehicle-per-observed-week CCNY",
+      "assumption; it is not a minimum-fleet or concurrency estimate."
+    ),
     "",
     "## Recommended Reporting",
     "",

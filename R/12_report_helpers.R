@@ -135,11 +135,16 @@ build_codezero_report_central7_kpis <- function(config = codezero_config()) {
   )
   drivers <- codezero_report_read_csv(
     config,
-    "exploratory_analysis",
-    "delivery_time",
+    "statistical_analysis",
+    "home_delivery_stop_number_sensitivity",
     "tables",
-    "driver_units_involvement_comparison_central7.csv"
+    "level3_operational_service_summary.csv"
   )
+  drivers <- drivers[
+    drivers$analysis_group_id %in% c("home_central7_3km_l3", "ccny_central7_reference"),
+    ,
+    drop = FALSE
+  ]
   pm <- codezero_report_read_csv(
     config,
     "decision_outputs",
@@ -183,11 +188,20 @@ build_codezero_report_central7_kpis <- function(config = codezero_config()) {
     ),
     data.frame(
       metric_id = "driver_week_units_per_100_deliveries",
-      metric = "Driver-week units per 100 deliveries",
+      metric = "Mean weekly driver units per 100 deliveries",
       unit = "units/100 deliveries",
       delivery_mode = drivers$delivery_mode,
-      value = drivers$pooled_driver_units_per_100_deliveries,
-      evidence_status = drivers$interpretation_status,
+      value = drivers$mean_weekly_driver_units_per_100_deliveries,
+      evidence_status = drivers$driver_interpretation,
+      stringsAsFactors = FALSE
+    ),
+    data.frame(
+      metric_id = "vehicle_week_units_per_100_deliveries",
+      metric = "Mean weekly vehicle units per 100 deliveries",
+      unit = "units/100 deliveries",
+      delivery_mode = drivers$delivery_mode,
+      value = drivers$mean_weekly_vehicle_units_per_100_deliveries,
+      evidence_status = drivers$vehicle_interpretation,
       stringsAsFactors = FALSE
     ),
     data.frame(

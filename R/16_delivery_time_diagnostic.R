@@ -254,7 +254,7 @@ build_ccny_delivery_company_time_outputs <- function(shipments,
   ccny_driver_units <- build_ccny_assumed_driver_units_central7(
     ccny_route_detail = ccny_route_detail,
     comparison_summary = comparison_summary,
-    assumed_driver_units_per_week = 2
+    assumed_driver_units_per_week = NA_real_
   )
   comparison_notes <- build_delivery_company_time_comparison_central7_notes(comparison_summary)
 
@@ -567,7 +567,7 @@ build_ccny_delivery_company_central7_route_detail <- function(ccny_route_diagnos
 
 build_ccny_assumed_driver_units_central7 <- function(ccny_route_detail,
                                                      comparison_summary,
-                                                     assumed_driver_units_per_week = 2) {
+                                                     assumed_driver_units_per_week = NA_real_) {
   weekly <- build_ccny_assumed_driver_units_weekly(
     ccny_route_detail = ccny_route_detail,
     assumed_driver_units_per_week = assumed_driver_units_per_week
@@ -586,7 +586,7 @@ build_ccny_assumed_driver_units_central7 <- function(ccny_route_detail,
 }
 
 build_ccny_assumed_driver_units_weekly <- function(ccny_route_detail,
-                                                   assumed_driver_units_per_week = 2) {
+                                                   assumed_driver_units_per_week = NA_real_) {
   route_weeks <- ccny_route_detail |>
     dplyr::mutate(
       route_date_parsed = as.Date(route_date),
@@ -610,9 +610,9 @@ build_ccny_assumed_driver_units_weekly <- function(ccny_route_detail,
       drivers_per_delivery = round(safe_divide(driver_units, completed_deliveries), 6),
       driver_units_per_100_deliveries = round(100 * safe_divide(driver_units, completed_deliveries), 6),
       deliveries_per_driver_week = round(safe_divide(completed_deliveries, driver_units), 6),
-      driver_unit_definition = "assumed_distinct_ccny_drivers_in_week",
-      assumption_source = "project_information_two_drivers_used_for_central7_ccny_pilot_group",
-      interpretation_status = "exploratory_ccny_driver_unit_assumption_not_source_observed"
+      driver_unit_definition = "not_available_ccny_driver_ids_absent",
+      assumption_source = "two_known_ccny_vehicles_are_not_a_driver_count",
+      interpretation_status = "ccny_driver_kpi_not_available"
     ) |>
     dplyr::arrange(week)
 }
@@ -620,19 +620,16 @@ build_ccny_assumed_driver_units_weekly <- function(ccny_route_detail,
 build_ccny_assumed_driver_units_summary <- function(weekly,
                                                     ccny_route_detail,
                                                     comparison_summary,
-                                                    assumed_driver_units_per_week = 2) {
+                                                    assumed_driver_units_per_week = NA_real_) {
   ccny_comparison <- comparison_summary[
     comparison_summary$delivery_mode == "ccny",
     ,
     drop = FALSE
   ][1, , drop = FALSE]
   observed_weeks <- nrow(weekly)
-  total_assumed_driver_week_units <- sum(weekly$driver_units, na.rm = TRUE)
+  total_assumed_driver_week_units <- NA_real_
   total_completed_deliveries <- sum(weekly$completed_deliveries, na.rm = TRUE)
-  assumed_driver_units_per_delivery <- safe_divide(
-    total_assumed_driver_week_units,
-    total_completed_deliveries
-  )
+  assumed_driver_units_per_delivery <- NA_real_
   default_x_area_km2 <- if ("area_context_km2" %in% names(ccny_comparison)) {
     ccny_comparison$area_context_km2[[1]]
   } else {
@@ -645,15 +642,15 @@ build_ccny_assumed_driver_units_summary <- function(weekly,
     pickup_point_group = "central_7_pickup_points",
     route_inclusion_rule = "all_ccny_pickup_stops_in_central_7",
     driver_source_column = NA_character_,
-    driver_unit_definition = "assumed_distinct_ccny_drivers_in_week",
-    assumed_driver_units_per_week = assumed_driver_units_per_week,
-    assumption_source = "project_information_two_drivers_used_for_central7_ccny_pilot_group",
+    driver_unit_definition = "not_available_ccny_driver_ids_absent",
+    assumed_driver_units_per_week = NA_real_,
+    assumption_source = "two_known_ccny_vehicles_are_not_a_driver_count",
     observed_weeks = observed_weeks,
     route_count = nrow(ccny_route_detail),
     total_completed_deliveries = total_completed_deliveries,
     total_assumed_driver_week_units = total_assumed_driver_week_units,
-    mean_weekly_driver_units = round(mean(weekly$driver_units, na.rm = TRUE), 6),
-    median_weekly_driver_units = round(stats::median(weekly$driver_units, na.rm = TRUE), 6),
+    mean_weekly_driver_units = NA_real_,
+    median_weekly_driver_units = NA_real_,
     assumed_driver_units_per_delivery = round(assumed_driver_units_per_delivery, 6),
     assumed_driver_units_per_100_deliveries = round(100 * assumed_driver_units_per_delivery, 6),
     average_deliveries_per_driver_week = round(safe_divide(total_completed_deliveries, total_assumed_driver_week_units), 6),
@@ -661,9 +658,9 @@ build_ccny_assumed_driver_units_summary <- function(weekly,
     default_X_area_km2 = default_x_area_km2,
     default_delivery_density_per_km2 = round(safe_divide(total_completed_deliveries, default_x_area_km2), 6),
     estimated_driver_units_for_default_N = round(total_completed_deliveries * assumed_driver_units_per_delivery, 6),
-    route_driver_count_rule = "ccny_driver_ids_not_available_use_fixed_two_driver_assumption_per_observed_week",
-    calculation_rule = "assumed_driver_units_per_week_multiplied_by_observed_ccny_weeks",
-    interpretation_status = "exploratory_ccny_driver_unit_assumption_not_source_observed",
+    route_driver_count_rule = "ccny_driver_ids_not_available_two_vehicle_count_not_substituted",
+    calculation_rule = "not_calculated_without_driver_identifiers_or_verified_driver_roster",
+    interpretation_status = "ccny_driver_kpi_not_available",
     stringsAsFactors = FALSE
   )
 }
@@ -807,7 +804,7 @@ build_driver_units_weekly_distribution_summary <- function(home_weekly, ccny_wee
   home_weekly$delivery_mode <- "home_delivery"
   home_weekly$driver_data_type <- "observed_home_Driver"
   ccny_weekly$delivery_mode <- "ccny"
-  ccny_weekly$driver_data_type <- "assumed_two_drivers"
+  ccny_weekly$driver_data_type <- "driver_ids_unavailable"
   weekly <- dplyr::bind_rows(home_weekly, ccny_weekly)
 
   dplyr::bind_rows(lapply(split(weekly, weekly$delivery_mode), function(mode_rows) {
@@ -869,6 +866,14 @@ build_driver_units_involvement_comparison <- function(home_driver_summary,
                         full_period_distinct_driver_units,
                         weekly,
                         source_basis) {
+    mean_finite_or_na <- function(x) {
+      x <- x[is.finite(x)]
+      if (length(x) > 0) mean(x) else NA_real_
+    }
+    median_finite_or_na <- function(x) {
+      x <- x[is.finite(x)]
+      if (length(x) > 0) stats::median(x) else NA_real_
+    }
     pooled_driver_units_per_100 <- 100 * safe_divide(total_driver_week_units, total_completed_deliveries)
     full_period_distinct_driver_units_per_100 <- 100 * safe_divide(
       full_period_distinct_driver_units,
@@ -892,13 +897,17 @@ build_driver_units_involvement_comparison <- function(home_driver_summary,
       ),
       mean_weekly_deliveries = round(mean(weekly$completed_deliveries, na.rm = TRUE), 6),
       median_weekly_deliveries = round(stats::median(weekly$completed_deliveries, na.rm = TRUE), 6),
-      mean_weekly_driver_units = round(mean(weekly$driver_units, na.rm = TRUE), 6),
-      median_weekly_driver_units = round(stats::median(weekly$driver_units, na.rm = TRUE), 6),
+      mean_weekly_driver_units = round(mean_finite_or_na(weekly$driver_units), 6),
+      median_weekly_driver_units = round(median_finite_or_na(weekly$driver_units), 6),
       pooled_driver_units_per_100_deliveries = round(pooled_driver_units_per_100, 6),
-      mean_weekly_driver_units_per_100_deliveries = round(mean(weekly$driver_units_per_100_deliveries, na.rm = TRUE), 6),
-      median_weekly_driver_units_per_100_deliveries = round(stats::median(weekly$driver_units_per_100_deliveries, na.rm = TRUE), 6),
+      mean_weekly_driver_units_per_100_deliveries = round(mean_finite_or_na(weekly$driver_units_per_100_deliveries), 6),
+      median_weekly_driver_units_per_100_deliveries = round(median_finite_or_na(weekly$driver_units_per_100_deliveries), 6),
       average_deliveries_per_driver_week = round(safe_divide(total_completed_deliveries, total_driver_week_units), 6),
-      interpretation_status = "exploratory_driver_involvement_intensity_not_staffing_requirement",
+      interpretation_status = ifelse(
+        delivery_mode == "ccny",
+        "driver_kpi_not_available_two_vehicles_not_driver_count",
+        "exploratory_weekly_mean_driver_involvement_not_staffing_requirement"
+      ),
       stringsAsFactors = FALSE
     )
   }
@@ -916,13 +925,13 @@ build_driver_units_involvement_comparison <- function(home_driver_summary,
     ),
     build_row(
       delivery_mode = "ccny",
-      driver_data_type = "assumed_two_drivers",
+      driver_data_type = "driver_ids_unavailable",
       observed_weeks = ccny$observed_weeks,
       total_completed_deliveries = ccny$total_completed_deliveries,
-      total_driver_week_units = ccny$total_assumed_driver_week_units,
-      full_period_distinct_driver_units = ccny$assumed_driver_units_per_week,
+      total_driver_week_units = NA_real_,
+      full_period_distinct_driver_units = NA_real_,
       weekly = ccny_weekly,
-      source_basis = "project_information_two_drivers_per_observed_week"
+      source_basis = "driver_ids_unavailable_two_known_vehicles_not_substituted"
     )
   )
 }
@@ -959,13 +968,13 @@ build_driver_units_comparison_notes <- function(home_driver_summary,
     ,
     drop = FALSE
   ][1, , drop = FALSE]
-  home_per_delivery <- home$observed_driver_units_per_delivery
-  ccny_per_delivery <- ccny$assumed_driver_units_per_delivery
-  home_per_100 <- round(home_per_delivery * 100, 3)
-  ccny_per_100 <- round(ccny_per_delivery * 100, 3)
+  home_per_100 <- round(home_comparison$mean_weekly_driver_units_per_100_deliveries, 3)
+  home_per_delivery <- home_per_100 / 100
+  ccny_per_delivery <- NA_real_
+  ccny_per_100 <- NA_real_
   home_full_period_per_100 <- round(home_comparison$full_period_distinct_driver_units_per_100_deliveries, 3)
   ccny_full_period_per_100 <- round(ccny_comparison$full_period_distinct_driver_units_per_100_deliveries, 3)
-  driver_ratio <- round(safe_divide(home_per_delivery, ccny_per_delivery), 3)
+  driver_ratio <- NA_real_
 
   c(
     "# Driver Involvement In Central-7 Service Area",
@@ -985,30 +994,30 @@ build_driver_units_comparison_notes <- function(home_driver_summary,
     "## Data Sources",
     "",
     "- Home delivery uses the raw `Driver` variable, preserved in the harmonized table as `home_Driver` and carried to route level as `driver_id`.",
-    "- CCNY source rows do not contain equivalent driver IDs. CCNY therefore uses the explicit project-information assumption that 2 drivers were used for the central-7 CCNY pilot group.",
+    "- CCNY source rows do not contain equivalent driver IDs. The known count of two CCNY vehicles is not a driver count, so no CCNY driver KPI is calculated.",
     "",
     "## Calculation",
     "",
     "Define the weekly quantities first:",
     "",
-    "- `D_w` = distinct driver-week units in week `w`. For home delivery this is the count of distinct `driver_id` values observed in that week. For CCNY this is fixed at 2 by assumption.",
+    "- `D_w` = distinct driver-week units in week `w`. For home delivery this is the count of distinct `driver_id` values observed in that week. It is unavailable for CCNY.",
     "- `N_w` = completed deliveries in week `w`.",
     "",
-    "The headline rate is a pooled rate across the whole observed period:",
+    "The headline KPI first calculates a rate for every observed home-delivery week:",
     "",
-    "`pooled driver involvement per delivery = sum(D_w) / sum(N_w)`",
+    "`weekly driver units per 100 deliveries = 100 * D_w / N_w`",
     "",
-    "For stakeholder reporting, this is multiplied by 100:",
+    "It then takes the unweighted arithmetic mean across the W observed weeks:",
     "",
-    "`pooled driver-week units per 100 deliveries = 100 * sum(D_w) / sum(N_w)`",
+    "`mean weekly driver units per 100 deliveries = sum(100 * D_w / N_w) / W`",
     "",
-    "For home delivery, `sum(D_w)` is the sum of each week's distinct driver count. For CCNY, `sum(D_w)` is `2 * observed CCNY weeks` because the CCNY driver IDs are unavailable and the central-7 group is assumed to have used 2 drivers.",
+    "The pooled ratio `100 * sum(D_w) / sum(N_w)` is retained only as a delivery-volume-weighted diagnostic. No corresponding CCNY calculation is made without driver data.",
     "",
     "The weekly-rate checks use each week's ratio separately:",
     "",
     "`weekly driver involvement rate = D_w / N_w`",
     "",
-    "Those weekly rates are reported as mean, median, and distribution diagnostics. They should not be summed directly: `sum(D_w / N_w)` is not an interpretable headline metric because it adds ratios with no delivery-volume weighting.",
+    "Weekly rates are reported as their arithmetic mean, median, and distribution. The arithmetic mean deliberately gives each observed week equal weight.",
     "",
     "A separate whole-pilot context metric is also reported:",
     "",
@@ -1019,27 +1028,27 @@ build_driver_units_comparison_notes <- function(home_driver_summary,
     "## Results",
     "",
     paste0("- Home delivery: ", home$total_driver_week_units, " distinct driver-week units across ", home$observed_weeks, " observed weeks and ", home$total_completed_deliveries, " completed deliveries."),
-    paste0("- CCNY: ", ccny$total_assumed_driver_week_units, " assumed driver-week units across ", ccny$observed_weeks, " observed weeks and ", ccny$total_completed_deliveries, " completed deliveries."),
+    paste0("- CCNY: driver units are unavailable across ", ccny$observed_weeks, " observed weeks because driver identifiers were not supplied."),
     paste0("- Home delivery averaged ", round(home_comparison$mean_weekly_deliveries, 1), " deliveries/week and ", round(home_comparison$mean_weekly_driver_units, 1), " distinct drivers/week."),
-    paste0("- CCNY averaged ", round(ccny_comparison$mean_weekly_deliveries, 1), " deliveries/week and ", round(ccny_comparison$mean_weekly_driver_units, 1), " assumed drivers/week."),
+    paste0("- CCNY averaged ", round(ccny_comparison$mean_weekly_deliveries, 1), " deliveries/week; the corresponding driver count is unavailable."),
     paste0("- Home delivery averaged ", round(home_comparison$average_deliveries_per_driver_week, 2), " deliveries per involved driver-week."),
-    paste0("- CCNY averaged ", round(ccny_comparison$average_deliveries_per_driver_week, 2), " deliveries per assumed driver-week."),
+    "- CCNY deliveries per driver-week cannot be calculated from a vehicle count.",
     paste0("- Home delivery full-period distinct drivers: ", home_comparison$full_period_distinct_driver_units, " drivers, or ", home_full_period_per_100, " distinct drivers per 100 completed deliveries."),
-    paste0("- CCNY full-period assumed distinct drivers: ", ccny_comparison$full_period_distinct_driver_units, " drivers, or ", ccny_full_period_per_100, " assumed distinct drivers per 100 completed deliveries."),
+    "- CCNY full-period distinct drivers: not available.",
     paste0("- Home delivery involvement per completed delivery: ", home_per_delivery, " distinct driver-week units."),
-    paste0("- CCNY involvement per completed delivery: ", ccny_per_delivery, " assumed driver-week units."),
-    paste0("- Home delivery is ", driver_ratio, " times higher than CCNY on this normalized driver-involvement metric."),
+    "- CCNY involvement per completed delivery: not available.",
+    "- No home/CCNY driver-involvement ratio is calculated.",
     "",
     "## Recommended Reporting Unit",
     "",
-    "The per-delivery values are mathematically correct but hard to read because they are small decimals. For stakeholder reporting, use distinct driver-week units per 100 completed deliveries.",
+    "For stakeholder reporting, use the arithmetic mean of the weekly distinct-driver units per 100 completed deliveries.",
     "",
     paste0("- Home delivery: ", home_per_100, " distinct driver-week units per 100 completed deliveries."),
-    paste0("- CCNY: ", ccny_per_100, " assumed driver-week units per 100 completed deliveries."),
+    "- CCNY: not available.",
     "",
-    "This is easier to explain than saying `0.1545` or `0.028642` driver units per one delivery. It also keeps the denominator explicit and comparable across the two delivery modes.",
+    "The home value keeps the weekly denominator explicit. It is not comparable with CCNY until equivalent driver data are supplied.",
     "",
-    "Suggested wording: In the observed central-7 area, home delivery involved about 15.45 distinct driver-week units per 100 deliveries, compared with 2.86 assumed CCNY driver-week units per 100 deliveries. This indicates much higher driver fragmentation for home delivery in this area, not necessarily higher full-time staffing need.",
+    paste0("Suggested wording: Across observed central-7 home-delivery weeks, the mean was ", home_per_100, " distinct driver units per 100 weekly deliveries. The corresponding CCNY KPI is unavailable because driver identifiers were not supplied."),
     "",
     "## Why The 100-Delivery Example Looks High",
     "",
@@ -1047,22 +1056,21 @@ build_driver_units_comparison_notes <- function(home_driver_summary,
     "",
     paste0("- Home delivery observed distribution of distinct drivers/week: min ", home_driver_units_dist$min, ", p25 ", home_driver_units_dist$p25, ", median ", home_driver_units_dist$median, ", p75 ", home_driver_units_dist$p75, ", max ", home_driver_units_dist$max, "."),
     paste0("- Home delivery median weekly driver units per 100 deliveries: ", round(home_per_100_dist$median, 3), "."),
-    paste0("- CCNY weekly driver units are fixed at 2 by assumption; median weekly driver units per 100 deliveries is ", round(ccny_per_100_dist$median, 3), "."),
-    "- The CCNY per-100 value is above 2 because the observed CCNY central-7 volume averaged below 100 deliveries/week.",
+    "- CCNY weekly driver units and their distribution are unavailable.",
     "",
     "## Example: 100 Weekly Deliveries",
     "",
     "If the central-7 area has 100 completed deliveries in a week and the observed pilot ratios are used as a simple normalization:",
     "",
     paste0("- Home delivery: `100 * ", home_per_delivery, " = ", home_per_100, "` distinct driver-week units."),
-    paste0("- CCNY: `100 * ", ccny_per_delivery, " = ", ccny_per_100, "` assumed driver-week units."),
+    "- CCNY: cannot be calculated from the available data.",
     "",
     "This should be read as driver involvement intensity, not a claim that fractional drivers can literally be scheduled or that the same value is valid outside the observed pilot operating pattern.",
     "",
     "## Guardrails",
     "",
     "- This is exploratory and not a final staffing model.",
-    "- Home delivery is source-observed through `home_Driver`; CCNY is assumption-based.",
+    "- Home delivery is source-observed through `home_Driver`; CCNY driver data are unavailable.",
     "- The metric does not estimate driver hours, payroll FTE, concurrent vehicles, or wall-clock completion time.",
     "- Do not describe this as drivers required or FTE needed.",
     "- The result should not be used as a final net-impact claim.",

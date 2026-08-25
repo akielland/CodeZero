@@ -1,8 +1,3 @@
----
-output:
-  pdf_document: default
-  html_document: default
----
 # Home-Delivery StopNumber Three-Level Sensitivity
 
 ## Analytical Question
@@ -48,6 +43,44 @@ The full audit contains 22 routes where visible completed-position count differs
 - The central geography remains based on visible geocodable deliveries. L2 cannot prove that missing positions were inside the 3 km area.
 - The full-scope L2 population still contains 1 unverified recorded distance(s) above 500 km. It should remain a sensitivity until a full-scope distance audit is completed.
 - None of the three levels resolves whether RouteActualDistance includes depot access, multiple loading waves, absent deliveries, or other driver work.
+
+## Corrected Level 3 Operational Summary
+
+The table `tables/level3_operational_summary.csv` recalculates route, delivery, distance, and payload metrics on one internally consistent definition. It labels total route km divided by total deliveries as aggregate km per delivery and reports mean and median deliveries per route separately. Home payload uses weights on the same visible numbered completed Delivery positions used for N, and route-total weight medians require complete position weights; CCNY is a central reference rather than an L3 record because the source-specific completeness test has no direct analogue.
+
+## Route-Level Level 3 Analysis Dataset
+
+The file `data/level3_operational_route_dataset.csv` is the reusable route-level analysis dataset. It contains 487 full-pilot home Level 3 rows, 48 central-seven / 3 km home Level 3 rows, and 204 central CCNY reference rows. The 48 central home routes also occur in the full-pilot group, so `route_record_id`, not `route_key`, is unique across the long-form file.
+The route file carries the Level 3 delivery denominator, distance, payload completeness, visible Pickup count, observed home driver IDs, the CCNY driver-data-unavailable label, vehicle metadata, load-factor eligibility, and route-time eligibility. Missing time or payload is retained and flagged rather than silently deleting the route.
+
+## Payload P95 Context
+
+Level 3 currently applies no p95 weight or volume exclusion. The established broader `ccny_p95` route-maximum thresholds are 224.864 kg and 1.236699 m3. Recalculated on the 204-route Level 3 central CCNY reference, the route-maximum p95 values are 234.448 kg and 1.341978 m3. At individual-delivery-row grain they are 97.108 kg and 0.494106 m3. The delivery-row percentiles are descriptive and are not equivalent to a route-maximum eligibility rule. See `audit/level3_payload_p95_context.csv`.
+
+## Level 3 Weight Overlap
+
+At individual-delivery grain, median recorded weight is 76.28 kg for central Level 3 home delivery and 13.90 kg for the central CCNY reference. The descriptive central CCNY p95 is 97.11 kg; 39.8% of finite positive home-delivery weights exceed it.
+At route-maximum grain, median maximum single-delivery weight is 371.85 kg for central home and 73.40 kg for CCNY. The CCNY p95 is 234.45 kg, exceeded by 62.5% of central home route maxima.
+These descriptive differences show that the observed product mix is not balanced between modes and therefore supports payload-adjusted and overlap-restricted sensitivity analyses. They do not show that delivery mode causes product weight. Level 3 continues to apply no p95 payload exclusion. See `tables/level3_weight_overlap_summary.csv`, `data/level3_weight_overlap_plot_data.csv`, and `figures/level3_weight_overlap_by_mode.png`.
+
+## Vehicle Departures At Or Above 75% Load Factor
+
+Using the confirmed 950 kg carrying capacity (75% = 712.5 kg), 86 of 151 eligible full-pilot home departures (56.95%), 11 of 16 eligible central home departures (68.75%), and 8 of 197 eligible central CCNY departures (4.06%) meet the threshold.
+For each eligible departure, load factor equals complete route payload in kg divided by 950. The KPI is the number with payload at least 712.5 kg divided by all eligible departure records.
+The denominator is eligible departure records, not distinct physical vehicles. Home records require complete payload and exactly one visible Pickup; CCNY requires complete payload and assumes one depot departure. The analysis uses the confirmed 950 kg carrying capacity throughout. See `tables/level3_load_factor_75pct_summary.csv`.
+
+## Delivery-Company Time Per Completed Delivery
+
+The pooled Level 3 result is 32.76 delivery-company vehicle/driver minutes per completed delivery for full-pilot home delivery, 40.84 for central-seven / 3 km home delivery, and 26.01 for the central CCNY reference.
+The KPI equals total eligible route-window minutes divided by completed deliveries on the same timed routes. It is not the unweighted mean of route-level ratios.
+Timed-route coverage is 475/487 for full-pilot home, 47/48 for central home, and 204/204 for CCNY. Delivery coverage is 97.54%, 95.97%, and 100.00%, respectively.
+Home time is strict first-Pickup-to-final-Return elapsed time; CCNY time is valid RouteStart-to-RouteEnd elapsed time. The metric is delivery-company route-window time, not customer time, staffing time, or literal wall-clock time to complete one delivery. See `tables/level3_time_per_delivery_summary.csv`.
+
+## Further Operational Metrics
+
+The file `tables/level3_operational_service_summary.csv` reports driver involvement, vehicle involvement, deliveries per tour, load factor, and delivery-company minutes per delivery for the three analysis groups. `tables/level3_driver_week_summary.csv` is the weekly driver audit behind the arithmetic mean of the weekly per-100-delivery ratios; the pooled ratio is retained as a diagnostic. `tables/level3_vehicle_week_summary.csv` provides the analogous weekly vehicle audit.
+For home delivery, the headline load factor is limited to complete-payload records with exactly one visible Pickup because multiple Pickup positions can represent reloading waves; route-total payload divided by 950 kg on multi-pickup routes is retained only as arithmetic sensitivity. CCNY assumes one depot departure.
+Home time uses strict first-Pickup-to-final-Return elapsed time; CCNY uses RouteStart-to- RouteEnd. Both are vehicle/driver route-window measures, exclude customer time, and are reported with route and delivery coverage. CCNY driver metrics are unavailable because two vehicles is not a driver count. Home driver-week units measure involvement and fragmentation, not staffing, payroll FTE, or concurrent drivers. The vehicle KPI uses observed home VehicleName values and an explicit two-vehicle-per-observed-week CCNY assumption; it is not a minimum-fleet or concurrency estimate.
 
 ## Recommended Reporting
 

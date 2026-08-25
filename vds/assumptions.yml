@@ -33,6 +33,7 @@ service_efficiency:
     load_factor_rule: "load_factor = total_weight_kg / 950."
     seventy_five_percent_threshold_kg: 712.5
     threshold_rule: "A route departure is counted at or above 75% load factor when total_weight_kg >= 712.5."
+    capacity_status: "950 kg carrying capacity confirmed by the project owner for this analysis."
     over_capacity_rule: "Routes with total_weight_kg > 950 are retained in the main load-factor result, audited separately, and excluded only in the conservative sensitivity."
     payload_harmonized_scope_rule: "The ccny_p95 payload-harmonized dataset removes routes whose maximum single delivery is outside CCNY common support: weight > 224.864 kg or volume > 1.236699 m3; this is not a global removal of the largest weights."
     ready_for_emissions_or_net_impact_claim: false
@@ -70,13 +71,21 @@ delivery_time:
     metric_interpretation: "Driver-week unit metrics measure distinct weekly driver involvement and fragmentation, not drivers required, payroll FTE, labor hours, concurrent vehicles, or final staffing need."
     home_delivery_central7_3km_status: "Exploratory observed driver-involvement proxy using raw home_Driver."
     home_delivery_driver_source: "home_Driver from the harmonized home-delivery rows, carried to route level as driver_id."
-    home_delivery_weekly_rule: "Count distinct driver_id values per observed ISO week in the central_7_pickup_points / 3 km all-stops-inside area; sum weekly distinct counts rather than dividing full-period distinct drivers by weeks."
-    reporting_unit_rule: "Use distinct/assumed driver-week units per 100 completed deliveries for stakeholder readability; keep per-delivery values as audit arithmetic."
-    ccny_central7_status: "Exploratory assumed driver-involvement scenario; CCNY row-level driver IDs are unavailable."
-    ccny_assumed_driver_units_per_week: 2
-    ccny_assumption_source: "Project information that 2 drivers were used for the central-7 CCNY pilot group."
-    ccny_weekly_rule: "Assign 2 assumed driver units to each observed CCNY week with central-7 routes."
+    home_delivery_weekly_rule: "Within each observed ISO week, calculate 100 * distinct observed driver_id values / completed deliveries, then take the unweighted arithmetic mean across weeks."
+    reporting_unit_rule: "Report the arithmetic mean of the weekly driver-units-per-100-deliveries ratios, with the median and weekly distribution retained for audit. The pooled ratio of summed driver-week units to summed deliveries is diagnostic only, not the headline KPI."
+    ccny_central7_status: "Driver KPI not available because CCNY row-level driver IDs are unavailable."
+    ccny_vehicle_guardrail: "Project information that two vehicles were involved in CCNY must not be interpreted as two drivers per week; vehicles and distinct weekly drivers are different units."
+    ccny_weekly_rule: "Return missing driver-unit values for CCNY unless a verified driver roster or driver identifiers become available."
     ready_for_final_staffing_claim: false
+  vehicle_units:
+    metric_interpretation: "Vehicle-week unit metrics measure normalized weekly vehicle involvement, not simultaneous vehicles, minimum fleet size, vehicle-hours, or required capacity."
+    home_delivery_source: "Use distinct non-missing home_VehicleName values on selected Level 3 routes within each ISO week."
+    home_delivery_coverage_rule: "Report route coverage of home_VehicleName; do not silently treat missing identifiers as separate or zero vehicles."
+    ccny_source: "Project-owner information states that two vehicles were involved in the CCNY operation."
+    ccny_weekly_assumption: "Apply two vehicle units to each observed CCNY week because route-level physical vehicle identifiers are unavailable; label this as an assumption."
+    ccny_route_label_guardrail: "Vehicle labels inherited from RouteOrders or ccny-like route-distance evidence are contextual route metadata and are not treated as verified CCNY physical vehicle identities."
+    reporting_rule: "Within each observed week calculate 100 * distinct/assumed vehicle units / completed deliveries, then take the unweighted arithmetic mean across weeks. Report the median and pooled ratio as diagnostics."
+    ready_for_minimum_fleet_claim: false
 
 traffic_congestion:
   delivery_vehicle_congestion_pressure_first_pass:
@@ -233,6 +242,22 @@ modeling:
     contractual_guardrail: "The files establish missing route context, not the cause or contractual non-compliance; compare with the agreed extraction specification and obtain IKEA source-system reconciliation before making a breach claim."
   home_delivery_stop_number_sensitivity:
     status: "Formal three-level denominator sensitivity; descriptive and exploratory, not a reconstructed ground-truth dataset."
+    level3_operational_summary_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_operational_summary.csv"
+    level3_route_dataset_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv"
+    level3_service_summary_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_operational_service_summary.csv"
+    level3_driver_week_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_driver_week_summary.csv"
+    level3_vehicle_week_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_vehicle_week_summary.csv"
+    level3_load_factor_75pct_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_load_factor_75pct_summary.csv"
+    level3_time_per_delivery_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_time_per_delivery_summary.csv"
+    level3_weight_overlap_data_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_weight_overlap_plot_data.csv"
+    level3_weight_overlap_summary_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_weight_overlap_summary.csv"
+    level3_weight_overlap_figure_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/level3_weight_overlap_by_mode.png"
+    level3_payload_p95_audit_output: "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/audit/level3_payload_p95_context.csv"
+    level3_payload_filter_rule: "Apply no p95 weight or volume exclusion to the current Level 3 dataset."
+    established_ccny_p95_route_max_cutoffs: "224.864 kg maximum single-delivery weight and 1.236699 m3 maximum single-delivery volume; retained as broader service-envelope context only."
+    level3_central_ccny_route_max_p95_context: "234.448 kg and 1.341978 m3 across 204 central CCNY routes; recalculated descriptive values, not applied cutoffs."
+    level3_central_ccny_delivery_row_p95_context: "97.1075 kg and 0.4941064 m3 across 2,016 finite individual delivery rows; descriptive values, not equivalent to route-maximum cutoffs."
+    level3_weight_overlap_rule: "For the new central comparison, show normalized weight densities at both individual completed-delivery grain and route-maximum grain. Mark the corresponding central CCNY p95 value in each panel as a descriptive overlap reference. Do not apply either p95 as a Level 3 exclusion rule. Interpret differences as observed product-mix imbalance supporting payload adjustment and overlap sensitivity, not as a causal effect of delivery mode."
     l1_broad_visible: "Recorded RouteActualDistance divided by distinct visible numbered Delivery positions with Completed status after approved outcome-specific distance exclusions."
     l2_terminal_return_bound:
       eligibility: "The final visible numbered stop is Return and the arithmetic does not contradict visible delivery positions."
@@ -246,6 +271,13 @@ modeling:
     geography_guardrail: "Neither L1 nor L2 establishes the geography of missing positions. Central scope means all visible publishable postcode-centroid delivery proxies are inside the catchment."
     full_scope_distance_guardrail: "The full-scope L2 population contains an unverified recorded distance above 500 km and remains a sensitivity pending a full-scope distance audit."
     comparison_rule: "Show L1, L2, and L3 together; do not average them. L3 is strongest for alignment but selected, while L2 is broadening information under a deliberately favourable assumption."
+    level3_summary_rule: "For home delivery, calculate route counts, visible completed N, route distance, and payload medians only on the same positive-distance strict continuous Pickup-to-Return routes. Use distinct visible numbered completed Delivery positions as N. Include a route in the total-route-weight median only when every selected position has finite weight."
+    ccny_summary_reference_rule: "Use positive-distance central-seven CCNY routes as the comparison reference, but label them CCNY reference rather than L3 because the home-specific StopNumber record-completeness test has no direct CCNY analogue."
+    metric_label_rule: "Call total route km divided by total deliveries aggregate km per delivery, not median km per delivery; report mean and median deliveries per route separately."
+    route_dataset_structure: "Long-form route-by-analysis-group data with 487 full-pilot home L3 rows, 48 central-seven / 3 km home L3 rows, and 204 central CCNY reference rows. Central home routes also appear in the full-pilot group, so route_record_id rather than route_key is unique across the file."
+    driver_metric_rule: "For home delivery, calculate 100 * distinct observed home_Driver IDs / completed deliveries within each ISO week, then use the unweighted arithmetic mean across weeks as the reported KPI. Retain the pooled ratio and weekly median as diagnostics. Do not report a CCNY driver KPI because driver IDs are unavailable; the known count of two CCNY vehicles is not a driver count. Driver-week units measure involvement/fragmentation, not staffing, FTE, payroll, or concurrency."
+    time_metric_rule: "For home delivery, use first Pickup ActualArrival to final Return ActualArrival only when the existing strict time screen passes. For CCNY, use valid positive RouteStart-to-RouteEnd elapsed time. Calculate the pooled KPI as total eligible route-window minutes divided by the Level 3 completed-delivery count on the same timed routes; do not use the unweighted mean of route-level ratios. Report route and delivery coverage. Interpret this as delivery-company vehicle/driver time, not customer time, staffing time, or literal wall-clock time to complete one delivery."
+    load_factor_rule: "Use the confirmed 950 kg vehicle carrying capacity; the 75% threshold is 712.5 kg. For home delivery, the denominator is complete-payload route records with exactly one visible Pickup; multiple-Pickup records are excluded because route-total payload may span reloading waves. For CCNY, assume one depot departure and require complete delivery weights. Report the result as the share of eligible departure records, not the share of distinct physical vehicles."
 
 vds_pcs:
   predictability: "To be assessed when predictive or model-based analyses are introduced."

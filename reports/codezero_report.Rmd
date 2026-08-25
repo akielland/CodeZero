@@ -115,6 +115,17 @@ central_home_record_audit <- read_existing_csv("outputs/09_statistical_analysis/
 central_home_raw_reconciliation <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/audit/central7_3km_home_record_raw_harmonized_reconciliation.csv")
 central_home_route_orders_crosscheck <- read_existing_csv("outputs/09_statistical_analysis/central7_3km_strict_record/audit/central7_3km_home_record_route_orders_crosscheck.csv")
 home_stop_number_comparison <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/home_delivery_stop_number_km_per_n_comparison.csv")
+level3_operational_summary <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_operational_summary.csv")
+level3_service_summary <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_operational_service_summary.csv")
+level3_payload_p95_context <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/audit/level3_payload_p95_context.csv")
+level3_load_factor_75pct <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_load_factor_75pct_summary.csv")
+level3_time_per_delivery <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_time_per_delivery_summary.csv")
+level3_weight_overlap <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_weight_overlap_summary.csv")
+level3_weight_overlap_figure <- project_path("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/level3_weight_overlap_by_mode.png")
+level3_weight_delivery_home <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "home_delivery", ][1, ]
+level3_weight_delivery_ccny <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "ccny", ][1, ]
+level3_weight_route_home <- level3_weight_overlap[level3_weight_overlap$record_grain == "route_maximum" & level3_weight_overlap$delivery_mode == "home_delivery", ][1, ]
+level3_weight_route_ccny <- level3_weight_overlap[level3_weight_overlap$record_grain == "route_maximum" & level3_weight_overlap$delivery_mode == "ccny", ][1, ]
 ghg <- read_existing_csv("outputs/12_decision_outputs/tables/electric_van_ghg_by_mode.csv")
 coverage <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv")
 central_distance_outliers <- read_existing_csv("outputs/08_exploratory_analysis/pickup_area_coverage/audit/home_delivery_distance_outlier_summary_central7_3km.csv")
@@ -168,6 +179,12 @@ central_stop_l2_bound <- row_for(home_stop_number_comparison, scope_id = "centra
 central_stop_l3 <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", evidence_level = "L3_strict_continuous", comparison_role = "primary_level")
 full_stop_l3 <- row_for(home_stop_number_comparison, scope_id = "full_oslo_pilot_visible_scope", evidence_level = "L3_strict_continuous", comparison_role = "primary_level")
 full_stop_ccny <- row_for(home_stop_number_comparison, scope_id = "full_oslo_pilot_visible_scope", comparison_role = "reference")
+established_p95_weight <- row_for(level3_payload_p95_context, context_id = "established_ccny_p95_route_max_weight")
+established_p95_volume <- row_for(level3_payload_p95_context, context_id = "established_ccny_p95_route_max_volume")
+level3_route_p95_weight <- row_for(level3_payload_p95_context, context_id = "level3_central_ccny_route_max_weight_p95")
+level3_route_p95_volume <- row_for(level3_payload_p95_context, context_id = "level3_central_ccny_route_max_volume_p95")
+level3_delivery_p95_weight <- row_for(level3_payload_p95_context, context_id = "level3_central_ccny_delivery_weight_p95")
+level3_delivery_p95_volume <- row_for(level3_payload_p95_context, context_id = "level3_central_ccny_delivery_volume_p95")
 central_home_internal_missing <- pmax(
   central_home_record_audit$maximum_stop_number - central_home_record_audit$minimum_stop_number + 1 -
     central_home_record_audit$distinct_stop_number_count,
@@ -179,6 +196,8 @@ central_minutes_ccny <- row_for(central_kpis, metric_id = "vehicle_minutes_per_d
 central_minutes_home <- row_for(central_kpis, metric_id = "vehicle_minutes_per_delivery", delivery_mode = "home_delivery")
 central_driver_ccny <- row_for(central_kpis, metric_id = "driver_week_units_per_100_deliveries", delivery_mode = "ccny")
 central_driver_home <- row_for(central_kpis, metric_id = "driver_week_units_per_100_deliveries", delivery_mode = "home_delivery")
+central_vehicle_ccny <- row_for(central_kpis, metric_id = "vehicle_week_units_per_100_deliveries", delivery_mode = "ccny")
+central_vehicle_home <- row_for(central_kpis, metric_id = "vehicle_week_units_per_100_deliveries", delivery_mode = "home_delivery")
 central_pm_ccny <- row_for(central_kpis, metric_id = "delivery_van_pm_per_delivery", delivery_mode = "ccny")
 central_pm_home <- row_for(central_kpis, metric_id = "delivery_van_pm_per_delivery", delivery_mode = "home_delivery")
 central_congestion_ccny <- row_for(central_kpis, metric_id = "delivery_vehicle_footprint_minutes", delivery_mode = "ccny")
@@ -282,6 +301,134 @@ This is an important data-validity result rather than a minor limitation. It aff
 
 The home-delivery data are therefore compared at three evidence levels. **L1** divides recorded distance by visible completed deliveries. **L2** is restricted to records whose final visible numbered stop is Return and calculates a maximum potentially completed-delivery denominator: the final Return StopNumber minus distinct visible Pickup, Return, Break, Charging, and visibly non-completed Delivery positions. Every remaining unexplained position is assumed to be a completed delivery, making L2 deliberately favourable to home delivery. **L3** uses only continuous Pickup-to-Return records and retains the observed completed-delivery count.
 
+The earlier descriptive table mixed central-area route counts with payload medians from a different common-support sample. The corrected table below recalculates every metric from the selected L3 home records and the corresponding central CCNY reference. “Aggregate km per delivery” is total route km divided by total deliveries; it is not a median. The table shows both the mean and median delivery count per route because the earlier values labelled as medians were actually means.
+
+```{r level3-operational-summary-table}
+level3_display <- level3_operational_summary[, c(
+  "delivery_mode_scope", "route_count", "delivery_count", "total_route_km",
+  "median_route_km", "aggregate_km_per_delivery",
+  "mean_deliveries_per_route", "median_deliveries_per_route",
+  "median_delivery_weight_kg", "median_total_route_weight_kg"
+)]
+names(level3_display) <- c(
+  "Delivery mode / scope", "Routes", "Deliveries", "Total km",
+  "Median route km", "Aggregate km per delivery",
+  "Mean deliveries per route", "Median deliveries per route",
+  "Median delivery weight (kg)", "Median total route weight (kg)"
+)
+knitr::kable(
+  level3_display,
+  format = "pipe",
+  caption = "Level 3 operational summary and central CCNY reference",
+  digits = 2,
+  row.names = FALSE
+)
+```
+
+For home delivery, payload medians use weights attached to the same visible numbered completed Delivery positions used for N. Total route weight is included in its median only when every selected delivery position on the route has a weight. Weight is present for `r sum(level3_operational_summary$delivery_positions_with_weight)` of `r sum(level3_operational_summary$delivery_count)` displayed deliveries, and `r sum(level3_operational_summary$routes_with_complete_payload)` of `r sum(level3_operational_summary$route_count)` displayed route rows have complete payload. CCNY is a central reference rather than an L3 record: the home-specific StopNumber completeness rule has no direct CCNY analogue, and CCNY route distance is constructed differently.
+
+The reusable route-level source for this table is `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv`. It contains one row per route per reporting group. The 48 central home routes also occur within the broader full-pilot group, so `route_record_id`, rather than `route_key`, is unique across the long-form file.
+
+### Level 3 Workforce, Load, Tour Size, and Time
+
+```{r level3-operational-service-table}
+level3_service_display <- data.frame(
+  `Delivery mode / scope` = level3_service_summary$analysis_group_label,
+  `Distinct driver units` = ifelse(
+    level3_service_summary$delivery_mode == "ccny",
+    "Not available",
+    paste0(level3_service_summary$full_period_distinct_driver_units, " observed")
+  ),
+  `Mean weekly driver units per 100 deliveries` = level3_service_summary$mean_weekly_driver_units_per_100_deliveries,
+  `Distinct vehicle units` = level3_service_summary$full_period_distinct_vehicle_units,
+  `Mean weekly vehicle units per 100 deliveries` = level3_service_summary$mean_weekly_vehicle_units_per_100_deliveries,
+  `Mean deliveries per tour` = level3_service_summary$mean_deliveries_per_tour,
+  `Median deliveries per tour` = level3_service_summary$median_deliveries_per_tour,
+  `Median headline load factor (%)` = 100 * level3_service_summary$median_headline_load_factor,
+  `Load-factor routes` = paste0(
+    level3_service_summary$headline_load_factor_routes, "/",
+    level3_service_summary$route_count
+  ),
+  `Vehicle minutes per delivery` = level3_service_summary$aggregate_delivery_company_minutes_per_delivery,
+  `Timed routes` = paste0(
+    level3_service_summary$routes_with_delivery_company_time, "/",
+    level3_service_summary$route_count
+  ),
+  check.names = FALSE
+)
+knitr::kable(
+  level3_service_display,
+  format = "pipe",
+  digits = 2,
+  caption = "Level 3 operational service indicators with explicit coverage",
+  row.names = FALSE
+)
+```
+
+```{r level3-load-factor-75pct-table}
+level3_load_factor_display <- data.frame(
+  `Delivery mode / scope` = level3_load_factor_75pct$analysis_group_label,
+  `Capacity assumption (kg)` = level3_load_factor_75pct$vehicle_capacity_kg,
+  `75% threshold (kg)` = level3_load_factor_75pct$threshold_payload_kg,
+  `Eligible departures` = paste0(
+    level3_load_factor_75pct$eligible_departure_records, "/",
+    level3_load_factor_75pct$route_records
+  ),
+  `At or above threshold` = level3_load_factor_75pct$at_or_above_threshold_departure_records,
+  `Share of eligible departures (%)` = 100 * level3_load_factor_75pct$share_eligible_departures_at_or_above_threshold,
+  check.names = FALSE
+)
+knitr::kable(
+  level3_load_factor_display,
+  format = "pipe",
+  digits = 2,
+  caption = "Eligible vehicle departures at or above 75% of assumed carrying capacity",
+  row.names = FALSE
+)
+```
+
+```{r level3-time-per-delivery-table}
+level3_time_per_delivery_display <- data.frame(
+  `Delivery mode / scope` = level3_time_per_delivery$analysis_group_label,
+  `Minutes per completed delivery` = level3_time_per_delivery$time_needed_per_completed_delivery_minutes,
+  `Timed routes` = paste0(
+    level3_time_per_delivery$timed_route_records, "/",
+    level3_time_per_delivery$route_records
+  ),
+  `Timed-route coverage (%)` = 100 * level3_time_per_delivery$timed_route_coverage_share,
+  `Deliveries on timed routes` = level3_time_per_delivery$completed_deliveries_on_timed_routes,
+  `Delivery coverage (%)` = 100 * level3_time_per_delivery$timed_delivery_coverage_share,
+  check.names = FALSE
+)
+knitr::kable(
+  level3_time_per_delivery_display,
+  format = "pipe",
+  digits = 2,
+  caption = "Delivery-company route-window time per completed delivery",
+  row.names = FALSE
+)
+```
+
+The driver count is 53 observed IDs in the full home L3 sample and 22 in the central home L3 sample. CCNY driver counts are not available: the documented value of two refers to vehicles, not drivers. For home delivery, the reported KPI first calculates `100 * distinct drivers / completed deliveries` within each observed week and then takes the arithmetic mean across weeks. It describes involvement and fragmentation, not staffing, payroll FTE, or simultaneous drivers.
+
+The vehicle KPI is calculated in the same way. Home delivery counts distinct observed `home_VehicleName` values within each week. CCNY uses the project information that two vehicles served the operation, applied as two vehicle units in every observed week; route-level contextual vehicle labels inherited from route-distance evidence are not treated as verified physical vehicle IDs. This measures normalized weekly vehicle involvement, not minimum fleet size or simultaneous vehicle requirements.
+
+For the load-threshold KPI, the confirmed vehicle carrying capacity is **950 kg**, so 75% equals **712.5 kg**. For each eligible departure, `load factor = complete route payload in kg / 950`; the KPI is `departures with payload >= 712.5 kg / all eligible departures`. The unit is an eligible departure record, not a distinct physical vehicle. Home records require complete payload and exactly one visible Pickup; multiple-Pickup routes are excluded because their route-total payload may span several warehouse loading waves. CCNY requires complete payload and assumes one depot departure per route record. This leaves only **16 of 48** central home route records eligible, so the percentage must always be reported with its denominator.
+
+Time per completed delivery is calculated as `total eligible route-window minutes / completed deliveries on the same timed routes`. This is the pooled delivery-company vehicle/driver-time requirement per delivery, not the unweighted mean of route-level ratios. Home delivery uses strict first-Pickup-to-final-Return elapsed time; CCNY uses valid RouteStart-to-RouteEnd elapsed time. The metric excludes customer time and is not a staffing estimate or the literal wall-clock time required to finish one delivery.
+
+Level 3 currently applies **no p95 payload exclusion**. The established broader `ccny_p95` route-maximum thresholds are **`r fmt(established_p95_weight$value, 3)` kg** and **`r fmt(established_p95_volume$value, 6)` m3**. Recalculating the same route-maximum percentiles on the new 204-route central CCNY reference gives **`r fmt(level3_route_p95_weight$value, 3)` kg** and **`r fmt(level3_route_p95_volume$value, 6)` m3**. At individual-delivery-row grain, the corresponding p95 values are **`r fmt(level3_delivery_p95_weight$value, 3)` kg** and **`r fmt(level3_delivery_p95_volume$value, 6)` m3**. These values are documented for audit context only and do not alter the current Level 3 selection.
+
+```{r level3-weight-overlap-figure, out.width='100%', fig.cap='Recorded delivery-weight overlap in the new central comparison. Density curves are normalized within mode; CCNY p95 lines are descriptive and are not applied as Level 3 filters.'}
+knitr::include_graphics(level3_weight_overlap_figure, rel_path = FALSE)
+```
+
+The product-weight distributions differ materially. Median individual delivery weight is **`r fmt(level3_weight_delivery_home$median_weight_kg, 1)` kg for central Level 3 home delivery** and **`r fmt(level3_weight_delivery_ccny$median_weight_kg, 1)` kg for CCNY**. The descriptive CCNY delivery-row p95 is **`r fmt(level3_weight_delivery_ccny$central_ccny_p95_threshold_kg, 1)` kg**, exceeded by **`r fmt(100 * level3_weight_delivery_home$share_above_central_ccny_p95, 1)`%** of finite positive central-home delivery weights. At route-maximum grain, median maximum weight is **`r fmt(level3_weight_route_home$median_weight_kg, 1)` kg for home** and **`r fmt(level3_weight_route_ccny$median_weight_kg, 1)` kg for CCNY**; **`r fmt(100 * level3_weight_route_home$share_above_central_ccny_p95, 1)`%** of central-home route maxima exceed the descriptive CCNY route p95.
+
+This is important stakeholder context: observed home delivery handled a substantially heavier product mix, so the unadjusted mode comparison is partly a comparison of different shipments. It supports reporting payload-adjusted models and overlap-restricted sensitivities alongside descriptive results. It does not show that delivery mode causes heavier products, and it does not justify deleting heavy deliveries from the Level 3 dataset.
+
+Home headline load factor is limited to complete-payload routes with exactly one visible Pickup: multiple Pickup positions can represent reloading waves, making total route payload divided by one 950 kg vehicle capacity misleading. CCNY uses complete-payload routes under a one-depot-departure assumption. Home time uses strict first-Pickup-to-final-Return elapsed time, while CCNY uses RouteStart-to-RouteEnd. Both measure delivery-company vehicle/driver route-window time and exclude customer pickup time.
+
 ```{r home-stop-number-three-level-figure, out.width='100%', fig.cap='Home-delivery route km per N under three StopNumber interpretations. L2 is an optimistic bound, not a corrected delivery count; the levels use different route subsets.'}
 knitr::include_graphics(
   project_path("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/home_delivery_stop_number_three_level_km_per_n.png"),
@@ -313,7 +460,8 @@ In the central 7 / 3 km scope:
 
 - CCNY route-km intensity is **`r fmt(central_home$km_per_delivery / central_ccny$km_per_delivery, 2)` times lower than home delivery on the home/CCNY ratio**.
 - Delivery-company vehicle time is **`r fmt(central_minutes_ccny$value, 1)` minutes per delivery for CCNY** versus **`r fmt(central_minutes_home$value, 1)`** for home delivery.
-- Driver-week involvement is **`r fmt(central_driver_ccny$value, 2)` driver-week units per 100 deliveries for CCNY** versus **`r fmt(central_driver_home$value, 2)`** for home delivery. This is a fragmentation/involvement proxy, not a staffing requirement.
+- Mean weekly driver involvement is **not available for CCNY** because driver IDs were not supplied. For Level 3 central home delivery it is **`r fmt(central_driver_home$value, 2)` driver units per 100 weekly deliveries**. This is a fragmentation/involvement proxy, not a staffing requirement.
+- Mean weekly vehicle involvement is **`r fmt(central_vehicle_ccny$value, 2)` vehicle units per 100 weekly deliveries for CCNY** versus **`r fmt(central_vehicle_home$value, 2)` for Level 3 central home delivery**. The CCNY value assumes both project vehicles in every observed week; the home value uses observed vehicle names.
 - First-pass PM arithmetic is **`r fmt(central_pm_ccny$value, 3)` g PM per delivery for CCNY** versus **`r fmt(central_pm_home$value, 3)`** for home delivery.
 - The delivery-vehicle footprint-minute proxy is **`r fmt(central_congestion_ccny$value, 1)` m2-min per delivery for CCNY** versus **`r fmt(central_congestion_home$value, 1)`** for home delivery. This is not a network congestion model.
 
