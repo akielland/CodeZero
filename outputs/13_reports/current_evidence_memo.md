@@ -1,6 +1,6 @@
 ---
 title: "CodeZero Current Evidence Memo"
-date: "2026-08-25"
+date: "2026-08-26"
 output:
   html_document:
     toc: true
@@ -22,32 +22,34 @@ The project asks four linked questions:
 
 # Current Lifecycle Status
 
-The descriptive evidence phase is mostly complete. First-pass emissions arithmetic and statistical association modeling are implemented, but neither is a final net-impact or causal result. Validation and source-data review remain in progress.
+The project entered publication preparation after the Level 3 operational-efficiency checkpoint. First-pass emissions arithmetic and statistical association modeling are implemented, but neither is a final net-impact or causal result. Questionnaire/register-data analysis, source reconciliation, and predictive validation remain separate unfinished workstreams.
 
 
-|Area                                            |Status                                                   |
-|:-----------------------------------------------|:--------------------------------------------------------|
-|Raw source inspection and cleaning              |Implemented with audit outputs                           |
-|Operational efficiency                          |Carry-forward descriptive finding                        |
-|Payload harmonization                           |Carry-forward common-support finding                     |
-|Customer behavior and counterfactual vehicle-km |Exploratory first pass                                   |
-|Pickup area coverage                            |Exploratory first pass                                   |
-|Emissions                                       |First-pass arithmetic; not final emissions               |
-|Statistical modeling                            |H-A1 and central 7 / 3 km association models implemented |
-|Sensitivity and validation                      |Partial; targeted checks in progress                     |
+|Area                                            |Status                                                                                      |
+|:-----------------------------------------------|:-------------------------------------------------------------------------------------------|
+|Raw source inspection and cleaning              |Implemented with audit outputs                                                              |
+|Operational efficiency                          |Current Level 3 observed KPI checkpoint                                                     |
+|Payload harmonization                           |Historical service-envelope context; no Level 3 p95 filter                                  |
+|Customer behavior and counterfactual vehicle-km |Exploratory first pass                                                                      |
+|Pickup area coverage                            |Exploratory first pass                                                                      |
+|Emissions                                       |First-pass arithmetic; not final emissions                                                  |
+|Statistical modeling                            |Current Level 3 P0-P4 checkpoint implemented; older H-A1/central models retained as lineage |
+|Sensitivity and validation                      |Operational checks implemented; predictive and source-system validation incomplete          |
 
 # Carry-Forward Findings
 
 ## Operational Efficiency
 
-The recorded Oslo/pilot tables show substantially fewer route kilometres per visible completed delivery for CCNY than for home delivery. Systematic incompleteness in the home-route files now limits the claim: the broad values are recorded-file evidence requiring source reconciliation, not verified like-for-like route-efficiency estimates.
+The current operational baseline uses Level 3 continuous Pickup-to-Return home records and scope-matched CCNY references. In both selected comparisons, observed aggregate route km per verified delivery is lower for CCNY than for home delivery.
 
-- Full Oslo/pilot scope: CCNY has 4.35 route km per delivery across 2262 deliveries; home delivery has 15.70 route km per delivery across 21169 deliveries.
-- On this aggregate measure, home delivery is 3.61 times higher than CCNY.
+- Full Oslo/pilot Level 3: 4.347 km per delivery for CCNY and 7.065 for home delivery; P3 ratio 0.904 (95% route-robust CI 0.795 to 1.029).
+- Central 7 / 3 km Level 3: 3.840 km per delivery for CCNY and 7.508 for home delivery; P3 ratio 0.681 (0.517 to 0.896).
 
-The central audit demonstrates that `RouteActualDistance` may describe a fuller or unknown-scope route than the supplied visible completed-delivery denominator. Because the same home-delivery source files feed the full and payload-harmonized views, those broad results must also carry this unresolved numerator-denominator guardrail until IKEA confirms the export and distance semantics.
+Observed arithmetic is primary; P3 is supporting adjusted evidence. The full-scope P3 interval includes one, while the central P3 interval remains below one. Both comparisons are selected, origin-unmatched, observational, and subject to unresolved source and CCNY route-pattern uncertainty.
 
-## Payload-Harmonized Comparison
+The central audit demonstrates that `RouteActualDistance` may describe a fuller or unknown-scope route than the supplied visible completed-delivery denominator. Because the same home-delivery source files feed the historical full and payload-harmonized views, those broad results remain recorded-file context until IKEA confirms the export and distance semantics.
+
+## Historical Payload-Harmonized Context
 
 The same direction holds after restricting the comparison to the `ccny_p95` service envelope. This is an eligibility-style upper payload restriction, not proof that the remaining mode-specific payload distributions have common support or are balanced.
 
@@ -178,20 +180,25 @@ This is not a walking-network service area and is not clipped to an official Osl
 # Key Evidence Files
 
 
-|File                                                                                                      |
-|:---------------------------------------------------------------------------------------------------------|
-|outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv       |
-|outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv                |
-|outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv |
-|outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv         |
-|outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv                 |
-|outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md              |
-|vds/decision_log.md                                                                                       |
-|vds/assumptions.yml                                                                                       |
+|File                                                                                                                      |
+|:-------------------------------------------------------------------------------------------------------------------------|
+|outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv                       |
+|outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv                                |
+|outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv                 |
+|outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv                         |
+|outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv                                 |
+|outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md                              |
+|outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md     |
+|outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md |
+|outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv              |
+|vds/decision_log.md                                                                                                       |
+|vds/assumptions.yml                                                                                                       |
 
 # Recommended Next Work
 
-1. Implement emissions only after emission-factor assumptions and marginal-trip rules are explicitly approved.
-2. Start statistical analysis/modeling in the formal pipeline, using `R/10_modeling.R`, `outputs/09_statistical_analysis`, `outputs/10_predictive_modeling`, and `outputs/11_sensitivity_validation`.
-3. Convert exploratory vehicle-km scenarios into stability checks before using them in any claim-level result.
-4. Upgrade pickup-area coverage with official boundary clipping and network service areas before making access or placement claims.
+1. Draft the scientific chapter from the current evidence hierarchy: route-record validity, observed Level 3 KPI, P3 supporting association, P4 sensitivity, and explicitly exploratory supporting indicators.
+2. Audit the questionnaire and driver/register sources at their native grains, then agree a compact descriptive and modeling plan before adding analysis logic.
+3. Reconcile the incomplete home-route export and `RouteActualDistance` semantics with IKEA before upgrading broad route-efficiency claims.
+4. Convert exploratory customer vehicle-km scenarios into stability checks before using them in any claim-level result.
+5. Upgrade pickup-area coverage with official boundary clipping and network service areas before making access or placement claims.
+6. Implement customer-inclusive emissions only after emission factors and marginal-trip rules are approved.

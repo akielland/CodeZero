@@ -14,10 +14,14 @@ Use three tiers instead:
 
 1. **Tier 1: orientation and evidence state**
    - `README.md`
+   - `AGENTS.md`
    - `reports/current_evidence_memo.Rmd`
    - `outputs/13_reports/current_evidence_memo.md`
    - `vds/decision_log.md`
    - `vds/assumptions.yml`
+   - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md`
+   - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`
+   - `outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md`
    - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
    - `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
 
@@ -63,21 +67,36 @@ Use three tiers instead:
 
 Use these as the current carry-forward evidence layer:
 
+- `AGENTS.md`
 - `reports/current_evidence_memo.Rmd`
 - `outputs/13_reports/current_evidence_memo.md`
+- `reports/codezero_report.Rmd`
+- `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md`
+- `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv`
+- `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_operational_summary.csv`
+- `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`
+- `outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md`
 - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
-- `outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv`
-- `outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv`
 - `vds/decision_log.md`
 - `vds/assumptions.yml`
 
 Current carry-forward finding:
 
-- CCNY has lower route km per delivery than home delivery in the observed
-  Oslo/pilot scope.
-- The same direction holds under the `ccny_p95` payload common-support rule.
-- This is descriptive/common-support evidence, not a final net-impact or
-  emissions claim.
+- The current operational baseline uses Level 3 continuous Pickup-to-Return
+  home routes and scope-matched CCNY references. It does not apply a p95 payload
+  exclusion.
+- In full Oslo/pilot Level 3, the observed CCNY/home km-per-delivery ratio is
+  0.615; the P3 payload-adjusted association is 0.904 (95% CI 0.795 to 1.029).
+- In central 7 / 3 km Level 3, the observed ratio is 0.511; P3 is 0.681 (95% CI
+  0.517 to 0.896).
+- The observed KPI is primary; P3 is supporting adjusted evidence and P4 is a
+  week sensitivity. None is causal.
+- Systematic missing home-route context is a main data-validity finding. L1,
+  L2, and L3 are separate evidence levels; L2 is an optimistic bound and L3 is
+  selected rather than representative.
+- The older full, `ccny_p95`, H-A1, broad central, and 345-delivery strict-model
+  outputs remain historical context or sensitivity evidence. Do not promote
+  them over the current Level 3 reporting files.
 
 ## Exploratory Only
 
@@ -88,6 +107,11 @@ These areas are useful but should not be treated as final claim-ready evidence:
 - Pickup area coverage and placement analysis.
 - Vehicle load-factor/service-efficiency extensions unless their claim status is
   explicitly promoted later.
+- Full-scope and broad central route-efficiency outputs based on incomplete
+  visible home-route records, except when explicitly labelled as recorded-file
+  sensitivities.
+- Earlier H-A1 v1/v2 and central P0-P4/R1 results when used as current headline
+  evidence; they are retained for lineage and sensitivity only.
 - Any output under `ad_hoc/`.
 
 For these areas, preserve the distinction between descriptive findings,
@@ -129,32 +153,31 @@ reviewing whether an analysis step is defensible.
 - Do not treat statistical modeling, predictive validation, or emissions
   analysis as completed unless the formal pipeline and VDS documents say so.
 
-## Next Analysis Phase
+## Current Publication-Preparation Phase
 
-Recommended next work:
+The analytical checkpoint at commit `55c0557` closes the current operational
+model-development phase. Recommended work now proceeds in two separate streams:
 
-1. Review and checkpoint the current worktree before any cleanup or new
-   analysis work.
-2. Keep orientation compact by maintaining this map instead of flattening the
-   repository.
-3. Continue formal analysis in `R/10_modeling.R` and write outputs to:
-   - `outputs/09_statistical_analysis/`
-   - `outputs/10_predictive_modeling/`
-   - `outputs/11_sensitivity_validation/`
-4. Implement emissions only after emission-factor assumptions and marginal-trip
-   rules are explicitly approved in `vds/assumptions.yml` or another formal VDS
-   decision record.
-5. Promote exploratory results only by moving the logic into the numbered R
-   pipeline, adding appropriate audit outputs, updating VDS guardrails, and
-   adding focused tests where behavior is important.
+1. Scientific book-chapter writing: build publication-ready structure and
+   prose from the current evidence hierarchy without changing analytical
+   values or claim status.
+2. Questionnaire/register-data analysis: first audit source meaning, row grain,
+   variables, missingness, denominators, and feasible linkage; then agree a
+   compact analysis plan before implementing new models.
+
+Work locally and sequentially unless parallel isolation is explicitly needed.
+Any later model expansion must answer a publication need or a registered
+hypothesis, use the formal pipeline, add audit and test coverage, and update the
+VDS records before it enters chapter prose.
 
 ## Minimal Reading Routine
 
 For a normal project restart:
 
 1. Read `PROJECT_MAP.md`.
-2. Read `reports/current_evidence_memo.Rmd`.
-3. Check the latest entries in `vds/decision_log.md`.
-4. Check `vds/assumptions.yml` for current guardrails.
-5. Read only the numbered `R/` file related to the task.
-6. Open `outputs/` files only when tracing a specific result.
+2. Read `AGENTS.md` and follow its current mandatory reading list.
+3. Read `reports/current_evidence_memo.Rmd`.
+4. Check the latest entries in `vds/decision_log.md`.
+5. Check `vds/assumptions.yml` for current guardrails.
+6. Read only the numbered `R/` file related to the task.
+7. Open other `outputs/` files only when tracing a specific result.

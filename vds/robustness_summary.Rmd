@@ -4,27 +4,82 @@ output: html_document
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 ```
 
 # Purpose
 
-This document will summarize Veridical Data Science / PCS checks for the CCNY evaluation.
+This document summarizes the current Veridical Data Science / PCS status for
+the CodeZero evaluation. It is a governance summary, not a substitute for the
+generated audit tables or model notes.
+
+# Current Publication Baseline
+
+The current operational reporting baseline is the Level 3 continuous
+Pickup-to-Return home-route population compared with scope-matched CCNY
+reference routes. Observed aggregate km per completed delivery is primary. P3
+is the preferred supporting payload-adjusted association and P4 is a week
+sensitivity. The canonical reporting table is
+`outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`.
+
+Earlier H-A1, payload-harmonized, broad central, and 345-delivery strict-model
+files remain historical context, model lineage, or recorded-file sensitivity
+evidence.
 
 # Predictability
 
-To be added when predictive or model-based analyses are introduced.
+Predictive validation has not been completed. No current result should be
+described as an externally validated prediction. Future predictive or planning
+models require a defined target, temporal or external validation design,
+decision-use criterion, and error analysis before deployment or policy use.
 
 # Computability
 
-To be added after the reproducible pipeline is implemented.
+- Formal analysis is implemented in numbered `R/` files and the reproducible
+  pipeline rather than `ad_hoc/`.
+- Current Level 3 outputs preserve route selection, denominator construction,
+  payload coverage, distance exclusions, time coverage, and model inputs in
+  inspectable data and audit files.
+- Raw data remain local and ignored by Git. Reproduction therefore requires the
+  documented local raw inputs.
+- Publication values must be regenerated from formal outputs; they must not be
+  manually replaced in prose or tables.
 
-# Stability
+# Stability Checks Completed
 
-Planned checks:
+- Three denominator evidence levels are reported separately: L1 visible N, L2
+  optimistic terminal-Return bound, and L3 strict continuous records.
+- The Level 3 comparison is reported for both full Oslo/pilot and central-seven
+  / 3 km scopes.
+- P0 reproduces the observed delivery-weighted KPI ratio, P3 adds route-average
+  weight and volume, and P4 adds calendar-week fixed effects.
+- Route-level HC1 sandwich uncertainty is reported for the current P0-P4
+  sequence.
+- Central distance-tail records were audited and 19 reviewed routes remain
+  outcome-specifically quarantined from the relevant distance summaries.
+- Product-weight distributions and payload coverage are reported; Level 3 does
+  not use a p95 payload exclusion.
+- The earlier broad, service-envelope, and strict 345-delivery models remain
+  available for lineage and sensitivity comparisons.
 
-- Alternative date windows.
-- Alternative CCNY/home-delivery matching definitions.
-- Alternative treatment of failed, canceled, and not-visited stops.
-- Alternative emissions assumptions.
-- Alternative customer trip allocation assumptions.
+# Remaining Stability Limits
+
+- L3 is strongly selected and the central comparison is origin-unmatched:
+  retained home routes originate at Furuset while CCNY patterns originate at
+  Billingstad.
+- Confidence intervals condition on the supplied records and do not include
+  systematic missing-route-context uncertainty.
+- Route-level HC1 uncertainty does not account for reuse of the 17 recurring
+  CCNY distance patterns.
+- The full-scope L2 population retains an unverified recorded distance above
+  500 km and is not a preferred estimate.
+- Customer travel, counterfactual behavior, GHG, PM, and footprint-minute
+  results remain assumption-sensitive first-pass evidence.
+- Predictive, network-access, and causal validation remain incomplete.
+
+# Phase-Transition Rule
+
+The next workstreams are scientific chapter writing and questionnaire/register
+analysis. A new result may enter the publication layer only after formal
+implementation, audit outputs, proportionate tests, VDS updates, and report
+regeneration.

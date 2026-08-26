@@ -16,6 +16,27 @@ hypothesis appearing here is not a claim. It is a candidate question with an
 explicit data basis, stakeholder relevance, feasible method, current claim
 strength, limitations, and future study implication.
 
+## 2026-08-26 Phase Status
+
+- The first operational model-development phase is complete for the current
+  publication checkpoint. H-A1 through H-A3 now have implemented Level 3
+  evidence, although the resulting estimates remain observational and subject
+  to the documented selection, origin, record-completeness, and CCNY
+  route-pattern limitations.
+- Current operational reporting uses
+  `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`.
+  Observed aggregate km per delivery is primary, P3 is the supporting
+  payload-adjusted association, and P4 is the week sensitivity.
+- The earlier H-A1 v1/v2, payload-harmonized, broad central, and 345-delivery
+  strict-model outputs remain historical context or sensitivity evidence.
+- Family B questionnaire hypotheses and their relationship to the separate
+  driver/register observations are the next analysis-planning priority. No
+  Family B model is preselected: the next task must first audit question
+  meaning, row grain, missingness, checkbox denominators, linkage feasibility,
+  and effective sample sizes.
+- Families C through E remain later exploratory or future-data work unless a
+  specific chapter requirement justifies advancing one of them.
+
 ## How To Use This Registry
 
 - Use this document before adding formal modeling logic to `R/10_modeling.R`.
@@ -34,6 +55,8 @@ strength, limitations, and future study implication.
   interpretation.
 - `association-feasible`: current data can support a statistical association
   model, with non-causal interpretation unless design assumptions are added.
+- `implemented-association`: a formal association analysis exists, but its
+  interpretation remains non-causal and subject to its registered guardrails.
 - `exploratory-only`: current data can support hypothesis generation or
   sensitivity analysis, but not strong statistical or policy claims.
 - `predictive-planning-candidate`: potentially useful for forecasting,
@@ -53,6 +76,11 @@ strength, limitations, and future study implication.
   adds route-level payload features for 3,265 routes.
 - Payload common support: `outputs/07_analysis_ready/data/payload_harmonized/operational_efficiency_routes_payload_harmonized_ccny_p95.csv`
   has 1,313 retained routes under the `ccny_p95` common-support rule.
+- Current Level 3 operational data:
+  `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv`
+  contains 487 full-pilot home rows, 48 central-seven / 3 km home rows, and 204
+  central CCNY reference rows. The current P3 model dataset separately adds the
+  full-scope CCNY reference population.
 - Survey behavior: `outputs/07_analysis_ready/data/customer_behavior/customer_survey_respondent_themes.csv`
   has 141 complete respondents with transport, counterfactual choice,
   satisfaction, message recall, environmental belief, motives, and demographics.
@@ -72,7 +100,8 @@ strength, limitations, and future study implication.
 - Stakeholder relevance: IKEA logistics, Oslo urban freight planning,
   environment, future logistics planning.
 - Decision question: Is CCNY still associated with lower route-km per delivery
-  than home delivery after adjusting for route size and payload?
+  than home delivery in the selected Level 3 populations after adjusting for
+  route-average delivery weight and volume?
 - Outcome variable: route-km intensity, such as `route_distance_km` with a
   delivery-count offset, or `km_per_completed_delivery`.
 - Candidate predictors: `delivery_mode`, `completed_delivery_rows`, payload
@@ -80,7 +109,12 @@ strength, limitations, and future study implication.
 - Data source and unit: route-level operational and payload tables; one row per
   route.
 - Feasible method: association model plus robust sensitivity checks.
-- Current claim strength: `association-feasible`.
+- Current claim strength: `implemented-association`.
+- Current implementation status: P0-P4 are complete for full Oslo/pilot Level 3
+  and central-seven / 3 km Level 3. The observed KPI is primary; P3 is the
+  supporting adjusted association and P4 is the week sensitivity. The central
+  P3 ratio is 0.681 (95% route-robust CI 0.517 to 0.896); the full-scope P3
+  ratio is 0.904 (0.795 to 1.029).
 - Main risks and confounders: CCNY is not randomly assigned; delivery mode is
   confounded with geography, product mix, payload envelope, operating design,
   route planning, and customer selection.
@@ -103,7 +137,9 @@ strength, limitations, and future study implication.
 - Data source and unit: route-level payload feature table; one row per route.
 - Feasible method: descriptive decomposition, common-support analysis, and
   association modeling.
-- Current claim strength: `association-feasible`.
+- Current claim strength: `implemented-association` for the registered average
+  weight/volume adjustment; additional payload-mechanism questions remain
+  exploratory.
 - Main risks and confounders: payload variables partly encode service type;
   heavy/large deliveries may be structurally unsuitable for CCNY; adjustment can
   hide rather than solve service-selection differences.
@@ -124,7 +160,9 @@ strength, limitations, and future study implication.
   retained route.
 - Feasible method: robustness checks across GLM-style models, log transforms,
   quantile/median models, nonparametric summaries, and outlier exclusions.
-- Current claim strength: `association-feasible`.
+- Current claim strength: `implemented-association` for the current P0-P4
+  sequence and scope sensitivity; broader model-family and pattern-aware
+  validation remains incomplete.
 - Main risks and confounders: common support does not create exchangeability;
   retained home-delivery routes can still differ from CCNY routes.
 - Missing data needed: true service eligibility, customer address zones,
@@ -666,20 +704,23 @@ strength, limitations, and future study implication.
   logistics planning evidence that is stronger than post hoc descriptive
   analysis.
 
-## Prioritization For First Formal Modeling Phase
+## Prioritization For The Publication-Preparation Phase
 
-1. Start with H-A1, H-A2, and H-A3 because they use the strongest current data
-   and extend the existing operational-efficiency finding without making causal
-   or emissions claims.
-2. Treat H-B1, H-B4, and H-B5 as exploratory survey models only, with small
-   pre-specified model sets and clear sample-size caveats.
-3. Treat H-C1 through H-C5 as urban-planning hypotheses for descriptive and
-   future-pilot design, not current claim-ready models.
-4. Treat H-D1 through H-D5 as sensitivity and assumption-readiness work; do not
-   convert vehicle-km scenarios into emissions claims until assumptions are
-   approved.
-5. Use H-E1 through H-E6 to guide new data collection and future pilot design
-   rather than current statistical claims.
+1. Freeze H-A1 through H-A3 as the current operational checkpoint unless a
+   documented publication requirement or verified source correction warrants a
+   formal update. Do not add models merely because they are available.
+2. Begin Family B with a questionnaire/register source and feasibility audit.
+   Use descriptive denominators and missingness first; pre-specify only a small
+   model set that the effective sample size and question structure can support.
+3. Keep survey respondents and driver/register observations separate unless a
+   documented linkage key and compatible grain exist. Triangulation across
+   sources is not respondent-level pooling.
+4. Advance H-B1, H-B4, H-B5, or another Family B question only after the audit
+   ranks it by scientific relevance, measurement validity, sample support, and
+   chapter contribution.
+5. Treat H-C1 through H-C5 as descriptive or future-pilot planning hypotheses,
+   H-D1 through H-D5 as scenario/assumption-readiness work, and H-E1 through
+   H-E6 as future data-collection or validation design.
 
 ## Cross-References
 

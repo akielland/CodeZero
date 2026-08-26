@@ -15,6 +15,20 @@ If the repository feels large, start with `PROJECT_MAP.md`. It explains which
 files are trusted evidence, which files are exploratory, and which generated
 outputs should only be opened when tracing or debugging a result.
 
+## Current Phase
+
+The operational-efficiency analysis reached a publication-preparation
+checkpoint on 2026-08-26. Current reporting uses the Level 3 continuous
+Pickup-to-Return home-route population and scope-matched CCNY references. The
+observed aggregate km-per-delivery KPI is primary, P3 is the supporting
+payload-adjusted association, and P4 is a week sensitivity. Earlier H-A1,
+payload-harmonized, broad central, and 345-delivery strict-model outputs remain
+in the repository as historical context or sensitivity evidence.
+
+The next two workstreams are scientific book-chapter writing and a separate
+questionnaire/register-data analysis. Read `AGENTS.md` before starting either
+stream; it contains the canonical reading order and claim guardrails.
+
 ## Project Structure
 
 The project uses a readable numbered R pipeline. The numbered files are the human learning path; `_targets.R` is the reproducible execution map.

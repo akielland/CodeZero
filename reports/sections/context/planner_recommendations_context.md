@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Use this context brief for Chat 4: City-Planner Recommendations. The goal is to
-translate the pilot evidence into careful planning implications without turning
-exploratory evidence into final claims.
+Use this context brief for the planner-recommendations stage of the scientific-
+writing workstream. The goal is to translate the pilot evidence into careful
+planning implications without turning exploratory evidence into final claims.
 
 ## Relevant Chapter Sections
 
@@ -20,6 +20,8 @@ exploratory evidence into final claims.
 - `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md`
 - `outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_area_benchmark_methodology_and_interpretation.md`
 - `outputs/12_decision_outputs/briefs/delivery_vehicle_congestion_pressure_first_pass.md`
+- `outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md`
+- `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`
 - `vds/assumptions.yml`
 - `vds/decision_log.md`
 
@@ -31,6 +33,8 @@ exploratory evidence into final claims.
 - Do not claim final emissions reductions, final network congestion effects, or
   staffing requirements.
 - Keep freight-operator impacts separate from customer-side travel impacts.
+- Distinguish observed Level 3 KPIs from P3 adjusted associations and from
+  first-pass scenario indicators.
 
 ## Open Decisions
 
@@ -45,4 +49,3 @@ exploratory evidence into final claims.
 - Recommendations are planned but not drafted in chapter prose.
 - This workstream should start after the framing and current results language
   are stable.
-

@@ -19,13 +19,15 @@ Travel, and Planning Evidence from the CodeZero CCNY Pilot
 The CodeZero CCNY pilot is an urban freight systems case: neighborhood
 pickup-point delivery was associated with lower delivery-company route
 kilometres per completed delivery than home delivery in the observed
-Oslo/pilot setting, but the planning value of that consolidation depends on
-payload fit, customer travel, counterfactual behavior, geography, delivery
-vehicle impacts, and street-use pressure. The chapter's strongest current
-evidence is operational route efficiency. Its broader contribution is to show
-how that operational signal can be connected to decision-relevant scenario
-evidence while keeping final emissions, congestion, staffing, net-impact, and
-causal claims guarded until the supporting evidence is complete.
+Oslo/pilot setting. The strongest internally aligned comparison uses Level 3
+continuous Pickup-to-Return home records and shows that the magnitude depends
+materially on geography and payload adjustment. Systematic missing home-route
+context is itself a central methodological finding. The planning value of the
+consolidation signal also depends on payload fit, customer travel,
+counterfactual behavior, geography, delivery-vehicle impacts, and street-use
+pressure. The chapter's contribution is therefore both substantive and
+methodological: it reports the urban logistics signal while showing how source
+completeness and evidence hierarchy constrain defensible pilot claims.
 
 ## Planned Chapter Architecture
 
@@ -60,6 +62,8 @@ causal claims guarded until the supporting evidence is complete.
 #### 3. Data Sources And Evidence Lifecycle
 
 - Route-level operational data for CCNY and home delivery.
+- Home-route StopNumber completeness, raw-to-harmonized reconciliation, and
+  three-level denominator sensitivity.
 - Payload and comparability data.
 - Customer survey and driver-observation data.
 - Pickup-area and central-7 / 3 km geography outputs.
@@ -73,15 +77,24 @@ causal claims guarded until the supporting evidence is complete.
 - Descriptive route-efficiency metrics:
   - aggregate route km per completed delivery;
   - route-level mean and median km per completed delivery as context.
-- Payload harmonization:
-  - use `ccny_p95` as the current common-support rule;
-  - retain the distinction between full observed operation and comparable
-    payload scope.
+- Route-record validity and denominator hierarchy:
+  - L1 uses visible completed positions;
+  - L2 is a deliberately optimistic upper-denominator bound;
+  - L3 uses continuous Pickup-to-Return records and is the current internal-
+    alignment population;
+  - never describe L2 as corrected N or L3 as representative of all routes.
+- Payload context:
+  - Level 3 applies no p95 exclusion;
+  - report the observed product-weight imbalance and payload coverage;
+  - retain the earlier `ccny_p95` analysis as historical service-envelope
+    context.
 - Statistical modeling:
-  - H-A1 adjusted route-km intensity model;
-  - central 7 / 3 km adjusted route-efficiency model;
-  - GLM-style robustness beyond the first-pass adjusted model;
-  - model-family comparison for route-km intensity and delivery density;
+  - P0 delivery-weighted Gamma log-link baseline aligned with the observed
+    aggregate km-per-delivery KPI;
+  - P3 adds route-average weight and volume and is the preferred supporting
+    adjusted association;
+  - P4 adds week fixed effects as a sensitivity;
+  - report both full Oslo/pilot and central 7 / 3 km Level 3 scopes;
   - route-level unit of analysis;
   - association interpretation only.
 - Exploratory scenario methods:
@@ -92,14 +105,19 @@ causal claims guarded until the supporting evidence is complete.
 
 #### 5. Results
 
-- Main operational-efficiency result:
-  - CCNY uses fewer route km per delivery in the observed Oslo/pilot scope.
-- Payload-harmonized result:
-  - the same direction holds under the `ccny_p95` common-support rule.
-- Adjusted association evidence:
-  - H-A1 supports lower route-km intensity for CCNY after simple payload and
-    week adjustment;
-  - central 7 / 3 km model points in the same direction.
+- Main data-validity result:
+  - most broad central home-route records cannot be certified as complete;
+  - the delivered files preserve the numbered gaps and the pipeline did not
+    create them;
+  - broad route-km-per-visible-delivery results are recorded-file sensitivities.
+- Current Level 3 operational-efficiency result:
+  - full Oslo/pilot observed CCNY/home ratio 0.615; P3 0.904 (95% route-robust
+    CI 0.795 to 1.029; p = 0.126);
+  - central 7 / 3 km observed ratio 0.511; P3 0.681 (0.517 to 0.896; p = 0.006);
+  - observed arithmetic remains primary and P3 is supporting adjusted evidence.
+- Historical context:
+  - the earlier full, `ccny_p95`, H-A1, and broad-central results show model and
+    sample lineage but are not the current publication baseline.
 - Central 7 / 3 km urban-core indicators:
   - route km per delivery;
   - delivery-company vehicle minutes per delivery;
@@ -112,6 +130,14 @@ causal claims guarded until the supporting evidence is complete.
 #### 6. Limitations
 
 - Observational design: no causal effect claim.
+- Systematic missing home-route context prevents broad like-for-like
+  numerator-denominator verification.
+- L3 improves internal alignment but is selected; the central home subset has
+  48 routes / 347 deliveries and is not representative by construction.
+- The central comparison is origin-unmatched: retained home routes originate at
+  Furuset while the CCNY patterns originate at Billingstad.
+- Route-level HC1 uncertainty does not include systematic source uncertainty or
+  recurring CCNY route-pattern reuse.
 - Route-planning, geography, service eligibility, product mix, customer
   selection, and pilot operations remain confounders.
 - Central 7 / 3 km geography uses straight-line catchments and postcode-centroid
@@ -173,22 +199,23 @@ causal claims guarded until the supporting evidence is complete.
 
 ### Current Core Models For The Chapter
 
-- H-A1 adjusted route-km intensity model:
-  - primary formal adjusted association evidence;
-  - output location: `outputs/09_statistical_analysis/h_a1_operational_efficiency/`.
-- Central 7 / 3 km adjusted route-efficiency model:
-  - urban-core model aligned with the chapter's applied reporting lens;
-  - output location: `outputs/09_statistical_analysis/central7_3km_route_efficiency/`.
+- Level 3 P0-P4 route-efficiency sequence in two scope-matched comparisons:
+  - current publication-facing operational model family;
+  - observed KPI is primary, P3 is supporting, and P4 is sensitivity;
+  - canonical output: [Level 3 P3 reporting summary](../../outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv).
+- Three-level StopNumber sensitivity:
+  - L1, L2, and L3 expose denominator uncertainty without treating missing
+    positions as known deliveries;
+  - canonical notes: [StopNumber sensitivity notes](../../outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md).
+- Historical model lineage:
+  - H-A1 v1/v2, earlier payload service-envelope, broad central, R1, and the
+    345-delivery strict models remain audit/sensitivity evidence.
 
-### Candidate Model Expansions
+### Later Model Work Only If Publication-Justified
 
-- Expanded GLM and robustness models:
-  - compare log-linear route-km intensity models, Gamma GLM models with
-    delivery-count offsets, and Poisson/quasi-Poisson/negative-binomial
-    delivery-density models;
-  - test alternative payload specifications, outlier rules, and common-support
-    definitions;
-  - use model-family agreement as robustness evidence, not causal proof.
+- Do not expand the operational model family merely to add complexity. A new
+  operational model must answer a specific chapter question, address a named
+  limitation, or respond to verified source information.
 - Payload mechanism models:
   - estimate how payload weight, volume, and large-item route composition relate
     to the CCNY/home efficiency gap.
@@ -222,14 +249,14 @@ causal claims guarded until the supporting evidence is complete.
 
 ### Repo Locations For Modeling Work
 
-- `R/10_modeling.R`: formal statistical model logic.
-- `vds/modeling_hypothesis_registry.md`: model hypotheses and interpretation
+- [Modeling code](../../R/10_modeling.R): formal statistical model logic.
+- [Modeling hypothesis registry](../../vds/modeling_hypothesis_registry.md): model hypotheses and interpretation
   rules before implementation.
-- `outputs/09_statistical_analysis/`: GLM and statistical association model
+- [Statistical-analysis outputs](../../outputs/09_statistical_analysis/): GLM and statistical association model
   outputs.
-- `outputs/10_predictive_modeling/`: optimization or predictive planning models
+- [Predictive-modeling outputs](../../outputs/10_predictive_modeling/): optimization or predictive planning models
   after validation or scenario-evaluation rules are defined.
-- `outputs/11_sensitivity_validation/`: robustness checks, counterfactual
+- [Sensitivity and validation outputs](../../outputs/11_sensitivity_validation/): robustness checks, counterfactual
   stability checks, scenario stability, and alternative assumption tests.
 
 ## Evidence Map
@@ -237,51 +264,52 @@ causal claims guarded until the supporting evidence is complete.
 ### Carry-Forward Evidence
 
 - Operational route efficiency:
-  - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
-  - `outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv`
-- H-A1 adjusted association:
-  - `outputs/09_statistical_analysis/h_a1_operational_efficiency/docs/h_a1_modeling_notes.md`
-  - `outputs/09_statistical_analysis/h_a1_operational_efficiency/tables/h_a1_model_coefficients.csv`
-- Central 7 / 3 km modeling:
-  - `outputs/09_statistical_analysis/central7_3km_route_efficiency/docs/central7_3km_modeling_notes.md`
-  - `outputs/09_statistical_analysis/central7_3km_route_efficiency/tables/central7_3km_model_coefficients.csv`
+  - [StopNumber sensitivity notes](../../outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md)
+  - [Level 3 operational summary](../../outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_operational_summary.csv)
+  - [Level 3 P3 reporting summary](../../outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv)
+  - [Level 3 route dataset](../../outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv)
+- Route-record data validity:
+  - [Home-route record incompleteness note](../../outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md)
+- Historical operational context:
+  - [Payload-harmonized milestone brief](../../outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md)
+  - [Historical H-A1 modeling notes](../../outputs/09_statistical_analysis/h_a1_operational_efficiency/docs/h_a1_modeling_notes.md)
+  - [Historical broad-central outputs](../../outputs/09_statistical_analysis/central7_3km_route_efficiency/)
 
 ### Exploratory Supporting Evidence
 
 - Customer behavior and counterfactual vehicle-km:
-  - `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
+  - [Customer-behavior first-pass brief](../../outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md)
 - Electric delivery-van GHG:
-  - `outputs/12_decision_outputs/briefs/electric_van_ghg_first_pass.md`
+  - [Electric-van GHG first-pass brief](../../outputs/12_decision_outputs/briefs/electric_van_ghg_first_pass.md)
 - Delivery-van PM:
-  - `outputs/12_decision_outputs/briefs/delivery_van_pm_first_pass.md`
+  - [Delivery-van PM first-pass brief](../../outputs/12_decision_outputs/briefs/delivery_van_pm_first_pass.md)
 - Delivery-vehicle footprint-minutes:
-  - `outputs/12_decision_outputs/briefs/delivery_vehicle_congestion_pressure_first_pass.md`
+  - [Delivery-vehicle footprint-minute brief](../../outputs/12_decision_outputs/briefs/delivery_vehicle_congestion_pressure_first_pass.md)
 - Current living report:
-  - `reports/codezero_report.Rmd`
-  - `outputs/13_reports/codezero_report.md`
+  - [Living report source](../codezero_report.Rmd)
+  - [Rendered living report](../../outputs/13_reports/codezero_report.md)
 
 ### Governance And Guardrails
 
-- `vds/decision_log.md`
-- `vds/assumptions.yml`
-- `vds/modeling_hypothesis_registry.md`
-- `AGENTS.md`
+- [Decision log](../../vds/decision_log.md)
+- [Assumptions register](../../vds/assumptions.yml)
+- [Modeling hypothesis registry](../../vds/modeling_hypothesis_registry.md)
+- [Agent context](../../AGENTS.md)
 
 ## Claim Guardrails
 
 ### Claims The Chapter Can Make Strongly
 
-- CCNY used fewer route kilometres per completed delivery than home delivery in
-  the observed Oslo/pilot scope.
-- The same direction holds after payload common-support filtering under
-  `ccny_p95`.
+- The delivered home-route files contain systematic missing route context, and
+  the CodeZero harmonization pipeline did not create the numbered gaps.
+- In the selected Level 3 comparisons, observed CCNY route km per verified
+  delivery is lower than observed home-delivery route km per verified delivery.
 
 ### Claims The Chapter Can Make Carefully
 
-- Adjusted route-level models support an association between CCNY and lower
-  route-km intensity.
-- Expanded GLM models can strengthen robustness evidence if the direction is
-  stable across defensible model families, but they do not establish causality.
+- In central 7 / 3 km Level 3, P3 supports an adjusted association between CCNY
+  and lower route-km intensity; in full Oslo/pilot Level 3 the P3 interval
+  includes one.
 - The central 7 / 3 km urban-core case provides a coherent exploratory reporting
   lens where multiple indicators point in the same direction.
 - Counterfactual models can clarify plausible without-CCNY scenarios, but they
@@ -312,20 +340,31 @@ causal claims guarded until the supporting evidence is complete.
 
 ## Suggested Writing Order
 
-1. Refine the chapter thesis and abstract-style summary.
-2. Draft Part I methods around the current pipeline and evidence lifecycle.
-3. Draft Part I results around operational route efficiency and modeling.
-4. Decide which new model family to prioritize next.
-5. Draft Part II city-planner recommendations.
-6. Revisit limitations and claim language after the modeling roadmap is updated.
-7. Convert selected sections into final book-chapter prose.
+1. Confirm book/editor requirements, audience, length, citation style, and
+   deliverable format before drafting.
+2. Freeze a compact evidence-and-claim matrix from the current canonical files.
+3. Finalize the chapter thesis and architecture around the data-validity result,
+   Level 3 operational evidence, and city-planning contribution.
+4. Draft methods and limitations before results prose so denominators, evidence
+   levels, and claim boundaries are fixed.
+5. Draft results from generated tables and figures, with observed KPI and P3
+   clearly separated.
+6. Integrate questionnaire/register results only after that separate analysis
+   reaches a documented checkpoint.
+7. Draft planner implications, introduction, abstract, and conclusion after the
+   empirical core is stable.
+8. Run a final claim-to-source, number, terminology, and cross-section
+   consistency audit before Word export.
 
 ## Open Decisions
 
 - Confirm final chapter title and book/editor requirements.
 - Decide whether Part II is a full second part or a shorter applied implications
   section.
-- Choose the next model expansion to implement.
+- Decide whether the route-record incompleteness finding belongs in the main
+  results, a methods/data-quality subsection, or both.
+- Decide how the pending questionnaire/register results will enter the chapter
+  without delaying the operational evidence draft.
 - Decide how much quantitative detail belongs in the chapter body versus tables
   or appendix.
 - Treat the central 7 / 3 km case as the primary narrative lens, with the

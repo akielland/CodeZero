@@ -6,22 +6,22 @@ neighborhood pickup-point logistics could be useful in future city
 logistics systems. It should be updated as analysis improves.
 
 The recorded operational tables consistently show fewer route kilometres
-per visible completed delivery for CCNY than for home delivery. In the
-full scoped comparison, the recorded values are **4.35 km per delivery**
-for CCNY and **15.70** for home delivery; the same direction holds under
-the `ccny_p95` payload rule. These broad home-delivery values now
-require source reconciliation because the underlying files contain
-systematic missing route context. They are recorded-file evidence, not
-yet claim-ready route-efficiency estimates.
+per visible completed delivery for CCNY than for home delivery, but the
+broad home files contain systematic missing route context. The current
+full Oslo/pilot Level 3 comparison therefore restricts home delivery to
+continuous Pickup-to-Return records. Observed intensity is **4.347 km
+per delivery for CCNY** and **7.065 for home delivery**. P3 attenuates
+the CCNY/home ratio to **0.904** (95% route-robust CI **0.795 to
+1.029**), so its interval includes one.
 
 The central urban case is the **7 central pickup points with a 3 km
-straight-line catchment**, but its home-delivery files contain
-systematic missing route context. Only **48 of 495** cleaned home
-records can be certified as continuous Pickup-to-Return records. In that
-strict subset, CCNY used **3.84 route km per delivery** versus **7.55**
-for home delivery. The direction still favours CCNY, but this is a
-selected, origin-unmatched comparison rather than a representative
-estimate for every home route.
+straight-line catchment**. Only **48 of 495** cleaned home records enter
+the Level 3 comparison, contributing **347 verified deliveries**.
+Observed intensity is **3.840 km per delivery for CCNY** versus **7.508
+for home delivery**; P3 gives a CCNY/home ratio of **0.681** (95%
+route-robust CI **0.517 to 0.896**). This is a selected,
+origin-unmatched association rather than a representative or causal
+estimate.
 
 The report does **not** make a final emissions, congestion, staffing, or
 net-impact claim. Customer pickup travel, without-CCNY behavior, exact
@@ -43,13 +43,16 @@ Oslo municipal boundary.
 
 Evidence status:
 
--   **Carry-forward descriptive evidence:** route-km efficiency in full
-    and payload-harmonized scopes.
--   **Adjusted association evidence:** H-A1 and the central 7 / 3 km
-    route model.
+-   **Primary current operational evidence:** observed Level 3 aggregate
+    km per verified completed delivery in full Oslo/pilot and central 7
+    / 3 km comparisons.
+-   **Supporting current adjusted evidence:** Level 3 P3
+    payload-adjusted associations, with P4 as a week sensitivity.
 -   **Data-validity finding:** most central home-delivery records cannot
     be certified as complete route logs; broad central route-km results
     are recorded-file sensitivities.
+-   **Historical context and model lineage:** earlier full, `ccny_p95`,
+    H-A1, broad-central, R1, and 345-delivery strict-model outputs.
 -   **Exploratory first-pass evidence:** customer counterfactual
     vehicle-km, delivery-company time, driver-week involvement, PM/GHG
     arithmetic, and congestion-pressure proxy.
@@ -445,14 +448,15 @@ causal confidence intervals.
 
 # Statistical Evidence
 
-The current H-A1 v2 primary sequence uses the **CCNY p95
+The publication-facing statistical evidence is the Level 3 P0-P4
+sequence reported above. The earlier H-A1 v2 service-envelope sequence
+is retained here as historical model lineage and sensitivity context; it
+is not the current operational baseline. It uses the **CCNY p95
 service-envelope scope** and gives each route a delivery-count analysis
-weight. This makes the mode coefficient target the same
-delivery-weighted arithmetic scale as the reported KPI. After excluding
-nonpositive-distance routes that cannot enter a Gamma model, the
-mode-only P0 ratio is **0.273** (95% route-robust CI **0.222 to
-0.335**). P0 exactly reproduces the model-eligible descriptive ratio; it
-differs slightly from the all-retained-routes service-envelope ratio
+weight. After excluding nonpositive-distance routes that cannot enter a
+Gamma model, its mode-only P0 ratio is **0.273** (95% route-robust CI
+**0.222 to 0.335**). P0 reproduces the model-eligible descriptive ratio;
+it differs slightly from the all-retained-routes service-envelope ratio
 because 15 retained home-delivery routes have nonpositive recorded
 distance.
 
@@ -888,23 +892,23 @@ urban consolidation approach under the right conditions:
 
 # Next Analysis Work
 
-Other evidence should keep being updated as the analysis matures:
-customer pickup behavior, counterfactual vehicle-km, delivery-company
-time, driver-week involvement, PM/GHG first-pass arithmetic, central 7 /
-3 km modeling, and future geography/network-access upgrades.
+The project is now in publication preparation. The operational Level 3
+checkpoint should remain fixed unless a verified source correction or a
+specific publication requirement warrants a formal pipeline update.
 
-The next useful analysis path is targeted, not broad. Priorities are:
+The next work is split into two focused streams:
 
--   Improve the central 7 / 3 km model with route-density, payload, and
-    week sensitivity checks.
--   Replace straight-line catchments with walking-network service areas
-    and official boundary clipping.
--   Improve customer travel assumptions with better origin and
-    trip-chain evidence.
--   Validate PM/GHG factors and add customer-side emissions only when
-    assumptions are approved.
--   Keep the report updated from generated tables and curated figures so
-    it remains a living decision document.
+-   Scientific book-chapter writing should freeze an evidence-and-claim
+    matrix, draft methods and limitations before results, and source
+    every value from the canonical generated outputs.
+-   Questionnaire/register-data analysis should begin with source
+    meaning, native row grain, missingness, checkbox denominators, and
+    linkage feasibility before selecting a compact model set.
+
+Later priorities remain IKEA source reconciliation, walking-network and
+official-boundary geography, improved customer-origin and trip-chain
+evidence, predictive validation, and customer-inclusive emissions after
+assumptions are approved.
 
 # Key Tables
 

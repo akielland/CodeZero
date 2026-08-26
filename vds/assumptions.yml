@@ -288,7 +288,16 @@ modeling:
     time_metric_rule: "For home delivery, use first Pickup ActualArrival to final Return ActualArrival only when the existing strict time screen passes. For CCNY, use valid positive RouteStart-to-RouteEnd elapsed time. Calculate the pooled KPI as total eligible route-window minutes divided by the Level 3 completed-delivery count on the same timed routes; do not use the unweighted mean of route-level ratios. Report route and delivery coverage. Interpret this as delivery-company vehicle/driver time, not customer time, staffing time, or literal wall-clock time to complete one delivery."
     load_factor_rule: "Use the confirmed 950 kg vehicle carrying capacity; the 75% threshold is 712.5 kg. For home delivery, the denominator is complete-payload route records with exactly one visible Pickup; multiple-Pickup records are excluded because route-total payload may span reloading waves. For CCNY, assume one depot departure and require complete delivery weights. Report the result as the share of eligible departure records, not the share of distinct physical vehicles."
 
+publication_reporting:
+  current_phase: "Publication preparation after the 2026-08-25 Level 3 operational-efficiency checkpoint."
+  canonical_operational_result: "Use outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv for current full Oslo/pilot and central-seven / 3 km observed and adjusted route-efficiency reporting."
+  evidence_hierarchy: "Observed total route km divided by verified completed deliveries is primary; P3 is the preferred supporting payload-adjusted association; P4 is a calendar-week sensitivity; L1 and L2 are denominator sensitivities; older H-A1, broad-central, payload-harmonized, and 345-delivery strict-model outputs are historical context or audit evidence."
+  level3_selection_rule: "Level 3 applies no p95 payload exclusion. Home routes must have continuous StopNumber positions starting at 1, visible Pickup and Return, and final maximum StopNumber equal to Return; N is distinct visible numbered completed Delivery positions."
+  writing_rule: "Publication prose may summarize generated evidence but must not manually replace values, silently change denominators, upgrade claim status, or introduce a new analysis outside the formal pipeline."
+  questionnaire_register_rule: "Treat questionnaire respondents and driver/register observations as different source populations and row grains. Do not create respondent-level linkage or pooled individual inference without a documented key and defensible linkage design. Begin with source, variable, missingness, denominator, and linkage audits before modeling."
+  change_control_rule: "A new result enters publication evidence only after formal pipeline implementation, audit outputs, proportionate tests, decision-log and assumptions updates, and regeneration of affected reports."
+
 vds_pcs:
-  predictability: "To be assessed when predictive or model-based analyses are introduced."
-  computability: "Pipeline should be rerunnable from raw inputs."
-  stability: "Key conclusions should be checked across alternative definitions, date windows, exclusions, and model families."
+  predictability: "Predictive validation is not completed; future predictive or planning models require an explicit target, validation design, and decision-use definition."
+  computability: "The formal pipeline should rerun from local raw inputs and regenerate current evidence without using ad_hoc outputs or manual value replacement."
+  stability: "Current operational stability evidence includes the L1-L3 StopNumber sensitivity, scope-matched full and central Level 3 comparisons, P0-P4 sequence, payload adjustment, distance audit, and route-level robust uncertainty. Systematic source uncertainty and recurring CCNY pattern reuse remain outside the confidence intervals."

@@ -2,9 +2,10 @@
 
 ## Purpose
 
-Use this context brief for Chat 1: Framing And Chapter Architecture. The goal is
-to refine the chapter title, thesis, abstract-style summary, introduction
-skeleton, and scientific contribution before detailed methods or results prose.
+Use this context brief for the framing stage of the scientific-writing
+workstream. The goal is to refine the chapter title, thesis, abstract-style
+summary, introduction skeleton, and scientific contribution after the evidence
+and claim matrix is frozen.
 
 ## Relevant Chapter Sections
 
@@ -19,12 +20,15 @@ skeleton, and scientific contribution before detailed methods or results prose.
 - `reports/sections/book_chapter_plan.md`
 - `reports/codezero_report.Rmd`
 - `outputs/13_reports/codezero_report.md`
-- `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
-- `outputs/09_statistical_analysis/h_a1_operational_efficiency/docs/h_a1_modeling_notes.md`
+- `outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md`
+- `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md`
+- `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`
 
 ## Guardrails
 
-- Present operational route efficiency as the strongest current evidence.
+- Present systematic route-record incompleteness as a main data-validity result.
+- Present observed Level 3 operational route efficiency as the primary current
+  KPI evidence and P3 as supporting adjusted association evidence.
 - Present adjusted models as association evidence, not causal evidence.
 - Keep environmental, traffic, customer-behavior, and net-impact language
   guarded.
@@ -45,5 +49,5 @@ skeleton, and scientific contribution before detailed methods or results prose.
 ## Current Writing Status
 
 - Initial framing scaffold exists in `reports/sections/drafts/00_chapter_working_draft.Rmd`.
-- Next work: refine title options, abstract-style summary, and introduction
-  paragraphs.
+- The scaffold predates the final Level 3 checkpoint and must not be treated as
+  authoritative for numbers, model status, or claim hierarchy.
