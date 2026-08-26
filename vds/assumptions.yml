@@ -112,8 +112,35 @@ traffic_congestion:
 survey:
   checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."
   counterfactual_use: "Survey responses describe what customers say they would have done without CCNY."
-  customer_travel_assumption_review_status: "Candidate scenario assumptions are proposed for review only; none are approved for emissions claims."
-  pickup_mode_baseline_review_rule: "For pickup modes with both survey and driver-observation evidence, current review baseline is the midpoint between sources with sensitivity bounds spanning both."
+  customer_travel_assumption_review_status: "The respondent-level current-footprint vehicle-km scenario is approved for exploratory implementation only; it is not approved for emissions, causal, or final net-impact claims. Earlier first-pass and counterfactual assumptions retain their recorded exploratory status."
+  pickup_mode_baseline_review_rule: "The earlier first-pass calculation used the midpoint between survey and driver-observation car shares. The respondent-level current-footprint primary analysis instead uses survey responses only and keeps driver/register observations separate pending source-protocol review."
+  current_footprint_respondent_level:
+    status: "Implemented exploratory current-footprint scenario; not claim-ready and not an emissions result."
+    survey_output_table: "outputs/08_exploratory_analysis/customer_behavior/current_footprint_v2/tables/customer_current_footprint_survey_scenarios.csv"
+    level3_comparison_table: "outputs/08_exploratory_analysis/customer_behavior/current_footprint_v2/tables/customer_current_footprint_level3_comparison.csv"
+    assumption_audit_table: "outputs/08_exploratory_analysis/customer_behavior/current_footprint_v2/audit/customer_current_footprint_assumption_audit.csv"
+    sensitivity_table: "outputs/11_sensitivity_validation/customer_behavior/current_footprint_v2/tables/customer_current_footprint_level3_sensitivity.csv"
+    source_population_rule: "Use the CCNY customer survey at respondent grain. Do not average or pool it with the aggregated driver/register observation rows."
+    mode_denominator_rule: "Require both outward and return checkbox groups to have at least one selected mode; report the resulting eligible denominator."
+    order_equivalent_rule: "Treat one eligible survey pickup response as one original CCNY order-equivalent for exploratory scaling; there is no verified survey-order linkage."
+    travel_time_direction_rule: "Treat var109 as one-way travel time to the pickup point."
+    travel_time_code4_primary_rule: "Interpret SPSS code 4 as 21-40 minutes with midpoint 30.5 minutes following source-owner approval; preserve the raw code/source label and retain literal 21-30 minutes with midpoint 25.5 as a sensitivity."
+    dedicated_trip_rule: "Convert the one-way time midpoint using the effective car speed and multiply by the observed number of car legs."
+    combined_no_extra_rule: "Assign 0 marginal car km when var88 reports no additional travel time."
+    combined_less_than_10_rule: "Use a 5-minute midpoint for less than 10 minutes of additional journey time."
+    combined_more_than_10_rule: "Use 15 minutes as primary with 10-minute and 30-minute one-factor sensitivities."
+    mixed_mode_rule: "Allocate 50% of combined-trip additional time to car when car is used with another mode; test 0% and 100%."
+    unknown_trip_rule: "Exclude the one car user with unknown trip type from the primary distance denominator; test combined/no-extra and dedicated alternatives."
+    effective_urban_car_speed_kmh:
+      low: 15
+      primary: 20
+      high: 25
+    level3_integration_rule: "Add survey-derived marginal customer car km/order only to the observed CCNY Level 3 route km/delivery KPI for the full Oslo/pilot and central 7 / 3 km scopes. Do not refit, add to, or reinterpret P3."
+    central_scope_transfer_rule: "Applying the overall survey average to central 7 / 3 km is an exploratory transfer scenario because respondents are not linked to pickup points."
+    counterfactual_boundary_rule: "Do not recalculate the without-CCNY counterfactual in this work item; keep it separate for later review."
+    ready_for_emissions_claim: false
+    ready_for_causal_claim: false
+    ready_for_final_net_impact_claim: false
   pickup_car_share_first_vehicle_scenario:
     low: "Driver-observed car share from customer_travel_assumption_review.csv."
     baseline: "Midpoint between survey any-car self-report and driver-observed car share."

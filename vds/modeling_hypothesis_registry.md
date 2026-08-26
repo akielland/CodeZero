@@ -29,11 +29,11 @@ strength, limitations, and future study implication.
   payload-adjusted association, and P4 is the week sensitivity.
 - The earlier H-A1 v1/v2, payload-harmonized, broad central, and 345-delivery
   strict-model outputs remain historical context or sensitivity evidence.
-- Family B questionnaire hypotheses and their relationship to the separate
-  driver/register observations are the next analysis-planning priority. No
-  Family B model is preselected: the next task must first audit question
-  meaning, row grain, missingness, checkbox denominators, linkage feasibility,
-  and effective sample sizes.
+- The Family B questionnaire/register source audit has begun. The first approved
+  implementation is an exploratory respondent-level H-B3 current-footprint
+  vehicle-km scenario; no inferential Family B model is preselected. Survey
+  respondents and driver/register rows remain separate, and other Family B
+  questions still require question-specific pre-specification.
 - Families C through E remain later exploratory or future-data work unless a
   specific chapter requirement justifies advancing one of them.
 
@@ -89,9 +89,12 @@ strength, limitations, and future study implication.
 - Pickup context: `outputs/07_analysis_ready/data/customer_behavior/customer_behavior_pickup_point_comparison.csv`
   has 10 pickup points with observed pickup-mode shares and simple context
   variables.
-- Vehicle-km scenarios: first-pass customer and counterfactual vehicle-km tables
-  exist under `outputs/08_exploratory_analysis/customer_behavior/tables/`, but
-  they remain exploratory and are not emissions claims.
+- Vehicle-km scenarios: the earlier first-pass customer and counterfactual tables
+  remain under `outputs/08_exploratory_analysis/customer_behavior/tables/`. The
+  respondent-level current-footprint scenario is under
+  `outputs/08_exploratory_analysis/customer_behavior/current_footprint_v2/`, with
+  sensitivities under `outputs/11_sensitivity_validation/customer_behavior/`.
+  All remain exploratory and are not emissions or final net-impact claims.
 
 ## Family A: Operational Efficiency And Logistics Design
 
@@ -278,7 +281,12 @@ strength, limitations, and future study implication.
   environmental motive.
 - Data source and unit: survey respondent table and customer-travel assumption
   tables; one row per respondent or scenario input.
-- Feasible method: descriptive analysis and sensitivity analysis.
+- Feasible method: respondent-level descriptive vehicle-km arithmetic and
+  one-factor sensitivity analysis. The implemented current-footprint scenario
+  uses observed car legs, dedicated versus combined trip type, reported
+  additional time, and an explicit time-to-distance conversion.
+- Implementation status: `implemented-exploratory-current-footprint`; outputs are
+  under `outputs/08_exploratory_analysis/customer_behavior/current_footprint_v2/`.
 - Current claim strength: `exploratory-only`.
 - Main risks and confounders: marginal distance is not directly measured;
   current rules are assumptions; trip purpose and route detour are unknown.
@@ -709,9 +717,11 @@ strength, limitations, and future study implication.
 1. Freeze H-A1 through H-A3 as the current operational checkpoint unless a
    documented publication requirement or verified source correction warrants a
    formal update. Do not add models merely because they are available.
-2. Begin Family B with a questionnaire/register source and feasibility audit.
-   Use descriptive denominators and missingness first; pre-specify only a small
-   model set that the effective sample size and question structure can support.
+2. Continue Family B from the questionnaire/register source and feasibility
+   audit. H-B3 current-footprint arithmetic is the first exploratory
+   implementation; use descriptive denominators and missingness first and
+   pre-specify only a small inferential model set that the effective sample size
+   and question structure can support.
 3. Keep survey respondents and driver/register observations separate unless a
    documented linkage key and compatible grain exist. Triangulation across
    sources is not respondent-level pooling.

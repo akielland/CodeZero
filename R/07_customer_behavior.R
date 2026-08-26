@@ -4393,3 +4393,465 @@ compute_nps_from_distribution <- function(distribution) {
   detractors <- sum(data$n[scores <= 6], na.rm = TRUE)
   round(100 * (promoters - detractors) / total, 1)
 }
+
+customer_current_footprint_scenario_spec <- function() {
+  data.frame(
+    scenario_id = c(
+      "primary",
+      "speed_15_kmh",
+      "speed_25_kmh",
+      "literal_21_30_label",
+      "extra_over_10_as_10_min",
+      "extra_over_10_as_30_min",
+      "mixed_mode_car_share_0pct",
+      "mixed_mode_car_share_100pct",
+      "unknown_trip_as_combined_zero",
+      "unknown_trip_as_dedicated"
+    ),
+    scenario_role = c("primary", rep("one_factor_sensitivity", 9)),
+    car_speed_kmh = c(20, 15, 25, 20, 20, 20, 20, 20, 20, 20),
+    time_code4_analytic_label = c(
+      rep("21-40 minutes (source-owner-approved analytic correction)", 3),
+      "21-30 minutes (literal SPSS-label sensitivity)",
+      rep("21-40 minutes (source-owner-approved analytic correction)", 6)
+    ),
+    time_code4_midpoint_min = c(30.5, 30.5, 30.5, 25.5, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5),
+    combined_less_than_10_midpoint_min = rep(5, 10),
+    combined_more_than_10_assumed_min = c(15, 15, 15, 15, 10, 30, 15, 15, 15, 15),
+    mixed_mode_car_time_share = c(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0, 1, 0.5, 0.5),
+    unknown_trip_treatment = c(rep("exclude", 8), "combined_zero", "dedicated"),
+    stringsAsFactors = FALSE
+  )
+}
+
+customer_current_footprint_checkbox_count <- function(survey, columns) {
+  existing <- columns[columns %in% names(survey)]
+  if (length(existing) == 0) {
+    return(rep(0L, nrow(survey)))
+  }
+  flags <- as.data.frame(lapply(existing, function(column) survey_checkbox_flag(survey[[column]])))
+  rowSums(flags, na.rm = TRUE)
+}
+
+customer_current_footprint_time_midpoint <- function(travel_time_code,
+                                                       code4_midpoint_min) {
+  out <- rep(NA_real_, length(travel_time_code))
+  out[travel_time_code == 1] <- 2.5
+  out[travel_time_code == 2] <- 8
+  out[travel_time_code == 3] <- 15.5
+  out[travel_time_code == 4] <- code4_midpoint_min
+  out[travel_time_code == 5] <- 50.5
+  out[travel_time_code == 7] <- 75
+  out
+}
+
+build_customer_current_footprint_components <- function(survey,
+                                                         scenario) {
+  required_columns <- c(
+    paste0("var101O", 322:335),
+    paste0("var100O", 306:319),
+    "var86",
+    "var88",
+    "var109"
+  )
+  missing_columns <- setdiff(required_columns, names(survey))
+  if (length(missing_columns) > 0) {
+    stop(
+      paste("Current-footprint survey inputs are missing:", paste(missing_columns, collapse = ", ")),
+      call. = FALSE
+    )
+  }
+  if (nrow(scenario) != 1) {
+    stop("Current-footprint component calculation requires one scenario row.", call. = FALSE)
+  }
+
+  outward_mode_columns <- paste0("var101O", 322:335)
+  return_mode_columns <- paste0("var100O", 306:319)
+  outward_car_columns <- c("var101O322", "var101O323")
+  return_car_columns <- c("var100O306", "var100O307")
+  outward_noncar_columns <- paste0("var101O", 324:335)
+  return_noncar_columns <- paste0("var100O", 308:319)
+
+  outward_mode_answered <- customer_current_footprint_checkbox_count(
+    survey,
+    outward_mode_columns
+  ) > 0
+  return_mode_answered <- customer_current_footprint_checkbox_count(
+    survey,
+    return_mode_columns
+  ) > 0
+  mode_eligible <- outward_mode_answered & return_mode_answered
+  outward_car <- customer_current_footprint_checkbox_count(survey, outward_car_columns) > 0
+  return_car <- customer_current_footprint_checkbox_count(survey, return_car_columns) > 0
+  car_legs <- as.integer(outward_car) + as.integer(return_car)
+  any_car <- car_legs > 0
+  any_noncar <- customer_current_footprint_checkbox_count(
+    survey,
+    c(outward_noncar_columns, return_noncar_columns)
+  ) > 0
+  mixed_car_noncar <- any_car & any_noncar
+
+  trip_type_code <- survey_numeric_value(survey$var86)
+  extra_time_code <- survey_numeric_value(survey$var88)
+  travel_time_code <- survey_numeric_value(survey$var109)
+  one_way_time_midpoint_min <- customer_current_footprint_time_midpoint(
+    travel_time_code,
+    scenario$time_code4_midpoint_min[[1]]
+  )
+
+  dedicated_trip <- any_car & trip_type_code == 1
+  combined_trip <- any_car & trip_type_code == 2
+  unknown_trip <- any_car & (is.na(trip_type_code) | trip_type_code == 0)
+  marginal_car_km <- rep(NA_real_, nrow(survey))
+  marginal_car_km[mode_eligible & !any_car] <- 0
+
+  dedicated_distance <- one_way_time_midpoint_min *
+    scenario$car_speed_kmh[[1]] / 60 * car_legs
+  marginal_car_km[mode_eligible & dedicated_trip] <- dedicated_distance[
+    mode_eligible & dedicated_trip
+  ]
+
+  combined_extra_min <- rep(NA_real_, nrow(survey))
+  combined_extra_min[extra_time_code == 1] <- 0
+  combined_extra_min[extra_time_code == 2] <- scenario$combined_less_than_10_midpoint_min[[1]]
+  combined_extra_min[extra_time_code == 3] <- scenario$combined_more_than_10_assumed_min[[1]]
+  combined_car_share <- ifelse(
+    mixed_car_noncar,
+    scenario$mixed_mode_car_time_share[[1]],
+    1
+  )
+  combined_distance <- combined_extra_min *
+    scenario$car_speed_kmh[[1]] / 60 * combined_car_share
+  marginal_car_km[mode_eligible & combined_trip] <- combined_distance[
+    mode_eligible & combined_trip
+  ]
+
+  if (scenario$unknown_trip_treatment[[1]] == "dedicated") {
+    marginal_car_km[mode_eligible & unknown_trip] <- dedicated_distance[
+      mode_eligible & unknown_trip
+    ]
+  } else if (scenario$unknown_trip_treatment[[1]] == "combined_zero") {
+    marginal_car_km[mode_eligible & unknown_trip] <- 0
+  } else if (scenario$unknown_trip_treatment[[1]] != "exclude") {
+    stop("Unknown current-footprint missing-trip treatment.", call. = FALSE)
+  }
+
+  data.frame(
+    mode_eligible = mode_eligible,
+    outward_car = outward_car,
+    return_car = return_car,
+    car_legs = car_legs,
+    any_car = any_car,
+    mixed_car_noncar = mixed_car_noncar,
+    dedicated_trip = dedicated_trip,
+    combined_trip = combined_trip,
+    unknown_trip = unknown_trip,
+    travel_time_code = travel_time_code,
+    one_way_time_midpoint_min = one_way_time_midpoint_min,
+    combined_extra_time_code = extra_time_code,
+    marginal_customer_car_km = marginal_car_km,
+    analysis_eligible = mode_eligible & !is.na(marginal_car_km),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_customer_current_footprint_survey_scenarios <- function(
+    survey,
+    scenario_spec = customer_current_footprint_scenario_spec()) {
+  rows <- lapply(seq_len(nrow(scenario_spec)), function(index) {
+    scenario <- scenario_spec[index, , drop = FALSE]
+    components <- build_customer_current_footprint_components(survey, scenario)
+    eligible <- components$analysis_eligible
+    mode_eligible <- components$mode_eligible
+    any_car <- components$any_car & mode_eligible
+    total_km <- sum(components$marginal_customer_car_km[eligible], na.rm = TRUE)
+    denominator <- sum(eligible)
+    car_distance_eligible <- eligible & components$any_car
+
+    data.frame(
+      scenario,
+      n_survey_records = nrow(survey),
+      n_mode_eligible = sum(mode_eligible),
+      n_analysis_eligible = denominator,
+      n_any_car = sum(any_car),
+      n_car_both_legs = sum(any_car & components$car_legs == 2),
+      n_car_one_leg = sum(any_car & components$car_legs == 1),
+      n_dedicated_car = sum(any_car & components$dedicated_trip),
+      n_combined_car = sum(any_car & components$combined_trip),
+      n_unknown_trip_car = sum(any_car & components$unknown_trip),
+      n_combined_car_no_extra_time = sum(
+        any_car & components$combined_trip & components$combined_extra_time_code == 1,
+        na.rm = TRUE
+      ),
+      n_combined_car_less_than_10_extra_min = sum(
+        any_car & components$combined_trip & components$combined_extra_time_code == 2,
+        na.rm = TRUE
+      ),
+      n_combined_car_more_than_10_extra_min = sum(
+        any_car & components$combined_trip & components$combined_extra_time_code == 3,
+        na.rm = TRUE
+      ),
+      n_mixed_mode_combined_car = sum(
+        any_car & components$combined_trip & components$mixed_car_noncar
+      ),
+      n_car_with_corrected_21_40_time_code = sum(any_car & components$travel_time_code == 4),
+      survey_any_car_share_pct = round(100 * sum(any_car) / sum(mode_eligible), 3),
+      total_marginal_customer_car_km_in_survey = round(total_km, 6),
+      marginal_customer_car_km_per_order = round(total_km / denominator, 6),
+      mean_marginal_car_km_among_included_car_users = round(
+        mean(components$marginal_customer_car_km[car_distance_eligible]),
+        6
+      ),
+      survey_order_unit_rule = "one eligible survey pickup response represents one CCNY order-equivalent",
+      source_population = "CCNY customer survey respondents; not linked to driver/register rows",
+      interpretation_status = "exploratory_current_footprint_scenario_not_causal_or_claim_ready",
+      stringsAsFactors = FALSE
+    )
+  })
+
+  dplyr::bind_rows(rows)
+}
+
+build_customer_current_footprint_assumption_audit <- function() {
+  data.frame(
+    assumption_id = c(
+      "survey_population",
+      "order_equivalent_unit",
+      "travel_time_direction",
+      "travel_time_code4_correction",
+      "dedicated_trip_distance",
+      "combined_no_extra_time",
+      "combined_less_than_10",
+      "combined_more_than_10",
+      "mixed_mode_combined_trip",
+      "unknown_trip_type",
+      "urban_car_speed",
+      "survey_driver_source_separation",
+      "level3_integration"
+    ),
+    primary_rule = c(
+      "Use only survey records with answered outward and return mode groups; report the eligible denominator.",
+      "Treat one eligible survey pickup response as one CCNY order-equivalent for scaling.",
+      "Interpret var109 as one-way travel time to the pickup point; use it for dedicated trips only.",
+      "Interpret SPSS code 4 as 21-40 minutes with midpoint 30.5 minutes, preserving the raw code and source label.",
+      "Multiply one-way midpoint time by 20 km/h and by the observed number of car legs.",
+      "Assign zero marginal car km when var88 reports no additional travel time.",
+      "Use a 5-minute midpoint for less than 10 minutes of additional combined-trip time.",
+      "Use 15 minutes for the open-ended more-than-10-minute combined-trip response.",
+      "Allocate 50% of combined-trip additional time to car when car was used on one leg with another mode.",
+      "Exclude car users who cannot classify the trip as dedicated or combined from the primary denominator.",
+      "Use 20 km/h effective urban car speed.",
+      "Use the respondent-level survey estimate as primary; do not average survey and driver/register observations.",
+      "Add survey-derived marginal customer car km/order to observed CCNY Level 3 route km/delivery only; leave P3 unchanged."
+    ),
+    sensitivity_rule = c(
+      "No denominator sensitivity beyond the documented mode eligibility audit.",
+      "Retain as an explicit scaling assumption; no verified order linkage exists.",
+      "One-direction car cases count one leg; two-direction car cases count two legs.",
+      "Repeat using the literal 21-30-minute label midpoint of 25.5 minutes.",
+      "Speed sensitivities at 15 and 25 km/h.",
+      "No positive-distance sensitivity is promoted to the primary result.",
+      "Held fixed at 5 minutes.",
+      "Repeat using 10 and 30 minutes.",
+      "Repeat with 0% and 100% car attribution.",
+      "Repeat treating the unknown trip as combined/no-extra and as dedicated.",
+      "15 and 25 km/h one-factor sensitivities.",
+      "Driver observations remain a separate future triangulation source after source-protocol review.",
+      "Run separately for full Oslo/pilot and central 7 / 3 km; central transfer has no respondent-site linkage."
+    ),
+    evidence_status = rep("approved_exploratory_assumption_not_claim_ready", 13),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_customer_current_footprint_level3_comparison <- function(
+    survey_scenarios,
+    level3_reporting_summary) {
+  expected_scopes <- c("full_oslo_pilot_l3", "central7_3km_l3")
+  level3 <- level3_reporting_summary[
+    level3_reporting_summary$model_scope_id %in% expected_scopes,
+    ,
+    drop = FALSE
+  ]
+  if (nrow(level3) != length(expected_scopes) ||
+      !setequal(level3$model_scope_id, expected_scopes)) {
+    stop("Current-footprint integration requires both canonical Level 3 reporting scopes.", call. = FALSE)
+  }
+
+  level3_keep <- level3[, c(
+    "model_scope_id",
+    "model_scope_label",
+    "ccny_deliveries",
+    "home_deliveries",
+    "observed_ccny_km_per_delivery",
+    "observed_home_km_per_delivery",
+    "observed_ccny_home_ratio",
+    "p3_adjusted_ccny_km_per_delivery",
+    "p3_adjusted_home_km_per_delivery",
+    "p3_ccny_home_ratio",
+    "p3_robust_conf_low",
+    "p3_robust_conf_high",
+    "p3_robust_p_value"
+  ), drop = FALSE]
+  combined <- merge(level3_keep, survey_scenarios, by = NULL)
+  combined$current_ccny_footprint_km_per_delivery <- round(
+    combined$observed_ccny_km_per_delivery + combined$marginal_customer_car_km_per_order,
+    6
+  )
+  combined$current_footprint_home_route_km_ratio <- round(
+    combined$current_ccny_footprint_km_per_delivery /
+      combined$observed_home_km_per_delivery,
+    6
+  )
+  combined$customer_car_addition_pct_of_current_ccny_footprint <- round(
+    100 * combined$marginal_customer_car_km_per_order /
+      combined$current_ccny_footprint_km_per_delivery,
+    3
+  )
+  combined$survey_to_operational_scope_rule <- ifelse(
+    combined$model_scope_id == "central7_3km_l3",
+    "survey average transferred to central 7 / 3 km without respondent-pickup-point linkage",
+    "survey average transferred to full Oslo/pilot CCNY orders without respondent-order linkage"
+  )
+  combined$operational_level3_baseline_modified <- FALSE
+  combined$p3_modified_or_refit <- FALSE
+  combined$comparison_status <- "exploratory_customer_add_on_to_observed_kpi_not_causal_or_claim_ready"
+
+  combined |>
+    dplyr::arrange(
+      factor(model_scope_id, levels = expected_scopes),
+      factor(scenario_role, levels = c("primary", "one_factor_sensitivity")),
+      scenario_id
+    )
+}
+
+build_customer_current_footprint_notes <- function(survey_scenarios,
+                                                    level3_comparison) {
+  primary_survey <- survey_scenarios[
+    survey_scenarios$scenario_id == "primary",
+    ,
+    drop = FALSE
+  ]
+  primary_level3 <- level3_comparison[
+    level3_comparison$scenario_id == "primary",
+    ,
+    drop = FALSE
+  ]
+  full <- primary_level3[primary_level3$model_scope_id == "full_oslo_pilot_l3", , drop = FALSE]
+  central <- primary_level3[primary_level3$model_scope_id == "central7_3km_l3", , drop = FALSE]
+
+  c(
+    "# Customer Current-Footprint Vehicle-Km, Respondent-Level Survey Scenario",
+    "",
+    "## Purpose And Status",
+    "",
+    "This exploratory analysis estimates marginal customer car vehicle-km per CCNY order from respondent-level survey answers, then adds that amount to the observed Level 3 CCNY route-km KPI. It is not an emissions estimate, a causal effect, or a final net-impact claim.",
+    "",
+    "## Survey Denominators",
+    "",
+    paste0("- Survey records: ", primary_survey$n_survey_records, "."),
+    paste0("- Records with both outward and return mode groups answered: ", primary_survey$n_mode_eligible, "."),
+    paste0("- Primary analysis denominator after excluding one car user with unknown trip type: ", primary_survey$n_analysis_eligible, "."),
+    paste0("- Any car on either leg: ", primary_survey$n_any_car, "; both car legs: ", primary_survey$n_car_both_legs, "; one car leg: ", primary_survey$n_car_one_leg, "."),
+    paste0("- Dedicated car trips: ", primary_survey$n_dedicated_car, "; combined car trips: ", primary_survey$n_combined_car, "; unknown trip type: ", primary_survey$n_unknown_trip_car, "."),
+    "",
+    "## Primary Rules",
+    "",
+    "- One eligible survey pickup response is treated as one CCNY order-equivalent; there is no verified survey-order linkage.",
+    "- SPSS travel-time code 4 is analytically interpreted as 21-40 minutes with a 30.5-minute midpoint. The original raw code and source label remain unchanged; the literal 21-30 interpretation is retained as a sensitivity.",
+    "- The travel-time question is treated as one-way time to the pickup point. Dedicated trips count the observed number of car legs.",
+    "- Effective urban car speed is 20 km/h, with 15 and 25 km/h sensitivities.",
+    "- Combined trips use reported additional time: no extra = 0; less than 10 minutes = 5-minute midpoint; more than 10 minutes = 15 minutes with 10/30-minute sensitivities.",
+    "- Mixed car/non-car combined trips allocate 50% of additional time to car, with 0%/100% sensitivities.",
+    "- The survey is the primary respondent-level source. Driver/register rows remain separate and are not averaged into this estimate.",
+    "",
+    "## Formula",
+    "",
+    "- Dedicated trip: `one_way_time_midpoint_hours * car_speed_kmh * observed_car_legs`.",
+    "- Combined trip: `additional_time_hours * car_speed_kmh * car_time_share`.",
+    "- Survey marginal customer car km/order: `sum(respondent_marginal_car_km) / eligible_survey_order_equivalents`.",
+    "- Current CCNY footprint: `observed_level3_ccny_route_km_per_delivery + survey_marginal_customer_car_km_per_order`.",
+    "",
+    "## Primary Current-Footprint Scenario",
+    "",
+    paste0("- Survey-derived marginal customer car travel: ", primary_survey$marginal_customer_car_km_per_order, " km per CCNY order-equivalent."),
+    paste0("- Full Oslo/pilot Level 3: route-only ", round(full$observed_ccny_km_per_delivery, 3), " plus customer ", round(full$marginal_customer_car_km_per_order, 3), " = ", round(full$current_ccny_footprint_km_per_delivery, 3), " km per delivery; home route-only reference ", round(full$observed_home_km_per_delivery, 3), "."),
+    paste0("- Central 7 / 3 km Level 3: route-only ", round(central$observed_ccny_km_per_delivery, 3), " plus customer ", round(central$marginal_customer_car_km_per_order, 3), " = ", round(central$current_ccny_footprint_km_per_delivery, 3), " km per delivery; home route-only reference ", round(central$observed_home_km_per_delivery, 3), "."),
+    "- The central result transfers the overall survey average to the central-seven scope without respondent-pickup-point linkage and is therefore a scenario, not a directly matched estimate.",
+    "",
+    "## Level 3 Guardrail",
+    "",
+    "The canonical observed Level 3 route-only KPIs and P3 results are copied unchanged for context. The customer add-on is applied only to the observed CCNY KPI. P3 is not refit, modified, or reinterpreted.",
+    "",
+    "## Scope Boundary",
+    "",
+    "This output addresses the current CCNY footprint only. The without-CCNY counterfactual remains a separate exploratory analysis and is not recalculated here. The older 1/3/6 km first-pass customer-distance scenario remains historical sensitivity context."
+  )
+}
+
+run_customer_current_footprint_level3 <- function(
+    survey,
+    level3_reporting_summary,
+    config = codezero_config()) {
+  exploratory_dir <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "customer_behavior",
+    "current_footprint_v2"
+  )
+  sensitivity_dir <- file.path(
+    codezero_output_stage_dir(config, "sensitivity_validation"),
+    "customer_behavior",
+    "current_footprint_v2"
+  )
+  tables_dir <- file.path(exploratory_dir, "tables")
+  audit_dir <- file.path(exploratory_dir, "audit")
+  docs_dir <- file.path(exploratory_dir, "docs")
+  sensitivity_tables_dir <- file.path(sensitivity_dir, "tables")
+  for (directory in c(tables_dir, audit_dir, docs_dir, sensitivity_tables_dir)) {
+    dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+  }
+
+  scenarios <- build_customer_current_footprint_survey_scenarios(survey)
+  assumptions <- build_customer_current_footprint_assumption_audit()
+  comparison <- build_customer_current_footprint_level3_comparison(
+    scenarios,
+    level3_reporting_summary
+  )
+  notes <- build_customer_current_footprint_notes(scenarios, comparison)
+
+  write.csv(
+    scenarios,
+    file.path(tables_dir, "customer_current_footprint_survey_scenarios.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    comparison,
+    file.path(tables_dir, "customer_current_footprint_level3_comparison.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    assumptions,
+    file.path(audit_dir, "customer_current_footprint_assumption_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    comparison[comparison$scenario_role == "one_factor_sensitivity", , drop = FALSE],
+    file.path(sensitivity_tables_dir, "customer_current_footprint_level3_sensitivity.csv"),
+    row.names = FALSE
+  )
+  writeLines(
+    notes,
+    file.path(docs_dir, "customer_current_footprint_level3_notes.md")
+  )
+
+  list(
+    claim_family = "customer_behavior_current_footprint",
+    hypothesis_id = "H-B3_trip_chaining_marginal_customer_travel",
+    survey_scenarios = scenarios,
+    assumption_audit = assumptions,
+    level3_comparison = comparison,
+    notes = notes,
+    output_dir = exploratory_dir,
+    sensitivity_output_dir = sensitivity_dir
+  )
+}

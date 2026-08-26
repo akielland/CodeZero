@@ -50,6 +50,11 @@ run_modeling <- function(analysis_tables = NULL,
     delivery_time = delivery_time,
     config = config
   )
+  customer_current_footprint <- run_customer_current_footprint_level3(
+    survey = load_customer_survey(analysis_tables, config),
+    level3_reporting_summary = home_delivery_stop_number_sensitivity$level3_p3_reporting_summary,
+    config = config
+  )
 
   list(
     claim_family = "statistical_models",
@@ -61,6 +66,7 @@ run_modeling <- function(analysis_tables = NULL,
     central7_3km_route_efficiency = central7_3km,
     central7_3km_strict_record = central7_3km_strict_record,
     home_delivery_stop_number_sensitivity = home_delivery_stop_number_sensitivity,
+    customer_current_footprint = customer_current_footprint,
     output_dir = codezero_output_stage_dir(config, "statistical_analysis")
   )
 }
