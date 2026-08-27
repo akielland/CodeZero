@@ -53,9 +53,10 @@ Evidence status:
     are recorded-file sensitivities.
 -   **Historical context and model lineage:** earlier full, `ccny_p95`,
     H-A1, broad-central, R1, and 345-delivery strict-model outputs.
--   **Exploratory first-pass evidence:** customer counterfactual
-    vehicle-km, delivery-company time, driver-week involvement, PM/GHG
-    arithmetic, and congestion-pressure proxy.
+-   **Exploratory supporting evidence:** respondent-level
+    current-footprint and counterfactual v2 vehicle-km, delivery-company
+    time, driver-week involvement, PM/GHG arithmetic, and
+    congestion-pressure proxy.
 -   **Not claimed:** final net impact, final emissions reductions,
     causal effects, staffing requirements, or network congestion
     effects.
@@ -758,8 +759,8 @@ coverage is lower than CCNY coverage, so this remains exploratory.
 ## Calculation Of Customer Journey Kilometres
 
 Customer journey kilometres are more involved and remain exploratory.
-The first step adds possible customer pickup car-km to the observed CCNY
-delivery-company route-km:
+The respondent-level current-footprint analysis adds survey-derived
+marginal customer car-km to the observed CCNY delivery-company route-km:
 
 ``` text
 ccny_total_vehicle_km = ikea_ccny_route_km + customer_pickup_car_km
@@ -768,68 +769,68 @@ ccny_total_vehicle_km = ikea_ccny_route_km + customer_pickup_car_km
 Customer pickup car-km is calculated from three assumption components:
 
 ``` text
-customer_pickup_car_km =
-  unique_orders
-  * pickup_car_share
-  * pickup_car_roundtrip_km
-  * effective_marginal_trip_factor
+marginal_customer_car_km =
+  dedicated_trip_car_km
+  + combined_trip_additional_car_km
 ```
 
-The low/baseline/high pickup car shares come from the
-survey-versus-driver reconciliation. The first-pass pickup car roundtrip
-distance range is 1 / 3 / 6 km. Marginal trip factors distinguish
-own-purpose pickup trips from combined trips: own trip is counted as 1,
-combined trips with no extra time are counted as 0, and combined trips
-with extra time are counted as 0.5.
+Dedicated trips use the reported one-way travel-time category, the
+observed number of car legs, and a 20 km/h effective urban speed.
+Combined trips use the directly reported additional time: zero
+additional time contributes zero marginal distance, less than 10 minutes
+uses a 5-minute midpoint, and more than 10 minutes uses 15 minutes. The
+formal one-factor sensitivities vary speed, the corrected 21-40-minute
+category, open-ended additional time, mixed-mode car attribution, and
+the one unknown trip type.
 
-For the central 7 / 3 km case, CCNY route-only is **3.84 vehicle-km per
-delivery**. Under the baseline customer pickup car-km scenario, this
-becomes **4.39 vehicle-km per delivery**.
+For the central 7 / 3 km case, the canonical observed Level 3 CCNY
+route-only value is **3.84 vehicle-km per delivery**. Adding the primary
+respondent-level customer estimate gives **5.32 vehicle-km per original
+order-equivalent**. The Level 3 route-only value and P3 are unchanged.
 
-The without-CCNY counterfactual uses a separate survey-based allocation.
-The counterfactual survey question allowed multiple selections, so the
-current scenario uses respondent-level fractional allocation: each
-respondent contributes one total unit split across their selected
-options. Store-trip distances use OpenRouteService/OpenStreetMap routed
-roundtrips from CCNY pickup-point origin proxies to IKEA Billingstad.
-Home-delivery equivalent uses the existing home-delivery route km per
-order. Post/parcel pickup, no purchase, and other are set to 0 km in the
-first pass.
+The without-CCNY counterfactual uses a separate respondent-level
+fractional allocation: each of the 141 respondents contributes one total
+unit split across selected options. Counterfactual v2 assigns the store
+alternative provisionally 50/50 between IKEA Billingstad and IKEA
+Furuset, uses routed roundtrips from the ten pickup-point proxies, and
+applies a 62.5% car-participation proxy based on fractional-weighted car
+access among store selectors. Home delivery uses the scope-specific
+observed Level 3 route-km value. Post/parcel and other are unquantified
+conservative zeros; no IKEA purchase is zero IKEA-related km while
+possible substitution elsewhere remains outside the measured scenario.
 
-The baseline without-CCNY scenario estimates **20.41 vehicle-km per
-original CCNY delivery**, compared with **4.92** for observed CCNY plus
-pickup assumptions. This is vehicle-km scenario evidence only, not an
-emissions result and not a final net-impact claim.
+The central primary without-CCNY scenario estimates **10.26 vehicle-km
+per original order-equivalent**, compared with **5.32** for the
+implemented current CCNY footprint. This is vehicle-km scenario evidence
+only, not an emissions result, causal effect, or final net-impact claim.
 
-  ----------------------------------------------------------------------------------------------------------------------
+  ------------------------------------------------------------------------------------------------------------------------------
   Calculation      Formula                                  Report scope          Claim status       Guardrail
-  ---------------- ---------------------------------------- --------------------- ------------------ -------------------
+  ---------------- ---------------------------------------- --------------------- ------------------ ---------------------------
   Travelled        aggregate_km_per_delivery =              Full,                 Operational        Route distance is
-  distance         total_route_km / completed_deliveries    payload-harmonized,   route-efficiency   route-level and
-                                                            and central 7 / 3 km  evidence           must not be summed
-                                                            route comparisons                        at stop/order
-                                                                                                     grain.
+  distance         total_route_km / completed_deliveries    payload-harmonized,   route-efficiency   route-level and must not be
+                                                            and central 7 / 3 km  evidence           summed at stop/order grain.
+                                                            route comparisons
 
-  Delivery time    aggregate_minutes_per_delivery =         Central 7 / 3 km      Exploratory        Customer pickup
-                   total_delivery_company_vehicle_minutes / delivery-company      delivery-company   time, waiting time,
-                   completed_deliveries_with_time           route-window          time only          and customer time
-                                                            comparison                               burden are
-                                                                                                     excluded.
+  Delivery time    aggregate_minutes_per_delivery =         Central 7 / 3 km      Exploratory        Customer pickup time,
+                   total_delivery_company_vehicle_minutes / delivery-company      delivery-company   waiting time, and customer
+                   completed_deliveries_with_time           route-window          time only          time burden are excluded.
+                                                            comparison
 
-  Customer journey ccny_total_vehicle_km =                  Central 7 / 3 km CCNY Exploratory        Customer origin
-  kilometres       ikea_ccny_route_km +                     customer pickup       vehicle-km         addresses are not
-                   customer_pickup_car_km                   sensitivity and       scenario only      observed; pickup
-                                                            full-scope first-pass                    distance is
-                                                            comparison                               assumption-based.
+  Customer journey current_ccny_footprint_km/order =        Full and central      Exploratory        Customer origin addresses
+  kilometres       observed_ccny_route_km/delivery +        Level 3               vehicle-km         are not observed; travel
+                   marginal_customer_car_km/order           respondent-level      scenario only      time is converted under
+                                                            current-footprint                        explicit speed and
+                                                            scenarios                                trip-chain assumptions.
 
-  Without-CCNY     counterfactual_vehicle_km =              Full-scope first-pass Exploratory        Fractional survey
-  counterfactual   sum(allocated_orders \*                  without-CCNY scenario vehicle-km         allocation is a
-  kilometres       distance_km_per_counterfactual_order)                          scenario only      modelling
-                                                                                                     convenience, not
-                                                                                                     observed
-                                                                                                     single-choice
-                                                                                                     behavior.
-  ----------------------------------------------------------------------------------------------------------------------
+  Without-CCNY     counterfactual_km/order =                Full and central      Exploratory        Fractional allocation,
+  counterfactual   sum(fractional_option_share \*           without-CCNY          vehicle-km         50/50 store choice,
+  kilometres       quantified_vehicle_km_per_option)        counterfactual v2     scenario only      store-car participation,
+                                                                                                     and omitted alternatives
+                                                                                                     are scenario assumptions
+                                                                                                     rather than observed
+                                                                                                     counterfactual behavior.
+  ------------------------------------------------------------------------------------------------------------------------------
 
   : Calculation method summary.
 
@@ -843,19 +844,17 @@ mode.
 modes](figures/codezero_report/figure_05_driver_observed_pickup_modes.png){width="80%"}
 
 Customer-side vehicle-km remains exploratory. In the central 7 / 3 km
-scope, CCNY route-only vehicle-km is **3.84 km per delivery**. Under the
-baseline customer pickup car-km sensitivity, this becomes **4.39
-vehicle-km per delivery**.
+scope, the primary respondent-level current CCNY footprint is **5.32
+vehicle-km per original order-equivalent**.
 
 ![Central 7 / 3 km CCNY vehicle-km
 sensitivity](figures/codezero_report/figure_04_customer_vehicle_km_sensitivity.png){width="90%"}
 
-The first-pass without-CCNY counterfactual estimates **20.41 vehicle-km
-per original CCNY delivery** in the baseline scenario, compared with
-**4.92** for observed CCNY plus pickup assumptions. This is useful
-decision information, but it should stay as a scenario until customer
-origins, marginal trip behavior, and alternative fulfillment assumptions
-are improved.
+Counterfactual v2 estimates **10.26 vehicle-km per original
+order-equivalent** in the central primary scenario, compared with
+**5.32** for the current CCNY footprint. It remains a scenario until
+customer origins, store choice, hypothetical store mode, and
+alternative-fulfilment activity are measured more directly.
 
 # Environmental And Traffic Implications
 

@@ -1,0 +1,4 @@
+"store_choice_scenario","billingstad_choice_share_pct","furuset_choice_share_pct","scenario_role","assumption_source","pickup_point_count","mean_store_roundtrip_km","minimum_site_store_roundtrip_km","maximum_site_store_roundtrip_km","mean_store_roundtrip_duration_min","pickup_point_aggregation_rule","ready_for_emissions_claim"
+"primary_50_50",50,50,"primary","source_owner_approved_provisional_equal_store_split",10,31.46145,27.305,45.2205,51.714834,"unweighted_mean_across_ten_pickup_point_origin_proxies",FALSE
+"all_billingstad",100,0,"one_factor_sensitivity","store_choice_sensitivity_bound",10,38.6281,25.195,56.51,59.770834,"unweighted_mean_across_ten_pickup_point_origin_proxies",FALSE
+"all_furuset",0,100,"one_factor_sensitivity","store_choice_sensitivity_bound",10,24.2948,16.814,36.79,43.658833,"unweighted_mean_across_ten_pickup_point_origin_proxies",FALSE

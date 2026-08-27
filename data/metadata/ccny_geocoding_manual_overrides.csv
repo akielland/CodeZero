@@ -1,5 +1,6 @@
 address,manual_longitude,manual_latitude,manual_coordinate_source,manual_override_reason
 "Nesbruveien 40 1396 Billingstad, Norway",10.49672,59.873248,nominatim_exact_house_result,openrouteservice returned broad Billingstad coordinate instead of Nesbruveien 40
+"Strømsveien 303 Box 100 1081 Oslo, Norway",10.873129,59.933847,openrouteservice_exact_house_result,source owner confirmed IKEA Furuset as a counterfactual store option; coordinate retrieved from openrouteservice on 2026-08-27
 "Nedre Prinsdals Vei 5 1266 Oslo, Norway",10.8032777777778,59.8478055555556,pickup_context_confirmed_coordinate,manual review confirmed pickup-context coordinate is correct for Nedre Prinsdals Vei 5
 "Middelthuns Gate 28 0368 Oslo, Norway",NA,NA,openrouteservice_accepted_after_manual_review,manual review confirmed openrouteservice coordinate is correct despite pickup-context difference
 "Holmliaveien 75 1255 Oslo, Norway",NA,NA,openrouteservice_accepted_after_manual_review,manual review confirmed openrouteservice coordinate is correct despite pickup-context difference

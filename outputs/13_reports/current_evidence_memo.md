@@ -1,6 +1,6 @@
 ---
 title: "CodeZero Current Evidence Memo"
-date: "2026-08-26"
+date: "2026-08-27"
 output:
   html_document:
     toc: true
@@ -22,7 +22,7 @@ The project asks four linked questions:
 
 # Current Lifecycle Status
 
-The project entered publication preparation after the Level 3 operational-efficiency checkpoint. First-pass emissions arithmetic and statistical association modeling are implemented, but neither is a final net-impact or causal result. Questionnaire/register-data analysis, source reconciliation, and predictive validation remain separate unfinished workstreams.
+The project entered publication preparation after the Level 3 operational-efficiency checkpoint. First-pass emissions arithmetic and statistical association modeling are implemented, but neither is a final net-impact or causal result. The first approved questionnaire analysis now includes respondent-level current-footprint and without-CCNY counterfactual v2 vehicle-km scenarios; driver/register source reconciliation and predictive validation remain unfinished workstreams.
 
 
 |Area                                            |Status                                                                                      |
@@ -30,7 +30,7 @@ The project entered publication preparation after the Level 3 operational-effici
 |Raw source inspection and cleaning              |Implemented with audit outputs                                                              |
 |Operational efficiency                          |Current Level 3 observed KPI checkpoint                                                     |
 |Payload harmonization                           |Historical service-envelope context; no Level 3 p95 filter                                  |
-|Customer behavior and counterfactual vehicle-km |Exploratory first pass                                                                      |
+|Customer behavior and counterfactual vehicle-km |Exploratory respondent-level current footprint and counterfactual v2                        |
 |Pickup area coverage                            |Exploratory first pass                                                                      |
 |Emissions                                       |First-pass arithmetic; not final emissions                                                  |
 |Statistical modeling                            |Current Level 3 P0-P4 checkpoint implemented; older H-A1/central models retained as lineage |
@@ -140,14 +140,13 @@ Median individual delivery weight is 76.3 kg for central Level 3 home delivery a
 
 ## Customer Behavior And Counterfactual Vehicle-Km
 
-The current counterfactual vehicle-km scenario compares observed CCNY vehicle-km with a first-pass without-CCNY scenario based on survey counterfactual choices.
+Counterfactual v2 compares the implemented respondent-level current CCNY footprint with a without-CCNY scenario based on respondent-level fractional allocation of the 141 survey answers. The store alternative uses the approved provisional 50/50 Billingstad/Furuset split and a 62.5% car-participation proxy; the full and central comparisons use their respective observed Level 3 home-delivery km values.
 
-- Baseline CCNY vehicle-km per original CCNY delivery: 4.92.
-- Baseline counterfactual vehicle-km per original CCNY delivery: 20.41.
-- Low/baseline/high counterfactual vehicle-km per original CCNY delivery: 14.62 / 20.41 / 28.13.
-- Baseline CCNY minus counterfactual vehicle-km per original CCNY delivery: -15.50.
+- Full Oslo/pilot: current CCNY footprint 5.83 versus without-CCNY 10.15 vehicle-km per original order-equivalent; counterfactual minus current 4.32.
+- Central 7 / 3 km: current CCNY footprint 5.32 versus without-CCNY 10.26; counterfactual minus current 4.94.
+- Approved one-factor without-CCNY range: 7.21 to 15.24 in full Oslo/pilot and 7.31 to 15.35 in central 7 / 3 km.
 
-This is vehicle-km arithmetic only. It is not an emissions estimate and not a final net-impact claim.
+Post/parcel, other, non-car store activity, and possible non-IKEA substitution remain unquantified. Their zero entries are conservative omissions, not evidence of no transport. This is vehicle-km arithmetic only, not an emissions estimate, causal effect, or final net-impact claim. The Level 3 operational baseline and P3 are unchanged.
 
 ## Pickup Area Coverage
 
@@ -167,7 +166,7 @@ This is not a walking-network service area and is not clipped to an official Osl
 
 - No final or customer-inclusive emissions estimate has been implemented.
 - No final net-impact claim should be made.
-- Counterfactual vehicle-km remains first-pass and assumption-sensitive.
+- Counterfactual v2 remains exploratory and assumption-sensitive despite stable direction across the approved one-factor scenarios.
 - Statistical models estimate adjusted associations, not causal effects.
 - Files under `ad_hoc/` are not authoritative analysis evidence.
 - Any result used for conclusions should be generated through the numbered `R/` pipeline and lifecycle `outputs/` structure.
@@ -175,7 +174,7 @@ This is not a walking-network service area and is not clipped to an official Osl
 # Existing Decision Briefs
 
 - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
-- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
+- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md`
 
 # Key Evidence Files
 
@@ -184,8 +183,8 @@ This is not a walking-network service area and is not clipped to an official Osl
 |:-------------------------------------------------------------------------------------------------------------------------|
 |outputs/12_decision_outputs/tables/operational_efficiency_payload_harmonized_milestone_ccny_p95.csv                       |
 |outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv                                |
-|outputs/08_exploratory_analysis/customer_behavior/tables/ccny_vs_counterfactual_vehicle_km_comparison.csv                 |
-|outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_vehicle_km_first_pass.csv                         |
+|outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_level3_comparison.csv        |
+|outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_components.csv               |
 |outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv                                 |
 |outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md                              |
 |outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md     |
@@ -197,7 +196,7 @@ This is not a walking-network service area and is not clipped to an official Osl
 # Recommended Next Work
 
 1. Draft the scientific chapter from the current evidence hierarchy: route-record validity, observed Level 3 KPI, P3 supporting association, P4 sensitivity, and explicitly exploratory supporting indicators.
-2. Audit the questionnaire and driver/register sources at their native grains, then agree a compact descriptive and modeling plan before adding analysis logic.
+2. Review the implemented questionnaire current-footprint and counterfactual v2 results before deciding whether any additional Family B descriptive analysis is chapter-relevant; keep driver/register work at its separate native grain.
 3. Reconcile the incomplete home-route export and `RouteActualDistance` semantics with IKEA before upgrading broad route-efficiency claims.
 4. Convert exploratory customer vehicle-km scenarios into stability checks before using them in any claim-level result.
 5. Upgrade pickup-area coverage with official boundary clipping and network service areas before making access or placement claims.

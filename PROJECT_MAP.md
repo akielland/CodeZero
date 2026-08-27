@@ -23,7 +23,7 @@ Use three tiers instead:
    - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`
    - `outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md`
    - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
-   - `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
+   - `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md`
 
 2. **Tier 2: learning path and implementation**
    - Numbered files in `R/`, starting with `R/00_config.R`.
@@ -102,7 +102,13 @@ Current carry-forward finding:
 
 These areas are useful but should not be treated as final claim-ready evidence:
 
-- Customer behavior and without-CCNY counterfactual vehicle-km scenarios.
+- Customer behavior vehicle-km scenarios: the respondent-level current
+  footprint is under
+  `outputs/08_exploratory_analysis/customer_behavior/current_footprint_v2/`,
+  and the approved without-CCNY revision is under
+  `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/`.
+  Earlier unversioned counterfactual files remain historical first-pass
+  evidence.
 - Delivery-time diagnostics and delivery-company time comparisons.
 - Pickup area coverage and placement analysis.
 - Vehicle load-factor/service-efficiency extensions unless their claim status is

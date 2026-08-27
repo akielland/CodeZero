@@ -73,8 +73,13 @@ decision-use criterion, and error analysis before deployment or policy use.
   CCNY distance patterns.
 - The full-scope L2 population retains an unverified recorded distance above
   500 km and is not a preferred estimate.
-- Customer travel, counterfactual behavior, GHG, PM, and footprint-minute
-  results remain assumption-sensitive first-pass evidence.
+- Customer current travel and without-CCNY counterfactual v2, GHG, PM, and
+  footprint-minute results remain assumption-sensitive exploratory evidence.
+  Counterfactual v2 is stable in direction across the approved one-factor
+  store-car and store-choice sensitivities, but the 50/50 store split,
+  pickup-point origin proxies, store-car participation, and omitted
+  post/parcel/other activity remain scenario assumptions rather than observed
+  counterfactual behavior.
 - Predictive, network-access, and causal validation remain incomplete.
 
 # Phase-Transition Rule

@@ -26,7 +26,7 @@ counterfactual, and future-methods sections with defensible scientific language.
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md`
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv`
-- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
+- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md`
 
 ## Guardrails
 

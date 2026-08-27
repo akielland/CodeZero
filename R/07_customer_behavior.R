@@ -4855,3 +4855,1279 @@ run_customer_current_footprint_level3 <- function(
     sensitivity_output_dir = sensitivity_dir
   )
 }
+
+counterfactual_v2_store_route_lookup <- function() {
+  billingstad <- pickup_point_ikea_billingstad_routed_distance_lookup()
+  billingstad$store_id <- "billingstad"
+  billingstad$route_retrieved_at <- "2026-06-15"
+
+  furuset <- data.frame(
+    site_id = 1:10,
+    routed_roundtrip_km = c(
+      36.790,
+      17.165,
+      30.106,
+      28.099,
+      33.931,
+      17.643,
+      18.511,
+      16.814,
+      22.494,
+      21.395
+    ),
+    routed_duration_min = c(
+      57.446667,
+      33.080000,
+      47.676667,
+      52.180000,
+      62.958333,
+      33.421667,
+      34.566667,
+      30.598333,
+      43.711667,
+      40.948333
+    ),
+    route_status = "ok",
+    store_id = "furuset",
+    route_retrieved_at = "2026-08-27",
+    stringsAsFactors = FALSE
+  )
+
+  dplyr::bind_rows(billingstad, furuset) |>
+    dplyr::arrange(site_id, store_id)
+}
+
+read_counterfactual_v2_store_coordinates <- function(config = codezero_config()) {
+  path <- file.path(config$root, "data", "metadata", "ccny_geocoding_manual_overrides.csv")
+  overrides <- read.csv(path, check.names = FALSE)
+  store_addresses <- data.frame(
+    store_id = c("billingstad", "furuset"),
+    store_name = c("IKEA Billingstad", "IKEA Furuset"),
+    store_address = c(
+      "Nesbruveien 40 1396 Billingstad, Norway",
+      "Strømsveien 303 Box 100 1081 Oslo, Norway"
+    ),
+    stringsAsFactors = FALSE
+  )
+  stores <- store_addresses |>
+    dplyr::left_join(
+      overrides |>
+        dplyr::select(
+          store_address = address,
+          store_longitude = manual_longitude,
+          store_latitude = manual_latitude,
+          coordinate_source = manual_coordinate_source,
+          coordinate_note = manual_override_reason
+        ),
+      by = "store_address"
+    )
+  if (nrow(stores) != 2 ||
+      any(!is.finite(stores$store_longitude)) ||
+      any(!is.finite(stores$store_latitude))) {
+    stop("Counterfactual v2 requires verified Billingstad and Furuset coordinates.", call. = FALSE)
+  }
+  stores
+}
+
+build_counterfactual_v2_store_route_audit <- function(pickup_context,
+                                                       config = codezero_config()) {
+  origins <- pickup_context |>
+    dplyr::mutate(
+      pickup_point_name = trimws(name),
+      pickup_latitude = vapply(coordinates, parse_pickup_latitude, numeric(1)),
+      pickup_longitude = vapply(coordinates, parse_pickup_longitude, numeric(1))
+    ) |>
+    dplyr::select(
+      site_id,
+      pickup_point_name,
+      pickup_coordinates_source_value = coordinates,
+      pickup_latitude,
+      pickup_longitude
+    )
+  if (nrow(origins) != 10 || anyDuplicated(origins$site_id)) {
+    stop("Counterfactual v2 requires the ten unique Oslo CCNY pickup-point proxies.", call. = FALSE)
+  }
+
+  audit <- origins |>
+    dplyr::left_join(counterfactual_v2_store_route_lookup(), by = "site_id") |>
+    dplyr::left_join(read_counterfactual_v2_store_coordinates(config), by = "store_id") |>
+    dplyr::mutate(
+      route_one_way_arithmetic_km = routed_roundtrip_km / 2,
+      distance_method = "openrouteservice_driving_car_routed_roundtrip",
+      distance_provider = "openrouteservice",
+      route_profile = "driving-car",
+      origin_proxy_rule = "CCNY pickup point used as customer-origin proxy; survey respondents are not linked to pickup points or home coordinates.",
+      store_scope_rule = "Source owner confirmed Billingstad and Furuset as plausible store alternatives for Oslo respondents.",
+      personal_location_data_used = FALSE,
+      ready_for_emissions_claim = FALSE,
+      interpretation_status = "exploratory_public_location_routing_audit_not_observed_customer_travel"
+    ) |>
+    dplyr::arrange(site_id, store_id)
+
+  if (nrow(audit) != 20 ||
+      any(audit$route_status != "ok") ||
+      any(!is.finite(audit$routed_roundtrip_km))) {
+    stop("Counterfactual v2 store routing audit is incomplete.", call. = FALSE)
+  }
+  audit
+}
+
+counterfactual_v2_store_choice_spec <- function() {
+  data.frame(
+    store_choice_scenario = c("primary_50_50", "all_billingstad", "all_furuset"),
+    billingstad_choice_share_pct = c(50, 100, 0),
+    furuset_choice_share_pct = c(50, 0, 100),
+    scenario_role = c("primary", "one_factor_sensitivity", "one_factor_sensitivity"),
+    assumption_source = c(
+      "source_owner_approved_provisional_equal_store_split",
+      "store_choice_sensitivity_bound",
+      "store_choice_sensitivity_bound"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_counterfactual_v2_store_distance_summary <- function(store_route_audit) {
+  store_spec <- counterfactual_v2_store_choice_spec()
+  rows <- lapply(seq_len(nrow(store_spec)), function(index) {
+    scenario <- store_spec[index, , drop = FALSE]
+    site_values <- store_route_audit |>
+      dplyr::mutate(
+        store_choice_weight = dplyr::if_else(
+          store_id == "billingstad",
+          scenario$billingstad_choice_share_pct[[1]] / 100,
+          scenario$furuset_choice_share_pct[[1]] / 100
+        )
+      ) |>
+      dplyr::group_by(site_id, pickup_point_name) |>
+      dplyr::summarise(
+        store_choice_weighted_roundtrip_km = sum(routed_roundtrip_km * store_choice_weight),
+        store_choice_weighted_duration_min = sum(routed_duration_min * store_choice_weight),
+        .groups = "drop"
+      )
+    data.frame(
+      scenario,
+      pickup_point_count = nrow(site_values),
+      mean_store_roundtrip_km = round(mean(site_values$store_choice_weighted_roundtrip_km), 6),
+      minimum_site_store_roundtrip_km = round(min(site_values$store_choice_weighted_roundtrip_km), 6),
+      maximum_site_store_roundtrip_km = round(max(site_values$store_choice_weighted_roundtrip_km), 6),
+      mean_store_roundtrip_duration_min = round(mean(site_values$store_choice_weighted_duration_min), 6),
+      pickup_point_aggregation_rule = "unweighted_mean_across_ten_pickup_point_origin_proxies",
+      ready_for_emissions_claim = FALSE,
+      stringsAsFactors = FALSE
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+build_counterfactual_v2_store_car_share_audit <- function(themes) {
+  counterfactual_columns <- c(
+    "counterfactual_ikea_store",
+    "counterfactual_home_delivery",
+    "counterfactual_post_or_parcel",
+    "counterfactual_no_ikea_purchase",
+    "counterfactual_other"
+  )
+  missing_columns <- setdiff(
+    c(counterfactual_columns, "has_car_access", "pickup_used_any_car", "return_used_any_car"),
+    names(themes)
+  )
+  if (length(missing_columns) > 0) {
+    stop(
+      paste("Counterfactual v2 store-car inputs are missing:", paste(missing_columns, collapse = ", ")),
+      call. = FALSE
+    )
+  }
+  checked_count <- rowSums(themes[counterfactual_columns] == 1, na.rm = TRUE)
+  store_weight <- ifelse(
+    themes$counterfactual_ikea_store == 1 & checked_count > 0,
+    1 / checked_count,
+    0
+  )
+  current_any_car <- themes$pickup_used_any_car == 1 | themes$return_used_any_car == 1
+  store_weight_total <- sum(store_weight, na.rm = TRUE)
+  if (store_weight_total <= 0) {
+    stop("Counterfactual v2 has no fractionally allocated store alternatives.", call. = FALSE)
+  }
+
+  data.frame(
+    car_share_scenario = c("current_pickup_car_proxy", "car_access_proxy", "all_store_trips_by_car"),
+    scenario_role = c("one_factor_sensitivity", "primary", "one_factor_sensitivity"),
+    numerator_fractional_weight = c(
+      sum(store_weight[current_any_car], na.rm = TRUE),
+      sum(store_weight[themes$has_car_access], na.rm = TRUE),
+      store_weight_total
+    ),
+    denominator_fractional_store_weight = store_weight_total,
+    store_car_use_share_pct = round(c(
+      100 * sum(store_weight[current_any_car], na.rm = TRUE) / store_weight_total,
+      100 * sum(store_weight[themes$has_car_access], na.rm = TRUE) / store_weight_total,
+      100
+    ), 1),
+    raw_store_selector_n = sum(themes$counterfactual_ikea_store == 1, na.rm = TRUE),
+    raw_n_with_characteristic = c(
+      sum(themes$counterfactual_ikea_store == 1 & current_any_car, na.rm = TRUE),
+      sum(themes$counterfactual_ikea_store == 1 & themes$has_car_access, na.rm = TRUE),
+      sum(themes$counterfactual_ikea_store == 1, na.rm = TRUE)
+    ),
+    evidence_basis = c(
+      "fractional store weight among respondents reporting car on either current CCNY pickup leg",
+      "fractional store weight among respondents reporting household car access",
+      "upper scenario in which every allocated store alternative uses a car"
+    ),
+    interpretation_status = "exploratory_proxy_not_observed_counterfactual_store_mode",
+    stringsAsFactors = FALSE
+  )
+}
+
+counterfactual_v2_scenario_spec <- function(store_car_share_audit) {
+  share <- function(id) {
+    value <- store_car_share_audit$store_car_use_share_pct[
+      store_car_share_audit$car_share_scenario == id
+    ]
+    if (length(value) != 1 || !is.finite(value)) {
+      stop("Counterfactual v2 store-car scenario is incomplete: ", id, call. = FALSE)
+    }
+    value
+  }
+  data.frame(
+    scenario_id = c(
+      "primary",
+      "store_car_share_current_pickup_proxy",
+      "store_car_share_all_car",
+      "store_choice_all_billingstad",
+      "store_choice_all_furuset"
+    ),
+    scenario_role = c("primary", rep("one_factor_sensitivity", 4)),
+    store_choice_scenario = c(
+      "primary_50_50",
+      "primary_50_50",
+      "primary_50_50",
+      "all_billingstad",
+      "all_furuset"
+    ),
+    store_car_share_scenario = c(
+      "car_access_proxy",
+      "current_pickup_car_proxy",
+      "all_store_trips_by_car",
+      "car_access_proxy",
+      "car_access_proxy"
+    ),
+    store_car_use_share_pct = c(
+      share("car_access_proxy"),
+      share("current_pickup_car_proxy"),
+      share("all_store_trips_by_car"),
+      share("car_access_proxy"),
+      share("car_access_proxy")
+    ),
+    stringsAsFactors = FALSE
+  ) |>
+    dplyr::left_join(
+      counterfactual_v2_store_choice_spec() |>
+        dplyr::select(
+          store_choice_scenario,
+          billingstad_choice_share_pct,
+          furuset_choice_share_pct
+        ),
+      by = "store_choice_scenario"
+    )
+}
+
+build_counterfactual_v2_components <- function(themes,
+                                                level3_reporting_summary,
+                                                store_distance_summary,
+                                                scenario_spec) {
+  expected_scopes <- c("full_oslo_pilot_l3", "central7_3km_l3")
+  level3 <- level3_reporting_summary[
+    level3_reporting_summary$model_scope_id %in% expected_scopes,
+    ,
+    drop = FALSE
+  ]
+  if (nrow(level3) != 2 || !setequal(level3$model_scope_id, expected_scopes)) {
+    stop("Counterfactual v2 requires both canonical Level 3 reporting scopes.", call. = FALSE)
+  }
+
+  allocation <- build_customer_travel_counterfactual_allocation_review(
+    build_counterfactual_choice_summary(themes),
+    themes
+  ) |>
+    dplyr::mutate(allocation_status = "approved_exploratory_for_counterfactual_v2")
+  if (any(!is.finite(allocation$fractional_allocation_pct)) ||
+      abs(sum(allocation$fractional_allocation_pct) - 100) > 1e-4) {
+    stop("Counterfactual v2 respondent-level fractional allocation must sum to 100%.", call. = FALSE)
+  }
+
+  rows <- list()
+  row_index <- 1L
+  for (scope_id in expected_scopes) {
+    scope <- level3[level3$model_scope_id == scope_id, , drop = FALSE]
+    for (scenario_index in seq_len(nrow(scenario_spec))) {
+      scenario <- scenario_spec[scenario_index, , drop = FALSE]
+      store_distance <- store_distance_summary[
+        store_distance_summary$store_choice_scenario == scenario$store_choice_scenario,
+        ,
+        drop = FALSE
+      ]
+      if (nrow(store_distance) != 1) {
+        stop("Counterfactual v2 store-distance scenario is not unique.", call. = FALSE)
+      }
+
+      physical_distance <- c(
+        "IKEA store trip" = store_distance$mean_store_roundtrip_km,
+        "Home delivery" = scope$observed_home_km_per_delivery,
+        "Post/parcel pickup" = 0,
+        "No IKEA purchase" = 0,
+        "Other" = 0
+      )
+      vehicle_factor <- c(
+        "IKEA store trip" = scenario$store_car_use_share_pct / 100,
+        "Home delivery" = 1,
+        "Post/parcel pickup" = 0,
+        "No IKEA purchase" = 0,
+        "Other" = 0
+      )
+      distance_basis <- c(
+        "IKEA store trip" = "equal_site_mean_of_source_owner_approved_store_choice_routed_roundtrips_times_store_car_share",
+        "Home delivery" = "canonical_scope_specific_observed_level3_home_route_km_per_delivery",
+        "Post/parcel pickup" = "unquantified_conservative_zero_not_no_transport",
+        "No IKEA purchase" = "zero_ikea_related_vehicle_km_substitution_elsewhere_unquantified",
+        "Other" = "unquantified_conservative_zero_pending_formal_text_coding"
+      )
+      omission_note <- c(
+        "IKEA store trip" = "Non-car store travel is outside this vehicle-km scenario.",
+        "Home delivery" = "Customer travel to receive home delivery is set to zero; delivery-company route km is included.",
+        "Post/parcel pickup" = "Parcel-carrier vehicle km and possible customer collection travel are omitted, biasing against a positive CCNY comparison.",
+        "No IKEA purchase" = "A purchase from another retailer is possible but not measured; zero means no quantified IKEA-related vehicle km.",
+        "Other" = "Seven respondents checked other and five supplied text; no formal qualitative coding supports a distance estimate."
+      )
+
+      component <- allocation |>
+        dplyr::mutate(
+          model_scope_id = scope$model_scope_id,
+          model_scope_label = scope$model_scope_label,
+          scenario_id = scenario$scenario_id,
+          scenario_role = scenario$scenario_role,
+          n_survey_records = nrow(themes),
+          n_counterfactual_answered = respondents_with_counterfactual_answer,
+          allocated_survey_order_equivalents = nrow(themes) * fractional_allocation_pct / 100,
+          store_choice_scenario = scenario$store_choice_scenario,
+          billingstad_choice_share_pct = scenario$billingstad_choice_share_pct,
+          furuset_choice_share_pct = scenario$furuset_choice_share_pct,
+          store_car_share_scenario = scenario$store_car_share_scenario,
+          store_car_use_share_pct = scenario$store_car_use_share_pct,
+          store_route_roundtrip_km = store_distance$mean_store_roundtrip_km,
+          physical_distance_km_per_allocated_option = unname(physical_distance[counterfactual_option]),
+          vehicle_activity_factor = unname(vehicle_factor[counterfactual_option]),
+          vehicle_km_per_allocated_option = physical_distance_km_per_allocated_option * vehicle_activity_factor,
+          weighted_vehicle_km_per_original_ccny_order = fractional_allocation_pct / 100 * vehicle_km_per_allocated_option,
+          vehicle_km_for_survey_order_equivalents = allocated_survey_order_equivalents * vehicle_km_per_allocated_option,
+          home_delivery_km_per_order = scope$observed_home_km_per_delivery,
+          distance_basis = unname(distance_basis[counterfactual_option]),
+          omitted_footprint_note = unname(omission_note[counterfactual_option]),
+          survey_order_unit_rule = "one of 141 counterfactual respondents represents one original CCNY order-equivalent",
+          store_origin_rule = "unweighted mean across ten pickup-point proxies; no respondent-site or home-origin linkage",
+          ready_for_emissions_claim = FALSE,
+          ready_for_causal_claim = FALSE,
+          ready_for_final_net_impact_claim = FALSE,
+          interpretation_status = "exploratory_without_ccny_vehicle_km_scenario_not_claim_ready"
+        ) |>
+        dplyr::select(
+          model_scope_id,
+          model_scope_label,
+          scenario_id,
+          scenario_role,
+          counterfactual_option,
+          source_column,
+          n_survey_records,
+          n_counterfactual_answered,
+          fractional_allocation_weight,
+          fractional_allocation_pct,
+          allocated_survey_order_equivalents,
+          allocation_method,
+          allocation_status,
+          store_choice_scenario,
+          billingstad_choice_share_pct,
+          furuset_choice_share_pct,
+          store_car_share_scenario,
+          store_car_use_share_pct,
+          store_route_roundtrip_km,
+          physical_distance_km_per_allocated_option,
+          vehicle_activity_factor,
+          vehicle_km_per_allocated_option,
+          weighted_vehicle_km_per_original_ccny_order,
+          vehicle_km_for_survey_order_equivalents,
+          home_delivery_km_per_order,
+          distance_basis,
+          omitted_footprint_note,
+          survey_order_unit_rule,
+          store_origin_rule,
+          ready_for_emissions_claim,
+          ready_for_causal_claim,
+          ready_for_final_net_impact_claim,
+          interpretation_status
+        )
+
+      total <- component[1, , drop = FALSE]
+      total$counterfactual_option <- "Total counterfactual"
+      total$source_column <- NA_character_
+      total$fractional_allocation_weight <- sum(component$fractional_allocation_weight)
+      total$fractional_allocation_pct <- sum(component$fractional_allocation_pct)
+      total$allocated_survey_order_equivalents <- sum(component$allocated_survey_order_equivalents)
+      total$physical_distance_km_per_allocated_option <- NA_real_
+      total$vehicle_activity_factor <- NA_real_
+      total$vehicle_km_per_allocated_option <- NA_real_
+      total$weighted_vehicle_km_per_original_ccny_order <- sum(
+        component$weighted_vehicle_km_per_original_ccny_order
+      )
+      total$vehicle_km_for_survey_order_equivalents <- sum(
+        component$vehicle_km_for_survey_order_equivalents
+      )
+      total$distance_basis <- "sum_of_fractionally_weighted_quantified_components"
+      total$omitted_footprint_note <- "Post/parcel, other, non-car store travel, and possible non-IKEA substitution remain unquantified; zeros are conservative omissions rather than evidence of no transport."
+      rows[[row_index]] <- dplyr::bind_rows(component, total)
+      row_index <- row_index + 1L
+    }
+  }
+
+  dplyr::bind_rows(rows) |>
+    dplyr::mutate(
+      fractional_allocation_weight = round(fractional_allocation_weight, 6),
+      fractional_allocation_pct = round(fractional_allocation_pct, 6),
+      allocated_survey_order_equivalents = round(allocated_survey_order_equivalents, 6),
+      store_route_roundtrip_km = round(store_route_roundtrip_km, 6),
+      physical_distance_km_per_allocated_option = round(physical_distance_km_per_allocated_option, 6),
+      vehicle_activity_factor = round(vehicle_activity_factor, 6),
+      vehicle_km_per_allocated_option = round(vehicle_km_per_allocated_option, 6),
+      weighted_vehicle_km_per_original_ccny_order = round(weighted_vehicle_km_per_original_ccny_order, 6),
+      vehicle_km_for_survey_order_equivalents = round(vehicle_km_for_survey_order_equivalents, 6),
+      home_delivery_km_per_order = round(home_delivery_km_per_order, 6)
+    ) |>
+    dplyr::arrange(
+      factor(model_scope_id, levels = expected_scopes),
+      factor(scenario_role, levels = c("primary", "one_factor_sensitivity")),
+      scenario_id,
+      factor(
+        counterfactual_option,
+        levels = c(
+          "IKEA store trip",
+          "Home delivery",
+          "Post/parcel pickup",
+          "No IKEA purchase",
+          "Other",
+          "Total counterfactual"
+        )
+      )
+    )
+}
+
+build_counterfactual_v2_level3_comparison <- function(components,
+                                                       current_footprint_level3_comparison) {
+  totals <- components |>
+    dplyr::filter(counterfactual_option == "Total counterfactual") |>
+    dplyr::select(
+      model_scope_id,
+      model_scope_label,
+      scenario_id,
+      scenario_role,
+      n_survey_records,
+      n_counterfactual_answered,
+      store_choice_scenario,
+      billingstad_choice_share_pct,
+      furuset_choice_share_pct,
+      store_car_share_scenario,
+      store_car_use_share_pct,
+      store_route_roundtrip_km,
+      home_delivery_km_per_order,
+      counterfactual_vehicle_km_per_original_ccny_order = weighted_vehicle_km_per_original_ccny_order,
+      counterfactual_vehicle_km_for_survey_order_equivalents = vehicle_km_for_survey_order_equivalents,
+      omitted_footprint_note,
+      ready_for_emissions_claim,
+      ready_for_causal_claim,
+      ready_for_final_net_impact_claim,
+      interpretation_status
+    )
+
+  current <- current_footprint_level3_comparison |>
+    dplyr::filter(scenario_id == "primary") |>
+    dplyr::select(
+      model_scope_id,
+      current_footprint_survey_eligible_n = n_analysis_eligible,
+      marginal_customer_car_km_per_current_ccny_order = marginal_customer_car_km_per_order,
+      observed_ccny_km_per_delivery,
+      observed_home_km_per_delivery,
+      current_ccny_footprint_km_per_delivery,
+      observed_ccny_home_ratio,
+      p3_adjusted_ccny_km_per_delivery,
+      p3_adjusted_home_km_per_delivery,
+      p3_ccny_home_ratio,
+      p3_robust_conf_low,
+      p3_robust_conf_high,
+      p3_robust_p_value
+    )
+  if (nrow(current) != 2 || anyDuplicated(current$model_scope_id)) {
+    stop("Counterfactual v2 requires one primary current-footprint row for each Level 3 scope.", call. = FALSE)
+  }
+
+  totals |>
+    dplyr::left_join(current, by = "model_scope_id") |>
+    dplyr::mutate(
+      exploratory_current_minus_counterfactual_km_per_order = round(
+        current_ccny_footprint_km_per_delivery -
+          counterfactual_vehicle_km_per_original_ccny_order,
+        6
+      ),
+      exploratory_counterfactual_minus_current_km_per_order = round(
+        counterfactual_vehicle_km_per_original_ccny_order -
+          current_ccny_footprint_km_per_delivery,
+        6
+      ),
+      exploratory_current_to_counterfactual_ratio = round(
+        current_ccny_footprint_km_per_delivery /
+          counterfactual_vehicle_km_per_original_ccny_order,
+        6
+      ),
+      survey_scope_rule = dplyr::if_else(
+        model_scope_id == "central7_3km_l3",
+        "same Oslo survey allocation transferred to central scope without respondent-location linkage",
+        "same Oslo survey allocation transferred to full scope without respondent-order linkage"
+      ),
+      operational_level3_baseline_modified = FALSE,
+      p3_modified_or_refit = FALSE,
+      comparison_status = "exploratory_current_vs_without_ccny_scenario_not_causal_or_claim_ready"
+    ) |>
+    dplyr::arrange(
+      factor(model_scope_id, levels = c("full_oslo_pilot_l3", "central7_3km_l3")),
+      factor(scenario_role, levels = c("primary", "one_factor_sensitivity")),
+      scenario_id
+    )
+}
+
+build_counterfactual_v2_assumption_audit <- function() {
+  data.frame(
+    assumption_id = c(
+      "survey_population",
+      "order_equivalent_unit",
+      "multiresponse_allocation",
+      "store_options",
+      "primary_store_split",
+      "store_origin_proxy",
+      "primary_store_car_share",
+      "store_trip_attribution",
+      "home_delivery_component",
+      "post_parcel_component",
+      "no_ikea_purchase_component",
+      "other_component",
+      "level3_integration"
+    ),
+    primary_rule = c(
+      "Use the 141 CCNY survey respondents only; do not pool with 374 driver/register rows.",
+      "Treat one counterfactual respondent as one original CCNY order-equivalent.",
+      "Split each respondent's total weight equally across all checked without-CCNY options.",
+      "Treat IKEA Billingstad and IKEA Furuset as the two plausible store alternatives confirmed by the source owner.",
+      "Allocate the store alternative 50% to Billingstad and 50% to Furuset.",
+      "Use the unweighted mean routed roundtrip across ten pickup-point origin proxies; respondents are not linked to sites or homes.",
+      "Use 62.5% store-car participation, the rounded fractional-weighted car-access share among store selectors.",
+      "Count the full routed roundtrip for allocated car store trips; counterfactual trip chaining was not measured.",
+      "Use the canonical observed home Level 3 km/delivery separately for full Oslo/pilot and central 7 / 3 km.",
+      "Assign zero quantified km while explicitly omitting parcel-carrier and possible customer collection travel.",
+      "Assign zero IKEA-related km; possible substitution to another retailer is unquantified.",
+      "Assign zero quantified km because seven checked other, only five supplied text, and no formal text coding supports distance.",
+      "Compare with the primary respondent-level current CCNY footprint in both Level 3 scopes; do not modify route-only Level 3 or P3."
+    ),
+    sensitivity_rule = c(
+      "No driver/register pooling sensitivity is promoted.",
+      "Retain as an explicit scaling assumption because no verified survey-order linkage exists.",
+      "Raw checked shares remain descriptive audit context.",
+      "No additional stores are included without source-owner evidence.",
+      "Repeat as Billingstad-only and Furuset-only one-factor sensitivities.",
+      "Retain equal-site weighting until respondent-site or customer-origin evidence becomes available.",
+      "Repeat at 40.8% current-pickup car proxy and 100% all-car upper scenario.",
+      "No combined-trip attenuation is applied because the survey did not measure hypothetical store-trip chaining.",
+      "Report both scopes rather than selecting one as a universal survey match.",
+      "Zero is a conservative omission with respect to a positive CCNY comparison, not evidence of no footprint.",
+      "Zero is limited to quantified IKEA-related vehicle km.",
+      "Revisit only after privacy-safe qualitative coding.",
+      "Current and counterfactual survey denominators are shown separately; P3 remains copied context only."
+    ),
+    evidence_status = rep("approved_exploratory_assumption_not_claim_ready", 13),
+    stringsAsFactors = FALSE
+  )
+}
+
+build_counterfactual_v2_notes <- function(components,
+                                          comparison,
+                                          store_car_share_audit,
+                                          store_distance_summary) {
+  primary <- comparison[comparison$scenario_id == "primary", , drop = FALSE]
+  full <- primary[primary$model_scope_id == "full_oslo_pilot_l3", , drop = FALSE]
+  central <- primary[primary$model_scope_id == "central7_3km_l3", , drop = FALSE]
+  store_allocation <- components[
+    components$model_scope_id == "full_oslo_pilot_l3" &
+      components$scenario_id == "primary" &
+      components$counterfactual_option == "IKEA store trip",
+    ,
+    drop = FALSE
+  ]
+  home_allocation <- components[
+    components$model_scope_id == "full_oslo_pilot_l3" &
+      components$scenario_id == "primary" &
+      components$counterfactual_option == "Home delivery",
+    ,
+    drop = FALSE
+  ]
+  primary_store_distance <- store_distance_summary[
+    store_distance_summary$store_choice_scenario == "primary_50_50",
+    ,
+    drop = FALSE
+  ]
+  low_car <- store_car_share_audit$store_car_use_share_pct[
+    store_car_share_audit$car_share_scenario == "current_pickup_car_proxy"
+  ]
+  primary_car <- store_car_share_audit$store_car_use_share_pct[
+    store_car_share_audit$car_share_scenario == "car_access_proxy"
+  ]
+
+  c(
+    "# Without-CCNY Counterfactual Vehicle-Km V2",
+    "",
+    "## Purpose And Status",
+    "",
+    "This versioned exploratory scenario compares the implemented respondent-level current CCNY footprint with what the 141 surveyed CCNY customers said they might have done without CCNY. It is vehicle-km arithmetic, not a causal effect, emissions result, or final net-impact claim.",
+    "",
+    "## Survey Allocation",
+    "",
+    "- The survey population remains separate from the 374 driver/register observation rows.",
+    "- One respondent is treated as one original CCNY order-equivalent.",
+    "- Multiple checked answers use respondent-level fractional allocation, so each respondent contributes total weight 1.",
+    paste0("- Store alternative: ", store_allocation$fractional_allocation_pct, "% of the fractional allocation."),
+    paste0("- Home delivery: ", home_allocation$fractional_allocation_pct, "% of the fractional allocation."),
+    "",
+    "## Approved Store Scenario",
+    "",
+    "- The primary store allocation is 50% IKEA Billingstad and 50% IKEA Furuset.",
+    paste0("- The equal-site mean 50/50 routed roundtrip is ", primary_store_distance$mean_store_roundtrip_km, " km across ten pickup-point origin proxies."),
+    paste0("- Primary store car participation is ", primary_car, "% from the fractional-weighted car-access share among store selectors."),
+    paste0("- Car-share sensitivities are ", low_car, "% from current pickup-car use and 100% as an upper scenario."),
+    "- Billingstad-only and Furuset-only are store-choice sensitivities. The 50/50 split can be replaced if stronger Oslo store-choice evidence becomes available.",
+    "- Respondents are not linked to pickup points or home origins, and the questionnaire did not measure whether a hypothetical store trip would be combined with another purpose.",
+    "",
+    "## Other Alternatives",
+    "",
+    paste0("- Home delivery uses ", round(full$home_delivery_km_per_order, 3), " km/order in full Oslo/pilot and ", round(central$home_delivery_km_per_order, 3), " km/order in central 7 / 3 km."),
+    "- Post/parcel is set to zero quantified km while parcel-vehicle and possible collection travel are explicitly omitted.",
+    "- No IKEA purchase is set to zero IKEA-related km; possible purchase elsewhere is unquantified.",
+    "- Other is set to zero quantified km because no formal text coding supports a distance estimate.",
+    "- These zero treatments bias against finding a positive CCNY comparison when omitted activity would have non-negative vehicle-km.",
+    "",
+    "## Primary Scenario Results",
+    "",
+    paste0("- Full Oslo/pilot current CCNY footprint: ", round(full$current_ccny_footprint_km_per_delivery, 3), " km/order-equivalent; without-CCNY counterfactual: ", round(full$counterfactual_vehicle_km_per_original_ccny_order, 3), "."),
+    paste0("- Full Oslo/pilot counterfactual minus current: ", round(full$exploratory_counterfactual_minus_current_km_per_order, 3), " km/order-equivalent."),
+    paste0("- Central 7 / 3 km current CCNY footprint: ", round(central$current_ccny_footprint_km_per_delivery, 3), " km/order-equivalent; without-CCNY counterfactual: ", round(central$counterfactual_vehicle_km_per_original_ccny_order, 3), "."),
+    paste0("- Central 7 / 3 km counterfactual minus current: ", round(central$exploratory_counterfactual_minus_current_km_per_order, 3), " km/order-equivalent."),
+    "- The same Oslo survey allocation is transferred to both operational scopes because no verified geographic linkage supports separate survey estimates.",
+    "",
+    "## Level 3 Guardrail",
+    "",
+    "The canonical observed Level 3 route-only KPIs and P3 results are copied unchanged for context. No operational route value is edited, and P3 is not refit, modified, or reinterpreted.",
+    "",
+    "## Output Status",
+    "",
+    "All rows remain not ready for emissions, causal, or final net-impact claims. The earlier Billingstad-only first-pass files remain historical and are not overwritten."
+  )
+}
+
+build_counterfactual_v2_brief <- function(comparison,
+                                          components,
+                                          allocation,
+                                          store_car_share_audit,
+                                          store_distance_summary,
+                                          store_route_audit,
+                                          current_footprint_level3_comparison,
+                                          current_footprint_components,
+                                          current_footprint_scenario) {
+  primary <- comparison[comparison$scenario_id == "primary", , drop = FALSE]
+  full <- primary[primary$model_scope_id == "full_oslo_pilot_l3", , drop = FALSE]
+  central <- primary[primary$model_scope_id == "central7_3km_l3", , drop = FALSE]
+  primary_components <- components[
+    components$scenario_id == "primary" &
+      components$counterfactual_option != "Total counterfactual",
+    ,
+    drop = FALSE
+  ]
+  full_components <- primary_components[
+    primary_components$model_scope_id == "full_oslo_pilot_l3",
+    ,
+    drop = FALSE
+  ]
+  central_components <- primary_components[
+    primary_components$model_scope_id == "central7_3km_l3",
+    ,
+    drop = FALSE
+  ]
+  full_store <- full_components[
+    full_components$counterfactual_option == "IKEA store trip",
+    ,
+    drop = FALSE
+  ]
+  full_home <- full_components[
+    full_components$counterfactual_option == "Home delivery",
+    ,
+    drop = FALSE
+  ]
+  central_home <- central_components[
+    central_components$counterfactual_option == "Home delivery",
+    ,
+    drop = FALSE
+  ]
+
+  option_order <- c(
+    "IKEA store trip",
+    "Home delivery",
+    "Post/parcel pickup",
+    "No IKEA purchase",
+    "Other"
+  )
+  allocation <- allocation[
+    match(option_order, allocation$counterfactual_option),
+    ,
+    drop = FALSE
+  ]
+  allocation_lines <- sprintf(
+    "| %s | `%s` | %d | %.1f%% | %.6f | %.6f%% |",
+    allocation$counterfactual_option,
+    allocation$source_column,
+    allocation$n,
+    allocation$raw_response_share_pct,
+    allocation$fractional_allocation_weight,
+    allocation$fractional_allocation_pct
+  )
+
+  billingstad <- store_distance_summary[
+    store_distance_summary$store_choice_scenario == "all_billingstad",
+    ,
+    drop = FALSE
+  ]
+  furuset <- store_distance_summary[
+    store_distance_summary$store_choice_scenario == "all_furuset",
+    ,
+    drop = FALSE
+  ]
+  primary_store <- store_distance_summary[
+    store_distance_summary$store_choice_scenario == "primary_50_50",
+    ,
+    drop = FALSE
+  ]
+
+  billingstad_routes <- store_route_audit[
+    store_route_audit$store_id == "billingstad",
+    c("site_id", "pickup_point_name", "routed_roundtrip_km"),
+    drop = FALSE
+  ]
+  furuset_routes <- store_route_audit[
+    store_route_audit$store_id == "furuset",
+    c("site_id", "routed_roundtrip_km"),
+    drop = FALSE
+  ]
+  route_pairs <- merge(
+    billingstad_routes,
+    furuset_routes,
+    by = "site_id",
+    suffixes = c("_billingstad", "_furuset"),
+    sort = TRUE
+  )
+  route_pairs$equal_store_mean_km <- (
+    route_pairs$routed_roundtrip_km_billingstad +
+      route_pairs$routed_roundtrip_km_furuset
+  ) / 2
+  route_lines <- sprintf(
+    "| %s | %.3f | %.3f | %.4f |",
+    route_pairs$pickup_point_name,
+    route_pairs$routed_roundtrip_km_billingstad,
+    route_pairs$routed_roundtrip_km_furuset,
+    route_pairs$equal_store_mean_km
+  )
+
+  primary_car <- store_car_share_audit[
+    store_car_share_audit$car_share_scenario == "car_access_proxy",
+    ,
+    drop = FALSE
+  ]
+  current_pickup_car <- store_car_share_audit[
+    store_car_share_audit$car_share_scenario == "current_pickup_car_proxy",
+    ,
+    drop = FALSE
+  ]
+
+  component_lines <- function(component_rows) {
+    component_rows <- component_rows[
+      match(option_order, component_rows$counterfactual_option),
+      ,
+      drop = FALSE
+    ]
+    sprintf(
+      "| %s | %.6f%% | %.6f km | %.3f | %.6f km | %.6f km/order-equivalent | %.6f vehicle-km |",
+      component_rows$counterfactual_option,
+      component_rows$fractional_allocation_pct,
+      component_rows$physical_distance_km_per_allocated_option,
+      component_rows$vehicle_activity_factor,
+      component_rows$vehicle_km_per_allocated_option,
+      component_rows$weighted_vehicle_km_per_original_ccny_order,
+      component_rows$vehicle_km_for_survey_order_equivalents
+    )
+  }
+
+  current_primary <- current_footprint_level3_comparison[
+    current_footprint_level3_comparison$scenario_id == "primary",
+    ,
+    drop = FALSE
+  ]
+  current_full <- current_primary[
+    current_primary$model_scope_id == "full_oslo_pilot_l3",
+    ,
+    drop = FALSE
+  ]
+  current_central <- current_primary[
+    current_primary$model_scope_id == "central7_3km_l3",
+    ,
+    drop = FALSE
+  ]
+  current_survey <- current_primary[1, , drop = FALSE]
+  current_eligible <- current_footprint_components$analysis_eligible
+  current_any_car <- current_footprint_components$any_car
+  current_dedicated <- current_footprint_components$dedicated_trip
+  current_combined <- current_footprint_components$combined_trip
+  current_extra_code <- current_footprint_components$combined_extra_time_code
+  current_mixed <- current_footprint_components$mixed_car_noncar
+  current_km <- current_footprint_components$marginal_customer_car_km
+  current_breakdown_n <- c(
+    sum(current_eligible & !current_any_car),
+    sum(current_eligible & current_dedicated & current_any_car),
+    sum(current_eligible & current_combined & current_extra_code == 1, na.rm = TRUE),
+    sum(
+      current_eligible & current_combined & current_extra_code == 2 & !current_mixed,
+      na.rm = TRUE
+    ),
+    sum(
+      current_eligible & current_combined & current_extra_code == 2 & current_mixed,
+      na.rm = TRUE
+    ),
+    sum(current_eligible & current_combined & current_extra_code == 3, na.rm = TRUE)
+  )
+  current_breakdown_km <- c(
+    sum(current_km[current_eligible & !current_any_car], na.rm = TRUE),
+    sum(current_km[current_eligible & current_dedicated & current_any_car], na.rm = TRUE),
+    sum(
+      current_km[current_eligible & current_combined & current_extra_code == 1],
+      na.rm = TRUE
+    ),
+    sum(
+      current_km[
+        current_eligible & current_combined & current_extra_code == 2 & !current_mixed
+      ],
+      na.rm = TRUE
+    ),
+    sum(
+      current_km[
+        current_eligible & current_combined & current_extra_code == 2 & current_mixed
+      ],
+      na.rm = TRUE
+    ),
+    sum(
+      current_km[current_eligible & current_combined & current_extra_code == 3],
+      na.rm = TRUE
+    )
+  )
+  current_breakdown_labels <- c(
+    "No car on either pickup leg",
+    "Dedicated CCNY car trip",
+    "Combined car trip: no extra time",
+    "Combined car trip: <10 extra minutes, all-car",
+    "Combined car trip: <10 extra minutes, mixed car/non-car",
+    "Combined car trip: >10 extra minutes"
+  )
+  current_breakdown_rules <- c(
+    "0 customer car-km",
+    "one-way time midpoint × 20 km/h × observed car legs",
+    "0 additional minutes",
+    "5 minutes × 20 km/h",
+    "5 minutes × 20 km/h × 50% car attribution",
+    "15 minutes × 20 km/h"
+  )
+  current_breakdown_lines <- sprintf(
+    "| %s | %d | %s | %.6f |",
+    current_breakdown_labels,
+    current_breakdown_n,
+    current_breakdown_rules,
+    current_breakdown_km
+  )
+  current_unknown_car_n <- sum(
+    current_footprint_components$mode_eligible &
+      current_footprint_components$any_car &
+      current_footprint_components$unknown_trip
+  )
+  current_unknown_note <- if (current_unknown_car_n == 1) {
+    "One additional mode-eligible car user had unknown dedicated/combined trip status and is excluded from the primary denominator."
+  } else {
+    sprintf(
+      "%d additional mode-eligible car users had unknown dedicated/combined trip status and are excluded from the primary denominator.",
+      current_unknown_car_n
+    )
+  }
+
+  sensitivity_order <- c(
+    "primary",
+    "store_car_share_current_pickup_proxy",
+    "store_car_share_all_car",
+    "store_choice_all_billingstad",
+    "store_choice_all_furuset"
+  )
+  sensitivity_labels <- c(
+    "Primary: 50/50 stores, 62.5% car",
+    "40.8% store-car participation",
+    "100% store-car participation",
+    "All store allocation to Billingstad",
+    "All store allocation to Furuset"
+  )
+  full_sensitivity <- comparison[
+    comparison$model_scope_id == "full_oslo_pilot_l3",
+    ,
+    drop = FALSE
+  ]
+  central_sensitivity <- comparison[
+    comparison$model_scope_id == "central7_3km_l3",
+    ,
+    drop = FALSE
+  ]
+  full_sensitivity <- full_sensitivity[
+    match(sensitivity_order, full_sensitivity$scenario_id),
+    ,
+    drop = FALSE
+  ]
+  central_sensitivity <- central_sensitivity[
+    match(sensitivity_order, central_sensitivity$scenario_id),
+    ,
+    drop = FALSE
+  ]
+  sensitivity_lines <- sprintf(
+    "| %s | %.6f | %+.6f | %.6f | %+.6f |",
+    sensitivity_labels,
+    full_sensitivity$counterfactual_vehicle_km_per_original_ccny_order,
+    full_sensitivity$exploratory_counterfactual_minus_current_km_per_order,
+    central_sensitivity$counterfactual_vehicle_km_per_original_ccny_order,
+    central_sensitivity$exploratory_counterfactual_minus_current_km_per_order
+  )
+
+  c(
+    "# Customer Behavior Without-CCNY Counterfactual V2",
+    "",
+    "## Purpose And Interpretation",
+    "",
+    "This brief documents the complete arithmetic for the exploratory comparison between (a) the quantified current CCNY vehicle-km footprint and (b) the quantified vehicle-km associated with respondents' stated alternatives if CCNY had not been available. All reported distances are vehicle-km per original CCNY survey order-equivalent unless another unit is shown.",
+    "",
+    paste0("- Full Oslo/pilot: current CCNY footprint **", round(full$current_ccny_footprint_km_per_delivery, 3), "** versus without-CCNY counterfactual **", round(full$counterfactual_vehicle_km_per_original_ccny_order, 3), "**; arithmetic difference **+", round(full$exploratory_counterfactual_minus_current_km_per_order, 3), "**."),
+    paste0("- Central 7 / 3 km: current CCNY footprint **", round(central$current_ccny_footprint_km_per_delivery, 3), "** versus without-CCNY counterfactual **", round(central$counterfactual_vehicle_km_per_original_ccny_order, 3), "**; arithmetic difference **+", round(central$exploratory_counterfactual_minus_current_km_per_order, 3), "**."),
+    "- A positive counterfactual-minus-current value means that the quantified without-CCNY scenario is higher. It is not an estimated causal effect, avoided-emissions estimate, or final net-impact result.",
+    "",
+    "## Populations, Units, And Denominators",
+    "",
+    "| Input | Population and denominator | Unit used here |",
+    "|---|---:|---|",
+    "| Without-CCNY choices | 141 survey respondents; all 141 checked at least one option | One respondent = one original CCNY order-equivalent |",
+    paste0("| Current CCNY customer travel | 141 survey records; ", current_survey$n_mode_eligible, " mode-eligible; ", current_survey$n_analysis_eligible, " in the primary calculation | Marginal customer car-km per eligible order-equivalent |"),
+    paste0("| Full Oslo/pilot Level 3 operations | ", current_full$ccny_deliveries, " CCNY deliveries and ", current_full$home_deliveries, " home deliveries | Observed route-km per completed delivery |"),
+    paste0("| Central 7 / 3 km Level 3 operations | ", current_central$ccny_deliveries, " CCNY deliveries and ", current_central$home_deliveries, " home deliveries | Observed route-km per completed delivery |"),
+    "| Driver/register observations | 374 rows | Kept separate and not used in this calculation |",
+    "",
+    "The survey respondents, operational deliveries, and driver/register observations are not linked records and must not be interpreted as the same people or orders. Treating one survey respondent as one original CCNY order-equivalent is an explicit scaling assumption.",
+    "",
+    "## Step 1: Questionnaire Answers And Fractional Allocation",
+    "",
+    "> Original question: *Dersom Klikk og hent nær deg ikke var en mulighet, hvordan ville du ellers ha fått tak i produktet/disse produktene?*",
+    "",
+    "Working translation: If Click and Collect Near You had not been an option, how would you otherwise have obtained the product(s)? The five alternatives were checkboxes, so respondents could select more than one.",
+    "",
+    "For respondent `i`, let `k_i` be the number of checked alternatives. Each checked alternative receives weight `1 / k_i`. Therefore every respondent contributes total weight 1, whether they selected one option or several. The option weights sum to 141 order-equivalents and 100%.",
+    "",
+    "| Alternative | Clean analysis column | Raw selectors | Raw checkbox share | Fractional order-equivalents | Fractional allocation |",
+    "|---|---|---:|---:|---:|---:|",
+    allocation_lines,
+    "| **Total fractional allocation** |  |  |  | **141.000000** | **100.000000%** |",
+    "",
+    "Example: a respondent selecting two alternatives contributes 0.5 to each. Raw selector counts are shown for audit, but the vehicle-km calculation uses the fractional allocation.",
+    "",
+    "## Step 2: Store-Trip Distance",
+    "",
+    "IKEA Billingstad and IKEA Furuset are the two source-owner-approved provisional store alternatives for Oslo respondents. Because respondent home locations and pickup-point linkage are unavailable, each of the ten public CCNY pickup points is used as an origin proxy. OpenRouteService driving-car roundtrips are averaged without site weighting.",
+    "",
+    "| Pickup-point origin proxy | Billingstad roundtrip | Furuset roundtrip | 50/50 store average |",
+    "|---|---:|---:|---:|",
+    route_lines,
+    sprintf("| **Unweighted mean** | **%.4f** | **%.4f** | **%.5f** |", billingstad$mean_store_roundtrip_km, furuset$mean_store_roundtrip_km, primary_store$mean_store_roundtrip_km),
+    "",
+    sprintf("Primary distance = `0.50 × %.4f + 0.50 × %.4f = %.5f km` per allocated store trip.", billingstad$mean_store_roundtrip_km, furuset$mean_store_roundtrip_km, primary_store$mean_store_roundtrip_km),
+    "",
+    "These are routed proxy distances, not observed respondent trips. The primary calculation attributes the complete roundtrip to the store alternative because hypothetical counterfactual trip chaining was not measured.",
+    "",
+    "## Step 3: Store Car-Participation Factor",
+    "",
+    "The primary proxy uses the answer to *Har du tilgang til bil?* (Do you have access to a car?). Access includes own car, shared car, borrowing, or car share. Fractional option weights are retained when restricting to store selectors.",
+    "",
+    sprintf("- Primary car-access proxy: `%.6f / %.6f = %.3f%%`, reported as **%.1f%%**. In raw respondent counts this is %d of %d store selectors.", primary_car$numerator_fractional_weight, primary_car$denominator_fractional_store_weight, 100 * primary_car$numerator_fractional_weight / primary_car$denominator_fractional_store_weight, primary_car$store_car_use_share_pct, primary_car$raw_n_with_characteristic, primary_car$raw_store_selector_n),
+    sprintf("- Lower current-pickup-car proxy: `%.6f / %.6f = %.3f%%`, reported as **%.1f%%**. This identifies car use on either observed CCNY pickup leg, not observed future store mode.", current_pickup_car$numerator_fractional_weight, current_pickup_car$denominator_fractional_store_weight, 100 * current_pickup_car$numerator_fractional_weight / current_pickup_car$denominator_fractional_store_weight, current_pickup_car$store_car_use_share_pct),
+    "- Upper sensitivity: **100%** of allocated store alternatives use a car.",
+    "",
+    sprintf("Primary vehicle-km per allocated store alternative = `%.5f km × %.3f = %.6f km`.", primary_store$mean_store_roundtrip_km, primary_car$store_car_use_share_pct / 100, full_store$vehicle_km_per_allocated_option),
+    "",
+    "## Step 4: Primary Without-CCNY Component Calculation",
+    "",
+    "For each alternative:",
+    "",
+    "`weighted vehicle-km per original order-equivalent = fractional allocation share × physical distance × vehicle-activity factor`",
+    "",
+    "The vehicle-activity factor is 0.625 for the primary store component, 1 for home delivery, and 0 for alternatives whose vehicle activity is not quantified.",
+    "Calculations use the underlying unrounded values; tables display six decimals, so recomputing exclusively from displayed rounded inputs can differ in the final decimal place.",
+    "",
+    "### Full Oslo/pilot Level 3",
+    "",
+    "| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 141 order-equivalents |",
+    "|---|---:|---:|---:|---:|---:|---:|",
+    component_lines(full_components),
+    "",
+    sprintf("- Store contribution: `%.6f × %.6f = %.6f`.", full_store$fractional_allocation_pct / 100, full_store$vehicle_km_per_allocated_option, full_store$weighted_vehicle_km_per_original_ccny_order),
+    sprintf("- Home-delivery contribution: `%.6f × %.6f = %.6f`.", full_home$fractional_allocation_pct / 100, full_home$physical_distance_km_per_allocated_option, full_home$weighted_vehicle_km_per_original_ccny_order),
+    sprintf("- Total without CCNY: `%.6f + %.6f + 0 + 0 + 0 = %.6f`.", full_store$weighted_vehicle_km_per_original_ccny_order, full_home$weighted_vehicle_km_per_original_ccny_order, full$counterfactual_vehicle_km_per_original_ccny_order),
+    sprintf("- Survey-total check: `(%.6f store + %.6f home) / 141 = %.6f vehicle-km per order-equivalent`.", full_store$vehicle_km_for_survey_order_equivalents, full_home$vehicle_km_for_survey_order_equivalents, full$counterfactual_vehicle_km_per_original_ccny_order),
+    "",
+    "### Central 7 / 3 km Level 3",
+    "",
+    "The survey and store terms are unchanged; only the scope-specific observed home-delivery route value changes.",
+    "",
+    "| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 141 order-equivalents |",
+    "|---|---:|---:|---:|---:|---:|---:|",
+    component_lines(central_components),
+    "",
+    sprintf("- Store contribution: `%.6f`.", full_store$weighted_vehicle_km_per_original_ccny_order),
+    sprintf("- Home-delivery contribution: `%.6f × %.6f = %.6f`.", central_home$fractional_allocation_pct / 100, central_home$physical_distance_km_per_allocated_option, central_home$weighted_vehicle_km_per_original_ccny_order),
+    sprintf("- Total without CCNY: `%.6f + %.6f + 0 + 0 + 0 = %.6f`.", full_store$weighted_vehicle_km_per_original_ccny_order, central_home$weighted_vehicle_km_per_original_ccny_order, central$counterfactual_vehicle_km_per_original_ccny_order),
+    sprintf("- Survey-total check: `(%.6f store + %.6f home) / 141 = %.6f vehicle-km per order-equivalent`.", full_store$vehicle_km_for_survey_order_equivalents, central_home$vehicle_km_for_survey_order_equivalents, central$counterfactual_vehicle_km_per_original_ccny_order),
+    "",
+    "## Step 5: Current CCNY Comparator",
+    "",
+    "The current-footprint calculation is separate from the without-CCNY allocation. It adds survey-estimated marginal customer car travel to the unchanged observed CCNY Level 3 route KPI.",
+    "",
+    "### How customer travel to the CCNY pickup point is calculated",
+    "",
+    paste0("- **Dedicated car trips:** reported one-way travel-time band midpoint × ", current_footprint_scenario$car_speed_kmh, " km/h × the observed number of car legs. A respondent using a car in both directions contributes two legs; a respondent using a car in only one direction contributes one leg."),
+    paste0("- **Travel-time bands:** categorical times are converted to midpoints. The source-owner-approved primary interpretation treats SPSS code 4 as 21-40 minutes with a ", current_footprint_scenario$time_code4_midpoint_min, "-minute midpoint."),
+    paste0("- **Combined trips:** only the reported additional time attributable to collecting the CCNY order is counted: no extra time = 0, less than 10 minutes = ", current_footprint_scenario$combined_less_than_10_midpoint_min, " minutes, and more than 10 minutes = ", current_footprint_scenario$combined_more_than_10_assumed_min, " minutes."),
+    paste0("- **Mixed car/non-car combined trips:** ", 100 * current_footprint_scenario$mixed_mode_car_time_share, "% of additional time is assigned to car."),
+    "",
+    "| Respondent contribution | Included respondents | Primary calculation rule | Total customer vehicle-km |",
+    "|---|---:|---|---:|",
+    current_breakdown_lines,
+    sprintf("| **Total included** | **%d** | Sum of respondent-level contributions | **%.6f** |", sum(current_breakdown_n), sum(current_breakdown_km)),
+    "",
+    paste0(current_unknown_note, " Thus, ", current_breakdown_n[[1]], " non-car respondents plus ", sum(current_breakdown_n[-1]), " included car users give ", sum(current_breakdown_n), " eligible order-equivalents."),
+    "",
+    sprintf("- Survey marginal customer travel: `%.6f total vehicle-km / %d eligible order-equivalents = %.6f km/order-equivalent`.", current_survey$total_marginal_customer_car_km_in_survey, current_survey$n_analysis_eligible, current_survey$marginal_customer_car_km_per_order),
+    sprintf("- Full Oslo/pilot current CCNY: `%.6f observed route-km/delivery + %.6f customer km = %.6f`.", full$observed_ccny_km_per_delivery, full$marginal_customer_car_km_per_current_ccny_order, full$current_ccny_footprint_km_per_delivery),
+    sprintf("- Central 7 / 3 km current CCNY: `%.6f observed route-km/delivery + %.6f customer km = %.6f`.", central$observed_ccny_km_per_delivery, central$marginal_customer_car_km_per_current_ccny_order, central$current_ccny_footprint_km_per_delivery),
+    "",
+    "The current calculation uses 139 eligible responses, whereas the without-CCNY allocation uses all 141 counterfactual respondents. The denominators are deliberately reported separately and are not pooled.",
+    "",
+    "## Step 6: Primary Comparison",
+    "",
+    "| Scope | Current CCNY | Without CCNY | Without minus current | Current/without ratio |",
+    "|---|---:|---:|---:|---:|",
+    sprintf("| Full Oslo/pilot | %.6f | %.6f | **+%.6f** | %.6f |", full$current_ccny_footprint_km_per_delivery, full$counterfactual_vehicle_km_per_original_ccny_order, full$exploratory_counterfactual_minus_current_km_per_order, full$exploratory_current_to_counterfactual_ratio),
+    sprintf("| Central 7 / 3 km | %.6f | %.6f | **+%.6f** | %.6f |", central$current_ccny_footprint_km_per_delivery, central$counterfactual_vehicle_km_per_original_ccny_order, central$exploratory_counterfactual_minus_current_km_per_order, central$exploratory_current_to_counterfactual_ratio),
+    "",
+    "## One-Factor Sensitivities",
+    "",
+    "Only one store assumption changes at a time; the fractional questionnaire allocation and scope-specific home-delivery value remain fixed.",
+    "",
+    "| Scenario | Full without CCNY | Full minus current | Central without CCNY | Central minus current |",
+    "|---|---:|---:|---:|---:|",
+    sensitivity_lines,
+    "",
+    "All approved sensitivities retain a positive without-minus-current arithmetic difference. This demonstrates direction within the tested scenario set, not statistical or causal robustness.",
+    "",
+    "## Zero-Coded Components And Omitted Activity",
+    "",
+    "- **Post/parcel pickup:** 0 quantified km. Parcel-carrier vehicle-km and possible customer collection travel are omitted; zero does not mean no transport.",
+    "- **No IKEA purchase:** 0 quantified IKEA-related km. A substitute purchase or trip to another retailer is possible but unmeasured.",
+    "- **Other:** 0 quantified km. Seven respondents checked other, five supplied text, and no formal privacy-safe qualitative coding supports a distance estimate.",
+    "- **Non-car store trips:** outside this vehicle-km calculation.",
+    "",
+    "When omitted activity would be non-negative, these zeros lower the quantified without-CCNY total. Other assumptions, including the full store roundtrip and origin proxies, should not be described as inherently conservative.",
+    "",
+    "## Where Every Input Can Be Audited",
+    "",
+    "- Questionnaire wording and source labels: `outputs/03_cleaned_data/audit/survey_question_map.csv`.",
+    "- Clean respondent-level analysis variables: `outputs/07_analysis_ready/data/customer_behavior/customer_survey_respondent_themes.csv`.",
+    "- Raw checkbox counts: `outputs/08_exploratory_analysis/customer_behavior/tables/counterfactual_choice_summary.csv`.",
+    "- Current-footprint respondent calculation: `outputs/08_exploratory_analysis/customer_behavior/current_footprint_v2/tables/customer_current_footprint_survey_scenarios.csv`.",
+    "- Billingstad/Furuset public routing values: `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/audit/counterfactual_v2_store_route_audit.csv`.",
+    "- Store-distance summaries: `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_store_distance_summary.csv`.",
+    "- Store car-share numerators and denominators: `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/audit/counterfactual_v2_store_car_share_audit.csv`.",
+    "- Complete component arithmetic: `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_components.csv`.",
+    "- Current/counterfactual comparison: `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_level3_comparison.csv`.",
+    "- Canonical Level 3 inputs: `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`.",
+    "",
+    "## Report-Writing Boundary",
+    "",
+    "A defensible chapter description is that, under the approved exploratory assumptions, quantified current CCNY vehicle-km are lower than quantified without-CCNY vehicle-km in both operational scopes and all listed one-factor sensitivities. The chapter must also state the unlinked survey/order scaling, proxy origins, provisional 50/50 store split, car-participation proxy, and zero-coded omissions.",
+    "",
+    "- Survey respondents are not linked to pickup points, orders, or the driver/register rows.",
+    "- The same Oslo survey allocation is transferred to both operational scopes.",
+    "- The Level 3 operational baseline and P3 are unchanged.",
+    "- This remains exploratory and is not ready for an emissions, causal, or final net-impact claim.",
+    "- The earlier Billingstad-only first-pass files remain historical and are not overwritten."
+  )
+}
+
+run_customer_counterfactual_v2 <- function(
+    survey,
+    pickup_context,
+    level3_reporting_summary,
+    current_footprint_level3_comparison,
+    config = codezero_config()) {
+  exploratory_dir <- file.path(
+    codezero_output_stage_dir(config, "exploratory_analysis"),
+    "customer_behavior",
+    "counterfactual_v2"
+  )
+  sensitivity_dir <- file.path(
+    codezero_output_stage_dir(config, "sensitivity_validation"),
+    "customer_behavior",
+    "counterfactual_v2"
+  )
+  decision_briefs_dir <- file.path(
+    codezero_output_stage_dir(config, "decision_outputs"),
+    "briefs"
+  )
+  tables_dir <- file.path(exploratory_dir, "tables")
+  audit_dir <- file.path(exploratory_dir, "audit")
+  docs_dir <- file.path(exploratory_dir, "docs")
+  sensitivity_tables_dir <- file.path(sensitivity_dir, "tables")
+  for (directory in c(
+    tables_dir,
+    audit_dir,
+    docs_dir,
+    sensitivity_tables_dir,
+    decision_briefs_dir
+  )) {
+    dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+  }
+
+  themes <- build_customer_survey_respondent_themes(survey)
+  store_route_audit <- build_counterfactual_v2_store_route_audit(pickup_context, config)
+  store_distance_summary <- build_counterfactual_v2_store_distance_summary(store_route_audit)
+  store_car_share_audit <- build_counterfactual_v2_store_car_share_audit(themes)
+  scenario_spec <- counterfactual_v2_scenario_spec(store_car_share_audit)
+  current_footprint_scenario <- customer_current_footprint_scenario_spec()
+  current_footprint_scenario <- current_footprint_scenario[
+    current_footprint_scenario$scenario_id == "primary",
+    ,
+    drop = FALSE
+  ]
+  current_footprint_components <- build_customer_current_footprint_components(
+    survey,
+    current_footprint_scenario
+  )
+  allocation <- build_customer_travel_counterfactual_allocation_review(
+    build_counterfactual_choice_summary(themes),
+    themes
+  )
+  components <- build_counterfactual_v2_components(
+    themes,
+    level3_reporting_summary,
+    store_distance_summary,
+    scenario_spec
+  )
+  comparison <- build_counterfactual_v2_level3_comparison(
+    components,
+    current_footprint_level3_comparison
+  )
+  assumptions <- build_counterfactual_v2_assumption_audit()
+  notes <- build_counterfactual_v2_notes(
+    components,
+    comparison,
+    store_car_share_audit,
+    store_distance_summary
+  )
+  brief <- build_counterfactual_v2_brief(
+    comparison,
+    components,
+    allocation,
+    store_car_share_audit,
+    store_distance_summary,
+    store_route_audit,
+    current_footprint_level3_comparison,
+    current_footprint_components,
+    current_footprint_scenario
+  )
+
+  write.csv(
+    components,
+    file.path(tables_dir, "counterfactual_v2_components.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    comparison,
+    file.path(tables_dir, "counterfactual_v2_level3_comparison.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    store_distance_summary,
+    file.path(tables_dir, "counterfactual_v2_store_distance_summary.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    store_route_audit,
+    file.path(audit_dir, "counterfactual_v2_store_route_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    store_car_share_audit,
+    file.path(audit_dir, "counterfactual_v2_store_car_share_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    scenario_spec,
+    file.path(audit_dir, "counterfactual_v2_scenario_spec.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    assumptions,
+    file.path(audit_dir, "counterfactual_v2_assumption_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    comparison[comparison$scenario_role == "one_factor_sensitivity", , drop = FALSE],
+    file.path(sensitivity_tables_dir, "counterfactual_v2_level3_sensitivity.csv"),
+    row.names = FALSE
+  )
+  writeLines(notes, file.path(docs_dir, "counterfactual_v2_notes.md"))
+  writeLines(
+    brief,
+    file.path(decision_briefs_dir, "customer_behavior_counterfactual_vehicle_km_v2.md")
+  )
+
+  list(
+    claim_family = "customer_behavior_without_ccny_counterfactual",
+    hypothesis_id = "H-B4_counterfactual_choice",
+    components = components,
+    level3_comparison = comparison,
+    store_route_audit = store_route_audit,
+    store_distance_summary = store_distance_summary,
+    store_car_share_audit = store_car_share_audit,
+    scenario_spec = scenario_spec,
+    assumption_audit = assumptions,
+    notes = notes,
+    brief = brief,
+    output_dir = exploratory_dir,
+    sensitivity_output_dir = sensitivity_dir
+  )
+}

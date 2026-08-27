@@ -11,7 +11,7 @@ Read these files before proposing or changing analysis logic:
 - `vds/decision_log.md`
 - `vds/assumptions.yml`
 - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
-- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`
+- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md`
 - `outputs/12_decision_outputs/briefs/electric_van_ghg_first_pass.md`
 - `outputs/12_decision_outputs/briefs/delivery_van_pm_first_pass.md`
 - `outputs/12_decision_outputs/briefs/delivery_vehicle_congestion_pressure_first_pass.md`
@@ -131,8 +131,11 @@ Then trace the relevant numbered pipeline files before changing logic:
   earlier service-envelope analysis, not the current Level 3 selection rule.
 - Level 3 applies no p95 payload exclusion. Product-weight imbalance is
   stakeholder-relevant context and supports P3 adjustment.
-- Customer behavior and without-CCNY counterfactual vehicle-km are first-pass
-  exploratory scenarios only.
+- Customer current-footprint and without-CCNY counterfactual v2 vehicle-km are
+  exploratory scenarios only. Counterfactual v2 uses respondent-level
+  fractional allocation, a provisional 50/50 Billingstad/Furuset store split,
+  and scope-specific Level 3 home-delivery km; the earlier Billingstad-only
+  first pass remains historical.
 - Pickup area coverage is first-pass straight-line coverage only, not a
   walking-network service area and not clipped to an official Oslo boundary.
 - Central 7 / 3 km is the primary publication lens, but its home comparison is

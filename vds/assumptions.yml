@@ -5,7 +5,7 @@ project:
 distance:
   route_actual_distance_grain: "Route-level distance; must not be summed at stop/order row grain."
   ccny_current_distance_match: "CCNY route distance can currently be matched to customer orders by RouteSlug for Oct-Jan."
-  store_trip_model_status: "First-pass counterfactual vehicle-km scenario implemented using CCNY Oslo pickup-point coordinates as origin proxies to IKEA Billingstad; still not ready for emissions or final net-impact claims."
+  store_trip_model_status: "Counterfactual v2 implemented with CCNY Oslo pickup-point origin proxies, source-owner-confirmed Billingstad and Furuset alternatives, and a provisional 50/50 primary store split; still not ready for emissions, causal, or final net-impact claims."
   central7_3km_home_delivery_outliers:
     geography_track: "publishable_postcode_centroid_first_pass"
     pickup_point_group: "central_7_pickup_points"
@@ -112,7 +112,7 @@ traffic_congestion:
 survey:
   checkbox_rule: "SPSS checkbox variables must count checked values, not all non-missing values."
   counterfactual_use: "Survey responses describe what customers say they would have done without CCNY."
-  customer_travel_assumption_review_status: "The respondent-level current-footprint vehicle-km scenario is approved for exploratory implementation only; it is not approved for emissions, causal, or final net-impact claims. Earlier first-pass and counterfactual assumptions retain their recorded exploratory status."
+  customer_travel_assumption_review_status: "The respondent-level current-footprint and without-CCNY counterfactual v2 vehicle-km scenarios are implemented for exploratory use only; neither is approved for emissions, causal, or final net-impact claims. Earlier first-pass files retain their recorded historical exploratory status."
   pickup_mode_baseline_review_rule: "The earlier first-pass calculation used the midpoint between survey and driver-observation car shares. The respondent-level current-footprint primary analysis instead uses survey responses only and keeps driver/register observations separate pending source-protocol review."
   current_footprint_respondent_level:
     status: "Implemented exploratory current-footprint scenario; not claim-ready and not an emissions result."
@@ -138,6 +138,36 @@ survey:
     level3_integration_rule: "Add survey-derived marginal customer car km/order only to the observed CCNY Level 3 route km/delivery KPI for the full Oslo/pilot and central 7 / 3 km scopes. Do not refit, add to, or reinterpret P3."
     central_scope_transfer_rule: "Applying the overall survey average to central 7 / 3 km is an exploratory transfer scenario because respondents are not linked to pickup points."
     counterfactual_boundary_rule: "Do not recalculate the without-CCNY counterfactual in this work item; keep it separate for later review."
+    ready_for_emissions_claim: false
+    ready_for_causal_claim: false
+    ready_for_final_net_impact_claim: false
+  without_ccny_counterfactual_v2:
+    status: "Implemented exploratory without-CCNY vehicle-km scenario; not claim-ready and not an emissions or final net-impact result."
+    component_table: "outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_components.csv"
+    level3_comparison_table: "outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_level3_comparison.csv"
+    store_distance_table: "outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_store_distance_summary.csv"
+    store_route_audit: "outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/audit/counterfactual_v2_store_route_audit.csv"
+    assumption_audit: "outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/audit/counterfactual_v2_assumption_audit.csv"
+    sensitivity_table: "outputs/11_sensitivity_validation/customer_behavior/counterfactual_v2/tables/counterfactual_v2_level3_sensitivity.csv"
+    decision_brief: "outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md"
+    source_population_rule: "Use the 141 survey respondents at respondent grain. Do not pool with or treat as linked to the 374 driver/register observation rows."
+    order_equivalent_rule: "Treat one counterfactual respondent as one original CCNY order-equivalent; no verified respondent-order linkage exists."
+    multiresponse_allocation_rule: "Split each respondent's total weight equally across all checked without-CCNY options; retain raw checkbox shares for descriptive audit only."
+    candidate_store_rule: "Include IKEA Billingstad and IKEA Furuset as the two plausible Oslo store alternatives confirmed by the source owner."
+    primary_store_choice_rule: "Allocate store alternatives 50% to Billingstad and 50% to Furuset. Retain Billingstad-only and Furuset-only as one-factor sensitivities until stronger Oslo store-choice evidence is available."
+    store_origin_rule: "Use the unweighted mean of OpenRouteService driving-car roundtrips from the ten public CCNY pickup-point proxies. Respondents are not linked to pickup points or home coordinates."
+    primary_store_car_share_rule: "Use 62.5%, the rounded respondent-fractional-weighted car-access share among store selectors, as a provisional store-car participation proxy."
+    store_car_share_sensitivities:
+      low: "40.8%, the rounded respondent-fractional-weighted share of store selectors reporting car on either current CCNY pickup leg."
+      high: "100%, an all-store-trips-by-car upper scenario."
+    store_trip_attribution_rule: "Count the full routed roundtrip for allocated car store trips. The questionnaire did not measure trip chaining for the hypothetical store alternative, so no combined-trip attenuation is imported from current pickup behavior."
+    home_delivery_rule: "Use the canonical observed Level 3 home route km/delivery separately: 7.065262 km for full Oslo/pilot and 7.507925 km for central 7 / 3 km."
+    post_parcel_rule: "Assign zero quantified km while explicitly omitting parcel-carrier vehicle km and possible customer collection travel. This is conservative with respect to a positive CCNY comparison and does not mean no transport occurred."
+    no_ikea_purchase_rule: "Assign zero IKEA-related vehicle km; possible substitution to another retailer is outside the measured scenario."
+    other_rule: "Assign zero quantified km because seven respondents checked other, only five supplied text, and no formal privacy-safe qualitative coding supports a distance estimate."
+    scope_rule: "Apply the same Oslo survey allocation to both full and central operational comparisons because no verified geographic linkage supports separate survey estimates."
+    current_footprint_rule: "Compare against the primary respondent-level current-footprint estimate, retaining its eligible denominator separately from the 141 counterfactual respondents."
+    level3_guardrail: "Copy the observed Level 3 and P3 values for context only. Do not modify the route-only baseline, refit P3, or interpret the scenario difference causally."
     ready_for_emissions_claim: false
     ready_for_causal_claim: false
     ready_for_final_net_impact_claim: false

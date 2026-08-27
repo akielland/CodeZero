@@ -231,8 +231,9 @@ completeness and evidence hierarchy constrain defensible pilot claims.
   - exploratory models for car pickup, active pickup, trip chaining, and
     counterfactual choice.
 - Counterfactual customer-travel models:
-  - combine survey counterfactual choices with driver-observed pickup-mode
-    registrations;
+  - use respondent-level survey counterfactual choices and keep the
+    driver-observed pickup-mode registrations as a separate triangulation
+    source rather than pooling their grains;
   - keep observed CCNY delivery-company route km, customer pickup travel, and
     hypothetical without-CCNY behavior separate;
   - test sensitivity to customer-origin proxies, marginal trip-distance rules,
@@ -278,7 +279,7 @@ completeness and evidence hierarchy constrain defensible pilot claims.
 ### Exploratory Supporting Evidence
 
 - Customer behavior and counterfactual vehicle-km:
-  - [Customer-behavior first-pass brief](../../outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md)
+  - [Customer-behavior counterfactual v2 brief](../../outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md)
 - Electric delivery-van GHG:
   - [Electric-van GHG first-pass brief](../../outputs/12_decision_outputs/briefs/electric_van_ghg_first_pass.md)
 - Delivery-van PM:

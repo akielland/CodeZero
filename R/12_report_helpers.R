@@ -236,48 +236,77 @@ build_codezero_report_central7_kpis <- function(config = codezero_config()) {
 }
 
 build_codezero_report_customer_vehicle_km_summary <- function(config = codezero_config()) {
-  pickup <- codezero_report_read_csv(
+  current <- codezero_report_read_csv(
     config,
     "exploratory_analysis",
-    "pickup_area_coverage",
+    "customer_behavior",
+    "current_footprint_v2",
     "tables",
-    "ccny_customer_pickup_vehicle_km_area_sensitivity.csv"
+    "customer_current_footprint_level3_comparison.csv"
   )
   counterfactual <- codezero_report_read_csv(
     config,
     "exploratory_analysis",
     "customer_behavior",
+    "counterfactual_v2",
     "tables",
-    "ccny_vs_counterfactual_vehicle_km_comparison.csv"
+    "counterfactual_v2_level3_comparison.csv"
   )
-  pickup <- pickup[
-    pickup$pickup_point_group == "central_7_pickup_points" &
-      pickup$catchment_radius_m == 3000 &
-      pickup$customer_car_scenario %in% c("route_only", "low", "baseline", "catchment_average_distance_sensitivity", "high", "above3_tail_sensitivity"),
+  current <- current[
+    current$model_scope_id == "central7_3km_l3",
     ,
     drop = FALSE
   ]
-  pickup_summary <- data.frame(
-    comparison_family = "central7_3km_ccny_customer_pickup_sensitivity",
-    scenario = pickup$customer_car_scenario,
-    scenario_label = pickup$customer_car_scenario_label,
-    ccny_vehicle_km_per_delivery = pickup$total_vehicle_km_per_completed_delivery,
+  counterfactual <- counterfactual[
+    counterfactual$model_scope_id == "central7_3km_l3",
+    ,
+    drop = FALSE
+  ]
+  readable_scenario <- function(x) {
+    dplyr::recode(
+      x,
+      primary = "Primary",
+      speed_15_kmh = "Car speed 15 km/h",
+      speed_25_kmh = "Car speed 25 km/h",
+      literal_21_30_label = "Literal 21-30 min label",
+      extra_over_10_as_10_min = ">10 min set to 10",
+      extra_over_10_as_30_min = ">10 min set to 30",
+      mixed_mode_car_share_0pct = "Mixed-mode car share 0%",
+      mixed_mode_car_share_100pct = "Mixed-mode car share 100%",
+      unknown_trip_as_combined_zero = "Unknown trip as combined/zero",
+      unknown_trip_as_dedicated = "Unknown trip as dedicated",
+      store_car_share_current_pickup_proxy = "Store car share 40.8%",
+      store_car_share_all_car = "Store car share 100%",
+      store_choice_all_billingstad = "All Billingstad",
+      store_choice_all_furuset = "All Furuset",
+      .default = x
+    )
+  }
+  current_summary <- data.frame(
+    comparison_family = "central7_3km_current_footprint_v2",
+    comparison_family_label = "Current CCNY footprint",
+    scenario = current$scenario_id,
+    scenario_label = readable_scenario(current$scenario_id),
+    scenario_role = current$scenario_role,
+    ccny_vehicle_km_per_delivery = current$current_ccny_footprint_km_per_delivery,
     counterfactual_vehicle_km_per_delivery = NA_real_,
     delta_vehicle_km_per_delivery = NA_real_,
-    interpretation_status = pickup$interpretation_status,
+    interpretation_status = current$comparison_status,
     stringsAsFactors = FALSE
   )
   counterfactual_summary <- data.frame(
-    comparison_family = "without_ccny_counterfactual_first_pass",
-    scenario = counterfactual$scenario,
-    scenario_label = paste0("Counterfactual ", counterfactual$scenario),
-    ccny_vehicle_km_per_delivery = counterfactual$ccny_total_vehicle_km_per_order,
-    counterfactual_vehicle_km_per_delivery = counterfactual$counterfactual_vehicle_km_per_order,
-    delta_vehicle_km_per_delivery = counterfactual$exploratory_delta_vehicle_km_per_original_ccny_delivery,
+    comparison_family = "without_ccny_counterfactual_v2",
+    comparison_family_label = "Without-CCNY counterfactual",
+    scenario = counterfactual$scenario_id,
+    scenario_label = readable_scenario(counterfactual$scenario_id),
+    scenario_role = counterfactual$scenario_role,
+    ccny_vehicle_km_per_delivery = counterfactual$current_ccny_footprint_km_per_delivery,
+    counterfactual_vehicle_km_per_delivery = counterfactual$counterfactual_vehicle_km_per_original_ccny_order,
+    delta_vehicle_km_per_delivery = counterfactual$exploratory_counterfactual_minus_current_km_per_order,
     interpretation_status = counterfactual$comparison_status,
     stringsAsFactors = FALSE
   )
-  dplyr::bind_rows(pickup_summary, counterfactual_summary)
+  dplyr::bind_rows(current_summary, counterfactual_summary)
 }
 
 build_codezero_report_customer_pickup_modes <- function(config = codezero_config()) {
@@ -434,20 +463,20 @@ build_codezero_report_calculation_methods <- function(config = codezero_config()
     source_fields = c(
       "route_distance_km, completed_delivery_rows",
       "Home: Pickup/Return ActualArrival; CCNY: RouteStart/RouteEnd",
-      "CCNY route-km, pickup car share, pickup roundtrip km, marginal trip factor",
-      "Survey counterfactual choices, routed pickup-point-to-Billingstad distances, home-delivery km/order"
+      "Observed Level 3 CCNY route-km and respondent-level marginal customer car-km",
+      "Survey fractional allocation, routed pickup-point-to-Billingstad/Furuset distances, store-car proxy, scope-specific Level 3 home km"
     ),
     headline_formula = c(
       "aggregate_km_per_delivery = total_route_km / completed_deliveries",
       "aggregate_minutes_per_delivery = total_delivery_company_vehicle_minutes / completed_deliveries_with_time",
-      "ccny_total_vehicle_km = ikea_ccny_route_km + customer_pickup_car_km",
-      "counterfactual_vehicle_km = sum(allocated_orders * distance_km_per_counterfactual_order)"
+      "current_ccny_footprint_km/order = observed_ccny_route_km/delivery + marginal_customer_car_km/order",
+      "counterfactual_km/order = sum(fractional_option_share * quantified_vehicle_km_per_option)"
     ),
     report_scope = c(
       "Full, payload-harmonized, and central 7 / 3 km route comparisons",
       "Central 7 / 3 km delivery-company route-window comparison",
-      "Central 7 / 3 km CCNY customer pickup sensitivity and full-scope first-pass comparison",
-      "Full-scope first-pass without-CCNY scenario"
+      "Full and central Level 3 respondent-level current-footprint scenarios",
+      "Full and central without-CCNY counterfactual v2"
     ),
     claim_status = c(
       "Operational route-efficiency evidence",
@@ -458,8 +487,8 @@ build_codezero_report_calculation_methods <- function(config = codezero_config()
     guardrail = c(
       "Route distance is route-level and must not be summed at stop/order grain.",
       "Customer pickup time, waiting time, and customer time burden are excluded.",
-      "Customer origin addresses are not observed; pickup distance is assumption-based.",
-      "Fractional survey allocation is a modelling convenience, not observed single-choice behavior."
+      "Customer origin addresses are not observed; travel time is converted under explicit speed and trip-chain assumptions.",
+      "Fractional allocation, 50/50 store choice, store-car participation, and omitted alternatives are scenario assumptions rather than observed counterfactual behavior."
     ),
     stringsAsFactors = FALSE
   )
@@ -598,29 +627,38 @@ build_codezero_report_central7_kpi_figure <- function(central7_kpis, path) {
 }
 
 build_codezero_report_customer_vehicle_km_figure <- function(customer_vehicle_km, path) {
-  pickup <- customer_vehicle_km[
-    customer_vehicle_km$comparison_family == "central7_3km_ccny_customer_pickup_sensitivity",
-    ,
-    drop = FALSE
-  ]
-  pickup$scenario_label <- factor(
-    pickup$scenario_label,
-    levels = pickup$scenario_label
-  )
+  plot_data <- customer_vehicle_km |>
+    dplyr::mutate(
+      vehicle_km_per_delivery = dplyr::if_else(
+        comparison_family == "without_ccny_counterfactual_v2",
+        counterfactual_vehicle_km_per_delivery,
+        ccny_vehicle_km_per_delivery
+      ),
+      scenario_label = factor(scenario_label, levels = rev(unique(scenario_label))),
+      scenario_role = dplyr::recode(
+        scenario_role,
+        primary = "Primary",
+        one_factor_sensitivity = "One-factor sensitivity"
+      )
+    )
   figure <- ggplot2::ggplot(
-    pickup,
-    ggplot2::aes(x = scenario_label, y = ccny_vehicle_km_per_delivery)
+    plot_data,
+    ggplot2::aes(x = scenario_label, y = vehicle_km_per_delivery, fill = scenario_role)
   ) +
-    ggplot2::geom_col(fill = "#2f6f73", width = 0.65) +
+    ggplot2::geom_col(width = 0.65) +
     ggplot2::coord_flip() +
+    ggplot2::facet_wrap(~ comparison_family_label, scales = "free_y") +
+    ggplot2::scale_fill_manual(values = c("Primary" = "#2f6f73", "One-factor sensitivity" = "#9eb6b5")) +
     ggplot2::labs(
-      title = "Central 7 / 3 km CCNY vehicle-km sensitivity",
-      subtitle = "Route-only plus first-pass customer pickup car-km assumptions; not an emissions result.",
+      title = "Central 7 / 3 km customer vehicle-km scenarios",
+      subtitle = "Respondent-level current footprint and without-CCNY counterfactual v2; not an emissions result.",
       x = NULL,
-      y = "Vehicle-km per completed delivery"
+      y = "Vehicle-km per original order-equivalent",
+      fill = NULL
     ) +
-    ggplot2::theme_minimal(base_size = 12)
-  ggplot2::ggsave(path, figure, width = 8.4, height = 5, dpi = 180)
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(legend.position = "bottom")
+  ggplot2::ggsave(path, figure, width = 10, height = 7, dpi = 180)
   path
 }
 

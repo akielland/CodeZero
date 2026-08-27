@@ -55,6 +55,13 @@ run_modeling <- function(analysis_tables = NULL,
     level3_reporting_summary = home_delivery_stop_number_sensitivity$level3_p3_reporting_summary,
     config = config
   )
+  customer_counterfactual_v2 <- run_customer_counterfactual_v2(
+    survey = load_customer_survey(analysis_tables, config),
+    pickup_context = load_customer_pickup_context(analysis_tables, config),
+    level3_reporting_summary = home_delivery_stop_number_sensitivity$level3_p3_reporting_summary,
+    current_footprint_level3_comparison = customer_current_footprint$level3_comparison,
+    config = config
+  )
 
   list(
     claim_family = "statistical_models",
@@ -67,6 +74,7 @@ run_modeling <- function(analysis_tables = NULL,
     central7_3km_strict_record = central7_3km_strict_record,
     home_delivery_stop_number_sensitivity = home_delivery_stop_number_sensitivity,
     customer_current_footprint = customer_current_footprint,
+    customer_counterfactual_v2 = customer_counterfactual_v2,
     output_dir = codezero_output_stage_dir(config, "statistical_analysis")
   )
 }

@@ -305,8 +305,19 @@ strength, limitations, and future study implication.
 - Candidate predictors: car access, pickup mode, travel time, age group,
   satisfaction, environmental motive, message recall.
 - Data source and unit: survey respondent table; one row per respondent.
-- Feasible method: exploratory multinomial or separate binary association
-  models, plus descriptive subgroup checks.
+- Feasible method: descriptive respondent-level fractional allocation and
+  prespecified vehicle-km scenario arithmetic. Exploratory multinomial or
+  separate binary association models remain possible later, but are not needed
+  for the implemented chapter-facing counterfactual calculation.
+- Implementation status: `implemented-exploratory-counterfactual-v2`; outputs
+  are under
+  `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/`, with
+  one-factor sensitivities under
+  `outputs/11_sensitivity_validation/customer_behavior/counterfactual_v2/`.
+- Implemented scope: 50/50 Billingstad/Furuset store allocation, store-car
+  participation proxies, scope-specific Level 3 home-delivery km, and explicit
+  conservative omissions for post/parcel and uncoded alternatives. The Level 3
+  operational baseline and P3 are unchanged.
 - Current claim strength: `exploratory-only`.
 - Main risks and confounders: multiple-response question, self-reported
   counterfactual, no observed behavior validation, small sample.
@@ -741,8 +752,8 @@ strength, limitations, and future study implication.
   findings.
 - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`:
   current carry-forward operational-efficiency and payload-harmonization brief.
-- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_first_pass.md`:
-  exploratory vehicle-km counterfactual brief.
+- `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md`:
+  exploratory respondent-level vehicle-km counterfactual v2 brief.
 
 ## Review Checklist Before Modeling
 

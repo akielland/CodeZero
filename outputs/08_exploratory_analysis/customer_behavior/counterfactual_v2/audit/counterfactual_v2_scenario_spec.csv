@@ -1,0 +1,6 @@
+"scenario_id","scenario_role","store_choice_scenario","store_car_share_scenario","store_car_use_share_pct","billingstad_choice_share_pct","furuset_choice_share_pct"
+"primary","primary","primary_50_50","car_access_proxy",62.5,50,50
+"store_car_share_current_pickup_proxy","one_factor_sensitivity","primary_50_50","current_pickup_car_proxy",40.8,50,50
+"store_car_share_all_car","one_factor_sensitivity","primary_50_50","all_store_trips_by_car",100,50,50
+"store_choice_all_billingstad","one_factor_sensitivity","all_billingstad","car_access_proxy",62.5,100,0
+"store_choice_all_furuset","one_factor_sensitivity","all_furuset","car_access_proxy",62.5,0,100
