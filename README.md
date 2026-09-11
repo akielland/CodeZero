@@ -19,11 +19,20 @@ outputs should only be opened when tracing or debugging a result.
 
 The operational-efficiency analysis reached a publication-preparation
 checkpoint on 2026-08-26. Current reporting uses the Level 3 continuous
-Pickup-to-Return home-route population and scope-matched CCNY references. The
+Pickup-to-Return home-route population in a three-part comparison hierarchy:
+central-seven CCNY versus central 3 km home delivery is primary, the same
+central-seven CCNY population versus full Oslo/pilot home delivery is a
+supporting broad benchmark, and all-ten-site CCNY versus full home delivery is
+historical whole-pilot context. The
 observed aggregate km-per-delivery KPI is primary, P3 is the supporting
 payload-adjusted association, and P4 is a week sensitivity. Earlier H-A1,
 payload-harmonized, broad central, and 345-delivery strict-model outputs remain
 in the repository as historical context or sensitivity evidence.
+
+A separate fixed-gate sensitivity now decomposes the primary central Level 3
+routes into store-access and estimated in-zone kilometres. It uses only the 48
+complete home routes and 204 central CCNY routes and does not replace the
+observed KPI or P3/P4 models.
 
 The next two workstreams are scientific book-chapter writing and a separate
 questionnaire/register-data analysis. Read `AGENTS.md` before starting either
@@ -52,7 +61,9 @@ R/
 ├── 13_exploratory_analysis.R
 ├── 14_payload_comparability_exploration.R
 ├── 15_pickup_area_coverage.R
-└── 16_delivery_time_diagnostic.R
+├── 16_delivery_time_diagnostic.R
+├── 17_traffic_congestion.R
+└── 18_store_zone_access_sensitivity.R
 ```
 
 Outputs are organized by veridical data-science lifecycle stage:
@@ -127,18 +138,18 @@ The `vds/` folder records assumptions, decision points, and robustness checks. T
 
 ## Reports
 
-The main report source starts at:
-
-```text
-reports/codezero_report.Rmd
-```
-
-R Markdown is used first because it is available in the current environment.
 The current interim evidence memo is maintained at:
 
 ```text
 reports/current_evidence_memo.Rmd
 outputs/13_reports/current_evidence_memo.md
+```
+
+The focused fixed-gate store-access sensitivity is documented at:
+
+```text
+reports/store_zone_access_sensitivity.Rmd
+outputs/13_reports/store_zone_access_sensitivity.html
 ```
 
 New AI-agent chats should start by reading `AGENTS.md`.

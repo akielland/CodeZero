@@ -75,6 +75,39 @@ test_that("counterfactual v2 store summary implements the approved 50/50 rule", 
   expect_equal(primary$mean_store_roundtrip_km, 31.46145, tolerance = 1e-6)
 })
 
+test_that("counterfactual v2 central-seven sensitivity uses each site's nearer approved store", {
+  audit <- read.csv(
+    file.path(
+      customer_counterfactual_v2_root,
+      "outputs",
+      "08_exploratory_analysis",
+      "customer_behavior",
+      "counterfactual_v2",
+      "audit",
+      "counterfactual_v2_store_route_audit.csv"
+    ),
+    check.names = FALSE
+  )
+  summary <- build_counterfactual_v2_store_distance_summary(audit)
+  central <- summary[
+    summary$store_choice_scenario == "central7_nearest_store",
+    ,
+    drop = FALSE
+  ]
+
+  expect_equal(nrow(central), 1)
+  expect_equal(central$pickup_point_count, 7)
+  expect_equal(central$mean_store_roundtrip_km, 20.225571, tolerance = 1e-6)
+  expect_equal(central$minimum_site_store_roundtrip_km, 16.814, tolerance = 1e-6)
+  expect_equal(central$maximum_site_store_roundtrip_km, 27.557, tolerance = 1e-6)
+  expect_match(
+    central$pickup_point_aggregation_rule,
+    "assigning_each_site_to_nearest_approved_store",
+    fixed = TRUE
+  )
+  expect_false(central$ready_for_emissions_claim)
+})
+
 test_that("counterfactual v2 uses audited store-car proxies and fractional allocation", {
   car_audit <- read.csv(
     file.path(
@@ -186,6 +219,42 @@ test_that("counterfactual v2 comparison preserves Level 3 and current-footprint 
   expect_true(all(!primary$ready_for_final_net_impact_claim))
 })
 
+test_that("counterfactual v2 central-seven sensitivity is scoped and remains exploratory", {
+  comparison <- read.csv(
+    file.path(
+      customer_counterfactual_v2_root,
+      "outputs",
+      "08_exploratory_analysis",
+      "customer_behavior",
+      "counterfactual_v2",
+      "tables",
+      "counterfactual_v2_level3_comparison.csv"
+    ),
+    check.names = FALSE
+  )
+  central <- comparison[
+    comparison$scenario_id == "central7_nearest_store",
+    ,
+    drop = FALSE
+  ]
+
+  expect_equal(nrow(central), 1)
+  expect_equal(central$model_scope_id, "central7_3km_l3")
+  expect_equal(
+    central$counterfactual_vehicle_km_per_original_ccny_order,
+    7.228775,
+    tolerance = 1e-6
+  )
+  expect_equal(
+    central$exploratory_counterfactual_minus_current_km_per_order,
+    1.905960,
+    tolerance = 1e-6
+  )
+  expect_true(central$exploratory_counterfactual_minus_current_km_per_order > 0)
+  expect_false(central$ready_for_emissions_claim)
+  expect_false(central$ready_for_causal_claim)
+})
+
 test_that("counterfactual v2 formal outputs are present and versioned", {
   exploratory_root <- file.path(
     customer_counterfactual_v2_root,
@@ -232,6 +301,8 @@ test_that("counterfactual v2 formal outputs are present and versioned", {
   expect_match(brief_text, "### How customer travel to the CCNY pickup point is calculated", fixed = TRUE)
   expect_match(brief_text, "193.666667", fixed = TRUE)
   expect_match(brief_text, "206.166667 total vehicle-km / 139", fixed = TRUE)
+  expect_match(brief_text, "Central-seven nearest-store lower-bound sensitivity", fixed = TRUE)
+  expect_match(brief_text, "7.228775", fixed = TRUE)
   expect_match(brief_text, "## Where Every Input Can Be Audited", fixed = TRUE)
 
   old_first_pass <- file.path(

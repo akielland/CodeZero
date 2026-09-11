@@ -2,3 +2,4 @@
 "primary_50_50",50,50,"primary","source_owner_approved_provisional_equal_store_split",10,31.46145,27.305,45.2205,51.714834,"unweighted_mean_across_ten_pickup_point_origin_proxies",FALSE
 "all_billingstad",100,0,"one_factor_sensitivity","store_choice_sensitivity_bound",10,38.6281,25.195,56.51,59.770834,"unweighted_mean_across_ten_pickup_point_origin_proxies",FALSE
 "all_furuset",0,100,"one_factor_sensitivity","store_choice_sensitivity_bound",10,24.2948,16.814,36.79,43.658833,"unweighted_mean_across_ten_pickup_point_origin_proxies",FALSE
+"central7_nearest_store",NA,NA,"one_factor_sensitivity","source_owner_approved_central7_each_site_nearest_store_lower_bound",7,20.225571,16.814,27.557,37.04381,"unweighted_mean_across_central_seven_after_assigning_each_site_to_nearest_approved_store",FALSE

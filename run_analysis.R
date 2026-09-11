@@ -21,6 +21,7 @@ source("R/14_payload_comparability_exploration.R")
 source("R/15_pickup_area_coverage.R")
 source("R/16_delivery_time_diagnostic.R")
 source("R/17_traffic_congestion.R")
+source("R/18_store_zone_access_sensitivity.R")
 
 config <- codezero_config()
 
@@ -49,6 +50,11 @@ modeling_results <- run_modeling(
   pickup_area_coverage,
   delivery_time,
   traffic_congestion,
+  config
+)
+store_zone_access <- run_store_zone_access_sensitivity(
+  analysis_tables,
+  modeling_results,
   config
 )
 visualizations <- build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)
@@ -106,6 +112,9 @@ cat("- delivery_time$home_delivery_route_time_diagnostic\n")
 cat("- delivery_time$home_delivery_pickup_return_feasibility_summary\n\n")
 cat("- traffic_congestion$delivery_vehicle_congestion_pressure\n")
 cat("- traffic_congestion$delivery_vehicle_congestion_pressure_comparison\n\n")
+cat("- store_zone_access$summary\n")
+cat("- store_zone_access$comparison\n")
+cat("- store_zone_access$scope_reconciliation\n\n")
 cat("- visualizations$ccny_route_distance_validation\n\n")
 cat("- report_inputs$route_km_comparison\n")
 cat("- report_inputs$central7_kpis\n")

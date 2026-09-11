@@ -59,6 +59,8 @@ IKEA Billingstad and IKEA Furuset are the two source-owner-approved provisional 
 
 Primary distance = `0.50 × 38.6281 + 0.50 × 24.2948 = 31.46145 km` per allocated store trip.
 
+For the conservative central-seven sensitivity, each of the seven central pickup-point proxies is assigned to the nearer of Billingstad and Furuset; the resulting unweighted mean roundtrip is 20.225571 km.
+
 These are routed proxy distances, not observed respondent trips. The primary calculation attributes the complete roundtrip to the store alternative because hypothetical counterfactual trip chaining was not measured.
 
 ## Step 3: Store Car-Participation Factor
@@ -159,6 +161,8 @@ Only one store assumption changes at a time; the fractional questionnaire alloca
 | 100% store-car participation | 15.244068 | +9.413595 | 15.348717 | +10.025902 |
 | All store allocation to Billingstad | 12.086392 | +6.255919 | 12.191041 | +6.868226 |
 | All store allocation to Furuset | 8.221399 | +2.390926 | 8.326048 | +3.003233 |
+
+- Central-seven nearest-store lower-bound sensitivity: 7.228775 without-CCNY vehicle-km per order-equivalent; counterfactual minus current = +1.905960.
 
 All approved sensitivities retain a positive without-minus-current arithmetic difference. This demonstrates direction within the tested scenario set, not statistical or causal robustness.
 

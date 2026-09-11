@@ -15,11 +15,12 @@ Read these files before proposing or changing analysis logic:
 - `outputs/12_decision_outputs/briefs/electric_van_ghg_first_pass.md`
 - `outputs/12_decision_outputs/briefs/delivery_van_pm_first_pass.md`
 - `outputs/12_decision_outputs/briefs/delivery_vehicle_congestion_pressure_first_pass.md`
+- `outputs/12_decision_outputs/briefs/store_zone_access_sensitivity.md`
 - `outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md`
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md`
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`
 - `reports/current_evidence_memo.Rmd`
-- `reports/codezero_report.Rmd`
+- `reports/store_zone_access_sensitivity.Rmd`
 
 Read these only when tracing the earlier model lineage or a historical result:
 
@@ -48,8 +49,11 @@ Read these only when tracing the earlier model lineage or a historical result:
 - The project entered the publication-preparation phase on 2026-08-26 after the
   Level 3 operational-efficiency checkpoint was finalized and pushed.
 - The current operational reporting baseline is the Level 3 continuous
-  Pickup-to-Return home-route population, compared with scope-matched CCNY
-  reference routes. Use the visible numbered completed-delivery positions as N.
+  Pickup-to-Return home-route population in three explicitly separated
+  comparisons: central-seven CCNY versus central 3 km home is primary;
+  central-seven CCNY versus full Oslo/pilot home is a supporting broad
+  benchmark; all-ten-site CCNY versus full home is historical pilot context.
+  Use the visible numbered completed-delivery positions as N.
 - Observed total route km divided by completed deliveries is the primary
   auditable stakeholder KPI. P3 is the preferred supporting payload-adjusted
   association; P4 is a calendar-week sensitivity. These models are not causal.
@@ -58,8 +62,9 @@ Read these only when tracing the earlier model lineage or a historical result:
 - First-pass delivery-van GHG and PM arithmetic is implemented, but it is not a
   final emissions or net-impact result.
 - The current report lens is the central 7 pickup points / 3 km urban-core
-  case, supported by the full Oslo/pilot Level 3 comparison, the three-level
-  StopNumber sensitivity, and historical payload-harmonized context.
+  case, supported by the central-seven-versus-full-Oslo Level 3 benchmark, the
+  three-level StopNumber sensitivity, and historical all-ten-site and
+  payload-harmonized context.
 - The next two distinct workstreams are scientific chapter writing and a
   separate questionnaire/register-data analysis. Do not silently change the
   operational Level 3 baseline while working in either stream.
@@ -117,13 +122,17 @@ Then trace the relevant numbered pipeline files before changing logic:
 
 - Operational efficiency: CCNY has lower route km per delivery than home
   delivery in the observed Level 3 comparisons, before payload adjustment.
-- Full Oslo/pilot Level 3: observed CCNY/home km-per-delivery ratio is 0.615;
-  P3 is 0.904 (95% route-robust CI 0.795 to 1.029; p = 0.126).
 - Central 7 / 3 km Level 3: observed CCNY/home ratio is 0.511; P3 is 0.681
   (95% route-robust CI 0.517 to 0.896; p = 0.006).
-- The large full-scope descriptive difference is substantially attenuated by
-  average weight and volume adjustment. The central adjusted association
-  remains below one in the selected, origin-unmatched comparison.
+- Central-seven CCNY versus full Oslo/pilot Level 3 home benchmark: observed
+  ratio is 0.543; P3 is 0.801 (95% route-robust CI 0.702 to 0.914; p = 0.001).
+  This is deliberately destination-geography unmatched and is supporting
+  sensitivity evidence, not a matched counterfactual.
+- Historical all-ten-site CCNY versus full Oslo/pilot Level 3 home: observed
+  ratio is 0.615; P3 is 0.904 (95% route-robust CI 0.795 to 1.029; p = 0.126).
+- Payload adjustment attenuates every descriptive difference. The focused and
+  Oslo-wide central-seven associations remain below one, but P3 adjusts only
+  recorded payload—not geography, density, depot, or customer selection.
 - Systematic missing home-route context is a main data-validity result. L1, L2,
   and L3 must be shown as distinct evidence levels; L2 is an optimistic bound,
   not a corrected N, and L3 is internally safer but selected.
@@ -133,14 +142,20 @@ Then trace the relevant numbered pipeline files before changing logic:
   stakeholder-relevant context and supports P3 adjustment.
 - Customer current-footprint and without-CCNY counterfactual v2 vehicle-km are
   exploratory scenarios only. Counterfactual v2 uses respondent-level
-  fractional allocation, a provisional 50/50 Billingstad/Furuset store split,
-  and scope-specific Level 3 home-delivery km; the earlier Billingstad-only
-  first pass remains historical.
+  fractional allocation. For the publication-facing central case, the seven
+  central pickup-point proxies are assigned to their nearer Billingstad or
+  Furuset store, giving a 20.225571 km mean routed roundtrip; the provisional
+  ten-site 50/50 value remains analysis lineage or sensitivity context.
 - Pickup area coverage is first-pass straight-line coverage only, not a
   walking-network service area and not clipped to an official Oslo boundary.
 - Central 7 / 3 km is the primary publication lens, but its home comparison is
   restricted to 48 Level 3 routes / 347 verified deliveries and is
   origin-unmatched (Furuset home routes versus Billingstad CCNY patterns).
+- The fixed store-to-zone access sensitivity uses only those 48 home routes and
+  the 204 central CCNY routes. It estimates 5.586 in-zone km per home delivery
+  versus 1.738 for CCNY (ratio 0.311) after documented direction-specific access
+  removal. This is an exploratory fixed-gate decomposition, not GPS-observed
+  Oslo-centre driving or a causal reduction.
 
 ## Do Not Claim Yet
 
@@ -154,6 +169,8 @@ Then trace the relevant numbered pipeline files before changing logic:
   requirements, payroll FTE, or wall-clock completion estimates.
 - Do not treat delivery-vehicle footprint-minute arithmetic as a network
   congestion model.
+- Do not treat the fixed store-to-zone sensitivity as actual Oslo-boundary
+  driving, measured in-zone time, avoided kilometres, or a causal effect.
 - Do not treat predictive validation as completed.
 - Do not use `ad_hoc/` outputs as authoritative evidence unless the result has
   been promoted into the formal pipeline.

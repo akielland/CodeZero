@@ -16,10 +16,13 @@ generated audit tables or model notes.
 # Current Publication Baseline
 
 The current operational reporting baseline is the Level 3 continuous
-Pickup-to-Return home-route population compared with scope-matched CCNY
-reference routes. Observed aggregate km per completed delivery is primary. P3
-is the preferred supporting payload-adjusted association and P4 is a week
-sensitivity. The canonical reporting table is
+Pickup-to-Return home-route population in three separated roles: central-seven
+CCNY versus central 3 km home is primary; central-seven CCNY versus full
+Oslo/pilot home is a supporting broad benchmark; and all-ten-site CCNY versus
+full home is historical whole-pilot context. Observed aggregate km per
+completed delivery is primary within each role. P3 is the preferred supporting
+payload-adjusted association and P4 is a week sensitivity. The canonical
+reporting table is
 `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv`.
 
 Earlier H-A1, payload-harmonized, broad central, and 345-delivery strict-model
@@ -49,8 +52,9 @@ decision-use criterion, and error analysis before deployment or policy use.
 
 - Three denominator evidence levels are reported separately: L1 visible N, L2
   optimistic terminal-Return bound, and L3 strict continuous records.
-- The Level 3 comparison is reported for both full Oslo/pilot and central-seven
-  / 3 km scopes.
+- The Level 3 comparison ladder includes the focused central scope, the
+  central-seven-versus-full-Oslo benchmark, and the historical all-ten scope;
+  their roles are stored in `level3_comparison_scope_rationale.csv`.
 - P0 reproduces the observed delivery-weighted KPI ratio, P3 adds route-average
   weight and volume, and P4 adds calendar-week fixed effects.
 - Route-level HC1 sandwich uncertainty is reported for the current P0-P4
@@ -67,6 +71,20 @@ decision-use criterion, and error analysis before deployment or policy use.
 - L3 is strongly selected and the central comparison is origin-unmatched:
   retained home routes originate at Furuset while CCNY patterns originate at
   Billingstad.
+- The 3 km union is a home comparison area, not an observed CCNY customer
+  catchment. The Oslo-wide benchmark addresses sensitivity to that boundary
+  but deliberately leaves destination geography, density, and depot access
+  unmatched.
+- P3 adjusts recorded route-average weight and volume only; it does not make
+  the broad benchmark geographically matched or causal.
+- The primary and Oslo-wide comparisons reuse the same 204 central CCNY routes;
+  the 48 central home routes are nested within the 487 full home routes; and
+  the historical comparison reuses those full home routes. The results are not
+  independent replications.
+- Driver-observed access patterns differ between the central seven and the
+  three edge sites, and the edge sites can serve cross-boundary catchments.
+  The all-ten result is therefore historical context, while its retention
+  prevents outcome-based deletion of terminated sites.
 - Confidence intervals condition on the supplied records and do not include
   systematic missing-route-context uncertainty.
 - Route-level HC1 uncertainty does not account for reuse of the 17 recurring
@@ -76,10 +94,12 @@ decision-use criterion, and error analysis before deployment or policy use.
 - Customer current travel and without-CCNY counterfactual v2, GHG, PM, and
   footprint-minute results remain assumption-sensitive exploratory evidence.
   Counterfactual v2 is stable in direction across the approved one-factor
-  store-car and store-choice sensitivities, but the 50/50 store split,
-  pickup-point origin proxies, store-car participation, and omitted
-  post/parcel/other activity remain scenario assumptions rather than observed
-  counterfactual behavior.
+  store-car and store-choice sensitivities. The book chapter selects the
+  20.225571 km central-seven nearest-store scenario, but pickup-point origin
+  proxies, store-car participation, and omitted post/parcel/other activity
+  remain scenario assumptions rather than observed counterfactual behavior.
+  The earlier ten-site 50/50 store split remains lineage or sensitivity
+  context rather than the publication-facing baseline.
 - Predictive, network-access, and causal validation remain incomplete.
 
 # Phase-Transition Rule

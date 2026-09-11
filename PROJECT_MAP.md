@@ -24,6 +24,7 @@ Use three tiers instead:
    - `outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md`
    - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
    - `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md`
+   - `outputs/12_decision_outputs/briefs/store_zone_access_sensitivity.md`
 
 2. **Tier 2: learning path and implementation**
    - Numbered files in `R/`, starting with `R/00_config.R`.
@@ -70,7 +71,6 @@ Use these as the current carry-forward evidence layer:
 - `AGENTS.md`
 - `reports/current_evidence_memo.Rmd`
 - `outputs/13_reports/current_evidence_memo.md`
-- `reports/codezero_report.Rmd`
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md`
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv`
 - `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_operational_summary.csv`
@@ -97,6 +97,9 @@ Current carry-forward finding:
 - The older full, `ccny_p95`, H-A1, broad central, and 345-delivery strict-model
   outputs remain historical context or sensitivity evidence. Do not promote
   them over the current Level 3 reporting files.
+- The fixed store-to-zone access analysis is formal exploratory sensitivity
+  evidence, not a replacement KPI: 1.738 estimated in-zone km per CCNY delivery
+  versus 5.586 for home delivery in the selected central Level 3 populations.
 
 ## Exploratory Only
 
@@ -111,6 +114,9 @@ These areas are useful but should not be treated as final claim-ready evidence:
   evidence.
 - Delivery-time diagnostics and delivery-company time comparisons.
 - Pickup area coverage and placement analysis.
+- Fixed store-to-zone route decomposition under
+  `outputs/11_sensitivity_validation/store_zone_access/`, with its focused
+  report at `outputs/13_reports/store_zone_access_sensitivity.html`.
 - Vehicle load-factor/service-efficiency extensions unless their claim status is
   explicitly promoted later.
 - Full-scope and broad central route-efficiency outputs based on incomplete

@@ -79,8 +79,9 @@ strength, limitations, and future study implication.
 - Current Level 3 operational data:
   `outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/data/level3_operational_route_dataset.csv`
   contains 487 full-pilot home rows, 48 central-seven / 3 km home rows, and 204
-  central CCNY reference rows. The current P3 model dataset separately adds the
-  full-scope CCNY reference population.
+  central CCNY reference rows. The current P3 model dataset duplicates the
+  required route groups across the three named comparison scopes and adds the
+  270-route all-ten-site CCNY reference for historical context.
 - Survey behavior: `outputs/07_analysis_ready/data/customer_behavior/customer_survey_respondent_themes.csv`
   has 141 complete respondents with transport, counterfactual choice,
   satisfaction, message recall, environmental belief, motives, and demographics.
@@ -113,14 +114,19 @@ strength, limitations, and future study implication.
   route.
 - Feasible method: association model plus robust sensitivity checks.
 - Current claim strength: `implemented-association`.
-- Current implementation status: P0-P4 are complete for full Oslo/pilot Level 3
-  and central-seven / 3 km Level 3. The observed KPI is primary; P3 is the
-  supporting adjusted association and P4 is the week sensitivity. The central
-  P3 ratio is 0.681 (95% route-robust CI 0.517 to 0.896); the full-scope P3
-  ratio is 0.904 (0.795 to 1.029).
+- Current implementation status: P0-P4 are complete for three explicitly
+  separated Level 3 comparisons. Central-seven CCNY versus central 3 km home
+  is primary; its P3 ratio is 0.681 (95% route-robust CI 0.517 to 0.896).
+  Central-seven CCNY versus full Oslo/pilot home is a supporting broad
+  benchmark; its P3 ratio is 0.801 (0.702 to 0.914). All-ten-site CCNY versus
+  full home is historical whole-pilot context; its P3 ratio is 0.904 (0.795 to
+  1.029). The observed KPI is primary within each role, P3 is the supporting
+  payload-adjusted association, and P4 is the week sensitivity.
 - Main risks and confounders: CCNY is not randomly assigned; delivery mode is
   confounded with geography, product mix, payload envelope, operating design,
-  route planning, and customer selection.
+  route planning, depot, and customer selection. The Oslo-wide benchmark is
+  deliberately destination-geography unmatched, and the comparisons reuse
+  routes rather than providing independent replication.
 - Missing data needed: comparable route geometry, customer origin/destination
   zones, service-area assignment rules, route planner constraints, congestion
   or travel-time context.
@@ -314,10 +320,13 @@ strength, limitations, and future study implication.
   `outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/`, with
   one-factor sensitivities under
   `outputs/11_sensitivity_validation/customer_behavior/counterfactual_v2/`.
-- Implemented scope: 50/50 Billingstad/Furuset store allocation, store-car
+- Implemented scope: respondent-level fractional allocation, store-car
   participation proxies, scope-specific Level 3 home-delivery km, and explicit
-  conservative omissions for post/parcel and uncoded alternatives. The Level 3
-  operational baseline and P3 are unchanged.
+  conservative omissions for post/parcel and uncoded alternatives. The book
+  chapter selects the central-seven nearest-store proxy (20.225571 km mean
+  routed roundtrip); the earlier ten-site 50/50 allocation remains formal
+  lineage or sensitivity context. The Level 3 operational baseline and P3 are
+  unchanged.
 - Current claim strength: `exploratory-only`.
 - Main risks and confounders: multiple-response question, self-reported
   counterfactual, no observed behavior validation, small sample.

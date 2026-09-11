@@ -10,7 +10,7 @@
 
 
 
-<meta name="date" content="2026-08-27" />
+<meta name="date" content="2026-09-07" />
 
 <title>CodeZero CCNY Pilot Findings</title>
 
@@ -164,7 +164,7 @@ pre code {
 <h1 class="title toc-ignore">CodeZero CCNY Pilot Findings</h1>
 <h3 class="subtitle">Living interim report with central 7 / 3 km
 urban-core focus</h3>
-<h4 class="date">2026-08-27</h4>
+<h4 class="date">2026-09-07</h4>
 
 </div>
 
@@ -173,7 +173,12 @@ urban-core focus</h3>
 <li><a href="#executive-summary" id="toc-executive-summary">Executive
 Summary</a></li>
 <li><a href="#pilot-scope-and-guardrails"
-id="toc-pilot-scope-and-guardrails">Pilot Scope And Guardrails</a></li>
+id="toc-pilot-scope-and-guardrails">Pilot Scope And Guardrails</a>
+<ul>
+<li><a href="#why-the-comparisons-are-separated"
+id="toc-why-the-comparisons-are-separated">Why The Comparisons Are
+Separated</a></li>
+</ul></li>
 <li><a href="#central-7-3-km-findings"
 id="toc-central-7-3-km-findings">Central 7 / 3 km Findings</a>
 <ul>
@@ -246,24 +251,25 @@ th {
 CCNY pilot. It is designed for decision-makers considering whether
 neighborhood pickup-point logistics could be useful in future city
 logistics systems. It should be updated as analysis improves.</p>
-<p>The recorded operational tables consistently show fewer route
-kilometres per visible completed delivery for CCNY than for home
-delivery, but the broad home files contain systematic missing route
-context. The current full Oslo/pilot Level 3 comparison therefore
-restricts home delivery to continuous Pickup-to-Return records. Observed
-intensity is <strong>4.347 km per delivery for CCNY</strong> and
-<strong>7.065 for home delivery</strong>. P3 attenuates the CCNY/home
-ratio to <strong>0.904</strong> (95% route-robust CI <strong>0.795 to
-1.029</strong>), so its interval includes one.</p>
-<p>The central urban case is the <strong>7 central pickup points with a
-3 km straight-line catchment</strong>. Only <strong>48 of 495</strong>
-cleaned home records enter the Level 3 comparison, contributing
-<strong>347 verified deliveries</strong>. Observed intensity is
-<strong>3.840 km per delivery for CCNY</strong> versus <strong>7.508 for
-home delivery</strong>; P3 gives a CCNY/home ratio of
-<strong>0.681</strong> (95% route-robust CI <strong>0.517 to
-0.896</strong>). This is a selected, origin-unmatched association rather
-than a representative or causal estimate.</p>
+<p>The primary central urban case compares the <strong>7 continuing
+central pickup points</strong> with verified Level 3 home routes whose
+visible delivery proxies lie within the <strong>3 km central
+union</strong>. Only <strong>48 of 495</strong> cleaned home records
+enter that comparison, contributing <strong>347 verified
+deliveries</strong>. Observed intensity is <strong>3.840 km per delivery
+for CCNY</strong> versus <strong>7.508 for home delivery</strong>; P3
+gives a CCNY/home ratio of <strong>0.681</strong> (95% route-robust CI
+<strong>0.517 to 0.896</strong>).</p>
+<p>Because the 3 km union is a home-delivery comparison area—not an
+observed boundary on who used the central pickup points—the same
+central-seven CCNY routes are also compared with all <strong>487 full
+Oslo/pilot Level 3 home routes / 4595 verified deliveries</strong>. This
+Oslo-wide benchmark has an observed ratio of <strong>0.543</strong> and
+a P3 ratio of <strong>0.801</strong> (95% robust CI <strong>0.702 to
+0.914</strong>). It is useful sensitivity evidence, but it deliberately
+does not match destination geography. The all-ten-site comparison is
+retained as historical whole-pilot context rather than the headline Oslo
+comparison.</p>
 <p>The report does <strong>not</strong> make a final emissions,
 congestion, staffing, or net-impact claim. Customer pickup travel,
 without-CCNY behavior, exact address geography, network walking access,
@@ -283,8 +289,11 @@ to an official Oslo municipal boundary.</p>
 <p>Evidence status:</p>
 <ul>
 <li><strong>Primary current operational evidence:</strong> observed
-Level 3 aggregate km per verified completed delivery in full Oslo/pilot
-and central 7 / 3 km comparisons.</li>
+Level 3 aggregate km per verified completed delivery in the
+central-seven / central 3 km comparison.</li>
+<li><strong>Supporting Oslo-wide benchmark:</strong> the same
+central-seven CCNY population versus all full Oslo/pilot Level 3 home
+routes.</li>
 <li><strong>Supporting current adjusted evidence:</strong> Level 3 P3
 payload-adjusted associations, with P4 as a week sensitivity.</li>
 <li><strong>Data-validity finding:</strong> most central home-delivery
@@ -294,13 +303,151 @@ route-km results are recorded-file sensitivities.</li>
 <code>ccny_p95</code>, H-A1, broad-central, R1, and 345-delivery
 strict-model outputs.</li>
 <li><strong>Exploratory supporting evidence:</strong> respondent-level
-current-footprint and counterfactual v2 vehicle-km, delivery-company
-time, driver-week involvement, PM/GHG arithmetic, and
-congestion-pressure proxy.</li>
+current-footprint and counterfactual v2 vehicle-km, Level 3
+delivery-company time, and driver/vehicle-week involvement.</li>
+<li><strong>Historical first-pass arithmetic requiring Level 3
+regeneration:</strong> delivery-van GHG, PM, and the congestion-pressure
+proxy.</li>
 <li><strong>Not claimed:</strong> final net impact, final emissions
 reductions, causal effects, staffing requirements, or network congestion
 effects.</li>
 </ul>
+<div id="why-the-comparisons-are-separated" class="section level2">
+<h2>Why The Comparisons Are Separated</h2>
+<p>No single pairing answers every relevant question. The comparison
+ladder therefore fixes the populations first and gives each result a
+distinct role:</p>
+<table>
+<caption>Why the three Level 3 comparisons are kept separate.</caption>
+<colgroup>
+<col width="7%" />
+<col width="8%" />
+<col width="8%" />
+<col width="28%" />
+<col width="11%" />
+<col width="36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Role</th>
+<th align="left">CCNY population</th>
+<th align="left">Home population</th>
+<th align="left">Question</th>
+<th align="left">Geography status</th>
+<th align="left">Main limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">primary_geographically_focused_comparison</td>
+<td align="left">central-seven CCNY reference routes</td>
+<td align="left">central 7 / 3 km Level 3 home routes</td>
+<td align="left">How does central CCNY compare with verified home
+delivery in the immediate central service vicinity?</td>
+<td align="left">destination-area focused but depot origin
+unmatched</td>
+<td align="left">The 3 km union is a home-delivery comparison area, not
+an observed CCNY customer catchment; the selected home subset is small
+and Billingstad/Furuset origins differ.</td>
+</tr>
+<tr class="even">
+<td align="left">secondary_oslo_wide_benchmark</td>
+<td align="left">the same central-seven CCNY reference routes</td>
+<td align="left">full Oslo/pilot Level 3 home routes</td>
+<td align="left">Does the central CCNY route result remain directionally
+favourable when benchmarked against verified home delivery across Oslo
+rather than a 3 km vicinity?</td>
+<td align="left">destination geography deliberately unmatched broad
+benchmark</td>
+<td align="left">Not a matched counterfactual: full Oslo home routes
+have a broader destination and density distribution; P3 adjusts weight
+and volume but not geography, density, depot access, or customer
+selection.</td>
+</tr>
+<tr class="odd">
+<td align="left">historical_all_site_pilot_context</td>
+<td align="left">all-ten-site CCNY reference routes</td>
+<td align="left">the same full Oslo/pilot Level 3 home routes</td>
+<td align="left">What was observed across the complete ten-site pilot,
+including the three later-terminated edge sites?</td>
+<td align="left">pilot network and home geography not coextensive</td>
+<td align="left">The three edge pickup points can serve cross-boundary
+catchments, so all-ten CCNY is not a clean Oslo-only comparator and is
+not the future-facing network configuration.</td>
+</tr>
+</tbody>
+</table>
+<p>The analytical reasons are:</p>
+<ol style="list-style-type: decimal">
+<li><strong>The continuing intervention is the central seven.</strong>
+These sites are the future-facing network configuration, so they remain
+fixed on the CCNY side of both publication-facing comparisons.</li>
+<li><strong>The 3 km area defines the focused home comparator, not the
+customer catchment.</strong> It gives the best available dense-urban
+destination alignment, but it must not be read as evidence that all
+central-site users live within 3 km.</li>
+<li><strong>Observed customer access plausibly extends beyond 3
+km.</strong> The survey time-plus-mode proxy places <strong>49.3% within
+1 km</strong>, <strong>32.1% between 1 and 3 km</strong>, and
+<strong>15.7% above 3 km</strong>. This supports an Oslo-wide
+sensitivity, but respondents are not linked to home addresses or pickup
+sites and the proxy is not a routed distance.</li>
+<li><strong>Central and edge sites have different observed access
+patterns.</strong> Across <strong>2216 orders</strong> at the central
+seven, walking plus cycling accounts for <strong>75.7%</strong> and car
+for <strong>16.4%</strong>. Across <strong>241 orders</strong> at the
+three edge sites, the corresponding shares are <strong>49.0%</strong>
+and <strong>43.6%</strong>. Pooling them would mix materially different
+site contexts.</li>
+<li><strong>The three edge sites are not a clean Oslo-only
+comparator.</strong> Their location near the municipal edge allows
+catchments to cross the Oslo boundary. They were also terminated, making
+the all-ten network less relevant to a continuing-design question.</li>
+<li><strong>Terminated sites must still remain auditable.</strong>
+Removing them from all history after observing their outcomes would hide
+part of the implemented pilot. The all-ten result is therefore retained,
+explicitly labelled historical whole-pilot context.</li>
+<li><strong>The Oslo-wide benchmark asks a sensitivity question, not a
+matched-counterfactual question.</strong> Holding central CCNY fixed
+while broadening only the home population shows whether the central
+result depends entirely on the narrow home-area filter. It does not
+estimate how the same Oslo customers would have been served under each
+mode.</li>
+<li><strong>The operational estimand excludes customer access
+travel.</strong> Route km per completed delivery measures the
+delivery-company route. Customer walking, cycling, public transport, and
+car travel belong in a separate customer-footprint analysis and cannot
+be repaired by changing the operational comparison population.</li>
+<li><strong>P3 adjusts payload only.</strong> It controls route-average
+recorded weight and volume; it does not balance destination geography,
+stop density, depot access, route planning, time, customer selection, or
+travel mode. Its standardized mode means use the pooled
+delivery-weighted payload distribution within each comparison, so those
+adjusted means should not be compared across scopes even though the
+central CCNY routes are reused.</li>
+<li><strong>Origin and route construction still differ.</strong> The
+retained central home routes originate at Furuset, while the central
+CCNY reference patterns originate at Billingstad; home distances are
+recorded routes and CCNY distances use recurring modelled/reference
+patterns. Neither current comparison removes that discrepancy.</li>
+<li><strong>Level 3 improves alignment but is selected.</strong> Full
+Oslo/pilot Level 3 uses <strong>487 of 2910 positive-distance
+broad-visible home routes</strong>, while the central comparison uses
+only <strong>48</strong>. It is internally safer for
+numerator-denominator alignment, not automatically representative of all
+home delivery.</li>
+<li><strong>The results are dependent.</strong> The focused and
+Oslo-wide comparisons reuse the same 204 central CCNY routes, and the 48
+central home routes are nested within the 487-home population. The
+all-ten comparison reuses those full home routes. These are
+complementary views, not independent replications or three separate
+confirmations.</li>
+</ol>
+<p>This hierarchy prevents two opposite errors: assuming the 3 km home
+area is the true CCNY customer catchment, and treating the three
+terminated edge sites as if they represent the continuing central
+network.</p>
+</div>
 </div>
 <div id="central-7-3-km-findings" class="section level1">
 <h1>Central 7 / 3 km Findings</h1>
@@ -739,10 +886,11 @@ table.</p>
 <p>Applying the strict L3 sequence rule across the full Oslo/pilot
 visible scope retains <strong>487 positive-distance home routes</strong>
 and gives <strong>7.07 km per visible numbered completed Delivery
-position</strong>, versus <strong>4.35</strong> for CCNY. This is useful
-corroboration, but it remains a selected comparison. The full-scope L2
-calculation also retains an unverified recorded distance above 500 km
-and is therefore a sensitivity rather than a preferred result.</p>
+position</strong>, versus <strong>4.35</strong> for all-ten-site CCNY.
+This is retained as historical whole-pilot denominator context, not the
+main future-facing comparison. The full-scope L2 calculation also
+retains an unverified recorded distance above 500 km and is therefore a
+sensitivity rather than a preferred result.</p>
 <p>The comparison supports a robust directional interpretation: even the
 maximally home-favourable central L2 bound remains above the CCNY
 reference. It does not identify the true missing-delivery count or prove
@@ -756,34 +904,43 @@ Payload-adjusted P3 gives a CCNY/home ratio of <strong>0.681</strong>
 (95% route-robust CI <strong>0.517 to 0.896</strong>) and standardized
 means of <strong>4.011 for CCNY</strong> and <strong>5.894 for home
 delivery</strong>. P4 gives <strong>0.611</strong>.</p>
-<p>Across the full Oslo/pilot Level 3 comparison, observed intensity is
-<strong>4.347 for CCNY</strong> versus <strong>7.065 for home
-delivery</strong>. Full-scope P3 gives <strong>0.904</strong> (95%
-route-robust CI <strong>0.795 to 1.029</strong>) with standardized means
-of <strong>5.699</strong> and <strong>6.304</strong>, respectively. Thus
-payload adjustment substantially attenuates the full-scope descriptive
-difference, while the central adjusted association remains below
-one.</p>
-<table style="width:100%;">
+<p>In the supporting Oslo-wide benchmark, the same central-seven CCNY
+population is compared with the full Level 3 home population. Observed
+intensity is <strong>3.840 for CCNY</strong> versus <strong>7.065 for
+home delivery</strong>. P3 gives <strong>0.801</strong> (95%
+route-robust CI <strong>0.702 to 0.914</strong>) with standardized means
+of <strong>5.090</strong> and <strong>6.355</strong>, respectively. This
+deliberately unmatched benchmark broadens the home-delivery geography;
+it does not turn the central network into an Oslo-wide matched
+counterfactual.</p>
+<p>For historical completeness, the all-ten-site CCNY versus full home
+comparison has an observed ratio of <strong>0.615</strong> and a P3
+ratio of <strong>0.904</strong> (95% route-robust CI <strong>0.795 to
+1.029</strong>). Its interval includes one. It remains in the audit
+table because it describes the implemented pilot, but it is not the
+headline comparison for the continuing central-seven design.</p>
+<table>
 <caption>Current Level 3 observed and payload-adjusted route-efficiency
 results.</caption>
 <colgroup>
-<col width="22%" />
+<col width="7%" />
+<col width="21%" />
 <col width="4%" />
 <col width="4%" />
-<col width="6%" />
-<col width="6%" />
+<col width="5%" />
+<col width="5%" />
 <col width="9%" />
 <col width="9%" />
 <col width="10%" />
 <col width="10%" />
 <col width="3%" />
 <col width="3%" />
-<col width="4%" />
+<col width="3%" />
 <col width="3%" />
 </colgroup>
 <thead>
 <tr class="header">
+<th align="left">Status</th>
 <th align="left">Scope</th>
 <th align="right">CCNY routes</th>
 <th align="right">Home routes</th>
@@ -801,22 +958,7 @@ results.</caption>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">Full Oslo/pilot Level 3 home versus full CCNY
-reference</td>
-<td align="right">270</td>
-<td align="right">487</td>
-<td align="right">2262</td>
-<td align="right">4595</td>
-<td align="right">4.347</td>
-<td align="right">7.065</td>
-<td align="right">5.699</td>
-<td align="right">6.304</td>
-<td align="right">0.904</td>
-<td align="right">0.795</td>
-<td align="right">1.029</td>
-<td align="right">0.890</td>
-</tr>
-<tr class="even">
+<td align="left">primary</td>
 <td align="left">Central 7 / 3 km Level 3 home versus central CCNY
 reference</td>
 <td align="right">204</td>
@@ -832,16 +974,52 @@ reference</td>
 <td align="right">0.896</td>
 <td align="right">0.611</td>
 </tr>
+<tr class="even">
+<td align="left">supporting_benchmark</td>
+<td align="left">Central 7 CCNY versus full Oslo/pilot Level 3 home
+benchmark</td>
+<td align="right">204</td>
+<td align="right">487</td>
+<td align="right">2025</td>
+<td align="right">4595</td>
+<td align="right">3.840</td>
+<td align="right">7.065</td>
+<td align="right">5.090</td>
+<td align="right">6.355</td>
+<td align="right">0.801</td>
+<td align="right">0.702</td>
+<td align="right">0.914</td>
+<td align="right">0.789</td>
+</tr>
+<tr class="odd">
+<td align="left">historical_context</td>
+<td align="left">Full Oslo/pilot Level 3 home versus full CCNY
+reference</td>
+<td align="right">270</td>
+<td align="right">487</td>
+<td align="right">2262</td>
+<td align="right">4595</td>
+<td align="right">4.347</td>
+<td align="right">7.065</td>
+<td align="right">5.699</td>
+<td align="right">6.304</td>
+<td align="right">0.904</td>
+<td align="right">0.795</td>
+<td align="right">1.029</td>
+<td align="right">0.890</td>
+</tr>
 </tbody>
 </table>
-<p>This strict result is still selected and origin-unmatched. All
-retained home routes are Furuset / sender 095, while current central
-CCNY route patterns originate at Billingstad; no Billingstad /
-sender-091 home record passes the completeness rule. It is stronger
-internal evidence of numerator-denominator alignment, not proof of
-representativeness or causality. The earlier broad central results
-remain in the audit trail as recorded-file sensitivities pending an IKEA
-source-system reconciliation.</p>
+<p>These strict results are still selected and origin-unmatched. All
+retained central home routes are Furuset / sender 095, while current
+central CCNY route patterns originate at Billingstad; no Billingstad /
+sender-091 home record passes the completeness rule. The Oslo-wide
+benchmark also retains depot, destination-density, and
+route-construction differences. Level 3 is stronger internal evidence of
+numerator-denominator alignment, not proof of representativeness or
+causality. The earlier broad central results remain in the audit trail
+as recorded-file sensitivities pending an IKEA source-system
+reconciliation.</p>
 <p>The earlier distance-tail audit remains relevant but should now be
 interpreted in this wider context. Among <strong>514 visible-stop
 central records</strong>, <strong>504 have positive recorded
@@ -855,9 +1033,9 @@ is imputed.</p>
 <img
 src="figures/codezero_report/figure_02_route_km_per_delivery_comparison.png"
 style="width:90.0%"
-alt="Route kilometres per completed delivery across broad and central scopes" />
-<div class="figcaption">Route kilometres per completed delivery across
-broad and central scopes</div>
+alt="Route kilometres per completed delivery for the focused and Oslo-wide central-seven benchmarks" />
+<div class="figcaption">Route kilometres per completed delivery for the
+focused and Oslo-wide central-seven benchmarks</div>
 </div>
 <div class="float">
 <img src="figures/codezero_report/figure_03_central7_3km_kpi_panel.png"
@@ -866,10 +1044,11 @@ style="width:95.0%" alt="Central 7 / 3 km operational indicators" />
 </div>
 <p>In the central 7 / 3 km scope:</p>
 <ul>
-<li>CCNY route-km intensity is <strong>5.39 times lower than home
-delivery on the home/CCNY ratio</strong>.</li>
+<li>Observed CCNY route-km intensity is <strong>3.84 km per
+delivery</strong> versus <strong>7.51</strong> for Level 3 home
+delivery, a CCNY/home ratio of <strong>0.511</strong>.</li>
 <li>Delivery-company vehicle time is <strong>26.0 minutes per delivery
-for CCNY</strong> versus <strong>70.4</strong> for home delivery.</li>
+for CCNY</strong> versus <strong>40.8</strong> for home delivery.</li>
 <li>Mean weekly driver involvement is <strong>not available for
 CCNY</strong> because driver IDs were not supplied. For Level 3 central
 home delivery it is <strong>17.58 driver units per 100 weekly
@@ -880,18 +1059,12 @@ staffing requirement.</li>
 central home delivery</strong>. The CCNY value assumes both project
 vehicles in every observed week; the home value uses observed vehicle
 names.</li>
-<li>First-pass PM arithmetic is <strong>0.096 g PM per delivery for
-CCNY</strong> versus <strong>0.517</strong> for home delivery.</li>
-<li>The delivery-vehicle footprint-minute proxy is <strong>327.8 m2-min
-per delivery for CCNY</strong> versus <strong>887.0</strong> for home
-delivery. This is not a network congestion model.</li>
 </ul>
-<p>Route-level bootstrap diagnostics point in the same direction. The
-home/CCNY ratio is <strong>5.39</strong> for route-km per delivery,
-<strong>2.71</strong> for vehicle minutes per delivery, and
-<strong>2.71</strong> for delivery-vehicle footprint-minutes. These
-intervals are uncertainty diagnostics only, not causal confidence
-intervals.</p>
+<p>The earlier PM, GHG, and delivery-vehicle footprint-minute outputs
+use pre-Level 3 home-delivery denominators. They remain in the audit
+trail, but their numeric comparisons are not carried into this
+current-evidence panel. They must be regenerated from the selected Level
+3 route populations before publication-facing use.</p>
 </div>
 </div>
 </div>
@@ -1056,13 +1229,16 @@ Carryability also depends on volume, shape, number of packages,
 distance, physical ability, and access to aids. The harmonized row is a
 shipment/delivery comparison row and is not guaranteed to represent
 exactly one unique customer order.</p>
-<p>The report therefore keeps two route-efficiency views. The full
-Oslo/pilot-scope comparison answers what happened in the observed
-operation. The payload-harmonized comparison answers a narrower
-service-eligibility question: what happens after excluding routes that
-carry deliveries outside the CCNY p95 service envelope? This restriction
-does not by itself balance the remaining CCNY and home-delivery payload
-distributions.</p>
+<p>The report therefore keeps a three-part current comparison hierarchy:
+the focused central-seven / central 3 km result is primary;
+central-seven CCNY versus full Oslo Level 3 home delivery is a
+supporting broad benchmark; and all-ten CCNY versus full home delivery
+is historical pilot context. The older payload-harmonized comparison
+answers a different service-eligibility question: what happens after
+excluding routes carrying deliveries outside the CCNY p95 service
+envelope? That restriction does not by itself balance the remaining CCNY
+and home-delivery payload distributions and is not part of the current
+Level 3 selection rule.</p>
 <p>The selected service-envelope rule is <code>ccny_p95</code>. A route
 is retained when its maximum single delivery is within both CCNY p95
 thresholds:</p>
@@ -1257,7 +1433,7 @@ Candidate source-entry corrections, including a possible decimal shift,
 are not applied without source confirmation.</p>
 <p>This calculation produces full Oslo/pilot, payload-harmonized, and
 central recorded-file views. The broad central value of <strong>3.84 km
-per delivery for CCNY</strong> versus <strong>20.69 for home
+per delivery for CCNY</strong> versus <strong>7.51 for home
 delivery</strong> is no longer treated as the internally valid central
 headline because most home routes have incomplete stop context. The
 strict-record comparison is reported in the central findings section;
@@ -1283,7 +1459,7 @@ key. The calculation is:</p>
 <pre class="text"><code>ccny_elapsed_minutes = RouteEnd - RouteStart</code></pre>
 <p>The headline unit is:</p>
 <pre class="text"><code>aggregate_minutes_per_delivery = total_delivery_company_vehicle_minutes / completed_deliveries_with_time</code></pre>
-<p>In the central 7 / 3 km comparison, home delivery has <strong>70.4
+<p>In the central 7 / 3 km comparison, home delivery has <strong>40.8
 minutes per completed delivery</strong>, while CCNY has
 <strong>26.0</strong>. Home-delivery timed-route coverage is lower than
 CCNY coverage, so this remains exploratory.</p>
@@ -1316,28 +1492,30 @@ vehicle-km per original order-equivalent</strong>. The Level 3
 route-only value and P3 are unchanged.</p>
 <p>The without-CCNY counterfactual uses a separate respondent-level
 fractional allocation: each of the 141 respondents contributes one total
-unit split across selected options. Counterfactual v2 assigns the store
-alternative provisionally 50/50 between IKEA Billingstad and IKEA
-Furuset, uses routed roundtrips from the ten pickup-point proxies, and
-applies a 62.5% car-participation proxy based on fractional-weighted car
-access among store selectors. Home delivery uses the scope-specific
-observed Level 3 route-km value. Post/parcel and other are unquantified
-conservative zeros; no IKEA purchase is zero IKEA-related km while
-possible substitution elsewhere remains outside the measured
-scenario.</p>
-<p>The central primary without-CCNY scenario estimates <strong>10.26
+unit split across selected options. For the publication-facing central
+scenario, the seven central pickup-point locations are used as origin
+proxies and each is assigned to the nearer of IKEA Billingstad or IKEA
+Furuset. Their unweighted mean routed roundtrip is 20.225571 km. The
+calculation applies a 62.5% car-participation proxy based on
+fractional-weighted car access among store selectors. Home delivery uses
+the central Level 3 route-km value. Post/parcel and other are
+unquantified conservative zeros; no IKEA purchase is zero IKEA-related
+km while possible substitution elsewhere remains outside the measured
+scenario. The earlier ten-site 50/50 store scenario remains analysis
+lineage and sensitivity context.</p>
+<p>The central primary without-CCNY scenario estimates <strong>7.23
 vehicle-km per original order-equivalent</strong>, compared with
 <strong>5.32</strong> for the implemented current CCNY footprint. This
 is vehicle-km scenario evidence only, not an emissions result, causal
 effect, or final net-impact claim.</p>
-<table style="width:100%;">
+<table>
 <caption>Calculation method summary.</caption>
 <colgroup>
-<col width="9%" />
-<col width="25%" />
-<col width="16%" />
-<col width="9%" />
-<col width="39%" />
+<col width="8%" />
+<col width="22%" />
+<col width="22%" />
+<col width="8%" />
+<col width="38%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1353,8 +1531,8 @@ effect, or final net-impact claim.</p>
 <td align="left">Travelled distance</td>
 <td align="left">aggregate_km_per_delivery = total_route_km /
 completed_deliveries</td>
-<td align="left">Full, payload-harmonized, and central 7 / 3 km route
-comparisons</td>
+<td align="left">Central-seven CCNY versus central 3 km home (primary)
+and full Oslo/pilot home (supporting benchmark)</td>
 <td align="left">Operational route-efficiency evidence</td>
 <td align="left">Route distance is route-level and must not be summed at
 stop/order grain.</td>
@@ -1364,7 +1542,7 @@ stop/order grain.</td>
 <td align="left">aggregate_minutes_per_delivery =
 total_delivery_company_vehicle_minutes /
 completed_deliveries_with_time</td>
-<td align="left">Central 7 / 3 km delivery-company route-window
+<td align="left">Central 7 / 3 km Level 3 delivery-company route-window
 comparison</td>
 <td align="left">Exploratory delivery-company time only</td>
 <td align="left">Customer pickup time, waiting time, and customer time
@@ -1384,11 +1562,12 @@ is converted under explicit speed and trip-chain assumptions.</td>
 <td align="left">Without-CCNY counterfactual kilometres</td>
 <td align="left">counterfactual_km/order = sum(fractional_option_share *
 quantified_vehicle_km_per_option)</td>
-<td align="left">Full and central without-CCNY counterfactual v2</td>
+<td align="left">Publication-selected central 7 / 3 km without-CCNY
+scenario</td>
 <td align="left">Exploratory vehicle-km scenario only</td>
-<td align="left">Fractional allocation, 50/50 store choice, store-car
-participation, and omitted alternatives are scenario assumptions rather
-than observed counterfactual behavior.</td>
+<td align="left">Central-seven origin proxies, nearest-store assignment,
+store-car participation, and omitted alternatives are scenario
+assumptions rather than observed counterfactual behavior.</td>
 </tr>
 </tbody>
 </table>
@@ -1417,7 +1596,7 @@ alt="Central 7 / 3 km CCNY vehicle-km sensitivity" />
 <div class="figcaption">Central 7 / 3 km CCNY vehicle-km
 sensitivity</div>
 </div>
-<p>Counterfactual v2 estimates <strong>10.26 vehicle-km per original
+<p>Counterfactual v2 estimates <strong>7.23 vehicle-km per original
 order-equivalent</strong> in the central primary scenario, compared with
 <strong>5.32</strong> for the current CCNY footprint. It remains a
 scenario until customer origins, store choice, hypothetical store mode,
@@ -1425,17 +1604,17 @@ and alternative-fulfilment activity are measured more directly.</p>
 </div>
 <div id="environmental-and-traffic-implications" class="section level1">
 <h1>Environmental And Traffic Implications</h1>
-<p>The first-pass delivery-van GHG result uses electric-van route
-kilometres, a baseline energy-use assumption of 0.40 kWh/km, and NVE’s
-2024 location-based physical electricity factor. In the full Oslo/pilot
-scope, this gives <strong>20.6 g CO2e per delivery for CCNY</strong> and
-<strong>74.4</strong> for home delivery.</p>
-<p>This is delivery-van electricity arithmetic only. It excludes
-customer pickup travel, without-CCNY counterfactual emissions, upstream
-vehicle lifecycle emissions, and any final net-impact calculation. The
-PM and congestion-pressure indicators follow route/time differences, but
-remain first-pass arithmetic rather than final environmental or
-network-traffic estimates.</p>
+<p>The existing delivery-van GHG, PM, and congestion-pressure files are
+historical first-pass arithmetic based on the earlier broad
+home-delivery denominator. They are not numerically reported here
+because they are not aligned with the selected Level 3 comparison
+populations.</p>
+<p>Before these indicators return to the publication-facing report, they
+must be regenerated through the formal pipeline from the same Level 3
+route populations and retain their original guardrails: delivery-van
+electricity or PM arithmetic is not a customer-inclusive lifecycle
+result, and footprint-minutes are not a network congestion model. No
+final emissions reduction or net-impact claim is made.</p>
 </div>
 <div id="decision-information-for-future-logistics"
 class="section level1">
@@ -1482,12 +1661,12 @@ assumptions are approved.</p>
 <table>
 <caption>Route-km comparison table used in this report.</caption>
 <colgroup>
-<col width="34%" />
-<col width="15%" />
-<col width="7%" />
-<col width="12%" />
+<col width="29%" />
 <col width="13%" />
-<col width="15%" />
+<col width="6%" />
+<col width="10%" />
+<col width="11%" />
+<col width="29%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1501,63 +1680,47 @@ assumptions are approved.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">Full Oslo/pilot scope</td>
-<td align="left">CCNY</td>
-<td align="right">270</td>
-<td align="right">2262</td>
-<td align="right">4.35</td>
-<td align="left">Carry-forward</td>
-</tr>
-<tr class="even">
-<td align="left">Full Oslo/pilot scope</td>
-<td align="left">Home delivery</td>
-<td align="right">2995</td>
-<td align="right">21169</td>
-<td align="right">15.70</td>
-<td align="left">Carry-forward</td>
-</tr>
-<tr class="odd">
-<td align="left">Payload-harmonized ccny_p95</td>
-<td align="left">CCNY</td>
-<td align="right">245</td>
-<td align="right">1991</td>
-<td align="right">4.45</td>
-<td align="left">Carry-forward</td>
-</tr>
-<tr class="even">
-<td align="left">Payload-harmonized ccny_p95</td>
-<td align="left">Home delivery</td>
-<td align="right">1068</td>
-<td align="right">8078</td>
-<td align="right">16.01</td>
-<td align="left">Carry-forward</td>
-</tr>
-<tr class="odd">
 <td align="left">Central 7 pickup points / 3 km</td>
 <td align="left">CCNY</td>
 <td align="right">204</td>
 <td align="right">2025</td>
 <td align="right">3.84</td>
-<td align="left">Exploratory</td>
+<td align="left">Primary current</td>
 </tr>
 <tr class="even">
 <td align="left">Central 7 pickup points / 3 km</td>
 <td align="left">Home delivery</td>
-<td align="right">495</td>
-<td align="right">2526</td>
-<td align="right">20.69</td>
-<td align="left">Exploratory</td>
+<td align="right">48</td>
+<td align="right">347</td>
+<td align="right">7.51</td>
+<td align="left">Primary current</td>
+</tr>
+<tr class="odd">
+<td align="left">Central 7 / full Oslo home</td>
+<td align="left">CCNY</td>
+<td align="right">204</td>
+<td align="right">2025</td>
+<td align="right">3.84</td>
+<td align="left">Supporting unmatched benchmark</td>
+</tr>
+<tr class="even">
+<td align="left">Central 7 / full Oslo home</td>
+<td align="left">Home delivery</td>
+<td align="right">487</td>
+<td align="right">4595</td>
+<td align="right">7.07</td>
+<td align="left">Supporting unmatched benchmark</td>
 </tr>
 </tbody>
 </table>
-<table>
+<table style="width:100%;">
 <caption>Central 7 / 3 km KPI table used in this report.</caption>
 <colgroup>
-<col width="17%" />
-<col width="8%" />
-<col width="5%" />
-<col width="3%" />
-<col width="64%" />
+<col width="43%" />
+<col width="20%" />
+<col width="13%" />
+<col width="6%" />
+<col width="15%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1574,20 +1737,20 @@ assumptions are approved.</p>
 <td align="left">km/delivery</td>
 <td align="left">CCNY</td>
 <td align="right">3.840</td>
-<td align="left">Exploratory</td>
+<td align="left">Primary current</td>
 </tr>
 <tr class="even">
 <td align="left">Route km per delivery</td>
 <td align="left">km/delivery</td>
 <td align="left">Home delivery</td>
-<td align="right">20.687</td>
-<td align="left">Exploratory</td>
+<td align="right">7.508</td>
+<td align="left">Primary current</td>
 </tr>
 <tr class="odd">
 <td align="left">Vehicle minutes per delivery</td>
 <td align="left">min/delivery</td>
 <td align="left">Home delivery</td>
-<td align="right">70.400</td>
+<td align="right">40.840</td>
 <td align="left">Exploratory</td>
 </tr>
 <tr class="even">
@@ -1602,65 +1765,28 @@ assumptions are approved.</p>
 <td align="left">units/100 deliveries</td>
 <td align="left">Home delivery</td>
 <td align="right">17.581</td>
-<td align="left">arithmetic mean of weekly distinct-driver IDs / weekly
-completed deliveries * 100; involvement/fragmentation, not staffing or
-FTE</td>
+<td align="left">Exploratory</td>
 </tr>
 <tr class="even">
 <td align="left">Mean weekly driver units per 100 deliveries</td>
 <td align="left">units/100 deliveries</td>
 <td align="left">CCNY</td>
 <td align="right">NA</td>
-<td align="left">not available because CCNY driver IDs are absent; two
-vehicles is not a driver count</td>
+<td align="left">Not available</td>
 </tr>
 <tr class="odd">
 <td align="left">Mean weekly vehicle units per 100 deliveries</td>
 <td align="left">units/100 deliveries</td>
 <td align="left">Home delivery</td>
 <td align="right">18.280</td>
-<td align="left">arithmetic mean of weekly distinct home_VehicleName
-values / weekly completed deliveries * 100; observed involvement, not
-fleet capacity or concurrent requirement</td>
+<td align="left">Exploratory</td>
 </tr>
 <tr class="even">
 <td align="left">Mean weekly vehicle units per 100 deliveries</td>
 <td align="left">units/100 deliveries</td>
 <td align="left">CCNY</td>
 <td align="right">3.475</td>
-<td align="left">arithmetic mean of weekly 2 vehicles / weekly completed
-deliveries * 100; two-vehicle count is project information applied to
-each observed week</td>
-</tr>
-<tr class="odd">
-<td align="left">First-pass delivery-van PM</td>
-<td align="left">g PM/delivery</td>
-<td align="left">CCNY</td>
-<td align="right">0.096</td>
-<td
-align="left">first_pass_delivery_van_pm_central7_3km_area_filter_not_final_net_impact</td>
-</tr>
-<tr class="even">
-<td align="left">First-pass delivery-van PM</td>
-<td align="left">g PM/delivery</td>
-<td align="left">Home delivery</td>
-<td align="right">0.517</td>
-<td
-align="left">first_pass_delivery_van_pm_central7_3km_area_filter_not_final_net_impact</td>
-</tr>
-<tr class="odd">
-<td align="left">Delivery-vehicle footprint-minutes</td>
-<td align="left">m2-min/delivery</td>
-<td align="left">Home delivery</td>
-<td align="right">887.039</td>
-<td align="left">First-pass</td>
-</tr>
-<tr class="even">
-<td align="left">Delivery-vehicle footprint-minutes</td>
-<td align="left">m2-min/delivery</td>
-<td align="left">CCNY</td>
-<td align="right">327.766</td>
-<td align="left">First-pass</td>
+<td align="left">Exploratory</td>
 </tr>
 </tbody>
 </table>

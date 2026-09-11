@@ -19,6 +19,7 @@ This versioned exploratory scenario compares the implemented respondent-level cu
 - Primary store car participation is 62.5% from the fractional-weighted car-access share among store selectors.
 - Car-share sensitivities are 40.8% from current pickup-car use and 100% as an upper scenario.
 - Billingstad-only and Furuset-only are store-choice sensitivities. The 50/50 split can be replaced if stronger Oslo store-choice evidence becomes available.
+- A conservative central-seven sensitivity assigns each central pickup-point proxy to its nearer approved store and averages the seven routes (20.225571 km roundtrip).
 - Respondents are not linked to pickup points or home origins, and the questionnaire did not measure whether a hypothetical store trip would be combined with another purpose.
 
 ## Other Alternatives

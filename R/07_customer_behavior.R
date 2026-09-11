@@ -4987,6 +4987,18 @@ counterfactual_v2_store_choice_spec <- function() {
   )
 }
 
+counterfactual_v2_central_pickup_point_names <- function() {
+  c(
+    "Bjølsen",
+    "Frognerbadet parkering",
+    "Grønland",
+    "Grûnerløkka",
+    "Torshov",
+    "Majorstuen",
+    "Stortorvet"
+  )
+}
+
 build_counterfactual_v2_store_distance_summary <- function(store_route_audit) {
   store_spec <- counterfactual_v2_store_choice_spec()
   rows <- lapply(seq_len(nrow(store_spec)), function(index) {
@@ -5017,7 +5029,33 @@ build_counterfactual_v2_store_distance_summary <- function(store_route_audit) {
       stringsAsFactors = FALSE
     )
   })
-  dplyr::bind_rows(rows)
+  central_names <- counterfactual_v2_central_pickup_point_names()
+  central_nearest <- store_route_audit |>
+    dplyr::filter(pickup_point_name %in% central_names) |>
+    dplyr::arrange(site_id, routed_roundtrip_km, store_id) |>
+    dplyr::group_by(site_id, pickup_point_name) |>
+    dplyr::slice_head(n = 1) |>
+    dplyr::ungroup()
+  if (nrow(central_nearest) != 7 ||
+      !setequal(central_nearest$pickup_point_name, central_names)) {
+    stop("Counterfactual v2 central-seven nearest-store routing is incomplete.", call. = FALSE)
+  }
+  central_row <- data.frame(
+    store_choice_scenario = "central7_nearest_store",
+    billingstad_choice_share_pct = NA_real_,
+    furuset_choice_share_pct = NA_real_,
+    scenario_role = "one_factor_sensitivity",
+    assumption_source = "source_owner_approved_central7_each_site_nearest_store_lower_bound",
+    pickup_point_count = nrow(central_nearest),
+    mean_store_roundtrip_km = round(mean(central_nearest$routed_roundtrip_km), 6),
+    minimum_site_store_roundtrip_km = round(min(central_nearest$routed_roundtrip_km), 6),
+    maximum_site_store_roundtrip_km = round(max(central_nearest$routed_roundtrip_km), 6),
+    mean_store_roundtrip_duration_min = round(mean(central_nearest$routed_duration_min), 6),
+    pickup_point_aggregation_rule = "unweighted_mean_across_central_seven_after_assigning_each_site_to_nearest_approved_store",
+    ready_for_emissions_claim = FALSE,
+    stringsAsFactors = FALSE
+  )
+  dplyr::bind_rows(dplyr::bind_rows(rows), central_row)
 }
 
 build_counterfactual_v2_store_car_share_audit <- function(themes) {
@@ -5096,20 +5134,23 @@ counterfactual_v2_scenario_spec <- function(store_car_share_audit) {
       "store_car_share_current_pickup_proxy",
       "store_car_share_all_car",
       "store_choice_all_billingstad",
-      "store_choice_all_furuset"
+      "store_choice_all_furuset",
+      "central7_nearest_store"
     ),
-    scenario_role = c("primary", rep("one_factor_sensitivity", 4)),
+    scenario_role = c("primary", rep("one_factor_sensitivity", 5)),
     store_choice_scenario = c(
       "primary_50_50",
       "primary_50_50",
       "primary_50_50",
       "all_billingstad",
-      "all_furuset"
+      "all_furuset",
+      "central7_nearest_store"
     ),
     store_car_share_scenario = c(
       "car_access_proxy",
       "current_pickup_car_proxy",
       "all_store_trips_by_car",
+      "car_access_proxy",
       "car_access_proxy",
       "car_access_proxy"
     ),
@@ -5118,7 +5159,12 @@ counterfactual_v2_scenario_spec <- function(store_car_share_audit) {
       share("current_pickup_car_proxy"),
       share("all_store_trips_by_car"),
       share("car_access_proxy"),
+      share("car_access_proxy"),
       share("car_access_proxy")
+    ),
+    applicable_model_scope_id = c(
+      rep(NA_character_, 5),
+      "central7_3km_l3"
     ),
     stringsAsFactors = FALSE
   ) |>
@@ -5161,8 +5207,14 @@ build_counterfactual_v2_components <- function(themes,
   row_index <- 1L
   for (scope_id in expected_scopes) {
     scope <- level3[level3$model_scope_id == scope_id, , drop = FALSE]
-    for (scenario_index in seq_len(nrow(scenario_spec))) {
-      scenario <- scenario_spec[scenario_index, , drop = FALSE]
+    scope_scenarios <- scenario_spec[
+      is.na(scenario_spec$applicable_model_scope_id) |
+        scenario_spec$applicable_model_scope_id == scope_id,
+      ,
+      drop = FALSE
+    ]
+    for (scenario_index in seq_len(nrow(scope_scenarios))) {
+      scenario <- scope_scenarios[scenario_index, , drop = FALSE]
       store_distance <- store_distance_summary[
         store_distance_summary$store_choice_scenario == scenario$store_choice_scenario,
         ,
@@ -5186,8 +5238,22 @@ build_counterfactual_v2_components <- function(themes,
         "No IKEA purchase" = 0,
         "Other" = 0
       )
+      store_distance_basis <- if (
+        scenario$store_choice_scenario == "central7_nearest_store"
+      ) {
+        "central_seven_each_site_assigned_to_nearest_approved_store_then_unweighted_mean_times_store_car_share"
+      } else {
+        "equal_site_mean_of_source_owner_approved_store_choice_routed_roundtrips_times_store_car_share"
+      }
+      store_origin_rule <- if (
+        scenario$store_choice_scenario == "central7_nearest_store"
+      ) {
+        "unweighted mean across the central seven after assigning each pickup-point proxy to its nearer approved store; no respondent-site or home-origin linkage"
+      } else {
+        "unweighted mean across ten pickup-point proxies; no respondent-site or home-origin linkage"
+      }
       distance_basis <- c(
-        "IKEA store trip" = "equal_site_mean_of_source_owner_approved_store_choice_routed_roundtrips_times_store_car_share",
+        "IKEA store trip" = store_distance_basis,
         "Home delivery" = "canonical_scope_specific_observed_level3_home_route_km_per_delivery",
         "Post/parcel pickup" = "unquantified_conservative_zero_not_no_transport",
         "No IKEA purchase" = "zero_ikea_related_vehicle_km_substitution_elsewhere_unquantified",
@@ -5225,7 +5291,7 @@ build_counterfactual_v2_components <- function(themes,
           distance_basis = unname(distance_basis[counterfactual_option]),
           omitted_footprint_note = unname(omission_note[counterfactual_option]),
           survey_order_unit_rule = "one of 141 counterfactual respondents represents one original CCNY order-equivalent",
-          store_origin_rule = "unweighted mean across ten pickup-point proxies; no respondent-site or home-origin linkage",
+          store_origin_rule = store_origin_rule,
           ready_for_emissions_claim = FALSE,
           ready_for_causal_claim = FALSE,
           ready_for_final_net_impact_claim = FALSE,
@@ -5411,6 +5477,7 @@ build_counterfactual_v2_assumption_audit <- function() {
       "store_options",
       "primary_store_split",
       "store_origin_proxy",
+      "central7_nearest_store_distance",
       "primary_store_car_share",
       "store_trip_attribution",
       "home_delivery_component",
@@ -5426,6 +5493,7 @@ build_counterfactual_v2_assumption_audit <- function() {
       "Treat IKEA Billingstad and IKEA Furuset as the two plausible store alternatives confirmed by the source owner.",
       "Allocate the store alternative 50% to Billingstad and 50% to Furuset.",
       "Use the unweighted mean routed roundtrip across ten pickup-point origin proxies; respondents are not linked to sites or homes.",
+      "For the conservative central-seven sensitivity, assign each central pickup-point proxy to the nearer of Billingstad and Furuset and average the seven routed roundtrips.",
       "Use 62.5% store-car participation, the rounded fractional-weighted car-access share among store selectors.",
       "Count the full routed roundtrip for allocated car store trips; counterfactual trip chaining was not measured.",
       "Use the canonical observed home Level 3 km/delivery separately for full Oslo/pilot and central 7 / 3 km.",
@@ -5441,6 +5509,7 @@ build_counterfactual_v2_assumption_audit <- function() {
       "No additional stores are included without source-owner evidence.",
       "Repeat as Billingstad-only and Furuset-only one-factor sensitivities.",
       "Retain equal-site weighting until respondent-site or customer-origin evidence becomes available.",
+      "Treat this as a central-geography lower-bound sensitivity, not as an observed respondent route or a matched estimate.",
       "Repeat at 40.8% current-pickup car proxy and 100% all-car upper scenario.",
       "No combined-trip attenuation is applied because the survey did not measure hypothetical store-trip chaining.",
       "Report both scopes rather than selecting one as a universal survey match.",
@@ -5449,7 +5518,7 @@ build_counterfactual_v2_assumption_audit <- function() {
       "Revisit only after privacy-safe qualitative coding.",
       "Current and counterfactual survey denominators are shown separately; P3 remains copied context only."
     ),
-    evidence_status = rep("approved_exploratory_assumption_not_claim_ready", 13),
+    evidence_status = rep("approved_exploratory_assumption_not_claim_ready", 14),
     stringsAsFactors = FALSE
   )
 }
@@ -5477,6 +5546,11 @@ build_counterfactual_v2_notes <- function(components,
   ]
   primary_store_distance <- store_distance_summary[
     store_distance_summary$store_choice_scenario == "primary_50_50",
+    ,
+    drop = FALSE
+  ]
+  central_nearest_distance <- store_distance_summary[
+    store_distance_summary$store_choice_scenario == "central7_nearest_store",
     ,
     drop = FALSE
   ]
@@ -5509,6 +5583,7 @@ build_counterfactual_v2_notes <- function(components,
     paste0("- Primary store car participation is ", primary_car, "% from the fractional-weighted car-access share among store selectors."),
     paste0("- Car-share sensitivities are ", low_car, "% from current pickup-car use and 100% as an upper scenario."),
     "- Billingstad-only and Furuset-only are store-choice sensitivities. The 50/50 split can be replaced if stronger Oslo store-choice evidence becomes available.",
+    paste0("- A conservative central-seven sensitivity assigns each central pickup-point proxy to its nearer approved store and averages the seven routes (", central_nearest_distance$mean_store_roundtrip_km, " km roundtrip)."),
     "- Respondents are not linked to pickup points or home origins, and the questionnaire did not measure whether a hypothetical store trip would be combined with another purpose.",
     "",
     "## Other Alternatives",
@@ -5615,6 +5690,11 @@ build_counterfactual_v2_brief <- function(comparison,
   ]
   primary_store <- store_distance_summary[
     store_distance_summary$store_choice_scenario == "primary_50_50",
+    ,
+    drop = FALSE
+  ]
+  central_nearest_store <- store_distance_summary[
+    store_distance_summary$store_choice_scenario == "central7_nearest_store",
     ,
     drop = FALSE
   ]
@@ -5809,6 +5889,12 @@ build_counterfactual_v2_brief <- function(comparison,
     ,
     drop = FALSE
   ]
+  central_nearest_comparison <- comparison[
+    comparison$model_scope_id == "central7_3km_l3" &
+      comparison$scenario_id == "central7_nearest_store",
+    ,
+    drop = FALSE
+  ]
   sensitivity_lines <- sprintf(
     "| %s | %.6f | %+.6f | %.6f | %+.6f |",
     sensitivity_labels,
@@ -5866,6 +5952,8 @@ build_counterfactual_v2_brief <- function(comparison,
     sprintf("| **Unweighted mean** | **%.4f** | **%.4f** | **%.5f** |", billingstad$mean_store_roundtrip_km, furuset$mean_store_roundtrip_km, primary_store$mean_store_roundtrip_km),
     "",
     sprintf("Primary distance = `0.50 × %.4f + 0.50 × %.4f = %.5f km` per allocated store trip.", billingstad$mean_store_roundtrip_km, furuset$mean_store_roundtrip_km, primary_store$mean_store_roundtrip_km),
+    "",
+    sprintf("For the conservative central-seven sensitivity, each of the seven central pickup-point proxies is assigned to the nearer of Billingstad and Furuset; the resulting unweighted mean roundtrip is %.6f km.", central_nearest_store$mean_store_roundtrip_km),
     "",
     "These are routed proxy distances, not observed respondent trips. The primary calculation attributes the complete roundtrip to the store alternative because hypothetical counterfactual trip chaining was not measured.",
     "",
@@ -5950,6 +6038,8 @@ build_counterfactual_v2_brief <- function(comparison,
     "| Scenario | Full without CCNY | Full minus current | Central without CCNY | Central minus current |",
     "|---|---:|---:|---:|---:|",
     sensitivity_lines,
+    "",
+    sprintf("- Central-seven nearest-store lower-bound sensitivity: %.6f without-CCNY vehicle-km per order-equivalent; counterfactual minus current = %+.6f.", central_nearest_comparison$counterfactual_vehicle_km_per_original_ccny_order, central_nearest_comparison$exploratory_counterfactual_minus_current_km_per_order),
     "",
     "All approved sensitivities retain a positive without-minus-current arithmetic difference. This demonstrates direction within the tested scenario set, not statistical or causal robustness.",
     "",

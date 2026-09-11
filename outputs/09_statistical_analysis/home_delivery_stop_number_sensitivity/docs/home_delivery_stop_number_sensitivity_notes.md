@@ -50,25 +50,30 @@ The table `tables/level3_operational_summary.csv` recalculates route, delivery, 
 
 ## Observed Level 3 KPI and P3 Status
 
-P0-P4 have now been fitted canonically to the latest Level 3 delivery denominator for both reporting scopes. Home delivery is restricted to verified continuous Pickup-to-Return records. CCNY is the corresponding scope-matched reference and does not have a directly analogous home StopNumber completeness test.
+P0-P4 have now been fitted canonically to the latest Level 3 delivery denominator for three deliberately separated comparisons. Home delivery is restricted to verified continuous Pickup-to-Return records. CCNY is a reference population and does not have a directly analogous home StopNumber completeness test.
 
 | Scope | Mode | Routes | Deliveries | Observed km/delivery | P3 adjusted km/delivery |
 |---|---|---:|---:|---:|---:|
-| Full Oslo/pilot | CCNY | 270 | 2262 | 4.347 | 5.699 |
-| Full Oslo/pilot | Home | 487 | 4595 | 7.065 | 6.304 |
-| Central 7 / 3 km | CCNY | 204 | 2025 | 3.840 | 4.011 |
-| Central 7 / 3 km | Home | 48 | 347 | 7.508 | 5.894 |
+| Primary: central 7 / 3 km | CCNY | 204 | 2025 | 3.840 | 4.011 |
+| Primary: central 7 / 3 km | Home | 48 | 347 | 7.508 | 5.894 |
+| Benchmark: central 7 / full Oslo home | CCNY | 204 | 2025 | 3.840 | 5.090 |
+| Benchmark: central 7 / full Oslo home | Home | 487 | 4595 | 7.065 | 6.355 |
+| Historical: all 10 / full Oslo home | CCNY | 270 | 2262 | 4.347 | 5.699 |
+| Historical: all 10 / full Oslo home | Home | 487 | 4595 | 7.065 | 6.304 |
 
 | Scope | P3 CCNY/home ratio | 95% robust CI | P3 p-value | P4 week-adjusted ratio |
 |---|---:|---:|---:|---:|
-| Full Oslo/pilot | 0.904 | 0.795-1.029 | 0.126 | 0.890 |
-| Central 7 / 3 km | 0.681 | 0.517-0.896 | 0.006 | 0.611 |
+| Primary: central 7 / 3 km | 0.681 | 0.517-0.896 | 0.006 | 0.611 |
+| Benchmark: central 7 / full Oslo home | 0.801 | 0.702-0.914 | 0.001 | 0.789 |
+| Historical: all 10 / full Oslo home | 0.904 | 0.795-1.029 | 0.126 | 0.890 |
 
-In the full-scope Level 3 comparison, P3 attenuates the observed difference to 9.6% lower standardized CCNY km per delivery; its robust interval includes one (p = 0.126). In the central comparison, P3 estimates 31.9% lower standardized CCNY km per delivery and its interval remains below one (p = 0.006).
-Recorded weight/volume position coverage is 97.7% for full-scope home, 99.1% for central home, and approximately 99.6% for CCNY. Every selected route has a finite route-average payload control, but not every delivery position has recorded payload.
+The primary central comparison estimates 31.9% lower standardized CCNY km per delivery (p = 0.006). The Oslo-wide benchmark retains the central-seven CCNY network but broadens home delivery to the full Level 3 population; P3 estimates 19.9% lower standardized CCNY km per delivery (p = 0.001). The historical all-ten-site comparison attenuates to 9.6% lower and its robust interval includes one (p = 0.126).
+Recorded weight/volume position coverage is 99.1% for central home, 97.7% for full-scope home, and approximately 99.6% for CCNY. Every selected route has a finite route-average payload control, but not every delivery position has recorded payload.
 The observed values are total route kilometres divided by completed deliveries and remain the primary auditable stakeholder KPI. P0 reproduces their CCNY/home ratio.
-P3 adds route-average delivery weight and volume and is the preferred adjusted association within each selected Level 3 comparison. Its standardized km-per-delivery values are model-derived comparisons over the pooled delivery-weighted payload distribution; they do not replace the kilometres actually observed.
+P3 adds route-average delivery weight and volume and is the preferred adjusted association within each stated Level 3 comparison. Its standardized km-per-delivery values are model-derived comparisons over the pooled delivery-weighted payload distribution; they do not replace the kilometres actually observed. Because that pooled distribution changes by scope, standardized mode means should not be compared across scopes even when the underlying central CCNY routes are the same.
+The 3 km restriction defines the primary home-delivery comparison area; it is not a claim that central pickup-point users live within 3 km. The Oslo-wide benchmark therefore answers a useful broader question, but its destination geography is deliberately unmatched and P3 does not adjust for geography, depot, density, travel mode, or customer selection.
 P4 adds calendar-week fixed effects as a sensitivity. All intervals use route-level HC1 sandwich uncertainty with delivery-count analysis weights. These models remain selected, origin-unmatched, observational associations and must not be interpreted causally.
+The three results are nested contrasts that reuse the same central CCNY routes and/or the same home routes; they are not independent replications. The all-ten-site result is retained as historical pilot context because the three edge sites were terminated and their customer areas can cross Oslo's boundary.
 The earlier strict-record P3 files based on 345 central home deliveries are retained as historical audit outputs. For current reporting use `tables/level3_p3_reporting_summary.csv`, which uses all 347 verified central Level 3 delivery positions and the 4,595 verified full-scope positions.
 
 ## Route-Level Level 3 Analysis Dataset

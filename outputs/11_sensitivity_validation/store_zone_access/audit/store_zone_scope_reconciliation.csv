@@ -1,0 +1,3 @@
+"delivery_mode","expected_route_records","expected_completed_deliveries","observed_route_records","observed_completed_deliveries","unique_route_record_ids","unique_route_keys","scope_reconciliation_pass","selection_rule"
+"home_delivery",48,347,48,347,48,48,TRUE,"only central 7 / 3 km Level 3 complete 1-to-n Pickup-to-Return home routes"
+"ccny",204,2025,204,2025,204,204,TRUE,"only the matching 204 central-seven CCNY reference routes"

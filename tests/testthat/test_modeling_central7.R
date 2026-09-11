@@ -465,7 +465,7 @@ test_that("Level 3 reporting distinguishes the latest KPI from the older P3 fit"
   expect_match(text, "must not be interpreted causally")
 })
 
-test_that("Level 3 P0-P4 models keep scope-matched denominators and P0 reconciliation", {
+test_that("Level 3 P0-P4 models keep fixed comparison populations and P0 reconciliation", {
   make_scope <- function(scope_id, start_index) {
     delivery_mode <- rep(c("ccny", "home_delivery"), each = 5)
     completed <- c(2, 4, 6, 8, 10, 3, 5, 7, 9, 11)
@@ -513,18 +513,23 @@ test_that("Level 3 P0-P4 models keep scope-matched denominators and P0 reconcili
     )
   }
   dataset <- rbind(
-    make_scope("full_oslo_pilot_l3", 0),
-    make_scope("central7_3km_l3", 100)
+    make_scope("central7_3km_l3", 0),
+    make_scope("central7_ccny_vs_full_oslo_home_l3", 100),
+    make_scope("full_oslo_pilot_l3", 200)
   )
 
   result <- fit_level3_p0_p4_models(dataset)
 
   expect_setequal(
     result$reporting_summary$model_scope_id,
-    c("full_oslo_pilot_l3", "central7_3km_l3")
+    c(
+      "central7_3km_l3",
+      "central7_ccny_vs_full_oslo_home_l3",
+      "full_oslo_pilot_l3"
+    )
   )
-  expect_equal(nrow(result$comparison), 10)
-  expect_equal(nrow(result$reporting_summary), 2)
+  expect_equal(nrow(result$comparison), 15)
+  expect_equal(nrow(result$reporting_summary), 3)
   expect_equal(
     result$reporting_summary$p0_ccny_home_ratio,
     result$reporting_summary$observed_ccny_home_ratio,
@@ -533,6 +538,33 @@ test_that("Level 3 P0-P4 models keep scope-matched denominators and P0 reconcili
   expect_true(all(result$reporting_summary$model_routes == 10))
   expect_true(all(result$dataset_audit$model_eligible_routes == 5))
   expect_true(all(result$comparison$converged))
+  benchmark <- result$reporting_summary[
+    result$reporting_summary$model_scope_id == "central7_ccny_vs_full_oslo_home_l3",
+    ,
+    drop = FALSE
+  ]
+  expect_equal(benchmark$comparison_role, "secondary_oslo_wide_benchmark")
+  expect_equal(benchmark$publication_status, "supporting_benchmark")
+  expect_match(benchmark$geography_match_status, "deliberately unmatched")
+})
+
+test_that("Level 3 comparison rationale separates primary, benchmark, and historical scopes", {
+  rationale <- level3_p3_comparison_scope_rationale()
+
+  expect_equal(nrow(rationale), 3L)
+  expect_equal(rationale$publication_status, c(
+    "primary", "supporting_benchmark", "historical_context"
+  ))
+  expect_match(
+    rationale$main_limitation[
+      rationale$model_scope_id == "central7_ccny_vs_full_oslo_home_l3"
+    ],
+    "P3 adjusts weight and volume but not geography"
+  )
+  expect_match(
+    rationale$main_limitation[rationale$model_scope_id == "full_oslo_pilot_l3"],
+    "cross-boundary catchments"
+  )
 })
 
 test_that("Level 3 service summary keeps driver, load, and time guardrails", {

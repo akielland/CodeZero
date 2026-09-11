@@ -4212,6 +4212,11 @@ run_home_delivery_stop_number_sensitivity <- function(
     row.names = FALSE
   )
   write.csv(
+    level3_models$comparison_scope_rationale,
+    file.path(tables_dir, "level3_comparison_scope_rationale.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     level3_analysis$driver_week_summary,
     file.path(tables_dir, "level3_driver_week_summary.csv"),
     row.names = FALSE
@@ -4275,6 +4280,7 @@ run_home_delivery_stop_number_sensitivity <- function(
     level3_p0_p4_model_diagnostics = level3_models$diagnostics,
     level3_p0_p4_model_influence_audit = level3_models$influence_audit,
     level3_p3_reporting_summary = level3_models$reporting_summary,
+    level3_comparison_scope_rationale = level3_models$comparison_scope_rationale,
     level3_driver_week_summary = level3_analysis$driver_week_summary,
     level3_vehicle_week_summary = level3_analysis$vehicle_week_summary,
     level3_service_summary = level3_analysis$service_summary,
@@ -5100,7 +5106,10 @@ build_level3_p3_model_dataset <- function(
     )
   }
 
-  make_existing_scope <- function(group_id, scope_id, scope_label) {
+  make_existing_scope <- function(group_id,
+                                  scope_id,
+                                  scope_label,
+                                  comparator_status = NULL) {
     rows <- route_dataset[route_dataset$analysis_group_id == group_id, , drop = FALSE]
     data.frame(
       model_scope_id = scope_id,
@@ -5135,11 +5144,15 @@ build_level3_p3_model_dataset <- function(
       avg_volume_per_delivery_m3 = suppressWarnings(as.numeric(
         rows$mean_delivery_volume_m3
       )),
-      comparator_status = ifelse(
-        rows$delivery_mode == "home_delivery",
-        "home Level 3 strict continuous Pickup-to-Return record",
-        "CCNY reference; no directly analogous home StopNumber completeness test"
-      ),
+      comparator_status = if (is.null(comparator_status)) {
+        ifelse(
+          rows$delivery_mode == "home_delivery",
+          "home Level 3 strict continuous Pickup-to-Return record",
+          "CCNY reference; no directly analogous home StopNumber completeness test"
+        )
+      } else {
+        rep(comparator_status, nrow(rows))
+      },
       stringsAsFactors = FALSE
     )
   }
@@ -5235,13 +5248,11 @@ build_level3_p3_model_dataset <- function(
     stop("Full-scope CCNY Level 3 model counts do not reconcile.", call. = FALSE)
   }
 
+  oslo_benchmark_id <- "central7_ccny_vs_full_oslo_home_l3"
+  oslo_benchmark_label <- paste(
+    "Central 7 CCNY versus full Oslo/pilot Level 3 home benchmark"
+  )
   dataset <- dplyr::bind_rows(
-    make_existing_scope(
-      "home_full_oslo_pilot_l3",
-      "full_oslo_pilot_l3",
-      "Full Oslo/pilot Level 3 home versus full CCNY reference"
-    ),
-    full_ccny_group,
     make_existing_scope(
       "home_central7_3km_l3",
       "central7_3km_l3",
@@ -5251,7 +5262,31 @@ build_level3_p3_model_dataset <- function(
       "ccny_central7_reference",
       "central7_3km_l3",
       "Central 7 / 3 km Level 3 home versus central CCNY reference"
-    )
+    ),
+    make_existing_scope(
+      "home_full_oslo_pilot_l3",
+      oslo_benchmark_id,
+      oslo_benchmark_label,
+      paste(
+        "full Oslo/pilot home Level 3 population used as a broad benchmark for",
+        "central-seven CCNY; destination geography is not matched"
+      )
+    ),
+    make_existing_scope(
+      "ccny_central7_reference",
+      oslo_benchmark_id,
+      oslo_benchmark_label,
+      paste(
+        "central-seven CCNY reference compared with full Oslo/pilot home delivery;",
+        "customer origins and destination geography are not matched"
+      )
+    ),
+    make_existing_scope(
+      "home_full_oslo_pilot_l3",
+      "full_oslo_pilot_l3",
+      "Full Oslo/pilot Level 3 home versus full CCNY reference"
+    ),
+    full_ccny_group
   )
   dataset$km_per_completed_delivery <- h_a1_safe_ratio(
     dataset$route_distance_km,
@@ -5277,15 +5312,87 @@ build_level3_p3_model_dataset <- function(
     "delivery-weighted Gamma log-link P0-P4; P3 adjusts for log(1 + route-average",
     "delivery weight) and log(1 + route-average delivery volume)"
   )
-  dataset$analysis_status <- paste(
-    "selected Level 3 adjusted association; home records are strict continuous;",
-    "CCNY is a scope-matched reference without an analogous StopNumber test; not causal"
+  dataset$analysis_status <- dplyr::case_when(
+    dataset$model_scope_id == "central7_3km_l3" ~ paste(
+      "primary selected Level 3 focused association; 3 km defines the home comparison",
+      "area, not the CCNY customer catchment; depot origin unmatched; not causal"
+    ),
+    dataset$model_scope_id == oslo_benchmark_id ~ paste(
+      "selected Level 3 Oslo-wide benchmark; central CCNY and full home delivery are",
+      "not destination-geography matched; P3 adjusts payload only; not causal"
+    ),
+    TRUE ~ paste(
+      "historical all-ten-site Level 3 pilot association; three edge sites retained for",
+      "pilot completeness; home and pickup-network geographies not coextensive; not causal"
+    )
   )
   dataset
 }
 
+level3_p3_comparison_scope_rationale <- function() {
+  data.frame(
+    model_scope_id = c(
+      "central7_3km_l3",
+      "central7_ccny_vs_full_oslo_home_l3",
+      "full_oslo_pilot_l3"
+    ),
+    reporting_order = 1:3,
+    comparison_role = c(
+      "primary_geographically_focused_comparison",
+      "secondary_oslo_wide_benchmark",
+      "historical_all_site_pilot_context"
+    ),
+    publication_status = c(
+      "primary",
+      "supporting_benchmark",
+      "historical_context"
+    ),
+    ccny_population = c(
+      "central-seven CCNY reference routes",
+      "the same central-seven CCNY reference routes",
+      "all-ten-site CCNY reference routes"
+    ),
+    home_population = c(
+      "central 7 / 3 km Level 3 home routes",
+      "full Oslo/pilot Level 3 home routes",
+      "the same full Oslo/pilot Level 3 home routes"
+    ),
+    geography_match_status = c(
+      "destination-area focused but depot origin unmatched",
+      "destination geography deliberately unmatched broad benchmark",
+      "pilot network and home geography not coextensive"
+    ),
+    analytical_question = c(
+      "How does central CCNY compare with verified home delivery in the immediate central service vicinity?",
+      "Does the central CCNY route result remain directionally favourable when benchmarked against verified home delivery across Oslo rather than a 3 km vicinity?",
+      "What was observed across the complete ten-site pilot, including the three later-terminated edge sites?"
+    ),
+    inclusion_argument = c(
+      "Best available destination-side alignment with the continuing central network and the clearest dense-urban operational comparison.",
+      "Avoids assuming that central pickup-point users live within 3 km and tests sensitivity to the narrow central home-delivery filter while keeping the continuing central CCNY design fixed.",
+      "Preserves complete-pilot evidence and avoids silently deleting discontinued or less successful sites after outcomes are known."
+    ),
+    main_limitation = c(
+      "The 3 km union is a home-delivery comparison area, not an observed CCNY customer catchment; the selected home subset is small and Billingstad/Furuset origins differ.",
+      "Not a matched counterfactual: full Oslo home routes have a broader destination and density distribution; P3 adjusts weight and volume but not geography, density, depot access, or customer selection.",
+      "The three edge pickup points can serve cross-boundary catchments, so all-ten CCNY is not a clean Oslo-only comparator and is not the future-facing network configuration."
+    ),
+    dependence_note = c(
+      "The central home routes are nested within the full Oslo/pilot home routes.",
+      "Reuses the same central CCNY routes as the primary comparison and includes the central home routes within the full-home benchmark; it is not an independent replication.",
+      "Reuses the same full home routes as the Oslo-wide benchmark."
+    ),
+    p3_interpretation = c(
+      "Supporting payload-adjusted association within the focused selected comparison; not causal.",
+      "Supporting payload-adjusted Oslo-wide benchmark only; payload adjustment does not create geographic comparability and the estimate is not causal.",
+      "Historical all-site payload-adjusted association; retained for pilot completeness, not as a headline Oslo comparison."
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
 build_level3_p3_model_dataset_audit <- function(model_dataset) {
-  model_dataset |>
+  audit <- model_dataset |>
     dplyr::group_by(model_scope_id, model_scope_label, delivery_mode, evidence_level) |>
     dplyr::summarise(
       route_count = dplyr::n(),
@@ -5320,11 +5427,20 @@ build_level3_p3_model_dataset_audit <- function(model_dataset) {
         "weight and volume, and ISO week; payload-completeness coverage is audited separately"
       )
     )
+  dplyr::left_join(
+    audit,
+    level3_p3_comparison_scope_rationale()[, c(
+      "model_scope_id", "comparison_role", "publication_status",
+      "geography_match_status"
+    )],
+    by = "model_scope_id"
+  )
 }
 
 fit_level3_p0_p4_models <- function(model_dataset) {
   audit <- build_level3_p3_model_dataset_audit(model_dataset)
-  scope_ids <- c("full_oslo_pilot_l3", "central7_3km_l3")
+  scope_rationale <- level3_p3_comparison_scope_rationale()
+  scope_ids <- scope_rationale$model_scope_id[order(scope_rationale$reporting_order)]
   scope_results <- lapply(scope_ids, function(scope_id) {
     rows <- model_dataset[
       model_dataset$model_scope_id == scope_id & model_dataset$model_eligible,
@@ -5345,6 +5461,15 @@ fit_level3_p0_p4_models <- function(model_dataset) {
     add_scope <- function(table) {
       table$model_scope_id <- scope_id
       table$model_scope_label <- unique(rows$model_scope_label)[[1]]
+      table$comparison_role <- scope_rationale$comparison_role[
+        match(scope_id, scope_rationale$model_scope_id)
+      ]
+      table$publication_status <- scope_rationale$publication_status[
+        match(scope_id, scope_rationale$model_scope_id)
+      ]
+      table$geography_match_status <- scope_rationale$geography_match_status[
+        match(scope_id, scope_rationale$model_scope_id)
+      ]
       table
     }
     fit$coefficients <- add_scope(fit$coefficients)
@@ -5399,6 +5524,15 @@ fit_level3_p0_p4_models <- function(model_dataset) {
     data.frame(
       model_scope_id = scope_id,
       model_scope_label = unique(scope_audit$model_scope_label)[[1]],
+      comparison_role = scope_rationale$comparison_role[
+        match(scope_id, scope_rationale$model_scope_id)
+      ],
+      publication_status = scope_rationale$publication_status[
+        match(scope_id, scope_rationale$model_scope_id)
+      ],
+      geography_match_status = scope_rationale$geography_match_status[
+        match(scope_id, scope_rationale$model_scope_id)
+      ],
       ccny_evidence_level = ccny$evidence_level,
       home_evidence_level = home$evidence_level,
       ccny_routes = ccny$route_count,
@@ -5445,6 +5579,7 @@ fit_level3_p0_p4_models <- function(model_dataset) {
   }))
 
   list(
+    comparison_scope_rationale = scope_rationale,
     dataset_audit = audit,
     fits = scope_results,
     coefficients = bind_result("coefficients"),
@@ -6589,16 +6724,24 @@ build_level3_p3_reporting_section <- function(
     level3_p3_reporting_summary = NULL) {
   heading <- c("## Observed Level 3 KPI and P3 Status", "")
   if (!is.null(level3_p3_reporting_summary) && nrow(level3_p3_reporting_summary) > 0) {
-    expected_scopes <- c("full_oslo_pilot_l3", "central7_3km_l3")
+    expected_scopes <- c(
+      "central7_3km_l3",
+      "central7_ccny_vs_full_oslo_home_l3",
+      "full_oslo_pilot_l3"
+    )
     rows <- level3_p3_reporting_summary[
       match(expected_scopes, level3_p3_reporting_summary$model_scope_id),
       , drop = FALSE
     ]
-    if (nrow(rows) == 2 && !any(is.na(rows$model_scope_id))) {
+    if (nrow(rows) == 3 && !any(is.na(rows$model_scope_id))) {
       fmt <- function(x, digits = 3) {
         format(round(x, digits), nsmall = digits, trim = TRUE)
       }
-      scope_label <- c("Full Oslo/pilot", "Central 7 / 3 km")
+      scope_label <- c(
+        "Primary: central 7 / 3 km",
+        "Benchmark: central 7 / full Oslo home",
+        "Historical: all 10 / full Oslo home"
+      )
       mode_rows <- unlist(lapply(seq_len(nrow(rows)), function(i) {
         c(
           paste0(
@@ -6629,9 +6772,9 @@ build_level3_p3_reporting_section <- function(
         heading,
         paste(
           "P0-P4 have now been fitted canonically to the latest Level 3 delivery denominator",
-          "for both reporting scopes. Home delivery is restricted to verified continuous",
-          "Pickup-to-Return records. CCNY is the corresponding scope-matched reference and",
-          "does not have a directly analogous home StopNumber completeness test."
+          "for three deliberately separated comparisons. Home delivery is restricted to verified",
+          "continuous Pickup-to-Return records. CCNY is a reference population and does not",
+          "have a directly analogous home StopNumber completeness test."
         ),
         "",
         "| Scope | Mode | Routes | Deliveries | Observed km/delivery | P3 adjusted km/delivery |",
@@ -6643,21 +6786,24 @@ build_level3_p3_reporting_section <- function(
         ratio_rows,
         "",
         paste0(
-          "In the full-scope Level 3 comparison, P3 attenuates the observed difference to ",
+          "The primary central comparison estimates ",
           fmt(abs(rows$p3_ccny_percent_difference[[1]]), 1),
-          "% lower standardized CCNY km per delivery; its robust interval includes one",
-          " (p = ", fmt(rows$p3_robust_p_value[[1]], 3),
-          "). In the central comparison, P3 estimates ",
-          fmt(abs(rows$p3_ccny_percent_difference[[2]]), 1),
-          "% lower standardized CCNY km per delivery and its interval remains below one",
-          " (p = ", fmt(rows$p3_robust_p_value[[2]], 3), ")."
+          "% lower standardized CCNY km per delivery (p = ",
+          fmt(rows$p3_robust_p_value[[1]], 3), "). The Oslo-wide benchmark retains the",
+          " central-seven CCNY network but broadens home delivery to the full Level 3",
+          " population; P3 estimates ", fmt(abs(rows$p3_ccny_percent_difference[[2]]), 1),
+          "% lower standardized CCNY km per delivery (p = ",
+          fmt(rows$p3_robust_p_value[[2]], 3), "). The historical all-ten-site comparison",
+          " attenuates to ", fmt(abs(rows$p3_ccny_percent_difference[[3]]), 1),
+          "% lower and its robust interval includes one (p = ",
+          fmt(rows$p3_robust_p_value[[3]], 3), ")."
         ),
         paste0(
           "Recorded weight/volume position coverage is ",
           fmt(100 * rows$home_weight_position_coverage[[1]], 1),
-          "% for full-scope home, ",
+          "% for central home, ",
           fmt(100 * rows$home_weight_position_coverage[[2]], 1),
-          "% for central home, and approximately ",
+          "% for full-scope home, and approximately ",
           fmt(100 * min(rows$ccny_weight_position_coverage), 1),
           "% for CCNY. Every selected route has a finite route-average payload control,",
           " but not every delivery position has recorded payload."
@@ -6668,14 +6814,29 @@ build_level3_p3_reporting_section <- function(
         ),
         paste(
           "P3 adds route-average delivery weight and volume and is the preferred adjusted",
-          "association within each selected Level 3 comparison. Its standardized km-per-delivery",
+          "association within each stated Level 3 comparison. Its standardized km-per-delivery",
           "values are model-derived comparisons over the pooled delivery-weighted payload",
-          "distribution; they do not replace the kilometres actually observed."
+          "distribution; they do not replace the kilometres actually observed. Because that",
+          "pooled distribution changes by scope, standardized mode means should not be compared",
+          "across scopes even when the underlying central CCNY routes are the same."
+        ),
+        paste(
+          "The 3 km restriction defines the primary home-delivery comparison area; it is not",
+          "a claim that central pickup-point users live within 3 km. The Oslo-wide benchmark",
+          "therefore answers a useful broader question, but its destination geography is",
+          "deliberately unmatched and P3 does not adjust for geography, depot, density, travel",
+          "mode, or customer selection."
         ),
         paste(
           "P4 adds calendar-week fixed effects as a sensitivity. All intervals use route-level",
           "HC1 sandwich uncertainty with delivery-count analysis weights. These models remain",
           "selected, origin-unmatched, observational associations and must not be interpreted causally."
+        ),
+        paste(
+          "The three results are nested contrasts that reuse the same central CCNY routes and/or",
+          "the same home routes; they are not independent replications. The all-ten-site result",
+          "is retained as historical pilot context because the three edge sites were terminated",
+          "and their customer areas can cross Oslo's boundary."
         ),
         paste(
           "The earlier strict-record P3 files based on 345 central home deliveries are retained",

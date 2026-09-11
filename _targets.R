@@ -26,6 +26,7 @@ source("R/14_payload_comparability_exploration.R")
 source("R/15_pickup_area_coverage.R")
 source("R/16_delivery_time_diagnostic.R")
 source("R/17_traffic_congestion.R")
+source("R/18_store_zone_access_sensitivity.R")
 
 tar_option_set(
   packages = c("dplyr", "ggplot2", "haven", "readr", "readxl", "stringr", "tidyr")
@@ -66,6 +67,10 @@ list(
       traffic_congestion,
       config
     )
+  ),
+  tar_target(
+    store_zone_access,
+    run_store_zone_access_sensitivity(analysis_tables, modeling_results, config)
   ),
   tar_target(figures, build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)),
   tar_target(

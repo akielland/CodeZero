@@ -1,0 +1,182 @@
+---
+title: "Store-to-Central-Zone Access-Distance Sensitivity"
+subtitle: "Central seven pickup points / 3 km Level 3 comparison"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+find_project_root <- function(start = getwd()) {
+  path <- normalizePath(start, mustWork = TRUE)
+  repeat {
+    if (file.exists(file.path(path, "README.md")) &&
+        file.exists(file.path(path, "R", "00_config.R"))) {
+      return(path)
+    }
+    parent <- dirname(path)
+    if (identical(parent, path)) stop("Could not find project root.", call. = FALSE)
+    path <- parent
+  }
+}
+
+project_root <- find_project_root()
+project_path <- function(...) file.path(project_root, ...)
+knitr::opts_knit$set(root.dir = project_root)
+
+read_result <- function(...) {
+  path <- file.path(...)
+  if (!file.exists(path)) stop("Missing analysis result: ", path, call. = FALSE)
+  read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+}
+
+fmt <- function(x, digits = 2) {
+  format(round(as.numeric(x), digits), big.mark = ",", nsmall = digits, trim = TRUE)
+}
+
+result_root <- project_path("outputs", "11_sensitivity_validation", "store_zone_access")
+reference <- read_result(result_root, "tables", "store_zone_access_reference.csv")
+summary <- read_result(result_root, "tables", "store_zone_access_summary.csv")
+comparison <- read_result(result_root, "tables", "store_zone_access_comparison.csv")
+scope <- read_result(result_root, "audit", "store_zone_scope_reconciliation.csv")
+overrides <- read_result(result_root, "audit", "store_zone_manual_override_application.csv")
+classification <- read_result(result_root, "audit", "store_zone_route_classification_audit.csv")
+route_detail <- read_result(result_root, "data", "store_zone_access_route_detail.csv")
+home <- summary[summary$delivery_mode == "home_delivery", , drop = FALSE]
+ccny <- summary[summary$delivery_mode == "ccny", , drop = FALSE]
+home_route_detail <- route_detail[route_detail$delivery_mode == "home_delivery", , drop = FALSE]
+home_route_detail$service_waves <- home_route_detail$furuset_outbound_count
+home_wave_distribution <- table(home_route_detail$service_waves)
+map_figure <- file.path(result_root, "figures", "store_zone_fixed_crossings_map.png")
+distance_figure <- file.path(result_root, "figures", "store_zone_access_km_per_delivery.png")
+```
+
+# Executive Summary
+
+This report asks a deliberately narrow city-facing question: after removing the fixed road distance between each IKEA store and the first agreed crossing into the combined 3 km zones around the seven central pickup points, how much delivery-vehicle distance remains in the analytical central zone?
+
+Only the already approved Level 3 populations enter the calculation: **`r home$route_records` complete home-delivery routes / `r home$completed_deliveries` verified deliveries** and **`r ccny$route_records` central CCNY routes / `r ccny$completed_deliveries` deliveries**. No incomplete home route is added.
+
+The estimate is **`r fmt(ccny$estimated_in_zone_km_per_delivery, 3)` km per CCNY delivery** and **`r fmt(home$estimated_in_zone_km_per_delivery, 3)` km per home delivery**. The CCNY/home ratio is `r fmt(comparison$estimated_in_zone_ccny_home_ratio, 3)`, and the descriptive home-minus-CCNY difference is `r fmt(comparison$estimated_home_minus_ccny_in_zone_km_per_delivery, 3)` km per delivery. This is an exploratory fixed-gate decomposition, not GPS-observed in-zone driving and not a causal reduction estimate.
+
+# Scope And Method
+
+The primary operational KPI remains total observed route km divided by verified completed deliveries. This sensitivity leaves that KPI and the P3/P4 models unchanged. It only decomposes each selected route into:
+
+1. fixed store-to-zone access km outside the analytical central zone; and
+2. residual route km, labelled estimated in-zone km.
+
+For each route:
+
+`estimated in-zone km = observed or modelled complete-route km - fixed directional access legs`
+
+The calculation is performed at one row per selected route and aggregated only after the route-level subtraction. A hard scope reconciliation prevents a broader or incomplete home-route population from entering.
+
+```{r scope-table}
+scope_table <- scope[, c(
+  "delivery_mode", "expected_route_records", "observed_route_records",
+  "expected_completed_deliveries", "observed_completed_deliveries",
+  "scope_reconciliation_pass"
+)]
+names(scope_table) <- c(
+  "Mode", "Expected routes", "Observed routes", "Expected deliveries",
+  "Observed deliveries", "Scope passed"
+)
+knitr::kable(scope_table, caption = "Strict Level 3 population reconciliation", row.names = FALSE)
+```
+
+# Fixed Crossings And Routed Access Legs
+
+The two crossing corridors are E18 at Sollerud for IKEA Billingstad and Strømsveien at Ulven for IKEA Furuset. They are defined by the first intersection of a routed store-to-Stortorvet corridor with the union of the seven 3 km circles. Outward and return legs are stored separately because the road geometry and distance differ by direction.
+
+```{r crossing-map, out.width='100%', fig.cap='Fixed directional access corridors from IKEA Billingstad and IKEA Furuset to the combined central-seven 3 km analytical zone. Map tiles © OpenStreetMap contributors; routing OSRM.'}
+knitr::include_graphics(map_figure, rel_path = FALSE)
+```
+
+```{r reference-table}
+reference_table <- reference[, c(
+  "store_name", "direction", "crossing_label", "routed_distance_km",
+  "routed_duration_min", "routing_provider", "route_retrieval_date"
+)]
+reference_table$direction <- ifelse(
+  reference_table$direction == "store_to_zone", "Store to zone", "Zone to store"
+)
+names(reference_table) <- c(
+  "Store", "Direction", "Crossing", "Distance (km)",
+  "Reference duration (min)", "Routing source", "Retrieved"
+)
+knitr::kable(reference_table, digits = 3, caption = "Fixed directional road references", row.names = FALSE)
+```
+
+# How Often The Access Legs Are Driven
+
+Home-delivery stops are ordered by the complete 1-to-n `StopNumber` sequence. A physical store-to-non-store transition counts one outward access leg; the reverse counts one return leg. Repeated rows at the same store do not add crossings. This identifies multiple store-loading waves on a route rather than assuming a fixed two legs for every home route.
+
+The data contain `r sum(overrides$override_applied)` selected home routes whose complete sequence begins with a customer Pickup task or ends with a customer Return task rather than a store-address task. Those boundaries were reviewed individually and recorded in the manual-decision file. The review adds 13 implicit Furuset departures and 2 implicit Furuset returns. With these documented boundary decisions, the 48 home routes contain **`r home$furuset_outbound_count` Furuset departures and `r home$furuset_inbound_count` returns**. The generated route detail shows `r home_wave_distribution[["1"]]` routes with one, `r home_wave_distribution[["2"]]` with two, and `r home_wave_distribution[["3"]]` with three store service waves.
+
+Every selected CCNY route starts at Billingstad: 180 are resolved from the raw start address and 24 from the existing route-name inference. The CCNY route-distance construction assumes return to origin, so the selected population contains **`r ccny$billingstad_outbound_count` Billingstad departures and `r ccny$billingstad_inbound_count` assumed returns**.
+
+No selected route is physically classified as visiting both IKEA stores. The original files do not contain a standalone `Sender` variable: home sender tokens are embedded in `RouteTag`, while CCNY sender tokens are embedded in `OrderTags`. Two routes contain both sender tokens across those metadata—one in each delivery mode—but their physical-address evidence resolves to one store; sender tokens therefore do not create additional store visits.
+
+# Distance Results
+
+```{r result-table}
+result_table <- data.frame(
+  Mode = c("CCNY", "Home delivery"),
+  Routes = c(ccny$route_records, home$route_records),
+  Deliveries = c(ccny$completed_deliveries, home$completed_deliveries),
+  `Complete-route km` = c(ccny$observed_route_km, home$observed_route_km),
+  `Fixed access km removed` = c(ccny$estimated_external_access_km, home$estimated_external_access_km),
+  `Estimated in-zone km` = c(ccny$estimated_in_zone_km, home$estimated_in_zone_km),
+  `Complete-route km/delivery` = c(ccny$observed_km_per_delivery, home$observed_km_per_delivery),
+  `Estimated in-zone km/delivery` = c(ccny$estimated_in_zone_km_per_delivery, home$estimated_in_zone_km_per_delivery),
+  check.names = FALSE
+)
+knitr::kable(result_table, digits = 3, caption = "Complete-route and fixed-gate results", row.names = FALSE)
+```
+
+```{r distance-figure, out.width='100%', fig.cap='Observed complete-route distance and residual distance after fixed access-leg removal.'}
+knitr::include_graphics(distance_figure, rel_path = FALSE)
+```
+
+The fixed access subtraction removes `r fmt(100 * ccny$estimated_external_share_of_route_km, 1)`% of the selected CCNY route km and `r fmt(100 * home$estimated_external_share_of_route_km, 1)`% of the selected home route km. After that common boundary treatment, estimated CCNY distance inside the analytical zone remains lower in these selected observed populations. At the CCNY delivery count of `r comparison$standardization_delivery_count`, multiplying the per-delivery arithmetic difference by the number of deliveries gives `r fmt(comparison$estimated_home_minus_ccny_in_zone_km_at_standardization_count, 1)` km. This multiplication is a descriptive standardization, not an estimate of caused or avoided kilometres.
+
+# Manual-Decision Robustness Check
+
+Before applying the 15 reviewed route-boundary decisions, the explicit-transition-only estimate is `r fmt(comparison$explicit_only_ccny_km_per_delivery, 3)` km per CCNY delivery and `r fmt(comparison$explicit_only_home_km_per_delivery, 3)` km per home delivery, a ratio of `r fmt(comparison$explicit_only_ccny_home_ratio, 3)`. The main reviewed-boundary estimate is therefore slightly more conservative for the comparison: it removes the additional access km that the complete home-route context indicates but that is not represented by a store-address row at the route boundary.
+
+# What Can Be Said About Time
+
+The directional routing reference also provides estimated travel durations. Across the selected route movements, the fixed access legs correspond to `r fmt(ccny$reference_external_access_duration_min, 1)` route-engine minutes for CCNY and `r fmt(home$reference_external_access_duration_min, 1)` for home delivery. That is approximately `r fmt(ccny$reference_external_access_duration_min / ccny$route_records, 2)` reference minutes per CCNY route and `r fmt(home$reference_external_access_duration_min / (home$furuset_outbound_count), 2)` per home service wave.
+
+These values describe the modelled access segments outside the fixed gate. They are **not** subtracted from the existing delivery-time KPI. Home time is measured from first Pickup to final Return, while CCNY time is measured from RouteStart to RouteEnd; subtracting route-engine access time from those differently defined windows would imply comparability the source data do not support. Without GPS traces or a common routed reconstruction of all stops, this analysis cannot directly estimate actual vehicle time inside the zone.
+
+# Limitations And Claim Guardrails
+
+- The central zone is the union of seven analytical 3 km circles. It is not the Oslo municipal boundary and not a traffic-regulation boundary.
+- The crossing point is tied to the selected road corridor toward Stortorvet; another reasonable route or traffic condition could cross the zone elsewhere.
+- Home distance is recorded `RouteActualDistance`; CCNY distance is modelled from recurring route patterns and includes an assumed return to origin.
+- `RouteActualDistance` is treated as containing the reviewed store-access movements, but its exact source-system scope still requires IKEA confirmation.
+- The 48 home routes are internally safer but highly selected. Results do not establish representativeness of incomplete home-route records.
+- This arithmetic does not adjust payload, geography, density, route planning, customer selection, or customer travel.
+- The result is not GPS-observed in-zone driving, a causal effect, an emissions reduction, a network congestion model, or a final net-impact estimate.
+
+# Reproducibility And Audit Trail
+
+The formal calculation is in `R/18_store_zone_access_sensitivity.R` and is called by both `run_analysis.R` and `_targets.R`. Fixed routing references and the 15 manual decisions are versioned metadata rather than hidden values in the code. The primary audit trail is:
+
+- `data/metadata/store_zone_access_reference.csv`
+- `data/metadata/store_zone_access_route_geometry.geojson`
+- `data/metadata/store_zone_route_manual_overrides.csv`
+- `outputs/11_sensitivity_validation/store_zone_access/data/store_zone_access_route_detail.csv`
+- `outputs/11_sensitivity_validation/store_zone_access/audit/store_zone_home_stop_event_audit.csv`
+- `outputs/11_sensitivity_validation/store_zone_access/audit/store_zone_manual_override_application.csv`
+- `outputs/11_sensitivity_validation/store_zone_access/audit/store_zone_scope_reconciliation.csv`
+- `outputs/11_sensitivity_validation/store_zone_access/docs/store_zone_access_methods_and_results.md`
+- `outputs/12_decision_outputs/briefs/store_zone_access_sensitivity.md`
+
+Raw customer addresses are deliberately excluded from the new audit outputs.

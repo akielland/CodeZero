@@ -62,6 +62,13 @@ level3_load_factor_75pct <- read_existing_csv("outputs/09_statistical_analysis/h
 level3_time_per_delivery <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_time_per_delivery_summary.csv")
 level3_weight_overlap <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_weight_overlap_summary.csv")
 level3_p3_reporting <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv")
+level3_comparison_rationale <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_comparison_scope_rationale.csv")
+store_zone_reference <- read_existing_csv("outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_reference.csv")
+store_zone_summary <- read_existing_csv("outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_summary.csv")
+store_zone_comparison <- read_existing_csv("outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_comparison.csv")
+store_zone_scope <- read_existing_csv("outputs/11_sensitivity_validation/store_zone_access/audit/store_zone_scope_reconciliation.csv")
+store_zone_map_figure <- project_path("outputs/11_sensitivity_validation/store_zone_access/figures/store_zone_fixed_crossings_map.png")
+store_zone_distance_figure <- project_path("outputs/11_sensitivity_validation/store_zone_access/figures/store_zone_access_km_per_delivery.png")
 level3_weight_overlap_figure <- project_path("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/level3_weight_overlap_by_mode.png")
 level3_weight_delivery_home <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "home_delivery", ][1, ]
 level3_weight_delivery_ccny <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "ccny", ][1, ]
@@ -106,6 +113,9 @@ central_strict_ccny <- row_for(central_strict_dataset_audit, delivery_mode = "cc
 central_strict_home <- row_for(central_strict_dataset_audit, delivery_mode = "home_delivery")
 level3_p3_full <- row_for(level3_p3_reporting, model_scope_id = "full_oslo_pilot_l3")
 level3_p3_central <- row_for(level3_p3_reporting, model_scope_id = "central7_3km_l3")
+level3_p3_oslo_benchmark <- row_for(level3_p3_reporting, model_scope_id = "central7_ccny_vs_full_oslo_home_l3")
+store_zone_home <- row_for(store_zone_summary, delivery_mode = "home_delivery")
+store_zone_ccny <- row_for(store_zone_summary, delivery_mode = "ccny")
 central_stop_l1 <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", evidence_level = "L1_broad_visible", comparison_role = "primary_level")
 central_stop_l2 <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", comparison_role = "preferred_completed_delivery_bound")
 central_stop_l3 <- row_for(home_stop_number_comparison, scope_id = "central7_3km_visible_scope", evidence_level = "L3_strict_continuous", comparison_role = "primary_level")
@@ -125,7 +135,7 @@ counterfactual_v2_full <- row_for(
 counterfactual_v2_central <- row_for(
   counterfactual_comparison_v2,
   model_scope_id = "central7_3km_l3",
-  scenario_id = "primary"
+  scenario_id = "central7_nearest_store"
 )
 counterfactual_v2_full_sensitivity <- counterfactual_comparison_v2[
   counterfactual_comparison_v2$model_scope_id == "full_oslo_pilot_l3" &
@@ -161,7 +171,7 @@ The project asks four linked questions:
 
 # Current Lifecycle Status
 
-The project entered publication preparation after the Level 3 operational-efficiency checkpoint. First-pass emissions arithmetic and statistical association modeling are implemented, but neither is a final net-impact or causal result. The first approved questionnaire analysis now includes respondent-level current-footprint and without-CCNY counterfactual v2 vehicle-km scenarios; driver/register source reconciliation and predictive validation remain unfinished workstreams.
+The project entered publication preparation after the Level 3 operational-efficiency checkpoint. Statistical association modeling is aligned with the selected Level 3 comparisons. The existing first-pass GHG, PM, and congestion-pressure arithmetic predates that selection and remains historical until it is regenerated on the same Level 3 populations; it is not a final net-impact result. The first approved questionnaire analysis now includes respondent-level current-footprint and without-CCNY counterfactual v2 vehicle-km scenarios; driver/register source reconciliation and predictive validation remain unfinished workstreams.
 
 ```{r lifecycle-table}
 lifecycle <- data.frame(
@@ -171,6 +181,7 @@ lifecycle <- data.frame(
     "Payload harmonization",
     "Customer behavior and counterfactual vehicle-km",
     "Pickup area coverage",
+    "Store-to-zone access distance",
     "Emissions",
     "Statistical modeling",
     "Sensitivity and validation"
@@ -181,6 +192,7 @@ lifecycle <- data.frame(
     "Historical service-envelope context; no Level 3 p95 filter",
     "Exploratory respondent-level current footprint and counterfactual v2",
     "Exploratory first pass",
+    "Exploratory fixed-gate Level 3 route decomposition implemented",
     "First-pass arithmetic; not final emissions",
     "Current Level 3 P0-P4 checkpoint implemented; older H-A1/central models retained as lineage",
     "Operational checks implemented; predictive and source-system validation incomplete"
@@ -193,12 +205,28 @@ knitr::kable(lifecycle)
 
 ## Operational Efficiency
 
-The current operational baseline uses Level 3 continuous Pickup-to-Return home records and scope-matched CCNY references. In both selected comparisons, observed aggregate route km per verified delivery is lower for CCNY than for home delivery.
+The current operational baseline uses Level 3 continuous Pickup-to-Return home records and separates three questions rather than treating one population pairing as universally representative.
 
-- Full Oslo/pilot Level 3: `r fmt(level3_p3_full$observed_ccny_km_per_delivery, 3)` km per delivery for CCNY and `r fmt(level3_p3_full$observed_home_km_per_delivery, 3)` for home delivery; P3 ratio `r fmt(level3_p3_full$p3_ccny_home_ratio, 3)` (95% route-robust CI `r fmt(level3_p3_full$p3_robust_conf_low, 3)` to `r fmt(level3_p3_full$p3_robust_conf_high, 3)`).
-- Central 7 / 3 km Level 3: `r fmt(level3_p3_central$observed_ccny_km_per_delivery, 3)` km per delivery for CCNY and `r fmt(level3_p3_central$observed_home_km_per_delivery, 3)` for home delivery; P3 ratio `r fmt(level3_p3_central$p3_ccny_home_ratio, 3)` (`r fmt(level3_p3_central$p3_robust_conf_low, 3)` to `r fmt(level3_p3_central$p3_robust_conf_high, 3)`).
+- Primary central 7 / 3 km Level 3: `r fmt(level3_p3_central$observed_ccny_km_per_delivery, 3)` km per delivery for central-seven CCNY and `r fmt(level3_p3_central$observed_home_km_per_delivery, 3)` for central home delivery; P3 ratio `r fmt(level3_p3_central$p3_ccny_home_ratio, 3)` (`r fmt(level3_p3_central$p3_robust_conf_low, 3)` to `r fmt(level3_p3_central$p3_robust_conf_high, 3)`).
+- Supporting Oslo-wide benchmark: the same central-seven CCNY population remains at `r fmt(level3_p3_oslo_benchmark$observed_ccny_km_per_delivery, 3)` km per delivery and is compared with `r fmt(level3_p3_oslo_benchmark$observed_home_km_per_delivery, 3)` for full Oslo/pilot home delivery; P3 ratio `r fmt(level3_p3_oslo_benchmark$p3_ccny_home_ratio, 3)` (`r fmt(level3_p3_oslo_benchmark$p3_robust_conf_low, 3)` to `r fmt(level3_p3_oslo_benchmark$p3_robust_conf_high, 3)`).
+- Historical all-ten-site context: observed ratio `r fmt(level3_p3_full$observed_ccny_home_ratio, 3)` and P3 ratio `r fmt(level3_p3_full$p3_ccny_home_ratio, 3)` (`r fmt(level3_p3_full$p3_robust_conf_low, 3)` to `r fmt(level3_p3_full$p3_robust_conf_high, 3)`).
 
-Observed arithmetic is primary; P3 is supporting adjusted evidence. The full-scope P3 interval includes one, while the central P3 interval remains below one. Both comparisons are selected, origin-unmatched, observational, and subject to unresolved source and CCNY route-pattern uncertainty.
+Observed arithmetic is primary; P3 is supporting payload-adjusted evidence. The 3 km union is a home-comparison area, not a measured CCNY customer catchment. The Oslo-wide benchmark responds to that limitation but deliberately does not match destination geography. P3 does not adjust geography, depot, route density, customer selection, or travel mode. The comparisons reuse central CCNY and/or home routes, so they are not independent replications. The three terminated edge sites remain in historical context to preserve the whole pilot, but are not treated as the continuing Oslo network.
+
+```{r level3-comparison-rationale-table}
+memo_comparison_rationale <- level3_comparison_rationale[, c(
+  "publication_status", "ccny_population", "home_population",
+  "analytical_question", "main_limitation"
+)]
+names(memo_comparison_rationale) <- c(
+  "Status", "CCNY population", "Home population", "Question", "Main limitation"
+)
+knitr::kable(
+  memo_comparison_rationale,
+  caption = "Separated Level 3 comparison roles",
+  row.names = FALSE
+)
+```
 
 The central audit demonstrates that `RouteActualDistance` may describe a fuller or unknown-scope route than the supplied visible completed-delivery denominator. Because the same home-delivery source files feed the historical full and payload-harmonized views, those broad results remain recorded-file context until IKEA confirms the export and distance semantics.
 
@@ -218,20 +246,20 @@ The secondary route-size decomposition models route distance across the shared 1
 
 The central home-delivery route audit changes the status of the earlier cleaned central model. Only `r sum(central_home_record_audit$stop_numbers_start_at_one)` of `r nrow(central_home_record_audit)` records contain stop 1, `r sum(central_home_record_audit$stop_number_sequence_continuous)` contain the complete numbered sequence from 1 through the visible maximum, and `r sum(central_home_record_audit$strict_record_inclusion)` can be certified as continuous Pickup-to-Return records. An incomplete record cannot establish that every route stop is inside the central catchment, and its recorded route distance may not correspond to its visible completed-delivery denominator. The former cleaned central P0-P4 and R1 results are therefore retained as recorded-file sensitivities rather than the preferred internally valid central analysis.
 
-The current Level 3 models now use the visible-position denominator throughout. In the central comparison, `r level3_p3_central$home_routes` home routes / `r level3_p3_central$home_deliveries` verified deliveries are compared with `r level3_p3_central$ccny_routes` CCNY routes / `r level3_p3_central$ccny_deliveries` deliveries. Observed aggregate intensity is `r fmt(level3_p3_central$observed_home_km_per_delivery, 3)` km per home delivery versus `r fmt(level3_p3_central$observed_ccny_km_per_delivery, 3)` for CCNY. Payload-adjusted P3 standardizes to `r fmt(level3_p3_central$p3_adjusted_home_km_per_delivery, 3)` versus `r fmt(level3_p3_central$p3_adjusted_ccny_km_per_delivery, 3)` and gives a CCNY/home ratio of `r fmt(level3_p3_central$p3_ccny_home_ratio, 3)` (95% route-robust CI `r fmt(level3_p3_central$p3_robust_conf_low, 3)` to `r fmt(level3_p3_central$p3_robust_conf_high, 3)`). The full-scope Level 3 P3 ratio is `r fmt(level3_p3_full$p3_ccny_home_ratio, 3)` (`r fmt(level3_p3_full$p3_robust_conf_low, 3)` to `r fmt(level3_p3_full$p3_robust_conf_high, 3)`). These remain selected, origin-unmatched associations; the earlier 345-delivery strict-model files are retained as historical audit outputs.
+The current Level 3 models now use the visible-position denominator throughout. In the primary central comparison, `r level3_p3_central$home_routes` home routes / `r level3_p3_central$home_deliveries` verified deliveries are compared with `r level3_p3_central$ccny_routes` CCNY routes / `r level3_p3_central$ccny_deliveries` deliveries. Observed aggregate intensity is `r fmt(level3_p3_central$observed_home_km_per_delivery, 3)` km per home delivery versus `r fmt(level3_p3_central$observed_ccny_km_per_delivery, 3)` for CCNY. Payload-adjusted P3 standardizes to `r fmt(level3_p3_central$p3_adjusted_home_km_per_delivery, 3)` versus `r fmt(level3_p3_central$p3_adjusted_ccny_km_per_delivery, 3)` and gives a CCNY/home ratio of `r fmt(level3_p3_central$p3_ccny_home_ratio, 3)` (95% route-robust CI `r fmt(level3_p3_central$p3_robust_conf_low, 3)` to `r fmt(level3_p3_central$p3_robust_conf_high, 3)`). Holding those `r level3_p3_oslo_benchmark$ccny_routes` central CCNY routes fixed and broadening home delivery to `r level3_p3_oslo_benchmark$home_routes` full Oslo/pilot routes gives a P3 ratio of `r fmt(level3_p3_oslo_benchmark$p3_ccny_home_ratio, 3)` (`r fmt(level3_p3_oslo_benchmark$p3_robust_conf_low, 3)` to `r fmt(level3_p3_oslo_benchmark$p3_robust_conf_high, 3)`). The all-ten historical ratio is `r fmt(level3_p3_full$p3_ccny_home_ratio, 3)`. These remain selected, origin-unmatched associations; the earlier 345-delivery strict-model files are retained as historical audit outputs.
 
-A three-level StopNumber sensitivity now makes the denominator uncertainty explicit. In the central visible-stop scope, L1 gives `r fmt(central_stop_l1$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position. L2 assumes every unexplained position before the final Return is a completed delivery after subtracting visible pickups, returns, breaks, charging events, and non-completed deliveries; this deliberately home-favourable bound gives `r fmt(central_stop_l2$aggregate_km_per_n, 2)`. L3, the strict continuous-record subset, gives `r fmt(central_stop_l3$aggregate_km_per_n, 2)`. The full Oslo/pilot L3 extension gives `r fmt(full_stop_l3$aggregate_km_per_n, 2)` for home delivery versus `r fmt(full_stop_ccny$aggregate_km_per_n, 2)` for CCNY. The current Level 3 P0-P4 models use the same visible completed-position N as these L3 descriptive rows, including completed positions without shipment IDs. L2 is a bound, not a corrected delivery count, and L3 remains selected; neither resolves the geography of absent stops.
+A three-level StopNumber sensitivity now makes the denominator uncertainty explicit. In the central visible-stop scope, L1 gives `r fmt(central_stop_l1$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position. L2 assumes every unexplained position before the final Return is a completed delivery after subtracting visible pickups, returns, breaks, charging events, and non-completed deliveries; this deliberately home-favourable bound gives `r fmt(central_stop_l2$aggregate_km_per_n, 2)`. L3, the strict continuous-record subset, gives `r fmt(central_stop_l3$aggregate_km_per_n, 2)`. The full Oslo/pilot L3 extension gives `r fmt(full_stop_l3$aggregate_km_per_n, 2)` for home delivery versus `r fmt(full_stop_ccny$aggregate_km_per_n, 2)` for all-ten-site CCNY; this is historical whole-pilot denominator context. The current Level 3 P0-P4 models use the same visible completed-position N as these L3 descriptive rows, including completed positions without shipment IDs. L2 is a bound, not a corrected delivery count, and L3 remains selected; neither resolves the geography of absent stops.
 
 ```{r level3-p3-reporting-table}
 memo_level3_p3 <- level3_p3_reporting[, c(
-  "model_scope_label", "ccny_routes", "home_routes", "ccny_deliveries",
+  "publication_status", "model_scope_label", "ccny_routes", "home_routes", "ccny_deliveries",
   "home_deliveries", "observed_ccny_km_per_delivery",
   "observed_home_km_per_delivery", "p3_adjusted_ccny_km_per_delivery",
   "p3_adjusted_home_km_per_delivery", "p3_ccny_home_ratio",
   "p3_robust_conf_low", "p3_robust_conf_high", "p4_week_adjusted_ccny_home_ratio"
 )]
 names(memo_level3_p3) <- c(
-  "Scope", "CCNY routes", "Home routes", "CCNY deliveries", "Home deliveries",
+  "Status", "Scope", "CCNY routes", "Home routes", "CCNY deliveries", "Home deliveries",
   "Observed CCNY km/delivery", "Observed home km/delivery",
   "P3 adjusted CCNY km/delivery", "P3 adjusted home km/delivery",
   "P3 CCNY/home ratio", "P3 CI low", "P3 CI high", "P4 week-adjusted ratio"
@@ -359,13 +387,31 @@ Median individual delivery weight is `r fmt(level3_weight_delivery_home$median_w
 
 ## Customer Behavior And Counterfactual Vehicle-Km
 
-Counterfactual v2 compares the implemented respondent-level current CCNY footprint with a without-CCNY scenario based on respondent-level fractional allocation of the 141 survey answers. The store alternative uses the approved provisional 50/50 Billingstad/Furuset split and a 62.5% car-participation proxy; the full and central comparisons use their respective observed Level 3 home-delivery km values.
+Counterfactual v2 compares the implemented respondent-level current CCNY footprint with a without-CCNY scenario based on respondent-level fractional allocation of the 141 survey answers. For publication, the central comparison uses the seven central pickup-point proxies, assigns each to the nearer of Billingstad or Furuset, and applies the resulting 20.225571 km mean routed roundtrip with a 62.5% car-participation proxy. The earlier ten-site 50/50 scenario is retained as full-scope context and analysis lineage, not as the chapter's primary store-distance assumption.
 
-- Full Oslo/pilot: current CCNY footprint `r fmt(counterfactual_v2_full$current_ccny_footprint_km_per_delivery, 2)` versus without-CCNY `r fmt(counterfactual_v2_full$counterfactual_vehicle_km_per_original_ccny_order, 2)` vehicle-km per original order-equivalent; counterfactual minus current `r fmt(counterfactual_v2_full$exploratory_counterfactual_minus_current_km_per_order, 2)`.
-- Central 7 / 3 km: current CCNY footprint `r fmt(counterfactual_v2_central$current_ccny_footprint_km_per_delivery, 2)` versus without-CCNY `r fmt(counterfactual_v2_central$counterfactual_vehicle_km_per_original_ccny_order, 2)`; counterfactual minus current `r fmt(counterfactual_v2_central$exploratory_counterfactual_minus_current_km_per_order, 2)`.
+- Earlier full Oslo/pilot 50/50 scenario, retained as context: current CCNY footprint `r fmt(counterfactual_v2_full$current_ccny_footprint_km_per_delivery, 2)` versus without-CCNY `r fmt(counterfactual_v2_full$counterfactual_vehicle_km_per_original_ccny_order, 2)` vehicle-km per original order-equivalent; counterfactual minus current `r fmt(counterfactual_v2_full$exploratory_counterfactual_minus_current_km_per_order, 2)`.
+- Publication-selected central 7 / 3 km scenario: current CCNY footprint `r fmt(counterfactual_v2_central$current_ccny_footprint_km_per_delivery, 2)` versus without-CCNY `r fmt(counterfactual_v2_central$counterfactual_vehicle_km_per_original_ccny_order, 2)`; counterfactual minus current `r fmt(counterfactual_v2_central$exploratory_counterfactual_minus_current_km_per_order, 2)`.
 - Approved one-factor without-CCNY range: `r fmt(min(counterfactual_v2_full_sensitivity$counterfactual_vehicle_km_per_original_ccny_order), 2)` to `r fmt(max(counterfactual_v2_full_sensitivity$counterfactual_vehicle_km_per_original_ccny_order), 2)` in full Oslo/pilot and `r fmt(min(counterfactual_v2_central_sensitivity$counterfactual_vehicle_km_per_original_ccny_order), 2)` to `r fmt(max(counterfactual_v2_central_sensitivity$counterfactual_vehicle_km_per_original_ccny_order), 2)` in central 7 / 3 km.
 
 Post/parcel, other, non-car store activity, and possible non-IKEA substitution remain unquantified. Their zero entries are conservative omissions, not evidence of no transport. This is vehicle-km arithmetic only, not an emissions estimate, causal effect, or final net-impact claim. The Level 3 operational baseline and P3 are unchanged.
+
+## Store-To-Zone Access-Distance Sensitivity
+
+This fixed-gate sensitivity removes the directional road distance between each IKEA store and the first agreed crossing into the union of the seven central 3 km circles. It uses only the selected `r store_zone_home$route_records` home Level 3 routes / `r store_zone_home$completed_deliveries` verified deliveries and `r store_zone_ccny$route_records` central CCNY routes / `r store_zone_ccny$completed_deliveries` deliveries; the scope audit passes and no incomplete home route enters.
+
+The fixed corridors are Billingstad to E18 at Sollerud (`r fmt(store_zone_reference$routed_distance_km[store_zone_reference$store_id == "billingstad" & store_zone_reference$direction == "store_to_zone"], 3)` km outward and `r fmt(store_zone_reference$routed_distance_km[store_zone_reference$store_id == "billingstad" & store_zone_reference$direction == "zone_to_store"], 3)` km back) and Furuset to Strømsveien at Ulven (`r fmt(store_zone_reference$routed_distance_km[store_zone_reference$store_id == "furuset" & store_zone_reference$direction == "store_to_zone"], 3)` km outward and `r fmt(store_zone_reference$routed_distance_km[store_zone_reference$store_id == "furuset" & store_zone_reference$direction == "zone_to_store"], 3)` km back).
+
+```{r store-zone-map, out.width='100%', fig.cap='Fixed directional IKEA-store access corridors to the union of the central-seven 3 km circles. Map tiles © OpenStreetMap contributors; routing OSRM.'}
+knitr::include_graphics(store_zone_map_figure, rel_path = FALSE)
+```
+
+Home stop sequences yield `r store_zone_home$furuset_outbound_count` Furuset departures and `r store_zone_home$furuset_inbound_count` returns after 15 documented route-boundary decisions; CCNY uses `r store_zone_ccny$billingstad_outbound_count` Billingstad departures and the same number of assumed returns. No selected route physically visits both stores. After subtracting those access legs, estimated in-zone distance is `r fmt(store_zone_ccny$estimated_in_zone_km_per_delivery, 3)` km per CCNY delivery and `r fmt(store_zone_home$estimated_in_zone_km_per_delivery, 3)` per home delivery, a CCNY/home ratio of `r fmt(store_zone_comparison$estimated_in_zone_ccny_home_ratio, 3)`. The explicit-transition-only check, before the 15 boundary decisions, gives a ratio of `r fmt(store_zone_comparison$explicit_only_ccny_home_ratio, 3)`.
+
+```{r store-zone-distance-figure, out.width='100%', fig.cap='Complete-route and estimated fixed-gate in-zone vehicle km per completed delivery.'}
+knitr::include_graphics(store_zone_distance_figure, rel_path = FALSE)
+```
+
+This is not GPS-observed in-zone movement. The circle union is neither the Oslo municipal boundary nor a traffic-regulation boundary, and the result remains origin- and measurement-unmatched: home distance is recorded while CCNY distance is modelled. Route-engine access durations are retained as reference metadata but are not subtracted from the delivery-time KPI because home and CCNY use different route-time windows. The observed Level 3 KPI and P3/P4 estimates remain unchanged.
 
 ## Pickup Area Coverage
 
@@ -384,8 +430,10 @@ This is not a walking-network service area and is not clipped to an official Osl
 # Guardrails
 
 - No final or customer-inclusive emissions estimate has been implemented.
+- Do not use the historical first-pass GHG, PM, or congestion-pressure numbers as current publication comparisons until they are regenerated from the selected Level 3 populations.
 - No final net-impact claim should be made.
 - Counterfactual v2 remains exploratory and assumption-sensitive despite stable direction across the approved one-factor scenarios.
+- The store-to-zone result is an exploratory fixed-gate route decomposition, not GPS-observed in-zone distance, a causal reduction, or a time/congestion/emissions result.
 - Statistical models estimate adjusted associations, not causal effects.
 - Files under `ad_hoc/` are not authoritative analysis evidence.
 - Any result used for conclusions should be generated through the numbered `R/` pipeline and lifecycle `outputs/` structure.
@@ -394,6 +442,7 @@ This is not a walking-network service area and is not clipped to an official Osl
 
 - `outputs/12_decision_outputs/briefs/operational_efficiency_payload_harmonized_milestone_ccny_p95.md`
 - `outputs/12_decision_outputs/briefs/customer_behavior_counterfactual_vehicle_km_v2.md`
+- `outputs/12_decision_outputs/briefs/store_zone_access_sensitivity.md`
 
 # Key Evidence Files
 
@@ -409,6 +458,9 @@ evidence_files <- data.frame(
     "outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md",
     "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md",
     "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv",
+    "outputs/11_sensitivity_validation/store_zone_access/docs/store_zone_access_methods_and_results.md",
+    "outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_comparison.csv",
+    "outputs/12_decision_outputs/briefs/store_zone_access_sensitivity.md",
     "vds/decision_log.md",
     "vds/assumptions.yml"
   )

@@ -55,65 +55,67 @@ build_report_inputs <- function(analysis_tables = NULL,
 }
 
 build_codezero_report_route_km_comparison <- function(config = codezero_config()) {
-  ops <- codezero_report_read_csv(
+  reporting <- codezero_report_read_csv(
     config,
-    "decision_outputs",
+    "statistical_analysis",
+    "home_delivery_stop_number_sensitivity",
     "tables",
-    "operational_efficiency_payload_harmonized_milestone_ccny_p95.csv"
+    "level3_p3_reporting_summary.csv"
   )
-  area <- codezero_report_read_csv(
-    config,
-    "exploratory_analysis",
-    "pickup_area_coverage",
-    "tables",
-    "ccny_home_delivery_area_normalized_benchmark.csv"
-  )
-  area_keep <- area[
-    area$operational_scope == "full_oslo_pilot_scope" &
-      area$pickup_point_group == "central_7_pickup_points" &
-      area$catchment_radius_m == 3000 &
-      area$route_inclusion_rule %in% c("all_ccny_pickup_stops_in_central_7", "all_stops_inside_selected_catchment") &
-      area$geography_track %in% c("ccny_pickup_catchment_reference", "publishable_postcode_centroid_first_pass"),
-    ,
-    drop = FALSE
-  ]
-  broad <- data.frame(
-    scope = ifelse(
-      ops$scenario == "full_oslo_pilot_scope",
-      "Full Oslo/pilot scope",
-      "Payload-harmonized ccny_p95"
-    ),
-    scope_role = ifelse(ops$scenario == "full_oslo_pilot_scope", "broad_context", "payload_sensitivity"),
-    delivery_mode = ops$delivery_mode,
-    route_count = ops$route_count,
-    delivery_count = ops$total_deliveries,
-    total_route_km = ops$total_route_km,
-    km_per_delivery = ops$aggregate_km_per_delivery,
-    geography_status = "not_area_filtered",
-    interpretation_status = ifelse(
-      ops$scenario == "full_oslo_pilot_scope",
-      "carry_forward_descriptive_finding",
-      "carry_forward_payload_common_support_finding"
-    ),
-    stringsAsFactors = FALSE
-  )
-  central <- data.frame(
+
+  build_scope_rows <- function(model_scope_id,
+                               scope,
+                               scope_role,
+                               interpretation_status,
+                               home_geography_status) {
+    selected <- reporting[reporting$model_scope_id == model_scope_id, , drop = FALSE]
+    if (nrow(selected) != 1L) {
+      stop("Expected exactly one Level 3 reporting row for ", model_scope_id, call. = FALSE)
+    }
+    data.frame(
+      scope = scope,
+      scope_role = scope_role,
+      delivery_mode = c("ccny", "home_delivery"),
+      evidence_level = c(selected$ccny_evidence_level, selected$home_evidence_level),
+      route_count = c(selected$ccny_routes, selected$home_routes),
+      delivery_count = c(selected$ccny_deliveries, selected$home_deliveries),
+      total_route_km = c(selected$ccny_total_route_km, selected$home_total_route_km),
+      km_per_delivery = c(
+        selected$observed_ccny_km_per_delivery,
+        selected$observed_home_km_per_delivery
+      ),
+      geography_status = c(
+        if (model_scope_id %in% c(
+          "central7_3km_l3",
+          "central7_ccny_vs_full_oslo_home_l3"
+        )) {
+          "central_7_pickup_point_reference"
+        } else {
+          "full_ccny_reference"
+        },
+        home_geography_status
+      ),
+      interpretation_status = interpretation_status,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  central <- build_scope_rows(
+    model_scope_id = "central7_3km_l3",
     scope = "Central 7 pickup points / 3 km",
     scope_role = "main_urban_core_case",
-    delivery_mode = area_keep$delivery_mode,
-    route_count = area_keep$route_count,
-    delivery_count = area_keep$delivery_count,
-    total_route_km = area_keep$total_route_km,
-    km_per_delivery = area_keep$km_per_delivery,
-    geography_status = ifelse(
-      area_keep$delivery_mode == "ccny",
-      "all_ccny_pickup_stops_in_central_7",
-      "publishable_postcode_centroid_all_stops_inside_3km"
-    ),
-    interpretation_status = "exploratory_area_filtered_comparison",
-    stringsAsFactors = FALSE
+    interpretation_status = "primary_current_level3_observed_kpi",
+    home_geography_status = "central_7_3km_l3_verified_route_subset"
   )
-  dplyr::bind_rows(broad, central) |>
+  oslo_benchmark <- build_scope_rows(
+    model_scope_id = "central7_ccny_vs_full_oslo_home_l3",
+    scope = "Central 7 / full Oslo home",
+    scope_role = "oslo_wide_benchmark",
+    interpretation_status = "supporting_geographically_unmatched_level3_benchmark",
+    home_geography_status = "full_oslo_pilot_l3_verified_route_subset"
+  )
+
+  dplyr::bind_rows(central, oslo_benchmark) |>
     dplyr::mutate(
       delivery_mode_label = dplyr::recode(
         delivery_mode,
@@ -126,46 +128,18 @@ build_codezero_report_route_km_comparison <- function(config = codezero_config()
 build_codezero_report_central7_kpis <- function(config = codezero_config()) {
   route <- build_codezero_report_route_km_comparison(config)
   route <- route[route$scope_role == "main_urban_core_case", , drop = FALSE]
-  time <- codezero_report_read_csv(
-    config,
-    "exploratory_analysis",
-    "delivery_time",
-    "tables",
-    "delivery_company_time_comparison_central7.csv"
-  )
-  drivers <- codezero_report_read_csv(
+  service <- codezero_report_read_csv(
     config,
     "statistical_analysis",
     "home_delivery_stop_number_sensitivity",
     "tables",
     "level3_operational_service_summary.csv"
   )
-  drivers <- drivers[
-    drivers$analysis_group_id %in% c("home_central7_3km_l3", "ccny_central7_reference"),
+  service <- service[
+    service$analysis_group_id %in% c("home_central7_3km_l3", "ccny_central7_reference"),
     ,
     drop = FALSE
   ]
-  pm <- codezero_report_read_csv(
-    config,
-    "decision_outputs",
-    "tables",
-    "delivery_van_pm_by_scope_mode.csv"
-  )
-  congestion <- codezero_report_read_csv(
-    config,
-    "exploratory_analysis",
-    "traffic_congestion",
-    "tables",
-    "delivery_vehicle_congestion_pressure_comparison.csv"
-  )
-
-  pm <- pm[
-    pm$sample_scope == "central7_3km_catchment_scope" &
-      pm$pm_scenario == "baseline_midpoint_ssb_provisional",
-    ,
-    drop = FALSE
-  ]
-  congestion <- congestion[congestion$occupancy_scenario == "baseline_delivery_van", , drop = FALSE][1, , drop = FALSE]
 
   dplyr::bind_rows(
     data.frame(
@@ -174,55 +148,38 @@ build_codezero_report_central7_kpis <- function(config = codezero_config()) {
       unit = "km/delivery",
       delivery_mode = route$delivery_mode,
       value = route$km_per_delivery,
-      evidence_status = "exploratory_area_filtered_comparison",
+      evidence_status = "primary_current_level3_observed_kpi",
       stringsAsFactors = FALSE
     ),
     data.frame(
       metric_id = "vehicle_minutes_per_delivery",
       metric = "Vehicle minutes per delivery",
       unit = "min/delivery",
-      delivery_mode = time$delivery_mode,
-      value = time$aggregate_minutes_per_completed_delivery,
-      evidence_status = time$interpretation_status,
+      delivery_mode = service$delivery_mode,
+      value = service$aggregate_delivery_company_minutes_per_delivery,
+      evidence_status = "exploratory_selected_level3_service_indicator",
       stringsAsFactors = FALSE
     ),
     data.frame(
       metric_id = "driver_week_units_per_100_deliveries",
       metric = "Mean weekly driver units per 100 deliveries",
       unit = "units/100 deliveries",
-      delivery_mode = drivers$delivery_mode,
-      value = drivers$mean_weekly_driver_units_per_100_deliveries,
-      evidence_status = drivers$driver_interpretation,
+      delivery_mode = service$delivery_mode,
+      value = service$mean_weekly_driver_units_per_100_deliveries,
+      evidence_status = ifelse(
+        is.na(service$mean_weekly_driver_units_per_100_deliveries),
+        "not_available_ccny_driver_ids_absent",
+        "exploratory_selected_level3_involvement_indicator"
+      ),
       stringsAsFactors = FALSE
     ),
     data.frame(
       metric_id = "vehicle_week_units_per_100_deliveries",
       metric = "Mean weekly vehicle units per 100 deliveries",
       unit = "units/100 deliveries",
-      delivery_mode = drivers$delivery_mode,
-      value = drivers$mean_weekly_vehicle_units_per_100_deliveries,
-      evidence_status = drivers$vehicle_interpretation,
-      stringsAsFactors = FALSE
-    ),
-    data.frame(
-      metric_id = "delivery_van_pm_per_delivery",
-      metric = "First-pass delivery-van PM",
-      unit = "g PM/delivery",
-      delivery_mode = pm$delivery_mode,
-      value = pm$baseline_pm_g_per_delivery,
-      evidence_status = pm$interpretation_status,
-      stringsAsFactors = FALSE
-    ),
-    data.frame(
-      metric_id = "delivery_vehicle_footprint_minutes",
-      metric = "Delivery-vehicle footprint-minutes",
-      unit = "m2-min/delivery",
-      delivery_mode = c("home_delivery", "ccny"),
-      value = c(
-        congestion$home_congestion_pressure_m2_min_per_delivery,
-        congestion$ccny_congestion_pressure_m2_min_per_delivery
-      ),
-      evidence_status = congestion$interpretation_status,
+      delivery_mode = service$delivery_mode,
+      value = service$mean_weekly_vehicle_units_per_100_deliveries,
+      evidence_status = "exploratory_selected_level3_involvement_indicator",
       stringsAsFactors = FALSE
     )
   ) |>
@@ -279,6 +236,7 @@ build_codezero_report_customer_vehicle_km_summary <- function(config = codezero_
       store_car_share_all_car = "Store car share 100%",
       store_choice_all_billingstad = "All Billingstad",
       store_choice_all_furuset = "All Furuset",
+      central7_nearest_store = "Central 7, nearest store",
       .default = x
     )
   }
@@ -298,8 +256,16 @@ build_codezero_report_customer_vehicle_km_summary <- function(config = codezero_
     comparison_family = "without_ccny_counterfactual_v2",
     comparison_family_label = "Without-CCNY counterfactual",
     scenario = counterfactual$scenario_id,
-    scenario_label = readable_scenario(counterfactual$scenario_id),
-    scenario_role = counterfactual$scenario_role,
+    scenario_label = dplyr::case_when(
+      counterfactual$scenario_id == "central7_nearest_store" ~ "Publication-selected central scenario",
+      counterfactual$scenario_id == "primary" ~ "Earlier ten-site 50/50 scenario",
+      TRUE ~ readable_scenario(counterfactual$scenario_id)
+    ),
+    scenario_role = dplyr::case_when(
+      counterfactual$scenario_id == "central7_nearest_store" ~ "publication_primary",
+      counterfactual$scenario_id == "primary" ~ "lineage_context",
+      TRUE ~ counterfactual$scenario_role
+    ),
     ccny_vehicle_km_per_delivery = counterfactual$current_ccny_footprint_km_per_delivery,
     counterfactual_vehicle_km_per_delivery = counterfactual$counterfactual_vehicle_km_per_original_ccny_order,
     delta_vehicle_km_per_delivery = counterfactual$exploratory_counterfactual_minus_current_km_per_order,
@@ -464,7 +430,7 @@ build_codezero_report_calculation_methods <- function(config = codezero_config()
       "route_distance_km, completed_delivery_rows",
       "Home: Pickup/Return ActualArrival; CCNY: RouteStart/RouteEnd",
       "Observed Level 3 CCNY route-km and respondent-level marginal customer car-km",
-      "Survey fractional allocation, routed pickup-point-to-Billingstad/Furuset distances, store-car proxy, scope-specific Level 3 home km"
+      "Survey fractional allocation, central-seven nearest-store routed distance, store-car proxy, central Level 3 home km"
     ),
     headline_formula = c(
       "aggregate_km_per_delivery = total_route_km / completed_deliveries",
@@ -473,10 +439,10 @@ build_codezero_report_calculation_methods <- function(config = codezero_config()
       "counterfactual_km/order = sum(fractional_option_share * quantified_vehicle_km_per_option)"
     ),
     report_scope = c(
-      "Full, payload-harmonized, and central 7 / 3 km route comparisons",
-      "Central 7 / 3 km delivery-company route-window comparison",
+      "Central-seven CCNY versus central 3 km home (primary) and full Oslo/pilot home (supporting benchmark)",
+      "Central 7 / 3 km Level 3 delivery-company route-window comparison",
       "Full and central Level 3 respondent-level current-footprint scenarios",
-      "Full and central without-CCNY counterfactual v2"
+      "Publication-selected central 7 / 3 km without-CCNY scenario"
     ),
     claim_status = c(
       "Operational route-efficiency evidence",
@@ -488,7 +454,7 @@ build_codezero_report_calculation_methods <- function(config = codezero_config()
       "Route distance is route-level and must not be summed at stop/order grain.",
       "Customer pickup time, waiting time, and customer time burden are excluded.",
       "Customer origin addresses are not observed; travel time is converted under explicit speed and trip-chain assumptions.",
-      "Fractional allocation, 50/50 store choice, store-car participation, and omitted alternatives are scenario assumptions rather than observed counterfactual behavior."
+      "Central-seven origin proxies, nearest-store assignment, store-car participation, and omitted alternatives are scenario assumptions rather than observed counterfactual behavior."
     ),
     stringsAsFactors = FALSE
   )
@@ -526,7 +492,7 @@ build_codezero_report_figures <- function(config,
   manifest[[index]] <- codezero_report_figure_manifest_row(
     "figure_02_route_km_per_delivery_comparison",
     route_path,
-    "Route km per delivery across broad and central 7 / 3 km scopes",
+    "Route km per delivery for focused and Oslo-wide central-seven benchmarks",
     "generated_from_report_route_km_table"
   )
   index <- index + 1L
@@ -583,7 +549,7 @@ build_codezero_report_figures <- function(config,
 build_codezero_report_route_km_figure <- function(route_km_comparison, path) {
   plot_data <- route_km_comparison |>
     dplyr::mutate(
-      scope = factor(scope, levels = c("Full Oslo/pilot scope", "Payload-harmonized ccny_p95", "Central 7 pickup points / 3 km")),
+      scope = factor(scope, levels = c("Central 7 / full Oslo home", "Central 7 pickup points / 3 km")),
       delivery_mode_label = factor(delivery_mode_label, levels = c("CCNY", "Home delivery"))
     )
   figure <- ggplot2::ggplot(plot_data, ggplot2::aes(x = scope, y = km_per_delivery, fill = delivery_mode_label)) +
@@ -592,7 +558,7 @@ build_codezero_report_route_km_figure <- function(route_km_comparison, path) {
     ggplot2::scale_fill_manual(values = c("CCNY" = "#2f6f73", "Home delivery" = "#b8583b")) +
     ggplot2::labs(
       title = "Route kilometres per delivery",
-      subtitle = "Central 7 / 3 km is the main urban-core comparison; broader scopes provide context.",
+      subtitle = "Same central-seven CCNY network; focused and Oslo-wide home benchmarks.",
       x = NULL,
       y = "Route km per completed delivery",
       fill = NULL
@@ -610,7 +576,7 @@ build_codezero_report_central7_kpi_figure <- function(central7_kpis, path) {
       delivery_mode_label = factor(delivery_mode_label, levels = c("CCNY", "Home delivery"))
     )
   figure <- ggplot2::ggplot(plot_data, ggplot2::aes(x = delivery_mode_label, y = value, fill = delivery_mode_label)) +
-    ggplot2::geom_col(width = 0.62) +
+    ggplot2::geom_col(width = 0.62, na.rm = TRUE) +
     ggplot2::facet_wrap(~ metric, scales = "free_y", ncol = 2) +
     ggplot2::scale_fill_manual(values = c("CCNY" = "#2f6f73", "Home delivery" = "#b8583b")) +
     ggplot2::labs(
@@ -638,6 +604,8 @@ build_codezero_report_customer_vehicle_km_figure <- function(customer_vehicle_km
       scenario_role = dplyr::recode(
         scenario_role,
         primary = "Primary",
+        publication_primary = "Publication-selected",
+        lineage_context = "Lineage/context",
         one_factor_sensitivity = "One-factor sensitivity"
       )
     )
@@ -648,7 +616,12 @@ build_codezero_report_customer_vehicle_km_figure <- function(customer_vehicle_km
     ggplot2::geom_col(width = 0.65) +
     ggplot2::coord_flip() +
     ggplot2::facet_wrap(~ comparison_family_label, scales = "free_y") +
-    ggplot2::scale_fill_manual(values = c("Primary" = "#2f6f73", "One-factor sensitivity" = "#9eb6b5")) +
+    ggplot2::scale_fill_manual(values = c(
+      "Primary" = "#2f6f73",
+      "Publication-selected" = "#2f6f73",
+      "Lineage/context" = "#c8c8c8",
+      "One-factor sensitivity" = "#9eb6b5"
+    )) +
     ggplot2::labs(
       title = "Central 7 / 3 km customer vehicle-km scenarios",
       subtitle = "Respondent-level current footprint and without-CCNY counterfactual v2; not an emissions result.",
@@ -716,6 +689,7 @@ build_codezero_report_input_notes <- function(figure_manifest) {
     "",
     "- Report figures must not be treated as new source evidence; they summarize canonical CSV outputs.",
     "- The central 7 / 3 km map remains a straight-line circular catchment view, not a walking-network service area and not an official Oslo boundary clip.",
+    "- The Oslo-wide route comparison holds central-seven CCNY fixed and is a geographically unmatched supporting benchmark, not a matched counterfactual.",
     "- Customer pickup and counterfactual vehicle-km figures are exploratory scenario summaries, not emissions or final net-impact claims."
   )
 }
