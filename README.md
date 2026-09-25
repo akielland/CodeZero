@@ -158,4 +158,4 @@ outputs/13_reports/store_zone_access_sensitivity.html
 
 New AI-agent chats should start by reading `AGENTS.md`.
 
-The formal central-seven survey rerun is implemented in `R/19_survey_central7_reanalysis.R`. The weekly Level 3 order-count table and figure are implemented in `R/20_weekly_orders_by_delivery_mode.R`. The customer-car vehicle-km break-even table and figure are implemented in `R/21_customer_car_break_even.R`. The grouped monthly delivery chart with the nested home-delivery geography is implemented in `R/22_monthly_deliveries_by_delivery_mode.R`; none of these analyses relies on `ad_hoc/` code.
+The formal central-seven survey rerun is implemented in `R/19_survey_central7_reanalysis.R`. The weekly Level 3 order-count table, figure, and exploratory CCNY weekly trend model are implemented in `R/20_weekly_orders_by_delivery_mode.R`. The customer-car vehicle-km break-even table and figure are implemented in `R/21_customer_car_break_even.R`. The grouped monthly delivery chart with the nested home-delivery geography is implemented in `R/22_monthly_deliveries_by_delivery_mode.R`; none of these analyses relies on `ad_hoc/` code.

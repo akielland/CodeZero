@@ -64,6 +64,7 @@ level3_weight_overlap <- read_existing_csv("outputs/09_statistical_analysis/home
 level3_p3_reporting <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv")
 level3_comparison_rationale <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_comparison_scope_rationale.csv")
 weekly_orders_by_mode <- read_existing_csv("outputs/12_decision_outputs/weekly_orders_by_delivery_mode/tables/weekly_completed_orders_by_delivery_mode.csv")
+ccny_weekly_trend_models <- read_existing_csv("outputs/12_decision_outputs/weekly_orders_by_delivery_mode/tables/ccny_weekly_delivery_trend_models.csv")
 monthly_deliveries_by_mode <- read_existing_csv("outputs/12_decision_outputs/monthly_deliveries_by_delivery_mode/tables/monthly_completed_deliveries_by_delivery_mode.csv")
 customer_car_break_even <- read_existing_csv("outputs/12_decision_outputs/customer_car_break_even/tables/customer_car_break_even_scenarios.csv")
 customer_car_break_even_zone <- read_existing_csv("outputs/12_decision_outputs/customer_car_break_even/tables/customer_car_break_even_in_zone_sensitivity.csv")
@@ -75,6 +76,7 @@ store_zone_map_figure <- project_path("outputs/11_sensitivity_validation/store_z
 store_zone_distance_figure <- project_path("outputs/11_sensitivity_validation/store_zone_access/figures/store_zone_access_km_per_delivery.png")
 level3_weight_overlap_figure <- project_path("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/level3_weight_overlap_by_mode.png")
 weekly_orders_by_mode_figure <- project_path("outputs/12_decision_outputs/weekly_orders_by_delivery_mode/figures/weekly_completed_orders_by_delivery_mode.png")
+ccny_weekly_trend_figure <- project_path("outputs/12_decision_outputs/weekly_orders_by_delivery_mode/figures/ccny_weekly_completed_delivery_trend.png")
 monthly_deliveries_by_mode_figure <- project_path("outputs/12_decision_outputs/monthly_deliveries_by_delivery_mode/figures/monthly_completed_deliveries_by_delivery_mode.png")
 customer_car_break_even_figure <- project_path("outputs/12_decision_outputs/customer_car_break_even/figures/customer_car_break_even_central7.png")
 level3_weight_delivery_home <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "home_delivery", ][1, ]
@@ -204,6 +206,22 @@ weekly_ccny_counts <- weekly_orders_by_mode$ccny_completed_order_count[
 weekly_home_counts <- weekly_orders_by_mode$home_delivery_completed_order_count[
   is.finite(weekly_orders_by_mode$home_delivery_completed_order_count)
 ]
+ccny_weekly_trend_primary <- row_for(
+  ccny_weekly_trend_models,
+  model_id = "negative_binomial_unadjusted"
+)
+ccny_weekly_trend_holiday <- row_for(
+  ccny_weekly_trend_models,
+  model_id = "negative_binomial_holiday_adjusted"
+)
+ccny_weekly_trend_quasi <- row_for(
+  ccny_weekly_trend_models,
+  model_id = "quasipoisson_unadjusted"
+)
+ccny_weekly_trend_linear <- row_for(
+  ccny_weekly_trend_models,
+  model_id = "linear_unadjusted"
+)
 ```
 
 # Purpose
@@ -302,6 +320,14 @@ The new weekly descriptive table uses the same primary Level 3 populations and c
 
 ```{r weekly-orders-by-mode-figure, out.width='100%', fig.cap='Verified completed-delivery positions by ISO week in the primary Level 3 comparison. Line breaks mark weeks without an eligible selected route for that mode.'}
 knitr::include_graphics(weekly_orders_by_mode_figure)
+```
+
+The exploratory CCNY-only weekly trend analysis uses a negative-binomial count model because the counts are overdispersed relative to an ordinary Poisson model. The primary unadjusted estimate is a `r fmt(ccny_weekly_trend_primary$weekly_percent_change, 2)`% increase per week (rate ratio `r fmt(ccny_weekly_trend_primary$weekly_rate_ratio, 4)`; 95% CI `r fmt(ccny_weekly_trend_primary$weekly_rate_ratio_ci_low, 4)` to `r fmt(ccny_weekly_trend_primary$weekly_rate_ratio_ci_high, 4)`; p = `r fmt(ccny_weekly_trend_primary$trend_p_value, 3)`). The unadjusted quasi-Poisson model estimates `r fmt(ccny_weekly_trend_quasi$weekly_percent_change, 2)`% per week (p = `r fmt(ccny_weekly_trend_quasi$trend_p_value, 3)`), while the linear sensitivity estimates `r fmt(ccny_weekly_trend_linear$additive_deliveries_per_week, 2)` additional deliveries per week (p = `r fmt(ccny_weekly_trend_linear$trend_p_value, 3)`). A negative-binomial calendar-holiday sensitivity estimates `r fmt(ccny_weekly_trend_holiday$weekly_percent_change, 2)`% per week (p = `r fmt(ccny_weekly_trend_holiday$trend_p_value, 3)`).
+
+All specifications point upward, but whether the conventional 0.05 threshold is crossed depends on model family and holiday handling. No verified operating-day or capacity schedule is available, so the primary model has no exposure offset and the holiday variable is only a calendar sensitivity. This is an exploratory association with recorded completed-delivery volume—not unique-customer adoption, a causal effect, or a forecast.
+
+```{r ccny-weekly-trend-figure, out.width='100%', fig.cap='Weekly central-seven CCNY completed-delivery counts with the primary negative-binomial trend and 95% confidence band.'}
+knitr::include_graphics(ccny_weekly_trend_figure)
 ```
 
 ### Monthly Completed Deliveries With Nested Home Geography
