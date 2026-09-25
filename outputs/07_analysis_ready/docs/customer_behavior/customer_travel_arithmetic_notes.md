@@ -6,9 +6,9 @@ This specification defines the arithmetic bridge from survey/driver assumptions 
 
 ## First-Pass Mode Rules
 
-- Active mode combines walking and cycling: baseline 65.2%, range 57.4-73.1%.
-- Pickup car share remains the customer-driving input: baseline 23.4%, range 19.1-27.7%.
-- Public transport is retained as context at 17% but is excluded from first-pass customer-emissions arithmetic.
+- Active mode combines walking and cycling: baseline 68.1%, range 63.1-73.1%.
+- Pickup car share remains the customer-driving input: baseline 19%, range 18.9-19.1%.
+- Public transport is retained as context at 19.7% but is excluded from first-pass customer-emissions arithmetic.
 - Survey assumptions are not distributed across pickup points or dates in this first specification because the survey lacks a reliable pickup-point/date link.
 
 ## Formula Guardrails

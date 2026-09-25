@@ -51,7 +51,11 @@ ccny <- summary[summary$delivery_mode == "ccny", , drop = FALSE]
 home_route_detail <- route_detail[route_detail$delivery_mode == "home_delivery", , drop = FALSE]
 home_route_detail$service_waves <- home_route_detail$furuset_outbound_count
 home_wave_distribution <- table(home_route_detail$service_waves)
-map_figure <- file.path(result_root, "figures", "store_zone_fixed_crossings_map.png")
+map_figure <- file.path(
+  result_root,
+  "figures",
+  "store_zone_fixed_crossings_map_no_overlay_text.png"
+)
 distance_figure <- file.path(result_root, "figures", "store_zone_access_km_per_delivery.png")
 ```
 
@@ -93,7 +97,7 @@ knitr::kable(scope_table, caption = "Strict Level 3 population reconciliation", 
 
 The two crossing corridors are E18 at Sollerud for IKEA Billingstad and Strømsveien at Ulven for IKEA Furuset. They are defined by the first intersection of a routed store-to-Stortorvet corridor with the union of the seven 3 km circles. Outward and return legs are stored separately because the road geometry and distance differ by direction.
 
-```{r crossing-map, out.width='100%', fig.cap='Fixed directional access corridors from IKEA Billingstad and IKEA Furuset to the combined central-seven 3 km analytical zone. Map tiles © OpenStreetMap contributors; routing OSRM.'}
+```{r crossing-map, out.width='100%', fig.cap='Fixed directional access corridors from IKEA Billingstad (blue) and IKEA Furuset (orange) to the combined central-seven 3 km analytical zone. Solid lines show outward travel and dashed lines show return travel. Label-free OpenStreetMap-based basemap with an OSM Carto-inspired palette; routing OSRM.'}
 knitr::include_graphics(map_figure, rel_path = FALSE)
 ```
 

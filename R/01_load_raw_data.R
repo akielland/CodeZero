@@ -6,8 +6,19 @@ raw_source_paths <- function(config = codezero_config()) {
     home_delivery_dir = file.path(raw_dir, "Hjemmelevering Okt 2025-April 2026"),
     route_orders_path = file.path(raw_dir, "RouteOrders_okt 2025-Jan 2026.xlsx"),
     survey_path = file.path(raw_dir, "survey.sav"),
+    survey_linkage_path = file.path(raw_dir, "Rådatafil_270326_TME.xlsx"),
     pickup_context_path = file.path(raw_dir, "Pick up point context.csv"),
     driver_observations_path = discover_driver_observations_path(raw_dir)
+  )
+}
+
+read_survey_order_linkage <- function(path) {
+  readxl::read_excel(
+    path,
+    sheet = "Worksheet",
+    range = "A1:L158",
+    col_types = "text",
+    .name_repair = "unique_quiet"
   )
 }
 
@@ -127,6 +138,7 @@ load_raw_data <- function(config = codezero_config()) {
     home_delivery = read_home_delivery_orders(paths$home_delivery_dir),
     route_orders = readxl::read_excel(paths$route_orders_path, sheet = "Sheet1", .name_repair = "unique_quiet"),
     survey = haven::read_sav(paths$survey_path),
+    survey_order_linkage = read_survey_order_linkage(paths$survey_linkage_path),
     pickup_context = read_semicolon_csv(paths$pickup_context_path),
     driver_observations = read_driver_observations_workbook(paths$driver_observations_path)
   )

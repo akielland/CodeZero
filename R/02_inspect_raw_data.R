@@ -135,13 +135,23 @@ write_metadata_tables <- function(metadata_dir,
 
   active_directory_files <- build_directory_file_manifest(config)
 
-  excluded_manifest <- data.frame(
-    source_type = "stored_excluded_file",
-    relative_path = file.path("data", "raw", config$stored_excluded_raw_files),
-    status = "stored_excluded",
-    notes = "Stored in raw data folder but excluded until provenance/relevance is confirmed.",
-    stringsAsFactors = FALSE
-  )
+  excluded_manifest <- if (length(config$stored_excluded_raw_files) > 0) {
+    data.frame(
+      source_type = "stored_excluded_file",
+      relative_path = file.path("data", "raw", config$stored_excluded_raw_files),
+      status = "stored_excluded",
+      notes = "Stored in raw data folder but excluded until provenance/relevance is confirmed.",
+      stringsAsFactors = FALSE
+    )
+  } else {
+    data.frame(
+      source_type = character(),
+      relative_path = character(),
+      status = character(),
+      notes = character(),
+      stringsAsFactors = FALSE
+    )
+  }
 
   source_file_manifest <- dplyr::bind_rows(
     active_file_manifest,
@@ -208,6 +218,7 @@ build_row_grain_profile <- function(raw_data) {
     row_grain_one("home_delivery", raw_data$home_delivery, c("OrderId", "ShipmentId", "RouteID", "RouteSlug", "StopNumber")),
     row_grain_one("route_orders", raw_data$route_orders, c("OrderId", "ShipmentId", "RouteID", "RouteSlug", "StopNumber")),
     row_grain_one("survey", raw_data$survey, c("Vrid")),
+    row_grain_one("survey_order_linkage", raw_data$survey_order_linkage, c("Response ID", "OrderId", "Leveringspunkt")),
     row_grain_one("pickup_context", raw_data$pickup_context, c("site_id", "name")),
     row_grain_one("driver_observations", raw_data$driver_observations, c("source_sheet", "Loaksjon", "Dato"))
   )
@@ -242,7 +253,7 @@ build_join_key_overlap <- function(raw_data) {
   home <- raw_data$home_delivery
   route <- raw_data$route_orders
 
-  data.frame(
+  base <- data.frame(
     comparison = c(
       "ccny OrderId in route_orders OrderId",
       "ccny RouteSlug in route_orders RouteSlug",
@@ -262,6 +273,34 @@ build_join_key_overlap <- function(raw_data) {
       count_overlap(home$RouteID, route$RouteID)
     ),
     stringsAsFactors = FALSE
+  )
+
+  if (is.null(raw_data$survey_order_linkage)) {
+    return(base)
+  }
+  linkage <- raw_data$survey_order_linkage
+  complete <- as.character(linkage$Status) == "Complete"
+  survey_ids <- as.character(raw_data$survey$Vrid)
+  linkage_response_ids <- as.character(linkage[["Response ID"]][complete])
+  linkage_order_ids <- as.character(linkage$OrderId[complete])
+
+  dplyr::bind_rows(
+    base,
+    data.frame(
+      comparison = c(
+        "survey Vrid in complete survey-linkage Response ID",
+        "complete survey-linkage OrderId in ccny OrderId"
+      ),
+      source_unique_keys = c(
+        dplyr::n_distinct(survey_ids, na.rm = TRUE),
+        dplyr::n_distinct(linkage_order_ids, na.rm = TRUE)
+      ),
+      matched_unique_keys = c(
+        count_overlap(survey_ids, linkage_response_ids),
+        count_overlap(linkage_order_ids, as.character(ccny$OrderId))
+      ),
+      stringsAsFactors = FALSE
+    )
   )
 }
 
@@ -1163,7 +1202,7 @@ build_master_dataset_readiness <- function(row_grain_profile, join_key_overlap, 
     "2. Create shipment-level CCNY and home-delivery comparison tables using non-missing `ShipmentId` as the primary identifier.",
     "3. Join CCNY route distance from `route_orders` by `RouteSlug`, not by `OrderId`.",
     "4. Preserve missing-`ShipmentId` rows in audit/context outputs with `analysis_record_id`; do not impute source `ShipmentId` values.",
-    "5. Keep survey analysis separate for now. The previously inspected `Rådatafil_270326_TME.xlsx` file is excluded until provenance is confirmed.",
+    "5. Keep survey, operational-route, and driver-observation grains separate. `Rådatafil_270326_TME.xlsx` is now an active linkage/classification source: all 141 complete survey Response IDs and OrderIds match, and pickup point is used to restrict survey analysis to the central seven sites.",
     "",
     "## Files Written",
     "",

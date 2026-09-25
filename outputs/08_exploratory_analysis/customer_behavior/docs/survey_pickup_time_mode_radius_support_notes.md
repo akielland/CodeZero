@@ -63,10 +63,10 @@ The unadjusted path-distance category is kept in `survey_pickup_time_mode_radius
 
 The current summary among respondents with answered travel-time bins is:
 
-- within 1 km: 69 respondents, 49.3%.
-- 1-3 km: 45 respondents, 32.1%.
-- above 3 km: 22 respondents, 15.7%.
-- missing or ambiguous: 4 respondents, 2.9%.
+- within 1 km: 62 respondents, 51.2%.
+- 1-3 km: 40 respondents, 33.1%.
+- above 3 km: 16 respondents, 13.2%.
+- missing or ambiguous: 3 respondents, 2.5%.
 
 ## Straight-Line Versus City Movement
 

@@ -1,0 +1,17 @@
+"metric_group","metric_id","metric_label","full_141_denominator_n","full_141_value","unit","central7_122_denominator_n","central7_122_value","central_minus_full"
+"experience","nps","Net promoter score",140,32.857143,"nps_points",121,34.710744,1.853601
+"experience","nps_mean","Mean recommendation score (0-10)",140,8.007143,"score",121,8.024793,0.01765
+"experience","satisfaction_mean","Mean satisfaction (1-5)",138,4.369565,"score",119,4.352941,-0.016624
+"experience","satisfied_share","Satisfied or very satisfied",138,86.956522,"percent",119,86.554622,-0.4019
+"linked_order","order_items_mean","Mean linked item count",138,7.231884,"items",119,7.058824,-0.17306
+"linked_order","order_items_median","Median linked item count",138,4,"items",119,4,0
+"linked_order","order_weight_mean_kg","Mean linked order weight",138,24.892826,"kg",119,22.796807,-2.096019
+"linked_order","order_weight_median_kg","Median linked order weight",138,15.8,"kg",119,15,-0.8
+"mobility","any_pickup_car_share","Car used on either pickup leg",141,29.078014,"percent",122,20.491803,-8.586211
+"mobility","car_access_share","Household car access",141,45.390071,"percent",122,37.704918,-7.685153
+"mobility","combined_trip_share","Pickup combined with other errands",141,26.950355,"percent",122,25.409836,-1.540519
+"mobility","travel_time_le_10_share","Reported one-way pickup time at most 10 minutes",141,61.702128,"percent",122,60.655738,-1.04639
+"mobility","walk_to_pickup_share","Walked to pickup point",141,54.609929,"percent",122,59.836066,5.226137
+"sample","respondents","Respondents",141,141,"count",122,122,-19
+"without_ccny","home_delivery_alternative_share","Would use home delivery without CCNY",141,34.042553,"percent",122,31.147541,-2.895012
+"without_ccny","store_alternative_share","Would use an IKEA store without CCNY",141,51.06383,"percent",122,50.819672,-0.244158

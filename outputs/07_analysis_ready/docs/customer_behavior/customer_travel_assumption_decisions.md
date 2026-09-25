@@ -18,7 +18,7 @@ This memo records the current human decisions for the first vehicle-km scenario.
 - Store-trip distance will be derived from CCNY pickup points inside Oslo to IKEA Billingstad: shortest pickup point as low, longest as high, representative midpoint/mean as baseline.
 - Home-delivery equivalent will use existing home-delivery km per delivery.
 - Post/parcel customer marginal travel is set to 0 km in the first pass; freight-to-post-point is not modelled yet.
-- Pickup car fuel split for later emissions prep: fossil 42.5%, electric 57.5% of pickup car mode selections.
+- Pickup car fuel split for later emissions prep: fossil 33.3%, electric 66.7% of pickup car mode selections.
 
 ## Guardrail
 

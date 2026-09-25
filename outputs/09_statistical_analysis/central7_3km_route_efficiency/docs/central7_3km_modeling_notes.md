@@ -1,8 +1,3 @@
----
-output:
-  pdf_document: default
-  html_document: default
----
 # Central 7 / 3 km Route-Efficiency Modeling Notes
 
 ## Purpose

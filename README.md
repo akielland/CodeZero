@@ -63,7 +63,11 @@ R/
 ├── 15_pickup_area_coverage.R
 ├── 16_delivery_time_diagnostic.R
 ├── 17_traffic_congestion.R
-└── 18_store_zone_access_sensitivity.R
+├── 18_store_zone_access_sensitivity.R
+├── 19_survey_central7_reanalysis.R
+├── 20_weekly_orders_by_delivery_mode.R
+├── 21_customer_car_break_even.R
+└── 22_monthly_deliveries_by_delivery_mode.R
 ```
 
 Outputs are organized by veridical data-science lifecycle stage:
@@ -92,7 +96,7 @@ Raw data is local-only and ignored by Git. Current and future raw inputs live in
 
 Do not commit raw Excel, CSV, SAV, or temporary Excel lock files.
 
-`Rådatafil_270326_TME.xlsx` is stored in `data/raw/` but excluded from the active loader until its provenance and relevance are confirmed.
+`Rådatafil_270326_TME.xlsx` is an active linkage/classification source. Its complete-response IDs and OrderIds reconcile to the SPSS survey and CCNY order source; `Leveringspunkt` defines the 122-response central-seven survey analysis scope. The SPSS file remains the questionnaire-value authority.
 
 ## Running the Current Exploration
 
@@ -153,3 +157,5 @@ outputs/13_reports/store_zone_access_sensitivity.html
 ```
 
 New AI-agent chats should start by reading `AGENTS.md`.
+
+The formal central-seven survey rerun is implemented in `R/19_survey_central7_reanalysis.R`. The weekly Level 3 order-count table and figure are implemented in `R/20_weekly_orders_by_delivery_mode.R`. The customer-car vehicle-km break-even table and figure are implemented in `R/21_customer_car_break_even.R`. The grouped monthly delivery chart with the nested home-delivery geography is implemented in `R/22_monthly_deliveries_by_delivery_mode.R`; none of these analyses relies on `ad_hoc/` code.

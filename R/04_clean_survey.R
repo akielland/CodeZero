@@ -4,6 +4,11 @@ clean_survey <- function(raw_data, config = codezero_config()) {
   audit_dir <- codezero_output_stage_dir(config, "cleaned_data", "audit")
 
   survey_clean <- raw_data$survey
+  survey_scope <- build_survey_central7_scope(
+    survey_clean,
+    raw_data$survey_order_linkage
+  )
+  survey_analysis <- survey_scope$survey_analysis
   pickup_context_clean <- clean_pickup_context(raw_data$pickup_context)
   driver_observations_cleaning <- clean_driver_observations(raw_data$driver_observations)
   driver_observations_clean <- driver_observations_cleaning$clean
@@ -16,7 +21,8 @@ clean_survey <- function(raw_data, config = codezero_config()) {
   survey_readiness_note <- build_survey_cleaning_readiness_note(
     survey_clean,
     question_map,
-    checkbox_group_profile
+    checkbox_group_profile,
+    survey_scope
   )
 
   write.csv(
@@ -55,6 +61,21 @@ clean_survey <- function(raw_data, config = codezero_config()) {
     row.names = FALSE
   )
   write.csv(
+    survey_scope$scope_audit,
+    file.path(audit_dir, "survey_central7_scope_audit.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    survey_scope$scope_counts,
+    file.path(audit_dir, "survey_central7_scope_counts.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    survey_scope$linkage_checks,
+    file.path(audit_dir, "survey_central7_linkage_checks.csv"),
+    row.names = FALSE
+  )
+  write.csv(
     driver_observations_excluded,
     file.path(audit_dir, "driver_observations_excluded_rows.csv"),
     row.names = FALSE
@@ -67,6 +88,10 @@ clean_survey <- function(raw_data, config = codezero_config()) {
   list(
     purpose = "Clean labelled survey and customer-observation data for descriptive analysis.",
     survey_clean = survey_clean,
+    survey_analysis = survey_analysis,
+    survey_central7_scope_audit = survey_scope$scope_audit,
+    survey_central7_scope_counts = survey_scope$scope_counts,
+    survey_central7_linkage_checks = survey_scope$linkage_checks,
     pickup_context_clean = pickup_context_clean,
     driver_observations_clean = driver_observations_clean,
     driver_observations_excluded_rows = driver_observations_excluded,
@@ -75,6 +100,114 @@ clean_survey <- function(raw_data, config = codezero_config()) {
     survey_question_map = question_map,
     survey_checkbox_group_profile = checkbox_group_profile,
     survey_cleaning_readiness = survey_readiness_note
+  )
+}
+
+build_survey_central7_scope <- function(survey, survey_order_linkage) {
+  required_survey <- c("Vrid", "Vstatus")
+  required_linkage <- c("Response ID", "Status", "Leveringspunkt")
+  if (!all(required_survey %in% names(survey))) {
+    stop("Survey central-seven scoping requires Vrid and Vstatus.", call. = FALSE)
+  }
+  if (is.null(survey_order_linkage) || !all(required_linkage %in% names(survey_order_linkage))) {
+    stop(
+      "Survey central-seven scoping requires Response ID, Status, and Leveringspunkt from Rådatafil_270326_TME.xlsx.",
+      call. = FALSE
+    )
+  }
+
+  linkage <- as.data.frame(survey_order_linkage, stringsAsFactors = FALSE)
+  linkage$response_id <- trimws(as.character(linkage[["Response ID"]]))
+  linkage$response_status <- trimws(as.character(linkage[["Status"]]))
+  complete_linkage <- linkage[linkage$response_status == "Complete", , drop = FALSE]
+  duplicate_complete_ids <- unique(
+    complete_linkage$response_id[duplicated(complete_linkage$response_id)]
+  )
+  if (length(duplicate_complete_ids) > 0) {
+    stop("Complete survey linkage contains duplicate Response IDs.", call. = FALSE)
+  }
+
+  survey_ids <- trimws(as.character(survey$Vrid))
+  matched_index <- match(survey_ids, complete_linkage$response_id)
+  classified <- dplyr::bind_rows(lapply(
+    complete_linkage[["Leveringspunkt"]][matched_index],
+    classify_pickup_area_ccny_collection_address
+  ))
+
+  scope_audit <- data.frame(
+    response_id = survey_ids,
+    survey_status = as.character(survey$Vstatus),
+    linkage_status = complete_linkage$response_status[matched_index],
+    pickup_point_name = classified$pickup_point_name,
+    pickup_point_match_status = classified$match_status,
+    included_in_central_7 = classified$included_in_central_7,
+    stringsAsFactors = FALSE
+  )
+  scope_audit$analysis_scope_status <- dplyr::case_when(
+    is.na(matched_index) ~ "not_matched_to_complete_linkage_row",
+    is.na(scope_audit$included_in_central_7) ~ "unclassified_pickup_point",
+    scope_audit$included_in_central_7 ~ "included_central_7",
+    TRUE ~ "excluded_cancelled_edge_site"
+  )
+  scope_audit$exclusion_reason <- ifelse(
+    scope_audit$included_in_central_7 %in% TRUE,
+    NA_character_,
+    ifelse(
+      scope_audit$included_in_central_7 %in% FALSE,
+      "pickup point outside current central-seven publication scope",
+      "missing or unclassified pickup-point linkage"
+    )
+  )
+
+  observed_complete <- sum(complete_linkage$response_status == "Complete")
+  observed_matched <- sum(!is.na(matched_index))
+  observed_unknown <- sum(is.na(scope_audit$included_in_central_7))
+  observed_included <- sum(scope_audit$included_in_central_7 %in% TRUE)
+  observed_excluded <- sum(scope_audit$included_in_central_7 %in% FALSE)
+  linkage_checks <- data.frame(
+    check_id = c(
+      "complete_linkage_rows",
+      "survey_rows",
+      "survey_rows_matched_once",
+      "unclassified_survey_pickup_points",
+      "central7_included_rows",
+      "cancelled_edge_site_excluded_rows"
+    ),
+    expected_value = c(141L, 141L, 141L, 0L, 122L, 19L),
+    observed_value = c(
+      observed_complete,
+      nrow(survey),
+      observed_matched,
+      observed_unknown,
+      observed_included,
+      observed_excluded
+    ),
+    stringsAsFactors = FALSE
+  )
+  linkage_checks$passed <- linkage_checks$expected_value == linkage_checks$observed_value
+  if (!all(linkage_checks$passed)) {
+    failed <- linkage_checks$check_id[!linkage_checks$passed]
+    stop(
+      "Survey central-seven linkage validation failed: ",
+      paste(failed, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  scope_counts <- scope_audit |>
+    dplyr::count(
+      pickup_point_name,
+      included_in_central_7,
+      analysis_scope_status,
+      name = "survey_respondents"
+    ) |>
+    dplyr::arrange(dplyr::desc(included_in_central_7), pickup_point_name)
+
+  list(
+    survey_analysis = survey[scope_audit$included_in_central_7 %in% TRUE, , drop = FALSE],
+    scope_audit = scope_audit,
+    scope_counts = scope_counts,
+    linkage_checks = linkage_checks
   )
 }
 
@@ -313,7 +446,10 @@ build_survey_checkbox_group_profile <- function(question_map, survey) {
     dplyr::arrange(theme, question_group)
 }
 
-build_survey_cleaning_readiness_note <- function(survey, question_map, checkbox_group_profile) {
+build_survey_cleaning_readiness_note <- function(survey,
+                                                 question_map,
+                                                 checkbox_group_profile,
+                                                 survey_scope = NULL) {
   theme_counts <- question_map |>
     dplyr::count(theme, name = "variables") |>
     dplyr::arrange(theme)
@@ -334,6 +470,13 @@ build_survey_cleaning_readiness_note <- function(survey, question_map, checkbox_
     "## Scope",
     "",
     paste0("- Raw survey rows: ", nrow(survey), "."),
+    if (!is.null(survey_scope)) paste0(
+      "- Central-seven analysis rows: ",
+      nrow(survey_scope$survey_analysis),
+      "; excluded cancelled-edge-site rows: ",
+      sum(survey_scope$scope_audit$included_in_central_7 %in% FALSE),
+      "."
+    ) else NULL,
     paste0("- Raw survey columns: ", ncol(survey), "."),
     paste0("- Labelled checkbox columns: ", sum(question_map$is_checkbox), "."),
     paste0("- Checkbox question groups: ", nrow(checkbox_group_profile), "."),

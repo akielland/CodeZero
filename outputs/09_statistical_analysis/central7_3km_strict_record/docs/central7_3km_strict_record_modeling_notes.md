@@ -30,11 +30,11 @@ The strict rule permits multiple pickups and loading waves. It is a record-compl
 
 ## R1 Route-Size Decomposition
 
-Shared support is N = 1 to 15. The mode-by-route-size interaction test gives chi-square 7.296 on 3 df (p = 0.063).
-- N = 1: CCNY/home predicted route-distance ratio 1.356 (pointwise 95% CI 0.667 to 2.755).
+Shared support is N = 1 to 15. The mode-by-route-size interaction test gives chi-square 7.299 on 3 df (p = 0.0629).
+- N = 1: CCNY/home predicted route-distance ratio 1.357 (pointwise 95% CI 0.668 to 2.757).
 - N = 2: CCNY/home predicted route-distance ratio 0.986 (pointwise 95% CI 0.689 to 1.411).
 - N = 5: CCNY/home predicted route-distance ratio 0.692 (pointwise 95% CI 0.553 to 0.866).
-- N = 10: CCNY/home predicted route-distance ratio 0.65 (pointwise 95% CI 0.53 to 0.797).
+- N = 10: CCNY/home predicted route-distance ratio 0.65 (pointwise 95% CI 0.531 to 0.797).
 - N = 15: CCNY/home predicted route-distance ratio 0.901 (pointwise 95% CI 0.66 to 1.23).
 
 ## Interpretation

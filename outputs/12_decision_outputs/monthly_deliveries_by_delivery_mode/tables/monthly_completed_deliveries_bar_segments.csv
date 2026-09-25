@@ -1,0 +1,25 @@
+"analysis_month","month_start","delivery_mode","segment","completed_deliveries","observed_in_selected_scope"
+"2025-10",2025-10-01,"CCNY","CCNY: central seven pickup points",204,TRUE
+"2025-10",2025-10-01,"Home delivery","Home: central 7 / 3 km route subset",90,TRUE
+"2025-10",2025-10-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",648,TRUE
+"2025-11",2025-11-01,"CCNY","CCNY: central seven pickup points",222,TRUE
+"2025-11",2025-11-01,"Home delivery","Home: central 7 / 3 km route subset",24,TRUE
+"2025-11",2025-11-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",422,TRUE
+"2025-12",2025-12-01,"CCNY","CCNY: central seven pickup points",252,TRUE
+"2025-12",2025-12-01,"Home delivery","Home: central 7 / 3 km route subset",47,TRUE
+"2025-12",2025-12-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",432,TRUE
+"2026-01",2026-01-01,"CCNY","CCNY: central seven pickup points",352,TRUE
+"2026-01",2026-01-01,"Home delivery","Home: central 7 / 3 km route subset",83,TRUE
+"2026-01",2026-01-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",616,TRUE
+"2026-02",2026-02-01,"CCNY","CCNY: central seven pickup points",242,TRUE
+"2026-02",2026-02-01,"Home delivery","Home: central 7 / 3 km route subset",38,TRUE
+"2026-02",2026-02-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",477,TRUE
+"2026-03",2026-03-01,"CCNY","CCNY: central seven pickup points",320,TRUE
+"2026-03",2026-03-01,"Home delivery","Home: central 7 / 3 km route subset",37,TRUE
+"2026-03",2026-03-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",926,TRUE
+"2026-04",2026-04-01,"CCNY","CCNY: central seven pickup points",418,TRUE
+"2026-04",2026-04-01,"Home delivery","Home: central 7 / 3 km route subset",28,TRUE
+"2026-04",2026-04-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",727,TRUE
+"2026-05",2026-05-01,"CCNY","CCNY: central seven pickup points",15,TRUE
+"2026-05",2026-05-01,"Home delivery","Home: central 7 / 3 km route subset",,FALSE
+"2026-05",2026-05-01,"Home delivery","Home: remainder of full Oslo/pilot Level 3",,FALSE

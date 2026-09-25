@@ -1,21 +1,21 @@
 "mode_group","travel_time_bin","radius_support_category","circuity_factor","estimated_path_distance_midpoint_km","straight_line_equivalent_midpoint_km","unadjusted_path_radius_category","straight_line_equivalent_radius_category","n","pct_of_answered","boundary_sensitive_n"
-"car","Under 5 minutter","within_1km",1.35,0.833333,0.617284,"within_1km","within_1km",17,12.1,17
-"car","6 - 10 minutter","between_1_and_3km",1.35,2.666667,1.975309,"between_1_and_3km","between_1_and_3km",7,5,0
-"car","11-20 minutter","above_3km",1.35,5.166667,3.827161,"above_3km","above_3km",11,7.9,11
-"car","21 - 30 minutter","above_3km",1.35,8.5,6.296296,"above_3km","above_3km",3,2.1,0
-"car","41 - 60 minutter","above_3km",1.35,16.833333,12.469136,"above_3km","above_3km",1,0.7,0
-"public_transport","6 - 10 minutter","between_1_and_3km",1.35,1.6,1.185185,"between_1_and_3km","between_1_and_3km",6,4.3,6
-"public_transport","11-20 minutter","between_1_and_3km",1.35,3.1,2.296296,"above_3km","between_1_and_3km",12,8.6,0
-"public_transport","21 - 30 minutter","above_3km",1.35,5.1,3.777778,"above_3km","above_3km",5,3.6,0
-"public_transport","41 - 60 minutter","above_3km",1.35,10.1,7.481481,"above_3km","above_3km",1,0.7,0
-"bicycle_or_micromobility","Under 5 minutter","within_1km",1.2,0.5,0.416667,"within_1km","within_1km",1,0.7,0
-"bicycle_or_micromobility","6 - 10 minutter","between_1_and_3km",1.2,1.6,1.333333,"between_1_and_3km","between_1_and_3km",2,1.4,2
-"bicycle_or_micromobility","11-20 minutter","between_1_and_3km",1.2,3.1,2.583333,"above_3km","between_1_and_3km",1,0.7,1
-"walk","Under 5 minutter","within_1km",1.2,0.2,0.166667,"within_1km","within_1km",25,17.9,0
-"walk","6 - 10 minutter","within_1km",1.2,0.64,0.533333,"within_1km","within_1km",26,18.6,0
-"walk","11-20 minutter","between_1_and_3km",1.2,1.24,1.033333,"between_1_and_3km","between_1_and_3km",16,11.4,16
-"walk","21 - 30 minutter","between_1_and_3km",1.2,2.04,1.7,"between_1_and_3km","between_1_and_3km",1,0.7,0
-"walk","41 - 60 minutter","above_3km",1.2,4.04,3.366667,"above_3km","above_3km",1,0.7,1
-"missing_or_ambiguous","Under 5 minutter","missing_or_ambiguous",NA,NA,NA,"missing_or_ambiguous","missing_or_ambiguous",2,1.4,0
-"missing_or_ambiguous","6 - 10 minutter","missing_or_ambiguous",NA,NA,NA,"missing_or_ambiguous","missing_or_ambiguous",1,0.7,0
-"missing_or_ambiguous","Mer enn 60 minutter","missing_or_ambiguous",NA,NA,NA,"missing_or_ambiguous","missing_or_ambiguous",1,0.7,0
+"car","Under 5 minutter","within_1km",1.35,0.833333,0.617284,"within_1km","within_1km",12,9.9,12
+"car","6 - 10 minutter","between_1_and_3km",1.35,2.666667,1.975309,"between_1_and_3km","between_1_and_3km",2,1.7,0
+"car","11-20 minutter","above_3km",1.35,5.166667,3.827161,"above_3km","above_3km",6,5,6
+"car","21 - 30 minutter","above_3km",1.35,8.5,6.296296,"above_3km","above_3km",2,1.7,0
+"car","41 - 60 minutter","above_3km",1.35,16.833333,12.469136,"above_3km","above_3km",1,0.8,0
+"public_transport","6 - 10 minutter","between_1_and_3km",1.35,1.6,1.185185,"between_1_and_3km","between_1_and_3km",6,5,6
+"public_transport","11-20 minutter","between_1_and_3km",1.35,3.1,2.296296,"above_3km","between_1_and_3km",12,9.9,0
+"public_transport","21 - 30 minutter","above_3km",1.35,5.1,3.777778,"above_3km","above_3km",5,4.1,0
+"public_transport","41 - 60 minutter","above_3km",1.35,10.1,7.481481,"above_3km","above_3km",1,0.8,0
+"bicycle_or_micromobility","Under 5 minutter","within_1km",1.2,0.5,0.416667,"within_1km","within_1km",1,0.8,0
+"bicycle_or_micromobility","6 - 10 minutter","between_1_and_3km",1.2,1.6,1.333333,"between_1_and_3km","between_1_and_3km",2,1.7,2
+"bicycle_or_micromobility","11-20 minutter","between_1_and_3km",1.2,3.1,2.583333,"above_3km","between_1_and_3km",1,0.8,1
+"walk","Under 5 minutter","within_1km",1.2,0.2,0.166667,"within_1km","within_1km",24,19.8,0
+"walk","6 - 10 minutter","within_1km",1.2,0.64,0.533333,"within_1km","within_1km",25,20.7,0
+"walk","11-20 minutter","between_1_and_3km",1.2,1.24,1.033333,"between_1_and_3km","between_1_and_3km",16,13.2,16
+"walk","21 - 30 minutter","between_1_and_3km",1.2,2.04,1.7,"between_1_and_3km","between_1_and_3km",1,0.8,0
+"walk","41 - 60 minutter","above_3km",1.2,4.04,3.366667,"above_3km","above_3km",1,0.8,1
+"missing_or_ambiguous","Under 5 minutter","missing_or_ambiguous",NA,NA,NA,"missing_or_ambiguous","missing_or_ambiguous",1,0.8,0
+"missing_or_ambiguous","6 - 10 minutter","missing_or_ambiguous",NA,NA,NA,"missing_or_ambiguous","missing_or_ambiguous",1,0.8,0
+"missing_or_ambiguous","Mer enn 60 minutter","missing_or_ambiguous",NA,NA,NA,"missing_or_ambiguous","missing_or_ambiguous",1,0.8,0

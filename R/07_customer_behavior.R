@@ -439,14 +439,24 @@ customer_behavior_metrics <- function(analysis_tables,
 }
 
 load_customer_survey <- function(analysis_tables, config) {
-  if (!is.null(analysis_tables) && !is.null(analysis_tables$clean_survey$survey_clean)) {
-    return(analysis_tables$clean_survey$survey_clean)
+  if (!is.null(analysis_tables) && !is.null(analysis_tables$clean_survey$survey_analysis)) {
+    return(analysis_tables$clean_survey$survey_analysis)
   }
-  path <- file.path(codezero_output_stage_dir(config, "cleaned_data", "data"), "survey_clean.csv")
-  if (!file.exists(path)) {
-    stop("Missing cleaned survey table: ", path, call. = FALSE)
+  survey_path <- file.path(
+    codezero_output_stage_dir(config, "cleaned_data", "data"),
+    "survey_clean.csv"
+  )
+  scope_path <- file.path(
+    codezero_output_stage_dir(config, "cleaned_data", "audit"),
+    "survey_central7_scope_audit.csv"
+  )
+  if (!file.exists(survey_path) || !file.exists(scope_path)) {
+    stop("Missing cleaned survey or central-seven scope audit.", call. = FALSE)
   }
-  read.csv(path, check.names = FALSE)
+  survey <- read.csv(survey_path, check.names = FALSE)
+  scope <- read.csv(scope_path, check.names = FALSE)
+  included_ids <- as.character(scope$response_id[scope$included_in_central_7 %in% TRUE])
+  survey[as.character(survey$Vrid) %in% included_ids, , drop = FALSE]
 }
 
 load_customer_pickup_context <- function(analysis_tables, config) {
@@ -574,19 +584,23 @@ build_customer_survey_analysis_table_audit <- function(survey,
     table = c(
       "customer_survey_respondent_themes",
       "customer_survey_checkbox_long",
-      "survey_clean_source"
+      "survey_central7_analysis_source"
     ),
     row_grain = c(
       "one row per survey response",
       "one row per checked respondent-checkbox option",
-      "one row per raw survey response"
+      "one row per central-seven survey response"
     ),
     rows = c(nrow(survey_respondent_themes), nrow(survey_checkbox_long), nrow(survey)),
-    source = c("outputs/03_cleaned_data/data/survey_clean.csv", "outputs/03_cleaned_data/data/survey_clean.csv", "data/raw/survey.sav"),
+    source = c(
+      "outputs/03_cleaned_data/data/survey_clean.csv + central-seven scope audit",
+      "outputs/03_cleaned_data/data/survey_clean.csv + central-seven scope audit",
+      "outputs/03_cleaned_data/data/survey_clean.csv + central-seven scope audit"
+    ),
     assumptions = c(
       "SPSS value labels are converted to readable fields while numeric scale values are retained for satisfaction and NPS.",
       "Unchecked checkbox options are omitted from the long table; use the question map and respondent table for denominators.",
-      "Raw SPSS labels are the authority for question text, value labels, and checkbox identification."
+      "Raw SPSS labels are the authority for question text, value labels, and checkbox identification; the linkage workbook supplies pickup-point eligibility."
     ),
     stringsAsFactors = FALSE
   )
@@ -616,7 +630,8 @@ build_customer_survey_analysis_table_notes <- function(audit) {
     "## Caveats",
     "",
     "- The checkbox-long table contains checked options only; denominators come from the respondent table.",
-    "- Open text remains in `survey_clean.csv` for manual qualitative review and is not summarized in the analysis-ready respondent table.",
+    "- Open text remains in the full `survey_clean.csv` for manual qualitative review and is not summarized in the analysis-ready respondent table.",
+    "- The analysis-ready tables use 122 verified central-seven respondents; the 19 Ullern, Rosenholm, and Hauketo responses remain in the full cleaned source and scope audit.",
     "- These outputs do not support causal interpretation by themselves."
   )
 }
@@ -3703,12 +3718,12 @@ build_customer_behavior_descriptive_notes <- function(survey_overview,
     "",
     "## Caveats",
     "",
-    "- Survey percentages are descriptive and use all 141 survey rows as the denominator for checkbox questions.",
+    paste0("- Survey percentages are descriptive and use the ", responses, " central-seven survey rows as the denominator for checkbox questions."),
     "- The survey contains reported travel time to the pickup point, not direct distance in kilometers; mode-plus-time radius support uses assumed effective speeds and first-pass city-circuity factors to classify broad 1 km and 3 km straight-line-equivalent support categories.",
     "- The radius-support categories are exploratory evidence for treating 1 km as conservative/local and 3 km as extended-access sensitivity; they are not exact customer distances, not observed address distances, and not walking-network catchments.",
     "- Broad travel-time bins can cross the 1 km or 3 km threshold, so boundary-sensitive classifications should be interpreted cautiously.",
     "- Driver-observation percentages use the aggregated order count as denominator and should be treated as observed pickup behavior, not a complete survey substitute.",
-    "- Pickup-point context is site-level context and is not yet joined to individual survey respondents."
+    "- The linkage workbook identifies each respondent's pickup point for central-seven eligibility, but home coordinates and driver-observation records remain unlinked."
   )
 }
 
@@ -4603,7 +4618,7 @@ build_customer_current_footprint_survey_scenarios <- function(
         6
       ),
       survey_order_unit_rule = "one eligible survey pickup response represents one CCNY order-equivalent",
-      source_population = "CCNY customer survey respondents; not linked to driver/register rows",
+      source_population = "Central-seven CCNY customer survey respondents; pickup-point-linked for eligibility only and not linked to driver/register rows",
       interpretation_status = "exploratory_current_footprint_scenario_not_causal_or_claim_ready",
       stringsAsFactors = FALSE
     )
@@ -4630,7 +4645,7 @@ build_customer_current_footprint_assumption_audit <- function() {
       "level3_integration"
     ),
     primary_rule = c(
-      "Use only survey records with answered outward and return mode groups; report the eligible denominator.",
+      "Use only the 122 verified central-seven survey records, then require answered outward and return mode groups and report the eligible denominator.",
       "Treat one eligible survey pickup response as one CCNY order-equivalent for scaling.",
       "Interpret var109 as one-way travel time to the pickup point; use it for dedicated trips only.",
       "Interpret SPSS code 4 as 21-40 minutes with midpoint 30.5 minutes, preserving the raw code and source label.",
@@ -4646,7 +4661,7 @@ build_customer_current_footprint_assumption_audit <- function() {
     ),
     sensitivity_rule = c(
       "No denominator sensitivity beyond the documented mode eligibility audit.",
-      "Retain as an explicit scaling assumption; no verified order linkage exists.",
+      "Retain as an explicit scaling assumption; the verified workbook link is used for site eligibility, not to match survey responses to operational route rows.",
       "One-direction car cases count one leg; two-direction car cases count two legs.",
       "Repeat using the literal 21-30-minute label midpoint of 25.5 minutes.",
       "Speed sensitivities at 15 and 25 km/h.",
@@ -4657,7 +4672,7 @@ build_customer_current_footprint_assumption_audit <- function() {
       "Repeat treating the unknown trip as combined/no-extra and as dedicated.",
       "15 and 25 km/h one-factor sensitivities.",
       "Driver observations remain a separate future triangulation source after source-protocol review.",
-      "Run separately for full Oslo/pilot and central 7 / 3 km; central transfer has no respondent-site linkage."
+      "Run separately for full Oslo/pilot and central 7 / 3 km; the central subset is site-verified, but it is not linked to individual operational routes or home origins."
     ),
     evidence_status = rep("approved_exploratory_assumption_not_claim_ready", 13),
     stringsAsFactors = FALSE
@@ -4710,8 +4725,8 @@ build_customer_current_footprint_level3_comparison <- function(
   )
   combined$survey_to_operational_scope_rule <- ifelse(
     combined$model_scope_id == "central7_3km_l3",
-    "survey average transferred to central 7 / 3 km without respondent-pickup-point linkage",
-    "survey average transferred to full Oslo/pilot CCNY orders without respondent-order linkage"
+    "central-seven survey average transferred to central 7 / 3 km; site eligibility verified but no individual route or home-origin match",
+    "central-seven survey average transferred to full Oslo/pilot CCNY orders as a destination-geography-mismatched supporting scenario"
   )
   combined$operational_level3_baseline_modified <- FALSE
   combined$p3_modified_or_refit <- FALSE
@@ -4751,13 +4766,13 @@ build_customer_current_footprint_notes <- function(survey_scenarios,
     "",
     paste0("- Survey records: ", primary_survey$n_survey_records, "."),
     paste0("- Records with both outward and return mode groups answered: ", primary_survey$n_mode_eligible, "."),
-    paste0("- Primary analysis denominator after excluding one car user with unknown trip type: ", primary_survey$n_analysis_eligible, "."),
+    paste0("- Primary analysis denominator after applying the unknown-trip-type rule: ", primary_survey$n_analysis_eligible, "; excluded mode-eligible car users with unknown trip type: ", primary_survey$n_unknown_trip_car, "."),
     paste0("- Any car on either leg: ", primary_survey$n_any_car, "; both car legs: ", primary_survey$n_car_both_legs, "; one car leg: ", primary_survey$n_car_one_leg, "."),
     paste0("- Dedicated car trips: ", primary_survey$n_dedicated_car, "; combined car trips: ", primary_survey$n_combined_car, "; unknown trip type: ", primary_survey$n_unknown_trip_car, "."),
     "",
     "## Primary Rules",
     "",
-    "- One eligible survey pickup response is treated as one CCNY order-equivalent; there is no verified survey-order linkage.",
+    "- One eligible survey pickup response is treated as one CCNY order-equivalent. The linkage workbook verifies pickup-point eligibility and OrderId, but the scaling calculation is not an individual-level merge to operational route records.",
     "- SPSS travel-time code 4 is analytically interpreted as 21-40 minutes with a 30.5-minute midpoint. The original raw code and source label remain unchanged; the literal 21-30 interpretation is retained as a sensitivity.",
     "- The travel-time question is treated as one-way time to the pickup point. Dedicated trips count the observed number of car legs.",
     "- Effective urban car speed is 20 km/h, with 15 and 25 km/h sensitivities.",
@@ -4777,7 +4792,7 @@ build_customer_current_footprint_notes <- function(survey_scenarios,
     paste0("- Survey-derived marginal customer car travel: ", primary_survey$marginal_customer_car_km_per_order, " km per CCNY order-equivalent."),
     paste0("- Full Oslo/pilot Level 3: route-only ", round(full$observed_ccny_km_per_delivery, 3), " plus customer ", round(full$marginal_customer_car_km_per_order, 3), " = ", round(full$current_ccny_footprint_km_per_delivery, 3), " km per delivery; home route-only reference ", round(full$observed_home_km_per_delivery, 3), "."),
     paste0("- Central 7 / 3 km Level 3: route-only ", round(central$observed_ccny_km_per_delivery, 3), " plus customer ", round(central$marginal_customer_car_km_per_order, 3), " = ", round(central$current_ccny_footprint_km_per_delivery, 3), " km per delivery; home route-only reference ", round(central$observed_home_km_per_delivery, 3), "."),
-    "- The central result transfers the overall survey average to the central-seven scope without respondent-pickup-point linkage and is therefore a scenario, not a directly matched estimate.",
+    "- The central result uses only respondents verified at the seven central pickup points. It remains a scenario because customer home origins and individual operational routes are not matched.",
     "",
     "## Level 3 Guardrail",
     "",
@@ -4956,7 +4971,7 @@ build_counterfactual_v2_store_route_audit <- function(pickup_context,
       distance_method = "openrouteservice_driving_car_routed_roundtrip",
       distance_provider = "openrouteservice",
       route_profile = "driving-car",
-      origin_proxy_rule = "CCNY pickup point used as customer-origin proxy; survey respondents are not linked to pickup points or home coordinates.",
+      origin_proxy_rule = "CCNY pickup point used as customer-origin proxy; respondents are linked to pickup points for eligibility, but the approved store-distance scenario remains an unweighted site proxy and no home coordinates are used.",
       store_scope_rule = "Source owner confirmed Billingstad and Furuset as plausible store alternatives for Oslo respondents.",
       personal_location_data_used = FALSE,
       ready_for_emissions_claim = FALSE,
@@ -5202,6 +5217,7 @@ build_counterfactual_v2_components <- function(themes,
       abs(sum(allocation$fractional_allocation_pct) - 100) > 1e-4) {
     stop("Counterfactual v2 respondent-level fractional allocation must sum to 100%.", call. = FALSE)
   }
+  other_selector_n <- allocation$n[allocation$counterfactual_option == "Other"]
 
   rows <- list()
   row_index <- 1L
@@ -5248,9 +5264,9 @@ build_counterfactual_v2_components <- function(themes,
       store_origin_rule <- if (
         scenario$store_choice_scenario == "central7_nearest_store"
       ) {
-        "unweighted mean across the central seven after assigning each pickup-point proxy to its nearer approved store; no respondent-site or home-origin linkage"
+        "unweighted mean across the central seven after assigning each pickup-point proxy to its nearer approved store; respondent sites verify eligibility but are not used as weights, and home origins are unavailable"
       } else {
-        "unweighted mean across ten pickup-point proxies; no respondent-site or home-origin linkage"
+        "unweighted mean across ten pickup-point proxies retained as historical/full-scope context; current survey respondents are central-seven only and home origins are unavailable"
       }
       distance_basis <- c(
         "IKEA store trip" = store_distance_basis,
@@ -5264,7 +5280,7 @@ build_counterfactual_v2_components <- function(themes,
         "Home delivery" = "Customer travel to receive home delivery is set to zero; delivery-company route km is included.",
         "Post/parcel pickup" = "Parcel-carrier vehicle km and possible customer collection travel are omitted, biasing against a positive CCNY comparison.",
         "No IKEA purchase" = "A purchase from another retailer is possible but not measured; zero means no quantified IKEA-related vehicle km.",
-        "Other" = "Seven respondents checked other and five supplied text; no formal qualitative coding supports a distance estimate."
+        "Other" = paste0(other_selector_n, " central-seven respondents checked other; no formal qualitative coding supports a distance estimate.")
       )
 
       component <- allocation |>
@@ -5290,7 +5306,7 @@ build_counterfactual_v2_components <- function(themes,
           home_delivery_km_per_order = scope$observed_home_km_per_delivery,
           distance_basis = unname(distance_basis[counterfactual_option]),
           omitted_footprint_note = unname(omission_note[counterfactual_option]),
-          survey_order_unit_rule = "one of 141 counterfactual respondents represents one original CCNY order-equivalent",
+          survey_order_unit_rule = paste0("one of ", nrow(themes), " central-seven counterfactual respondents represents one original CCNY order-equivalent"),
           store_origin_rule = store_origin_rule,
           ready_for_emissions_claim = FALSE,
           ready_for_causal_claim = FALSE,
@@ -5454,8 +5470,8 @@ build_counterfactual_v2_level3_comparison <- function(components,
       ),
       survey_scope_rule = dplyr::if_else(
         model_scope_id == "central7_3km_l3",
-        "same Oslo survey allocation transferred to central scope without respondent-location linkage",
-        "same Oslo survey allocation transferred to full scope without respondent-order linkage"
+        "central-seven survey allocation transferred to central operational scope; site eligibility is verified but home origins and route rows are not individually matched",
+        "central-seven survey allocation transferred to full Oslo/pilot scope as a destination-geography-mismatched supporting scenario"
       ),
       operational_level3_baseline_modified = FALSE,
       p3_modified_or_refit = FALSE,
@@ -5487,30 +5503,30 @@ build_counterfactual_v2_assumption_audit <- function() {
       "level3_integration"
     ),
     primary_rule = c(
-      "Use the 141 CCNY survey respondents only; do not pool with 374 driver/register rows.",
+      "Use the 122 verified central-seven CCNY survey respondents only; exclude Ullern, Rosenholm, and Hauketo and do not pool with 374 driver/register rows.",
       "Treat one counterfactual respondent as one original CCNY order-equivalent.",
       "Split each respondent's total weight equally across all checked without-CCNY options.",
       "Treat IKEA Billingstad and IKEA Furuset as the two plausible store alternatives confirmed by the source owner.",
       "Allocate the store alternative 50% to Billingstad and 50% to Furuset.",
-      "Use the unweighted mean routed roundtrip across ten pickup-point origin proxies; respondents are not linked to sites or homes.",
+      "Retain the unweighted mean routed roundtrip across ten pickup-point origin proxies only as historical/full-scope context; respondents are site-linked for eligibility but not home-linked.",
       "For the conservative central-seven sensitivity, assign each central pickup-point proxy to the nearer of Billingstad and Furuset and average the seven routed roundtrips.",
-      "Use 62.5% store-car participation, the rounded fractional-weighted car-access share among store selectors.",
+      "Use the rounded fractional-weighted car-access share among central-seven store selectors as store-car participation.",
       "Count the full routed roundtrip for allocated car store trips; counterfactual trip chaining was not measured.",
       "Use the canonical observed home Level 3 km/delivery separately for full Oslo/pilot and central 7 / 3 km.",
       "Assign zero quantified km while explicitly omitting parcel-carrier and possible customer collection travel.",
       "Assign zero IKEA-related km; possible substitution to another retailer is unquantified.",
-      "Assign zero quantified km because seven checked other, only five supplied text, and no formal text coding supports distance.",
+      "Assign zero quantified km because no formal privacy-safe text coding supports a distance estimate.",
       "Compare with the primary respondent-level current CCNY footprint in both Level 3 scopes; do not modify route-only Level 3 or P3."
     ),
     sensitivity_rule = c(
       "No driver/register pooling sensitivity is promoted.",
-      "Retain as an explicit scaling assumption because no verified survey-order linkage exists.",
+      "Retain as an explicit scaling assumption because the verified linkage is used for eligibility, not individual operational-route matching.",
       "Raw checked shares remain descriptive audit context.",
       "No additional stores are included without source-owner evidence.",
       "Repeat as Billingstad-only and Furuset-only one-factor sensitivities.",
-      "Retain equal-site weighting until respondent-site or customer-origin evidence becomes available.",
+      "Retain equal-site weighting as the pre-specified distance rule; respondent-site weighting would be a separate methodological change and customer origins remain unavailable.",
       "Treat this as a central-geography lower-bound sensitivity, not as an observed respondent route or a matched estimate.",
-      "Repeat at 40.8% current-pickup car proxy and 100% all-car upper scenario.",
+      "Repeat at the central-seven current-pickup car proxy and 100% all-car upper scenario.",
       "No combined-trip attenuation is applied because the survey did not measure hypothetical store-trip chaining.",
       "Report both scopes rather than selecting one as a universal survey match.",
       "Zero is a conservative omission with respect to a positive CCNY comparison, not evidence of no footprint.",
@@ -5566,7 +5582,7 @@ build_counterfactual_v2_notes <- function(components,
     "",
     "## Purpose And Status",
     "",
-    "This versioned exploratory scenario compares the implemented respondent-level current CCNY footprint with what the 141 surveyed CCNY customers said they might have done without CCNY. It is vehicle-km arithmetic, not a causal effect, emissions result, or final net-impact claim.",
+    paste0("This versioned exploratory scenario compares the implemented respondent-level current CCNY footprint with what the ", full$n_survey_records, " verified central-seven survey respondents said they might have done without CCNY. It is vehicle-km arithmetic, not a causal effect, emissions result, or final net-impact claim."),
     "",
     "## Survey Allocation",
     "",
@@ -5584,7 +5600,7 @@ build_counterfactual_v2_notes <- function(components,
     paste0("- Car-share sensitivities are ", low_car, "% from current pickup-car use and 100% as an upper scenario."),
     "- Billingstad-only and Furuset-only are store-choice sensitivities. The 50/50 split can be replaced if stronger Oslo store-choice evidence becomes available.",
     paste0("- A conservative central-seven sensitivity assigns each central pickup-point proxy to its nearer approved store and averages the seven routes (", central_nearest_distance$mean_store_roundtrip_km, " km roundtrip)."),
-    "- Respondents are not linked to pickup points or home origins, and the questionnaire did not measure whether a hypothetical store trip would be combined with another purpose.",
+    "- Respondents are linked to pickup points for central-seven eligibility, but not to home origins; the questionnaire did not measure whether a hypothetical store trip would be combined with another purpose.",
     "",
     "## Other Alternatives",
     "",
@@ -5600,7 +5616,7 @@ build_counterfactual_v2_notes <- function(components,
     paste0("- Full Oslo/pilot counterfactual minus current: ", round(full$exploratory_counterfactual_minus_current_km_per_order, 3), " km/order-equivalent."),
     paste0("- Central 7 / 3 km current CCNY footprint: ", round(central$current_ccny_footprint_km_per_delivery, 3), " km/order-equivalent; without-CCNY counterfactual: ", round(central$counterfactual_vehicle_km_per_original_ccny_order, 3), "."),
     paste0("- Central 7 / 3 km counterfactual minus current: ", round(central$exploratory_counterfactual_minus_current_km_per_order, 3), " km/order-equivalent."),
-    "- The same Oslo survey allocation is transferred to both operational scopes because no verified geographic linkage supports separate survey estimates.",
+    "- The central-seven survey allocation is the publication-facing survey estimate. Applying it to the full Oslo/pilot operational scope is retained only as a supporting destination-geography-mismatched scenario.",
     "",
     "## Level 3 Guardrail",
     "",
@@ -5773,6 +5789,13 @@ build_counterfactual_v2_brief <- function(comparison,
     drop = FALSE
   ]
   current_survey <- current_primary[1, , drop = FALSE]
+  survey_n <- unique(primary_components$n_survey_records)
+  counterfactual_answered_n <- unique(primary_components$n_counterfactual_answered)
+  if (length(survey_n) != 1 || length(counterfactual_answered_n) != 1) {
+    stop("Counterfactual v2 brief requires one survey denominator.", call. = FALSE)
+  }
+  allocation_total_weight <- sum(allocation$fractional_allocation_weight, na.rm = TRUE)
+  other_selector_n <- allocation$n[allocation$counterfactual_option == "Other"]
   current_eligible <- current_footprint_components$analysis_eligible
   current_any_car <- current_footprint_components$any_car
   current_dedicated <- current_footprint_components$dedicated_trip
@@ -5863,8 +5886,8 @@ build_counterfactual_v2_brief <- function(comparison,
     "store_choice_all_furuset"
   )
   sensitivity_labels <- c(
-    "Primary: 50/50 stores, 62.5% car",
-    "40.8% store-car participation",
+    sprintf("Primary: 50/50 stores, %.1f%% car", primary_car$store_car_use_share_pct),
+    sprintf("%.1f%% store-car participation", current_pickup_car$store_car_use_share_pct),
     "100% store-car participation",
     "All store allocation to Billingstad",
     "All store allocation to Furuset"
@@ -5919,13 +5942,13 @@ build_counterfactual_v2_brief <- function(comparison,
     "",
     "| Input | Population and denominator | Unit used here |",
     "|---|---:|---|",
-    "| Without-CCNY choices | 141 survey respondents; all 141 checked at least one option | One respondent = one original CCNY order-equivalent |",
-    paste0("| Current CCNY customer travel | 141 survey records; ", current_survey$n_mode_eligible, " mode-eligible; ", current_survey$n_analysis_eligible, " in the primary calculation | Marginal customer car-km per eligible order-equivalent |"),
+    paste0("| Without-CCNY choices | ", survey_n, " verified central-seven survey respondents; ", counterfactual_answered_n, " checked at least one option | One respondent = one original CCNY order-equivalent |"),
+    paste0("| Current CCNY customer travel | ", survey_n, " verified central-seven survey records; ", current_survey$n_mode_eligible, " mode-eligible; ", current_survey$n_analysis_eligible, " in the primary calculation | Marginal customer car-km per eligible order-equivalent |"),
     paste0("| Full Oslo/pilot Level 3 operations | ", current_full$ccny_deliveries, " CCNY deliveries and ", current_full$home_deliveries, " home deliveries | Observed route-km per completed delivery |"),
     paste0("| Central 7 / 3 km Level 3 operations | ", current_central$ccny_deliveries, " CCNY deliveries and ", current_central$home_deliveries, " home deliveries | Observed route-km per completed delivery |"),
     "| Driver/register observations | 374 rows | Kept separate and not used in this calculation |",
     "",
-    "The survey respondents, operational deliveries, and driver/register observations are not linked records and must not be interpreted as the same people or orders. Treating one survey respondent as one original CCNY order-equivalent is an explicit scaling assumption.",
+    "The linkage workbook is used to verify respondent pickup-point eligibility and provides an OrderId, but the survey, operational route, and driver/register tables remain different analytical grains. Treating one survey respondent as one original CCNY order-equivalent is an explicit scaling assumption, not an individual route-level merge.",
     "",
     "## Step 1: Questionnaire Answers And Fractional Allocation",
     "",
@@ -5933,18 +5956,18 @@ build_counterfactual_v2_brief <- function(comparison,
     "",
     "Working translation: If Click and Collect Near You had not been an option, how would you otherwise have obtained the product(s)? The five alternatives were checkboxes, so respondents could select more than one.",
     "",
-    "For respondent `i`, let `k_i` be the number of checked alternatives. Each checked alternative receives weight `1 / k_i`. Therefore every respondent contributes total weight 1, whether they selected one option or several. The option weights sum to 141 order-equivalents and 100%.",
+    paste0("For respondent `i`, let `k_i` be the number of checked alternatives. Each checked alternative receives weight `1 / k_i`. Therefore every respondent contributes total weight 1, whether they selected one option or several. The option weights sum to ", sprintf("%.6f", allocation_total_weight), " order-equivalents and 100%."),
     "",
     "| Alternative | Clean analysis column | Raw selectors | Raw checkbox share | Fractional order-equivalents | Fractional allocation |",
     "|---|---|---:|---:|---:|---:|",
     allocation_lines,
-    "| **Total fractional allocation** |  |  |  | **141.000000** | **100.000000%** |",
+    paste0("| **Total fractional allocation** |  |  |  | **", sprintf("%.6f", allocation_total_weight), "** | **100.000000%** |"),
     "",
     "Example: a respondent selecting two alternatives contributes 0.5 to each. Raw selector counts are shown for audit, but the vehicle-km calculation uses the fractional allocation.",
     "",
     "## Step 2: Store-Trip Distance",
     "",
-    "IKEA Billingstad and IKEA Furuset are the two source-owner-approved provisional store alternatives for Oslo respondents. Because respondent home locations and pickup-point linkage are unavailable, each of the ten public CCNY pickup points is used as an origin proxy. OpenRouteService driving-car roundtrips are averaged without site weighting.",
+    "IKEA Billingstad and IKEA Furuset are the two source-owner-approved provisional store alternatives. Respondent pickup points are verified for eligibility, but home locations are unavailable. The publication-facing central scenario therefore keeps the pre-specified unweighted seven-site nearest-store proxy; the ten-site 50/50 proxy is retained only as historical/full-scope context.",
     "",
     "| Pickup-point origin proxy | Billingstad roundtrip | Furuset roundtrip | 50/50 store average |",
     "|---|---:|---:|---:|",
@@ -5973,32 +5996,32 @@ build_counterfactual_v2_brief <- function(comparison,
     "",
     "`weighted vehicle-km per original order-equivalent = fractional allocation share × physical distance × vehicle-activity factor`",
     "",
-    "The vehicle-activity factor is 0.625 for the primary store component, 1 for home delivery, and 0 for alternatives whose vehicle activity is not quantified.",
+    paste0("The vehicle-activity factor is ", sprintf("%.3f", primary_car$store_car_use_share_pct / 100), " for the primary store component, 1 for home delivery, and 0 for alternatives whose vehicle activity is not quantified."),
     "Calculations use the underlying unrounded values; tables display six decimals, so recomputing exclusively from displayed rounded inputs can differ in the final decimal place.",
     "",
     "### Full Oslo/pilot Level 3",
     "",
-    "| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 141 order-equivalents |",
+    paste0("| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across ", survey_n, " order-equivalents |"),
     "|---|---:|---:|---:|---:|---:|---:|",
     component_lines(full_components),
     "",
     sprintf("- Store contribution: `%.6f × %.6f = %.6f`.", full_store$fractional_allocation_pct / 100, full_store$vehicle_km_per_allocated_option, full_store$weighted_vehicle_km_per_original_ccny_order),
     sprintf("- Home-delivery contribution: `%.6f × %.6f = %.6f`.", full_home$fractional_allocation_pct / 100, full_home$physical_distance_km_per_allocated_option, full_home$weighted_vehicle_km_per_original_ccny_order),
     sprintf("- Total without CCNY: `%.6f + %.6f + 0 + 0 + 0 = %.6f`.", full_store$weighted_vehicle_km_per_original_ccny_order, full_home$weighted_vehicle_km_per_original_ccny_order, full$counterfactual_vehicle_km_per_original_ccny_order),
-    sprintf("- Survey-total check: `(%.6f store + %.6f home) / 141 = %.6f vehicle-km per order-equivalent`.", full_store$vehicle_km_for_survey_order_equivalents, full_home$vehicle_km_for_survey_order_equivalents, full$counterfactual_vehicle_km_per_original_ccny_order),
+    sprintf("- Survey-total check: `(%.6f store + %.6f home) / %d = %.6f vehicle-km per order-equivalent`.", full_store$vehicle_km_for_survey_order_equivalents, full_home$vehicle_km_for_survey_order_equivalents, survey_n, full$counterfactual_vehicle_km_per_original_ccny_order),
     "",
     "### Central 7 / 3 km Level 3",
     "",
     "The survey and store terms are unchanged; only the scope-specific observed home-delivery route value changes.",
     "",
-    "| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 141 order-equivalents |",
+    paste0("| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across ", survey_n, " order-equivalents |"),
     "|---|---:|---:|---:|---:|---:|---:|",
     component_lines(central_components),
     "",
     sprintf("- Store contribution: `%.6f`.", full_store$weighted_vehicle_km_per_original_ccny_order),
     sprintf("- Home-delivery contribution: `%.6f × %.6f = %.6f`.", central_home$fractional_allocation_pct / 100, central_home$physical_distance_km_per_allocated_option, central_home$weighted_vehicle_km_per_original_ccny_order),
     sprintf("- Total without CCNY: `%.6f + %.6f + 0 + 0 + 0 = %.6f`.", full_store$weighted_vehicle_km_per_original_ccny_order, central_home$weighted_vehicle_km_per_original_ccny_order, central$counterfactual_vehicle_km_per_original_ccny_order),
-    sprintf("- Survey-total check: `(%.6f store + %.6f home) / 141 = %.6f vehicle-km per order-equivalent`.", full_store$vehicle_km_for_survey_order_equivalents, central_home$vehicle_km_for_survey_order_equivalents, central$counterfactual_vehicle_km_per_original_ccny_order),
+    sprintf("- Survey-total check: `(%.6f store + %.6f home) / %d = %.6f vehicle-km per order-equivalent`.", full_store$vehicle_km_for_survey_order_equivalents, central_home$vehicle_km_for_survey_order_equivalents, survey_n, central$counterfactual_vehicle_km_per_original_ccny_order),
     "",
     "## Step 5: Current CCNY Comparator",
     "",
@@ -6022,7 +6045,7 @@ build_counterfactual_v2_brief <- function(comparison,
     sprintf("- Full Oslo/pilot current CCNY: `%.6f observed route-km/delivery + %.6f customer km = %.6f`.", full$observed_ccny_km_per_delivery, full$marginal_customer_car_km_per_current_ccny_order, full$current_ccny_footprint_km_per_delivery),
     sprintf("- Central 7 / 3 km current CCNY: `%.6f observed route-km/delivery + %.6f customer km = %.6f`.", central$observed_ccny_km_per_delivery, central$marginal_customer_car_km_per_current_ccny_order, central$current_ccny_footprint_km_per_delivery),
     "",
-    "The current calculation uses 139 eligible responses, whereas the without-CCNY allocation uses all 141 counterfactual respondents. The denominators are deliberately reported separately and are not pooled.",
+    paste0("The current calculation uses ", current_survey$n_analysis_eligible, " eligible responses, whereas the without-CCNY allocation uses ", counterfactual_answered_n, " counterfactual respondents. The denominators are deliberately reported separately and are not pooled."),
     "",
     "## Step 6: Primary Comparison",
     "",
@@ -6047,7 +6070,7 @@ build_counterfactual_v2_brief <- function(comparison,
     "",
     "- **Post/parcel pickup:** 0 quantified km. Parcel-carrier vehicle-km and possible customer collection travel are omitted; zero does not mean no transport.",
     "- **No IKEA purchase:** 0 quantified IKEA-related km. A substitute purchase or trip to another retailer is possible but unmeasured.",
-    "- **Other:** 0 quantified km. Seven respondents checked other, five supplied text, and no formal privacy-safe qualitative coding supports a distance estimate.",
+    paste0("- **Other:** 0 quantified km. ", other_selector_n, " central-seven respondents checked other, and no formal privacy-safe qualitative coding supports a distance estimate."),
     "- **Non-car store trips:** outside this vehicle-km calculation.",
     "",
     "When omitted activity would be non-negative, these zeros lower the quantified without-CCNY total. Other assumptions, including the full store roundtrip and origin proxies, should not be described as inherently conservative.",
@@ -6067,10 +6090,10 @@ build_counterfactual_v2_brief <- function(comparison,
     "",
     "## Report-Writing Boundary",
     "",
-    "A defensible chapter description is that, under the approved exploratory assumptions, quantified current CCNY vehicle-km are lower than quantified without-CCNY vehicle-km in both operational scopes and all listed one-factor sensitivities. The chapter must also state the unlinked survey/order scaling, proxy origins, provisional 50/50 store split, car-participation proxy, and zero-coded omissions.",
+    "A defensible chapter description is that, under the approved exploratory assumptions, quantified current CCNY vehicle-km are lower than quantified without-CCNY vehicle-km in the central-seven publication scenario and the listed one-factor sensitivities. The chapter must also state the survey/order scaling, proxy origins, car-participation proxy, and zero-coded omissions.",
     "",
-    "- Survey respondents are not linked to pickup points, orders, or the driver/register rows.",
-    "- The same Oslo survey allocation is transferred to both operational scopes.",
+    "- Survey respondents are linked to pickup point and OrderId for eligibility, but not merged to operational route rows, home origins, or driver/register observations.",
+    "- The central-seven survey allocation is publication-facing; its application to the full Oslo/pilot operational scope is supporting destination-geography-mismatched context.",
     "- The Level 3 operational baseline and P3 are unchanged.",
     "- This remains exploratory and is not ready for an emissions, causal, or final net-impact claim.",
     "- The earlier Billingstad-only first-pass files remain historical and are not overwritten."

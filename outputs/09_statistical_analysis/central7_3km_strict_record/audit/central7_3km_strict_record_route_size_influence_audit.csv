@@ -1,21 +1,21 @@
 "model_id","analysis_sample","influence_rank","route_key","delivery_mode","completed_delivery_rows","route_distance_km","km_per_completed_delivery","max_absolute_approx_interaction_coefficient_change","route_distance_is_modelled","ccny_route_pattern_id"
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",1,"M410812-06","home_delivery",1,55.93,55.93,0.578036449662716,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",2,"M402548-06","home_delivery",1,19.67,19.67,0.295506575477634,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",3,"M364172-01","home_delivery",2,17.14,8.57,0.185378023329627,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",4,"Uke 43:5:M345348-02","ccny",1,30.581,30.581,0.13507225954396,TRUE,"ccny_pattern_014"
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",5,"M349197-04","home_delivery",15,68.9,4.59333333333333,0.119881844715588,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",6,"M394190-06","home_delivery",9,125.15,13.9055555555556,0.108792358521526,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",7,"M348136-04","home_delivery",6,86.58,14.43,0.0804907896594174,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",8,"M341944-05","home_delivery",4,95.12,23.78,0.0725781223800498,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",9,"M339876-09","home_delivery",15,21.84,1.456,0.0691011582290966,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",10,"M378062-01","home_delivery",8,31.06,3.8825,0.0634032786005392,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",11,"M386108-03","home_delivery",5,40.07,8.014,0.0582316002770817,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",12,"M341944-07","home_delivery",3,71.23,23.7433333333333,0.0536602241526982,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",13,"M399146-07","home_delivery",2,64.73,32.365,0.0506745642226967,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",14,"M408772-02","home_delivery",3,35.62,11.8733333333333,0.0475931249120105,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",15,"M399668-05","home_delivery",5,52.23,10.446,0.0404184963364502,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",16,"Uke 6:2:M383899-03","ccny",3,38.905,12.9683333333333,0.0394799404278505,TRUE,"ccny_pattern_005"
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",17,"M387020-02","home_delivery",3,61.61,20.5366666666667,0.0386005456183841,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",18,"M419173-06","home_delivery",10,86.69,8.669,0.0381444773227814,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",19,"M346260-02","home_delivery",10,46.89,4.689,0.0356206888947429,FALSE,NA
-"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",20,"M402267-01","home_delivery",4,69.88,17.47,0.0353056808779988,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",1,"M410812-06","home_delivery",1,55.93,55.93,0.57833611102412,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",2,"M402548-06","home_delivery",1,19.67,19.67,0.295366965059454,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",3,"M364172-01","home_delivery",2,17.14,8.57,0.185331382265648,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",4,"Uke 43:5:M345348-02","ccny",1,30.581,30.581,0.13514432817868,TRUE,"ccny_pattern_014"
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",5,"M349197-04","home_delivery",15,68.9,4.59333333333333,0.119862324025248,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",6,"M394190-06","home_delivery",9,125.15,13.9055555555556,0.108793261065037,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",7,"M348136-04","home_delivery",6,86.58,14.43,0.080474333996386,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",8,"M341944-05","home_delivery",4,95.12,23.78,0.0725695230070793,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",9,"M339876-09","home_delivery",15,21.84,1.456,0.069101369967179,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",10,"M378062-01","home_delivery",8,31.06,3.8825,0.0634026545016501,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",11,"M386108-03","home_delivery",5,40.07,8.014,0.0582293066258253,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",12,"M341944-07","home_delivery",3,71.23,23.7433333333333,0.0536627495248779,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",13,"M399146-07","home_delivery",2,64.73,32.365,0.0506568142443861,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",14,"M408772-02","home_delivery",3,35.62,11.8733333333333,0.0475772129768761,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",15,"M399668-05","home_delivery",5,52.23,10.446,0.0404334097273477,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",16,"Uke 6:2:M383899-03","ccny",3,38.905,12.9683333333333,0.0395778569557627,TRUE,"ccny_pattern_005"
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",17,"M387020-02","home_delivery",3,61.61,20.5366666666667,0.0385938932752372,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",18,"M419173-06","home_delivery",10,86.69,8.669,0.0381444243146017,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",19,"M346260-02","home_delivery",10,46.89,4.689,0.0356210153999938,FALSE,NA
+"R1_mode_by_flexible_delivery_count","central7_3km_strict_record_shared_count_support",20,"M402267-01","home_delivery",4,69.88,17.47,0.0353024951509212,FALSE,NA

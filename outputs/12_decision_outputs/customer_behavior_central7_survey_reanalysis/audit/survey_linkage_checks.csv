@@ -1,0 +1,7 @@
+"check_id","expected_value","observed_value","passed"
+"complete_linkage_rows",141,141,TRUE
+"survey_rows",141,141,TRUE
+"survey_rows_matched_once",141,141,TRUE
+"unclassified_survey_pickup_points",0,0,TRUE
+"central7_included_rows",122,122,TRUE
+"cancelled_edge_site_excluded_rows",19,19,TRUE

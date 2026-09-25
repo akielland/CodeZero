@@ -71,9 +71,10 @@ test_that("load_raw_data loads actual data objects", {
   expect_gt(nrow(raw_data$home_delivery), 0)
   expect_gt(nrow(raw_data$route_orders), 0)
   expect_gt(nrow(raw_data$survey), 0)
+  expect_equal(nrow(raw_data$survey_order_linkage), 157)
   expect_gt(nrow(raw_data$pickup_context), 0)
   expect_gt(nrow(raw_data$driver_observations), 0)
-  expect_null(raw_data$survey_order_match)
+  expect_true(all(c("Response ID", "Status", "Leveringspunkt", "OrderId") %in% names(raw_data$survey_order_linkage)))
 })
 
 test_that("first-pass outputs are still present", {
@@ -108,6 +109,9 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
   expected_outputs <- c(
     "outputs/03_cleaned_data/audit/survey_question_map.csv",
     "outputs/03_cleaned_data/audit/survey_checkbox_group_profile.csv",
+    "outputs/03_cleaned_data/audit/survey_central7_scope_audit.csv",
+    "outputs/03_cleaned_data/audit/survey_central7_scope_counts.csv",
+    "outputs/03_cleaned_data/audit/survey_central7_linkage_checks.csv",
     "outputs/03_cleaned_data/docs/survey_cleaning_readiness.md",
     "outputs/07_analysis_ready/data/customer_behavior/customer_survey_respondent_themes.csv",
     "outputs/07_analysis_ready/data/customer_behavior/customer_survey_checkbox_long.csv",
@@ -206,7 +210,10 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
   ) %in% question_map$theme))
   expect_false("unclassified_review" %in% question_map$theme)
   expect_true(all(c("var97", "var98", "var99", "var100", "var101", "var103") %in% checkbox_groups$question_group))
-  expect_equal(nrow(respondent_themes), nrow(raw_data$survey))
+  expect_equal(nrow(respondent_themes), nrow(clean_survey_data$survey_analysis))
+  expect_equal(nrow(respondent_themes), 122)
+  expect_equal(sum(!clean_survey_data$survey_central7_scope_audit$included_in_central_7), 19)
+  expect_true(all(clean_survey_data$survey_central7_linkage_checks$passed))
   expect_true(all(c(
     "respondent_id",
     "satisfaction_score",
@@ -608,12 +615,12 @@ test_that("survey labels and checkbox groups are analysis-ready before interpret
     fixed = TRUE
   )))
   expect_true(any(grepl("IKEA store trips", counterfactual_brief, fixed = TRUE)))
-  expect_true(any(grepl("Baseline counterfactual vehicle-km per original CCNY delivery: 20.414872", counterfactual_brief, fixed = TRUE)))
-  expect_true(any(grepl("Baseline CCNY vehicle-km per original CCNY delivery: 4.917627", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("Baseline counterfactual vehicle-km per original CCNY delivery: 20.089114", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("Baseline CCNY vehicle-km per original CCNY delivery: 4.830221", counterfactual_brief, fixed = TRUE)))
   expect_true(any(grepl("Baseline store-trip component", counterfactual_brief, fixed = TRUE)))
-  expect_true(any(grepl("16.665788 vehicle-km per original CCNY delivery", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("16.622748 vehicle-km per original CCNY delivery", counterfactual_brief, fixed = TRUE)))
   expect_true(any(grepl("Baseline home-delivery component", counterfactual_brief, fixed = TRUE)))
-  expect_true(any(grepl("3.749084 vehicle-km per original CCNY delivery", counterfactual_brief, fixed = TRUE)))
+  expect_true(any(grepl("3.466366 vehicle-km per original CCNY delivery", counterfactual_brief, fixed = TRUE)))
   expect_true(any(grepl("original CCNY delivery-equivalent", counterfactual_brief, fixed = TRUE)))
   expect_true(any(grepl("ready_for_emissions_claim = FALSE", counterfactual_brief, fixed = TRUE)))
   expect_true(any(grepl(

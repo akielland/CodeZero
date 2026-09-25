@@ -8,7 +8,7 @@ These notes follow the VDS order: source quality, analysis-ready tables, descrip
 
 - Counted: satisfaction labels and NPS categories from the respondent-level survey table.
 - Denominator: all survey responses.
-- Key descriptive pattern: 85.1% are quite or very satisfied; 53.9% are NPS promoters.
+- Key descriptive pattern: 84.5% are quite or very satisfied; 54.9% are NPS promoters.
 - Caveat: satisfaction is useful for experience context, not for route-efficiency or emissions claims.
 - Scenario readiness: descriptive only.
 
@@ -16,8 +16,8 @@ These notes follow the VDS order: source quality, analysis-ready tables, descrip
 
 - Counted: self-reported checkbox modes for travel to and from the pickup point, plus travel time and trip type.
 - Denominator: all survey responses for mode shares; checkbox percentages can sum above 100.
-- Key descriptive pattern: 54.6% report walking to pickup and 27.7% report any car use to pickup.
-- Combined-trip share is 27%, which matters before assigning customer travel to CCNY.
+- Key descriptive pattern: 59.8% report walking to pickup and 18.9% report any car use to pickup.
+- Combined-trip share is 25.4%, which matters before assigning customer travel to CCNY.
 - Caveat: survey mode is respondent self-report; driver observations are aggregated order observations.
 - Scenario readiness: candidate input after survey-driver reconciliation.
 
@@ -25,7 +25,7 @@ These notes follow the VDS order: source quality, analysis-ready tables, descrip
 
 - Counted: checked responses to what customers say they would have done if CCNY was unavailable.
 - Denominator: all survey responses; multiple options were allowed.
-- Key descriptive pattern: largest checked option is IKEA store trip at 51.1%.
+- Key descriptive pattern: largest checked option is IKEA store trip at 50.8%.
 - Caveat: stated counterfactual choices are not observed behavior and do not sum to 100.
 - Scenario readiness: candidate input requiring explicit allocation assumptions.
 
@@ -49,7 +49,7 @@ These notes follow the VDS order: source quality, analysis-ready tables, descrip
 
 - Counted: survey pickup-mode shares against driver-observed pickup-mode order shares.
 - Denominator: survey respondents versus observed orders.
-- Rows needing review before scenario use: 2.
+- Rows needing review before scenario use: 0.
 - Caveat: do not force these sources into one estimate without documenting denominator and grain differences.
 - Scenario readiness: use the scenario input table as a candidate assumption table, not an emissions result.
 

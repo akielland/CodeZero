@@ -3,3 +3,5 @@
 "ccny RouteSlug in route_orders RouteSlug",275,159
 "home_delivery OrderId in route_orders OrderId",24005,12888
 "home_delivery RouteID in route_orders RouteID",3981,1987
+"survey Vrid in complete survey-linkage Response ID",141,141
+"complete survey-linkage OrderId in ccny OrderId",141,141

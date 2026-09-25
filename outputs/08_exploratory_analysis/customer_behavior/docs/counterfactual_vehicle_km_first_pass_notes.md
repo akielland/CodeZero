@@ -10,7 +10,7 @@ This output estimates exploratory vehicle-km for what surveyed CCNY customers sa
 - This first pass uses respondent-level fractional allocation from `customer_travel_counterfactual_allocation_review.csv`.
 - Each respondent contributes total weight 1 across selected options: one selected option gets 1, two selected options get 0.5 each, three selected options get 0.333 each, and so on.
 - Raw checked response shares are retained for descriptive audit, but they are not used as the model allocation because they give more total influence to respondents who selected more options.
-- Raw checked response shares sum to 134.8%; fractional model allocation sums to 100%.
+- Raw checked response shares sum to 133.5%; fractional model allocation sums to 100%.
 - The fractional allocation is a modelling convenience for exploratory arithmetic, not observed single-choice behavior.
 
 ## Delivery-Equivalent Denominator
@@ -42,15 +42,15 @@ This output estimates exploratory vehicle-km for what surveyed CCNY customers sa
 
 ## First-Pass Results
 
-- Low counterfactual vehicle-km: 32937.209.
-- Baseline counterfactual vehicle-km: 45994.706.
-- High counterfactual vehicle-km: 63376.611.
-- Low/baseline/high counterfactual vehicle-km per original CCNY delivery: 14.619267/20.414872/28.129876.
-- CCNY low/baseline/high vehicle-km per original CCNY delivery: 4.515087/4.917627/5.673867.
-- Low/baseline/high CCNY minus counterfactual vehicle-km per original CCNY delivery: -10.10418/-15.497245/-22.456009.
-- Baseline store-trip component: 37548.02 vehicle-km.
-- Baseline home-delivery component: 8446.686 vehicle-km.
-- Baseline exploratory CCNY minus counterfactual vehicle-km difference: -34915.293.
+- Low counterfactual vehicle-km: 32236.998.
+- Baseline counterfactual vehicle-km: 45260.774.
+- High counterfactual vehicle-km: 62597.789.
+- Low/baseline/high counterfactual vehicle-km per original CCNY delivery: 14.308477/20.089114/27.784194.
+- CCNY low/baseline/high vehicle-km per original CCNY delivery: 4.519008/4.830221/5.300716.
+- Low/baseline/high CCNY minus counterfactual vehicle-km per original CCNY delivery: -9.789469/-15.258893/-22.483478.
+- Baseline store-trip component: 37451.051 vehicle-km.
+- Baseline home-delivery component: 7809.723 vehicle-km.
+- Baseline exploratory CCNY minus counterfactual vehicle-km difference: -34378.287.
 
 ## Where Results Are
 

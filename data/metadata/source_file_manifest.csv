@@ -2,6 +2,7 @@
 "active_file","data/raw/Code Zero Ordre data (Okt 2025-April 2026).xlsx","active","Expected active raw file."
 "active_file","data/raw/RouteOrders_okt 2025-Jan 2026.xlsx","active","Expected active raw file."
 "active_file","data/raw/survey.sav","active","Expected active raw file."
+"active_file","data/raw/Rådatafil_270326_TME.xlsx","active","Expected active raw file."
 "active_file","data/raw/Pick up point context.csv","active","Expected active raw file."
 "active_file","data/raw/Sjåfør registrering av kunder CCNY Code Zero (Oct 2025- April 2026).xlsx","active","Expected active raw file."
 "active_directory","data/raw/Hjemmelevering Okt 2025-April 2026/*.xlsx","active","Expected active raw directory pattern."
@@ -12,4 +13,3 @@
 "active_file_in_directory","data/raw/Hjemmelevering Okt 2025-April 2026/Ordre total overikt oktober 25.xlsx","active","File discovered inside active raw directory `Hjemmelevering Okt 2025-April 2026`."
 "active_file_in_directory","data/raw/Hjemmelevering Okt 2025-April 2026/Ordrer totalt April 26.xlsx","active","File discovered inside active raw directory `Hjemmelevering Okt 2025-April 2026`."
 "active_file_in_directory","data/raw/Hjemmelevering Okt 2025-April 2026/Total ordre overikt november 25.xlsx","active","File discovered inside active raw directory `Hjemmelevering Okt 2025-April 2026`."
-"stored_excluded_file","data/raw/Rådatafil_270326_TME.xlsx","stored_excluded","Stored in raw data folder but excluded until provenance/relevance is confirmed."

@@ -3,6 +3,7 @@
 ## Scope
 
 - Raw survey rows: 141.
+- Central-seven analysis rows: 122; excluded cancelled-edge-site rows: 19.
 - Raw survey columns: 106.
 - Labelled checkbox columns: 58.
 - Checkbox question groups: 6.

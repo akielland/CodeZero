@@ -63,6 +63,10 @@ level3_time_per_delivery <- read_existing_csv("outputs/09_statistical_analysis/h
 level3_weight_overlap <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_weight_overlap_summary.csv")
 level3_p3_reporting <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv")
 level3_comparison_rationale <- read_existing_csv("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_comparison_scope_rationale.csv")
+weekly_orders_by_mode <- read_existing_csv("outputs/12_decision_outputs/weekly_orders_by_delivery_mode/tables/weekly_completed_orders_by_delivery_mode.csv")
+monthly_deliveries_by_mode <- read_existing_csv("outputs/12_decision_outputs/monthly_deliveries_by_delivery_mode/tables/monthly_completed_deliveries_by_delivery_mode.csv")
+customer_car_break_even <- read_existing_csv("outputs/12_decision_outputs/customer_car_break_even/tables/customer_car_break_even_scenarios.csv")
+customer_car_break_even_zone <- read_existing_csv("outputs/12_decision_outputs/customer_car_break_even/tables/customer_car_break_even_in_zone_sensitivity.csv")
 store_zone_reference <- read_existing_csv("outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_reference.csv")
 store_zone_summary <- read_existing_csv("outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_summary.csv")
 store_zone_comparison <- read_existing_csv("outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_comparison.csv")
@@ -70,6 +74,9 @@ store_zone_scope <- read_existing_csv("outputs/11_sensitivity_validation/store_z
 store_zone_map_figure <- project_path("outputs/11_sensitivity_validation/store_zone_access/figures/store_zone_fixed_crossings_map.png")
 store_zone_distance_figure <- project_path("outputs/11_sensitivity_validation/store_zone_access/figures/store_zone_access_km_per_delivery.png")
 level3_weight_overlap_figure <- project_path("outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/figures/level3_weight_overlap_by_mode.png")
+weekly_orders_by_mode_figure <- project_path("outputs/12_decision_outputs/weekly_orders_by_delivery_mode/figures/weekly_completed_orders_by_delivery_mode.png")
+monthly_deliveries_by_mode_figure <- project_path("outputs/12_decision_outputs/monthly_deliveries_by_delivery_mode/figures/monthly_completed_deliveries_by_delivery_mode.png")
+customer_car_break_even_figure <- project_path("outputs/12_decision_outputs/customer_car_break_even/figures/customer_car_break_even_central7.png")
 level3_weight_delivery_home <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "home_delivery", ][1, ]
 level3_weight_delivery_ccny <- level3_weight_overlap[level3_weight_overlap$record_grain == "individual_delivery" & level3_weight_overlap$delivery_mode == "ccny", ][1, ]
 level3_weight_route_home <- level3_weight_overlap[level3_weight_overlap$record_grain == "route_maximum" & level3_weight_overlap$delivery_mode == "home_delivery", ][1, ]
@@ -149,6 +156,41 @@ counterfactual_v2_central_sensitivity <- counterfactual_comparison_v2[
   ,
   drop = FALSE
 ]
+customer_car_break_even_current <- row_for(
+  customer_car_break_even,
+  model_scope_id = "central7_3km_l3",
+  distance_scenario_id = "current_observed_profile"
+)
+customer_car_break_even_oslo <- row_for(
+  customer_car_break_even,
+  model_scope_id = "central7_ccny_vs_full_oslo_home_l3",
+  distance_scenario_id = "current_observed_profile"
+)
+customer_car_break_even_selected <- customer_car_break_even[
+  customer_car_break_even$model_scope_id == "central7_3km_l3" &
+    customer_car_break_even$distance_scenario_id %in% c(
+      "current_observed_profile", "marginal_4km", "marginal_8km",
+      "marginal_10km", "marginal_15km", "marginal_20km"
+    ),
+  ,
+  drop = FALSE
+]
+customer_car_break_even_selected_oslo <- customer_car_break_even[
+  customer_car_break_even$model_scope_id ==
+    "central7_ccny_vs_full_oslo_home_l3" &
+    customer_car_break_even$distance_scenario_id %in%
+      customer_car_break_even_selected$distance_scenario_id,
+  ,
+  drop = FALSE
+]
+customer_car_break_even_selected_oslo <- customer_car_break_even_selected_oslo[
+  match(
+    customer_car_break_even_selected$distance_scenario_id,
+    customer_car_break_even_selected_oslo$distance_scenario_id
+  ),
+  ,
+  drop = FALSE
+]
 coverage_all_1km <- row_for(pickup_coverage, pickup_point_group = "all_10_pickup_points", catchment_radius_m = 1000)
 coverage_all_3km <- row_for(pickup_coverage, pickup_point_group = "all_10_pickup_points", catchment_radius_m = 3000)
 coverage_central_1km <- row_for(pickup_coverage, pickup_point_group = "central_7_pickup_points", catchment_radius_m = 1000)
@@ -156,6 +198,12 @@ coverage_central_1km <- row_for(pickup_coverage, pickup_point_group = "central_7
 closest_pair <- pickup_distances[which.min(pickup_distances$straight_line_distance_m), , drop = FALSE]
 overlap_1km_count <- sum(pickup_distances$overlaps_at_1km_radius, na.rm = TRUE)
 overlap_3km_count <- sum(pickup_distances$overlaps_at_3km_radius, na.rm = TRUE)
+weekly_ccny_counts <- weekly_orders_by_mode$ccny_completed_order_count[
+  is.finite(weekly_orders_by_mode$ccny_completed_order_count)
+]
+weekly_home_counts <- weekly_orders_by_mode$home_delivery_completed_order_count[
+  is.finite(weekly_orders_by_mode$home_delivery_completed_order_count)
+]
 ```
 
 # Purpose
@@ -247,6 +295,24 @@ The secondary route-size decomposition models route distance across the shared 1
 The central home-delivery route audit changes the status of the earlier cleaned central model. Only `r sum(central_home_record_audit$stop_numbers_start_at_one)` of `r nrow(central_home_record_audit)` records contain stop 1, `r sum(central_home_record_audit$stop_number_sequence_continuous)` contain the complete numbered sequence from 1 through the visible maximum, and `r sum(central_home_record_audit$strict_record_inclusion)` can be certified as continuous Pickup-to-Return records. An incomplete record cannot establish that every route stop is inside the central catchment, and its recorded route distance may not correspond to its visible completed-delivery denominator. The former cleaned central P0-P4 and R1 results are therefore retained as recorded-file sensitivities rather than the preferred internally valid central analysis.
 
 The current Level 3 models now use the visible-position denominator throughout. In the primary central comparison, `r level3_p3_central$home_routes` home routes / `r level3_p3_central$home_deliveries` verified deliveries are compared with `r level3_p3_central$ccny_routes` CCNY routes / `r level3_p3_central$ccny_deliveries` deliveries. Observed aggregate intensity is `r fmt(level3_p3_central$observed_home_km_per_delivery, 3)` km per home delivery versus `r fmt(level3_p3_central$observed_ccny_km_per_delivery, 3)` for CCNY. Payload-adjusted P3 standardizes to `r fmt(level3_p3_central$p3_adjusted_home_km_per_delivery, 3)` versus `r fmt(level3_p3_central$p3_adjusted_ccny_km_per_delivery, 3)` and gives a CCNY/home ratio of `r fmt(level3_p3_central$p3_ccny_home_ratio, 3)` (95% route-robust CI `r fmt(level3_p3_central$p3_robust_conf_low, 3)` to `r fmt(level3_p3_central$p3_robust_conf_high, 3)`). Holding those `r level3_p3_oslo_benchmark$ccny_routes` central CCNY routes fixed and broadening home delivery to `r level3_p3_oslo_benchmark$home_routes` full Oslo/pilot routes gives a P3 ratio of `r fmt(level3_p3_oslo_benchmark$p3_ccny_home_ratio, 3)` (`r fmt(level3_p3_oslo_benchmark$p3_robust_conf_low, 3)` to `r fmt(level3_p3_oslo_benchmark$p3_robust_conf_high, 3)`). The all-ten historical ratio is `r fmt(level3_p3_full$p3_ccny_home_ratio, 3)`. These remain selected, origin-unmatched associations; the earlier 345-delivery strict-model files are retained as historical audit outputs.
+
+### Weekly Completed Orders In The Selected Sample
+
+The new weekly descriptive table uses the same primary Level 3 populations and counts verified completed-delivery positions as the operational order proxy. CCNY contributes `r sum(weekly_ccny_counts)` orders across `r length(weekly_ccny_counts)` observed weeks (mean `r fmt(mean(weekly_ccny_counts), 1)`; median `r fmt(median(weekly_ccny_counts), 1)`), while home delivery contributes `r sum(weekly_home_counts)` across `r length(weekly_home_counts)` observed weeks (mean `r fmt(mean(weekly_home_counts), 1)`; median `r fmt(median(weekly_home_counts), 1)`). The home series is sparse because it retains only central routes meeting the continuous Pickup-to-Return Level 3 rule. Blank mode-weeks remain missing and are not interpreted as zero service, so this is a selected-sample description rather than total weekly demand or mode share.
+
+```{r weekly-orders-by-mode-figure, out.width='100%', fig.cap='Verified completed-delivery positions by ISO week in the primary Level 3 comparison. Line breaks mark weeks without an eligible selected route for that mode.'}
+knitr::include_graphics(weekly_orders_by_mode_figure)
+```
+
+### Monthly Completed Deliveries With Nested Home Geography
+
+The monthly grouped bar chart keeps the continuing central-seven CCNY population separate from home delivery while showing both home scopes in one bar. The full height of each home bar is the full Oslo/pilot Level 3 count. Its lower segment is the central 7 / 3 km Level 3 route subset and its upper segment is the arithmetic remainder. Across the selected data, central-seven CCNY contributes `r sum(monthly_deliveries_by_mode$ccny_central7_completed_deliveries, na.rm = TRUE)` verified deliveries; full home delivery contributes `r sum(monthly_deliveries_by_mode$home_full_oslo_completed_deliveries, na.rm = TRUE)`, including `r sum(monthly_deliveries_by_mode$home_central7_3km_completed_deliveries, na.rm = TRUE)` on central 7 / 3 km routes.
+
+The central home definition is route-based: every visible geocodable delivery stop on the selected route is inside the seven-circle area. The remainder should not be read as individually verified outside-zone stops because mixed-geography routes may remain in it. May 2026 is a partial month with 15 selected CCNY deliveries on routes dated 2 May and no selected home route; the absent home bar is not interpreted as zero service.
+
+```{r monthly-deliveries-by-mode-figure, out.width='100%', fig.cap='Verified completed-delivery positions by calendar month. Home-delivery bars show the nested central 7 / 3 km Level 3 route subset within the full Oslo/pilot Level 3 total.'}
+knitr::include_graphics(monthly_deliveries_by_mode_figure)
+```
 
 A three-level StopNumber sensitivity now makes the denominator uncertainty explicit. In the central visible-stop scope, L1 gives `r fmt(central_stop_l1$aggregate_km_per_n, 2)` km per visible numbered completed Delivery position. L2 assumes every unexplained position before the final Return is a completed delivery after subtracting visible pickups, returns, breaks, charging events, and non-completed deliveries; this deliberately home-favourable bound gives `r fmt(central_stop_l2$aggregate_km_per_n, 2)`. L3, the strict continuous-record subset, gives `r fmt(central_stop_l3$aggregate_km_per_n, 2)`. The full Oslo/pilot L3 extension gives `r fmt(full_stop_l3$aggregate_km_per_n, 2)` for home delivery versus `r fmt(full_stop_ccny$aggregate_km_per_n, 2)` for all-ten-site CCNY; this is historical whole-pilot denominator context. The current Level 3 P0-P4 models use the same visible completed-position N as these L3 descriptive rows, including completed positions without shipment IDs. L2 is a bound, not a corrected delivery count, and L3 remains selected; neither resolves the geography of absent stops.
 
@@ -387,7 +453,47 @@ Median individual delivery weight is `r fmt(level3_weight_delivery_home$median_w
 
 ## Customer Behavior And Counterfactual Vehicle-Km
 
-Counterfactual v2 compares the implemented respondent-level current CCNY footprint with a without-CCNY scenario based on respondent-level fractional allocation of the 141 survey answers. For publication, the central comparison uses the seven central pickup-point proxies, assigns each to the nearer of Billingstad or Furuset, and applies the resulting 20.225571 km mean routed roundtrip with a 62.5% car-participation proxy. The earlier ten-site 50/50 scenario is retained as full-scope context and analysis lineage, not as the chapter's primary store-distance assumption.
+### Current CCNY Customer-Car Break-Even
+
+The current-footprint arithmetic makes the relevant threshold explicit. If `p` is the share of CCNY orders using a car and `d` is average *marginal* customer car km per car-using order, then total CCNY vehicle-km/order is `observed CCNY route km/delivery + p × d`. Marginal means added driving attributable to the pickup: a combined errand can add less than the full trip.
+
+In the primary central comparison, observed CCNY route intensity is `r fmt(customer_car_break_even_current$observed_ccny_km_per_delivery, 3)` km/delivery and observed home intensity is `r fmt(customer_car_break_even_current$observed_home_km_per_delivery, 3)`, leaving `r fmt(customer_car_break_even_current$customer_car_headroom_km_per_order, 3)` customer-car km/order of headroom. The current survey profile has `r customer_car_break_even_current$n_any_car` car users among `r customer_car_break_even_current$n_mode_eligible` mode-eligible respondents (`r fmt(customer_car_break_even_current$current_car_share_pct_exact, 1)`%) and `r fmt(customer_car_break_even_current$average_marginal_car_km_per_car_using_order, 3)` mean marginal km per car-using order. It adds `r fmt(customer_car_break_even_current$marginal_customer_car_km_per_order, 3)` km/order, giving `r fmt(customer_car_break_even_current$current_ccny_footprint_km_per_delivery, 3)` total CCNY vehicle-km/order versus `r fmt(customer_car_break_even_current$observed_home_km_per_delivery, 3)` for home.
+
+Holding the current marginal-distance profile and both route benchmarks fixed, the central break-even is `r fmt(customer_car_break_even_current$break_even_car_share_pct, 1)`% car use, equivalent to `r fmt(customer_car_break_even_current$expected_car_using_orders_at_break_even, 1)` expected or at least `r customer_car_break_even_current$minimum_whole_car_using_orders_to_reach_or_exceed_break_even` whole car-using orders among 121. The current customer-car component uses about `r fmt(100 * customer_car_break_even_current$marginal_customer_car_km_per_order / customer_car_break_even_current$customer_car_headroom_km_per_order, 1)`% of the available route-km headroom. Holding the same central-seven CCNY baseline fixed and comparing it with the deliberately geography-unmatched total Oslo/pilot home benchmark of `r fmt(customer_car_break_even_oslo$observed_home_km_per_delivery, 2)` km/order gives a current-profile threshold of `r fmt(customer_car_break_even_oslo$break_even_car_share_pct, 1)`%. This is supporting sensitivity evidence only.
+
+For the specific question of driving *inside* Oslo, the available data do not contain customer origins or routes. A bounded check can nevertheless use the existing fixed-gate route decomposition, whose seven-circle analytical zone is not the Oslo municipal boundary. If 100% of current-profile customer car distance occurred inside that zone, break-even would be `r fmt(customer_car_break_even_zone$break_even_car_share_pct[customer_car_break_even_zone$customer_car_km_inside_zone_fraction_assumption == 1], 1)`% car use; at a 75% inside-zone fraction it would be `r fmt(customer_car_break_even_zone$break_even_car_share_pct[customer_car_break_even_zone$customer_car_km_inside_zone_fraction_assumption == 0.75], 1)`%; at 50% it would be `r fmt(customer_car_break_even_zone$break_even_car_share_pct[customer_car_break_even_zone$customer_car_km_inside_zone_fraction_assumption == 0.5], 1)`% and therefore infeasible at or below 100% car use. These fractions are assumptions, not estimates.
+
+```{r customer-car-break-even-figure, out.width='100%', fig.cap='Total central-seven CCNY vehicle-km per order as customer car use increases under three marginal-distance profiles. Labels mark equality with the observed central home-delivery Level 3 benchmark.'}
+knitr::include_graphics(customer_car_break_even_figure)
+```
+
+```{r customer-car-break-even-table}
+memo_customer_car_break_even <- data.frame(
+  `Marginal customer car km per car-using order` =
+    customer_car_break_even_selected$average_marginal_car_km_per_car_using_order,
+  `Central home benchmark (km/order)` =
+    customer_car_break_even_selected$observed_home_km_per_delivery,
+  `Break-even share: central home (%)` =
+    customer_car_break_even_selected$break_even_car_share_pct,
+  `Total Oslo home benchmark (km/order)` =
+    customer_car_break_even_selected_oslo$observed_home_km_per_delivery,
+  `Break-even share: total Oslo home (%)` =
+    customer_car_break_even_selected_oslo$break_even_car_share_pct,
+  check.names = FALSE
+)
+knitr::kable(
+  memo_customer_car_break_even,
+  digits = c(1, 2, 1, 2, 1),
+  caption = "Break-even sensitivity using central and total Oslo home-delivery benchmarks with the central-seven CCNY baseline",
+  row.names = FALSE
+)
+```
+
+The threshold is therefore not a statement about car share alone. It also depends on trip length and trip chaining, and it holds delivery-route performance fixed even though order density, loads, pickup-point placement, and network design could change. Vehicle technology and energy, non-exhaust particles, vehicle size, parking/dwell, curb use, time of day, multi-order collection, accessibility, and the without-CCNY customer alternatives remain separate considerations. The survey has no home-coordinate route reconstruction, so the calculation cannot isolate the portion of customer driving occurring inside Oslo. This is exploratory vehicle-km arithmetic, not an emissions result, congestion model, causal estimate, forecast, or final net-impact result.
+
+### Without-CCNY Counterfactual
+
+Counterfactual v2 compares the implemented respondent-level current CCNY footprint with a without-CCNY scenario based on respondent-level fractional allocation of the 122 survey answers verified at the seven central pickup points. Nineteen respondents linked to Ullern, Rosenholm, or Hauketo are retained in the audit trail but excluded from survey analysis. For publication, the central comparison assigns each central pickup-point proxy to the nearer of Billingstad or Furuset and applies the resulting 20.225571 km mean routed roundtrip with the recalculated 56.5% car-participation proxy. The earlier ten-site 50/50 scenario is retained as full-scope context and analysis lineage, not as the chapter's primary store-distance assumption.
 
 - Earlier full Oslo/pilot 50/50 scenario, retained as context: current CCNY footprint `r fmt(counterfactual_v2_full$current_ccny_footprint_km_per_delivery, 2)` versus without-CCNY `r fmt(counterfactual_v2_full$counterfactual_vehicle_km_per_original_ccny_order, 2)` vehicle-km per original order-equivalent; counterfactual minus current `r fmt(counterfactual_v2_full$exploratory_counterfactual_minus_current_km_per_order, 2)`.
 - Publication-selected central 7 / 3 km scenario: current CCNY footprint `r fmt(counterfactual_v2_central$current_ccny_footprint_km_per_delivery, 2)` versus without-CCNY `r fmt(counterfactual_v2_central$counterfactual_vehicle_km_per_original_ccny_order, 2)`; counterfactual minus current `r fmt(counterfactual_v2_central$exploratory_counterfactual_minus_current_km_per_order, 2)`.
@@ -453,11 +559,16 @@ evidence_files <- data.frame(
     "outputs/12_decision_outputs/tables/operational_efficiency_descriptive_summary_ccny_p95.csv",
     "outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_level3_comparison.csv",
     "outputs/08_exploratory_analysis/customer_behavior/counterfactual_v2/tables/counterfactual_v2_components.csv",
+    "outputs/12_decision_outputs/customer_car_break_even/tables/customer_car_break_even_scenarios.csv",
+    "outputs/12_decision_outputs/customer_car_break_even/tables/customer_car_break_even_in_zone_sensitivity.csv",
+    "outputs/12_decision_outputs/customer_car_break_even/docs/customer_car_break_even_notes.md",
     "outputs/08_exploratory_analysis/pickup_area_coverage/tables/ccny_pickup_area_coverage.csv",
     "outputs/08_exploratory_analysis/pickup_area_coverage/docs/ccny_pickup_area_coverage_notes.md",
     "outputs/09_statistical_analysis/central7_3km_strict_record/docs/central7_3km_home_route_record_incompleteness_note.md",
     "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/docs/home_delivery_stop_number_sensitivity_notes.md",
     "outputs/09_statistical_analysis/home_delivery_stop_number_sensitivity/tables/level3_p3_reporting_summary.csv",
+    "outputs/12_decision_outputs/monthly_deliveries_by_delivery_mode/tables/monthly_completed_deliveries_by_delivery_mode.csv",
+    "outputs/12_decision_outputs/monthly_deliveries_by_delivery_mode/docs/monthly_completed_deliveries_by_delivery_mode_notes.md",
     "outputs/11_sensitivity_validation/store_zone_access/docs/store_zone_access_methods_and_results.md",
     "outputs/11_sensitivity_validation/store_zone_access/tables/store_zone_access_comparison.csv",
     "outputs/12_decision_outputs/briefs/store_zone_access_sensitivity.md",

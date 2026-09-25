@@ -234,6 +234,18 @@
 "survey","var5","haven_labelled/vctrs_vctr/double",0,0,3
 "survey","var77","character",0,0,86
 "survey","var43","character",0,0,141
+"survey_order_linkage","Response ID","character",0,0,157
+"survey_order_linkage","Status","character",0,0,2
+"survey_order_linkage","Leveringspunkt","character",1,0.6,32
+"survey_order_linkage","OrderId","character",1,0.6,156
+"survey_order_linkage","Dato bestilt","character",1,0.6,75
+"survey_order_linkage","Dato levert","character",1,0.6,62
+"survey_order_linkage","Postnummer","character",7,4.5,105
+"survey_order_linkage","Hjemmeadresse","character",4,2.5,152
+"survey_order_linkage","Antall items","character",4,2.5,29
+"survey_order_linkage","Vekt i kg","character",4,2.5,149
+"survey_order_linkage","Volum i CUMETER","character",4,2.5,40
+"survey_order_linkage","Utsendelse","character",0,0,18
 "pickup_context","site_id","numeric",0,0,10
 "pickup_context","name","character",0,0,10
 "pickup_context","coordinates","character",0,0,10

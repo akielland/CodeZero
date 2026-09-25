@@ -1,0 +1,11 @@
+"pickup_point_name","included_in_central_7","analysis_scope_status","survey_respondents"
+"Bjølsen",TRUE,"included_central_7",22
+"Frognerbadet parkering",TRUE,"included_central_7",6
+"Grønland",TRUE,"included_central_7",17
+"Grûnerløkka",TRUE,"included_central_7",25
+"Majorstuen",TRUE,"included_central_7",15
+"Stortorvet",TRUE,"included_central_7",17
+"Torshov",TRUE,"included_central_7",20
+"Hauketo stasjon parkering",FALSE,"excluded_cancelled_edge_site",7
+"Rosenholm",FALSE,"excluded_cancelled_edge_site",7
+"Ullern Idrettspark",FALSE,"excluded_cancelled_edge_site",5

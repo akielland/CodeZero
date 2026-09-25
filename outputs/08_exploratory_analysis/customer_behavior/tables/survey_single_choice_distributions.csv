@@ -1,138 +1,135 @@
 "column","question","value","response","n","pct_of_responses"
-"var108","Hvem hentet ordren på hentestedet?   ","1","Jeg hentet selv (alene)",87,61.7
-"var108","Hvem hentet ordren på hentestedet?   ","2","Jeg hentet selv, men sammen med andre",36,25.5
-"var108","Hvem hentet ordren på hentestedet?   ","3","Andre hentet for meg",17,12.1
-"var108","Hvem hentet ordren på hentestedet?   ",NA,"Missing",1,0.7
-"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","0","Vet ikke",1,0.7
-"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","1","Svært misfornøyd",7,5
-"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","2","Ganske misfornøyd",5,3.5
-"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","3","Verken fornøyd eller misfornøyd",6,4.3
-"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","4","Ganske fornøyd",32,22.7
-"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","5","Svært fornøyd",88,62.4
-"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ",NA,"Missing",2,1.4
-"var71","    utslipp som påvirker miljøet:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","0","Vet ikke",15,10.6
-"var71","    utslipp som påvirker miljøet:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","1","Økt",12,8.5
-"var71","    utslipp som påvirker miljøet:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","3","Redusert",114,80.9
-"var72","    kø i trafikken:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","0","Vet ikke",22,15.6
-"var72","    kø i trafikken:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","1","Økt",4,2.8
-"var72","    kø i trafikken:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","3","Redusert",115,81.6
-"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","0","Vet ikke",13,9.2
-"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","1","Ja, før jeg bestilte",24,17
-"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","2","Ja, etter at jeg bestilte",16,11.3
-"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","3","Nei",88,62.4
-"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","0","Vet ikke",9,6.4
-"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","1","I svært liten grad",10,7.1
-"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","2","I ganske liten grad",26,18.4
-"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","3","Verken eller",36,25.5
-"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","4","Ganske stor grad",45,31.9
-"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","5","Svært stor grad",15,10.6
-"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","0","Vet ikke",7,5
-"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","1","I svært liten grad",5,3.5
-"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","2","I ganske liten grad",9,6.4
-"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","3","Verken eller",24,17
-"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","4","Ganske stor grad",62,44
-"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","5","Svært stor grad",34,24.1
-"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",2,1.4
-"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",2,1.4
-"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",2,1.4
-"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",2,1.4
-"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",32,22.7
-"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",101,71.6
-"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",1,0.7
-"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",4,2.8
-"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",9,6.4
-"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",9,6.4
-"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",52,36.9
-"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",66,46.8
-"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",6,4.3
-"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",18,12.8
-"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",25,17.7
-"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",36,25.5
-"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",37,26.2
-"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",19,13.5
-"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",1,0.7
-"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",1,0.7
-"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",4,2.8
-"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",8,5.7
-"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",45,31.9
-"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",82,58.2
-"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",1,0.7
-"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",3,2.1
-"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",9,6.4
-"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",15,10.6
-"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",53,37.6
-"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",60,42.6
-"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ","0","Vet ikke",17,12.1
-"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ","1","Ja",22,15.6
-"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ","2","Nei",101,71.6
-"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ",NA,"Missing",1,0.7
-"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","0","Vet ikke",3,2.1
-"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",4,2.8
-"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",19,13.5
-"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",21,14.9
-"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",48,34
-"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",46,32.6
-"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","0","Vet ikke",2,1.4
-"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",3,2.1
-"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",11,7.8
-"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",19,13.5
-"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",50,35.5
-"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",56,39.7
-"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","0","Vet ikke",2,1.4
-"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",6,4.3
-"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",9,6.4
-"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",12,8.5
-"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",45,31.9
-"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",66,46.8
-"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ",NA,"Missing",1,0.7
-"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","0","Vet ikke",3,2.1
-"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",8,5.7
-"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",12,8.5
-"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",9,6.4
-"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",32,22.7
-"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",75,53.2
-"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ",NA,"Missing",2,1.4
-"var78","Har du tilgang til bil?  ","1","Ja, disponerer en egen bil",43,30.5
-"var78","Har du tilgang til bil?  ","2","Ja, deler bil med flere",2,1.4
-"var78","Har du tilgang til bil?  ","3","ja, kan låne bil ved behov",13,9.2
-"var78","Har du tilgang til bil?  ","4","Ja, bruker bildelingstjeneste",6,4.3
-"var78","Har du tilgang til bil?  ","5","Nei, har ikke førerkort",30,21.3
-"var78","Har du tilgang til bil?  ","6","Nei, men har førerkort",47,33.3
-"var109","Kan du anslå omtrent reisetid til hentestedet?   ","1","Under 5 minutter",45,31.9
-"var109","Kan du anslå omtrent reisetid til hentestedet?   ","2","6 - 10 minutter",42,29.8
-"var109","Kan du anslå omtrent reisetid til hentestedet?   ","3","11-20 minutter",40,28.4
-"var109","Kan du anslå omtrent reisetid til hentestedet?   ","4","21 - 30 minutter",9,6.4
-"var109","Kan du anslå omtrent reisetid til hentestedet?   ","5","41 - 60 minutter",3,2.1
-"var109","Kan du anslå omtrent reisetid til hentestedet?   ","7","Mer enn 60 minutter",1,0.7
-"var109","Kan du anslå omtrent reisetid til hentestedet?   ",NA,"Missing",1,0.7
-"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","0","Husker ikke",2,1.4
-"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","1","Egen tur",100,70.9
-"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","2","Kombinert tur med andre ærend (f eks  jobb, skole, shopping, besøk)",38,27
-"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ",NA,"Missing",1,0.7
-"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","0","Vet ikke",2,1.4
-"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","1","Reisen ble ikke lengre (ingen ekstra reisetid)",15,10.6
-"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","2","Reisen ble litt lengre (mindre enn 10 minutters ekstra reisetid)",19,13.5
-"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","3","Reisen ble betydelig lengre (mer enn 10 minutters ekstra reisetid)",2,1.4
-"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ",NA,"Missing",103,73
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","0","0",4,2.8
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","1","1",1,0.7
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","10","10",58,41.1
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","2","2",1,0.7
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","3","3",3,2.1
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","4","4",7,5
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","5","5",5,3.5
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","6","6",9,6.4
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","7","7",12,8.5
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","8","8",22,15.6
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","9","9",18,12.8
-"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ",NA,"Missing",1,0.7
-"var4","Hva er din alder?  ","1","16-29 år",30,21.3
-"var4","Hva er din alder?  ","2","30-39 år",61,43.3
-"var4","Hva er din alder?  ","3","40- 49 år",23,16.3
-"var4","Hva er din alder?  ","4","50-59 år",16,11.3
-"var4","Hva er din alder?  ","5","60-69 år",5,3.5
-"var4","Hva er din alder?  ","6","70 år eller eldre",5,3.5
-"var4","Hva er din alder?  ",NA,"Missing",1,0.7
-"var5","Er du","1","Mann",54,38.3
-"var5","Er du","2","Kvinne",82,58.2
-"var5","Er du","99","Ønsker ikke oppgi",5,3.5
+"var108","Hvem hentet ordren på hentestedet?   ","1","Jeg hentet selv (alene)",76,62.3
+"var108","Hvem hentet ordren på hentestedet?   ","2","Jeg hentet selv, men sammen med andre",33,27
+"var108","Hvem hentet ordren på hentestedet?   ","3","Andre hentet for meg",12,9.8
+"var108","Hvem hentet ordren på hentestedet?   ",NA,"Missing",1,0.8
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","0","Vet ikke",1,0.8
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","1","Svært misfornøyd",6,4.9
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","2","Ganske misfornøyd",4,3.3
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","3","Verken fornøyd eller misfornøyd",6,4.9
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","4","Ganske fornøyd",29,23.8
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ","5","Svært fornøyd",74,60.7
+"var106","Hvor fornøyd var du totalt sett med opplevelsen din med' Klikk og hent nær deg'-tjenesten?  ",NA,"Missing",2,1.6
+"var71","    utslipp som påvirker miljøet:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","0","Vet ikke",11,9
+"var71","    utslipp som påvirker miljøet:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","1","Økt",12,9.8
+"var71","    utslipp som påvirker miljøet:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","3","Redusert",99,81.1
+"var72","    kø i trafikken:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","0","Vet ikke",19,15.6
+"var72","    kø i trafikken:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","1","Økt",4,3.3
+"var72","    kø i trafikken:Hva tror du er effekten av å velge Klikk og hent nær deg fremfor hjemlevering i forhold til     ","3","Redusert",99,81.1
+"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","0","Vet ikke",13,10.7
+"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","1","Ja, før jeg bestilte",22,18
+"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","2","Ja, etter at jeg bestilte",12,9.8
+"var18","Kan du huske å ha lest dette budskapet:Når du velger klikk og hent i Oslo leverer vi både til deg og de andre i nabolaget ditt samtidig  Da blir det mindre kjøring på alle - som betyr færre kilometer, lavere pris og mer miljøvennlig   ","3","Nei",75,61.5
+"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","0","Vet ikke",9,7.4
+"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","1","I svært liten grad",8,6.6
+"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","2","I ganske liten grad",20,16.4
+"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","3","Verken eller",33,27
+"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","4","Ganske stor grad",38,31.1
+"var61","    synes du budskapet om mer miljøvennlig levering er tydelig?:I hvilken grad","5","Svært stor grad",14,11.5
+"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","0","Vet ikke",5,4.1
+"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","1","I svært liten grad",4,3.3
+"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","2","I ganske liten grad",7,5.7
+"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","3","Verken eller",20,16.4
+"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","4","Ganske stor grad",60,49.2
+"var60","    har du tillit til innholdet i budskapet om mer miljøvennlig levering?:I hvilken grad","5","Svært stor grad",26,21.3
+"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",2,1.6
+"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",1,0.8
+"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",2,1.6
+"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",1,0.8
+"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",29,23.8
+"var64","Praktisk hentested:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",87,71.3
+"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",1,0.8
+"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",2,1.6
+"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",8,6.6
+"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",9,7.4
+"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",45,36.9
+"var65","Tidspunktet for hentingen:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",57,46.7
+"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",5,4.1
+"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",12,9.8
+"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",21,17.2
+"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",33,27
+"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",32,26.2
+"var66","Miljøvennlig leveringsmetode:I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",19,15.6
+"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",1,0.8
+"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",4,3.3
+"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",7,5.7
+"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",38,31.1
+"var67","Prisen :I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",72,59
+"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","0","Vet ikke",1,0.8
+"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","1","Svært lite viktig",2,1.6
+"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","2","Ganske lite viktig",7,5.7
+"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","3","Verken eller",11,9
+"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","4","Ganske viktig",47,38.5
+"var104","Leveringstiden (tiden fra du bestilte til du kunne hente varen):I hvlilken grad var følgende elementer viktig for deg da du valgte Klikk og hent nær deg?  ","5","Svært viktig",54,44.3
+"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ","0","Vet ikke",15,12.3
+"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ","1","Ja",20,16.4
+"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ","2","Nei",86,70.5
+"var112","Kan du huske å jha lest dette budskapet i ordrebekreftelsen du fikk etter kjøpet? Med denne tjenesten kjører vi færre kilometer og sparer miljøet   ",NA,"Missing",1,0.8
+"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","0","Vet ikke",3,2.5
+"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",4,3.3
+"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",17,13.9
+"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",18,14.8
+"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",40,32.8
+"var76","    informasjonen du fant om plassering av hentepunktet, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",40,32.8
+"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","0","Vet ikke",2,1.6
+"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",3,2.5
+"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",10,8.2
+"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",16,13.1
+"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",43,35.2
+"var91","    informasjonen du fikk om mulige tidspunkter for å hente, før du gjorde bestillingen?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",48,39.3
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","0","Vet ikke",1,0.8
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",5,4.1
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",8,6.6
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",12,9.8
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",38,31.1
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",57,46.7
+"var74","    informasjonen du fikk av oss når varene var på vei til hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ",NA,"Missing",1,0.8
+"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","1","Svært misfornøyd",8,6.6
+"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","2","Ganske misfornøyd",11,9
+"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","3","Verken eller",9,7.4
+"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","4","Ganske fornøyd",27,22.1
+"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ","5","Svært fornøyd",65,53.3
+"var75","    hvor enkelt  det var å finne hentestedet?:hvor fornøyd er du med følgende knyttet til opplevelsen med bestilling og henting?   ",NA,"Missing",2,1.6
+"var78","Har du tilgang til bil?  ","1","Ja, disponerer en egen bil",27,22.1
+"var78","Har du tilgang til bil?  ","2","Ja, deler bil med flere",2,1.6
+"var78","Har du tilgang til bil?  ","3","ja, kan låne bil ved behov",12,9.8
+"var78","Har du tilgang til bil?  ","4","Ja, bruker bildelingstjeneste",5,4.1
+"var78","Har du tilgang til bil?  ","5","Nei, har ikke førerkort",29,23.8
+"var78","Har du tilgang til bil?  ","6","Nei, men har førerkort",47,38.5
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ","1","Under 5 minutter",38,31.1
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ","2","6 - 10 minutter",36,29.5
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ","3","11-20 minutter",35,28.7
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ","4","21 - 30 minutter",8,6.6
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ","5","41 - 60 minutter",3,2.5
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ","7","Mer enn 60 minutter",1,0.8
+"var109","Kan du anslå omtrent reisetid til hentestedet?   ",NA,"Missing",1,0.8
+"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","1","Egen tur",90,73.8
+"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ","2","Kombinert tur med andre ærend (f eks  jobb, skole, shopping, besøk)",31,25.4
+"var86","Var hentingen en egen tur eller kombinert tur med andre ærend?  ",NA,"Missing",1,0.8
+"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","0","Vet ikke",2,1.6
+"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","1","Reisen ble ikke lengre (ingen ekstra reisetid)",11,9
+"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","2","Reisen ble litt lengre (mindre enn 10 minutters ekstra reisetid)",16,13.1
+"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ","3","Reisen ble betydelig lengre (mer enn 10 minutters ekstra reisetid)",2,1.6
+"var88","Du svarte at du kombinerte turen med andre ærend  Hvor mye lengre ble reisen din for å hente bestillingen, sammenlignet med reisen du ville hatt uten stopp ved hentestedet?  ",NA,"Missing",91,74.6
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","0","0",4,3.3
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","1","1",1,0.8
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","10","10",51,41.8
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","2","2",1,0.8
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","3","3",3,2.5
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","4","4",4,3.3
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","5","5",5,4.1
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","6","6",7,5.7
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","7","7",10,8.2
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","8","8",19,15.6
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ","9","9",16,13.1
+"var90","Hvor sannsynlig er det at du vil anbefale 'Klikk og hent nær deg' til venn, familie eller kollega?   ",NA,"Missing",1,0.8
+"var4","Hva er din alder?  ","1","16-29 år",29,23.8
+"var4","Hva er din alder?  ","2","30-39 år",51,41.8
+"var4","Hva er din alder?  ","3","40- 49 år",21,17.2
+"var4","Hva er din alder?  ","4","50-59 år",12,9.8
+"var4","Hva er din alder?  ","5","60-69 år",4,3.3
+"var4","Hva er din alder?  ","6","70 år eller eldre",4,3.3
+"var4","Hva er din alder?  ",NA,"Missing",1,0.8
+"var5","Er du","1","Mann",45,36.9
+"var5","Er du","2","Kvinne",73,59.8
+"var5","Er du","99","Ønsker ikke oppgi",4,3.3

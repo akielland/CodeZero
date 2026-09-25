@@ -2310,62 +2310,6 @@ empty_pickup_area_ccny_route_group_classifications <- function() {
   )
 }
 
-classify_pickup_area_ccny_collection_address <- function(address) {
-  normalized <- normalize_pickup_area_ccny_collection_address(address)
-  matched <- function(name, included_in_central_7, status = "matched_ccny_pickup_point") {
-    data.frame(
-      pickup_point_name = name,
-      included_in_central_7 = included_in_central_7,
-      match_status = status,
-      stringsAsFactors = FALSE
-    )
-  }
-
-  if (is.na(normalized) || normalized == "") {
-    return(matched(NA_character_, NA, "missing_collection_address"))
-  }
-  if (grepl("lysehagan", normalized)) {
-    return(matched("Ullern Idrettspark", FALSE))
-  }
-  if (grepl("holmliaveien", normalized)) {
-    return(matched("Rosenholm", FALSE))
-  }
-  if (grepl("nedre prinsdals|jernbanesvingen", normalized)) {
-    return(matched("Hauketo stasjon parkering", FALSE, "matched_or_related_excluded_pickup_point"))
-  }
-  if (grepl("bjolsen|bjolsengata", normalized)) {
-    return(matched("Bjølsen", TRUE))
-  }
-  if (grepl("middelthuns", normalized)) {
-    return(matched("Frognerbadet parkering", TRUE))
-  }
-  if (grepl("hollendergata", normalized)) {
-    return(matched("Grønland", TRUE))
-  }
-  if (grepl("sofienberggata", normalized)) {
-    return(matched("Grûnerløkka", TRUE))
-  }
-  if (grepl("vogts", normalized)) {
-    return(matched("Torshov", TRUE))
-  }
-  if (grepl("bogstadveien", normalized)) {
-    return(matched("Majorstuen", TRUE))
-  }
-  if (grepl("stortorvet|mollergata", normalized)) {
-    return(matched("Stortorvet", TRUE))
-  }
-  matched(NA_character_, NA, "unmatched_collection_address")
-}
-
-normalize_pickup_area_ccny_collection_address <- function(address) {
-  value <- trimws(as.character(address))
-  if (length(value) == 0 || is.na(value) || value == "") {
-    return(NA_character_)
-  }
-  value <- iconv(value, to = "ASCII//TRANSLIT")
-  tolower(value)
-}
-
 build_pickup_area_ccny_route_group_audit <- function(route_scopes,
                                                      ccny_route_group_classifications) {
   rows <- list()
@@ -4286,10 +4230,6 @@ build_pickup_area_home_delivery_route_filtering_figure <- function(route_filteri
 
   ggplot2::ggsave(path, figure, width = 10, height = 5.8, dpi = 180)
   path
-}
-
-pickup_area_central_excluded_names <- function() {
-  c("Ullern Idrettspark", "Rosenholm", "Hauketo stasjon parkering")
 }
 
 pickup_area_group_definitions <- function(projected_sites) {

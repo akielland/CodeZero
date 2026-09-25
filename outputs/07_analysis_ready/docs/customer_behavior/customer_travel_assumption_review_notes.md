@@ -9,7 +9,7 @@ This review converts descriptive survey and driver-observation evidence into pro
 - Candidate assumption rows: 14.
 - High-priority rows needing review: 7.
 - Rows not approved for emissions claims: 14.
-- Survey-driver reconciliation rows needing review: 2.
+- Survey-driver reconciliation rows needing review: 0.
 
 ## Proposed Baseline Rules
 
@@ -20,8 +20,8 @@ This review converts descriptive survey and driver-observation evidence into pro
 
 ## Counterfactual Allocation Issue
 
-- Largest raw counterfactual option: IKEA store trip at 51.1% of respondents.
-- Raw checked response shares sum to approximately 134.8% because respondents could select multiple options.
+- Largest raw counterfactual option: IKEA store trip at 50.8% of respondents.
+- Raw checked response shares sum to approximately 133.5% because respondents could select multiple options.
 - Respondent-level fractional allocation sums to approximately 100% because each respondent contributes total weight 1 across selected options.
 - Fractional allocation is not a behavioral truth; it is a candidate rule for preserving multiple-response answers in a one-unit-per-respondent scenario allocation.
 

@@ -1,9 +1,9 @@
 "pickup_mode","car_access_group","n_mode_used","denominator","pct"
-"pickup used any car","has_car_access",36,64,56.2
-"pickup used any car","no_car_access_or_no_license",3,77,3.9
-"pickup used bicycle","has_car_access",2,64,3.1
-"pickup used bicycle","no_car_access_or_no_license",2,77,2.6
-"pickup used public transport","has_car_access",5,64,7.8
-"pickup used public transport","no_car_access_or_no_license",19,77,24.7
-"pickup used walk","has_car_access",23,64,35.9
-"pickup used walk","no_car_access_or_no_license",54,77,70.1
+"pickup used any car","has_car_access",20,46,43.5
+"pickup used any car","no_car_access_or_no_license",3,76,3.9
+"pickup used bicycle","has_car_access",2,46,4.3
+"pickup used bicycle","no_car_access_or_no_license",2,76,2.6
+"pickup used public transport","has_car_access",5,46,10.9
+"pickup used public transport","no_car_access_or_no_license",19,76,25
+"pickup used walk","has_car_access",20,46,43.5
+"pickup used walk","no_car_access_or_no_license",53,76,69.7

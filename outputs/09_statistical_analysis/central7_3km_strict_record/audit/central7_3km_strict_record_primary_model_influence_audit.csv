@@ -1,101 +1,101 @@
 "model_id","analysis_sample","influence_rank","route_key","delivery_mode","route_date","completed_delivery_rows","route_distance_km","km_per_completed_delivery","approximate_ccny_coefficient_change_if_deleted","route_distance_is_modelled","ccny_route_pattern_id"
-"P0_mode_only","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0350951454215556,FALSE,NA
-"P0_mode_only","central7_3km_strict_record_primary",2,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0262816181820838,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0350951454215557,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",2,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0262816181820839,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",3,"M341944-05","home_delivery","2025-10-13",4,95.12,23.78,-0.0249166999855924,FALSE,NA
-"P0_mode_only","central7_3km_strict_record_primary",4,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0231302891349674,FALSE,NA
-"P0_mode_only","central7_3km_strict_record_primary",5,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0219506855135959,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",4,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0231302891349675,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",5,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0219506855135958,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",6,"M381268-02","home_delivery","2026-01-26",13,46.06,3.54307692307692,0.0200014370706228,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",7,"M399146-07","home_delivery","2026-03-10",2,64.73,32.365,-0.0190488883288484,FALSE,NA
-"P0_mode_only","central7_3km_strict_record_primary",8,"M341944-07","home_delivery","2025-10-13",3,71.23,23.7433333333333,-0.0186453025537274,FALSE,NA
-"P0_mode_only","central7_3km_strict_record_primary",9,"M410812-06","home_delivery","2026-04-08",1,55.93,55.93,-0.0185696413623898,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",8,"M341944-07","home_delivery","2025-10-13",3,71.23,23.7433333333333,-0.0186453025537275,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",9,"M410812-06","home_delivery","2026-04-08",1,55.93,55.93,-0.0185696413623899,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",10,"M340874-07","home_delivery","2025-10-09",12,45.99,3.8325,0.0171297580223035,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",11,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0170316198481942,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",12,"M343025-08","home_delivery","2025-10-15",14,61.44,4.38857142857143,0.016996520782602,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",13,"M377336-02","home_delivery","2026-01-16",12,46.71,3.8925,0.0168533929901569,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",14,"M359339-01","home_delivery","2025-11-28",14,61.99,4.42785714285714,0.0167854086052678,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",15,"M348136-04","home_delivery","2025-10-29",6,86.58,14.43,-0.0158416078902972,FALSE,NA
-"P0_mode_only","central7_3km_strict_record_primary",16,"M366059-01","home_delivery","2025-12-17",12,50.19,4.1825,0.0155176286681148,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",16,"M366059-01","home_delivery","2025-12-17",12,50.19,4.1825,0.0155176286681149,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",17,"M402267-01","home_delivery","2026-03-17",4,69.88,17.47,-0.0152285702475634,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",18,"M387020-02","home_delivery","2026-02-10",3,61.61,20.5366666666667,-0.0149527586519906,FALSE,NA
 "P0_mode_only","central7_3km_strict_record_primary",19,"M414344-02","home_delivery","2026-04-16",4,66.04,16.51,-0.0137546234094481,FALSE,NA
-"P0_mode_only","central7_3km_strict_record_primary",20,"M417801-05","home_delivery","2026-04-24",3,56.78,18.9266666666667,-0.0130988098946737,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0638270599019235,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",2,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0413549351146975,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",3,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0378168426512327,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",4,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0311631160899059,FALSE,NA
+"P0_mode_only","central7_3km_strict_record_primary",20,"M417801-05","home_delivery","2026-04-24",3,56.78,18.9266666666667,-0.0130988098946736,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0638270599019237,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",2,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0413549351146976,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",3,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0378168426512328,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",4,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0311631160899055,FALSE,NA
 "P1_mode_plus_average_weight","central7_3km_strict_record_primary",5,"M381268-02","home_delivery","2026-01-26",13,46.06,3.54307692307692,0.0300341445189881,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",6,"M340874-07","home_delivery","2025-10-09",12,45.99,3.8325,0.0299972618329733,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",7,"Uke 6:2:M383899-03","ccny","2026-02-02",3,38.905,12.9683333333333,0.0291988078098066,TRUE,"ccny_pattern_005"
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",6,"M340874-07","home_delivery","2025-10-09",12,45.99,3.8325,0.0299972618329734,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",7,"Uke 6:2:M383899-03","ccny","2026-02-02",3,38.905,12.9683333333333,0.0291988078098069,TRUE,"ccny_pattern_005"
 "P1_mode_plus_average_weight","central7_3km_strict_record_primary",8,"Uke 13:7:M406170-02","ccny","2026-03-26",2,34.543,17.2715,-0.027841402626543,TRUE,"ccny_pattern_002"
 "P1_mode_plus_average_weight","central7_3km_strict_record_primary",9,"M359339-01","home_delivery","2025-11-28",14,61.99,4.42785714285714,0.0272768156834891,FALSE,NA
 "P1_mode_plus_average_weight","central7_3km_strict_record_primary",10,"M343025-08","home_delivery","2025-10-15",14,61.44,4.38857142857143,0.0269909861917041,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",11,"Uke 52:3:M369271-02","ccny","2025-12-27",4,42.837,10.70925,0.0263383498279328,TRUE,"ccny_pattern_010"
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",12,"M377336-02","home_delivery","2026-01-16",12,46.71,3.8925,0.0255055750771928,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",13,"Uke 11:7:M400442-02","ccny","2026-03-12",2,34.543,17.2715,-0.0254027241733624,TRUE,"ccny_pattern_002"
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",14,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0237977870029158,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",11,"Uke 52:3:M369271-02","ccny","2025-12-27",4,42.837,10.70925,0.026338349827933,TRUE,"ccny_pattern_010"
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",12,"M377336-02","home_delivery","2026-01-16",12,46.71,3.8925,0.0255055750771927,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",13,"Uke 11:7:M400442-02","ccny","2026-03-12",2,34.543,17.2715,-0.0254027241733625,TRUE,"ccny_pattern_002"
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",14,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0237977870029159,FALSE,NA
 "P1_mode_plus_average_weight","central7_3km_strict_record_primary",15,"M366059-01","home_delivery","2025-12-17",12,50.19,4.1825,0.0223447397181143,FALSE,NA
 "P1_mode_plus_average_weight","central7_3km_strict_record_primary",16,"M365597-01","home_delivery","2025-12-16",11,49.43,4.49363636363636,0.0201481909231612,FALSE,NA
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",17,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0200111770286147,TRUE,"ccny_pattern_004"
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",17,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0200111770286148,TRUE,"ccny_pattern_004"
 "P1_mode_plus_average_weight","central7_3km_strict_record_primary",18,"Uke 1:1:M370768-01","ccny","2025-12-29",1,34.543,34.543,-0.0196062134798986,TRUE,"ccny_pattern_002"
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",19,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.0190672674493625,TRUE,"ccny_pattern_006"
-"P1_mode_plus_average_weight","central7_3km_strict_record_primary",20,"M341944-05","home_delivery","2025-10-13",4,95.12,23.78,-0.0189707666554025,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0663165390365499,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",2,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0540833751835677,FALSE,NA
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",19,"Uke 12:8:M403980-03","ccny","2026-03-21",1,42.739,42.739,0.0190672674493627,TRUE,"ccny_pattern_006"
+"P1_mode_plus_average_weight","central7_3km_strict_record_primary",20,"M341944-05","home_delivery","2025-10-13",4,95.12,23.78,-0.0189707666554024,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0663165390365496,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",2,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0540833751835664,FALSE,NA
 "P2_mode_plus_average_volume","central7_3km_strict_record_primary",3,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0408421371742572,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",4,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0325111536433167,TRUE,"ccny_pattern_004"
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",5,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0315383407724626,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",6,"Uke 15:2:M411165-02","ccny","2026-04-08",26,44.059,1.69457692307692,-0.0243041441983067,TRUE,"ccny_pattern_007"
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",7,"M381268-02","home_delivery","2026-01-26",13,46.06,3.54307692307692,0.0234107301715244,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",8,"M419173-06","home_delivery","2026-04-28",10,86.69,8.669,-0.0203251409587094,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",4,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0325111536433162,TRUE,"ccny_pattern_004"
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",5,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0315383407724627,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",6,"Uke 15:2:M411165-02","ccny","2026-04-08",26,44.059,1.69457692307692,-0.0243041441983065,TRUE,"ccny_pattern_007"
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",7,"M381268-02","home_delivery","2026-01-26",13,46.06,3.54307692307692,0.0234107301715243,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",8,"M419173-06","home_delivery","2026-04-28",10,86.69,8.669,-0.0203251409587089,FALSE,NA
 "P2_mode_plus_average_volume","central7_3km_strict_record_primary",9,"Uke 43:5:M345348-02","ccny","2025-10-21",1,30.581,30.581,0.0199490314398302,TRUE,"ccny_pattern_014"
 "P2_mode_plus_average_volume","central7_3km_strict_record_primary",10,"M377336-02","home_delivery","2026-01-16",12,46.71,3.8925,0.0191423869538218,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",11,"M340874-07","home_delivery","2025-10-09",12,45.99,3.8325,0.0186195237181048,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",12,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0173172524032477,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",13,"M366059-01","home_delivery","2025-12-17",12,50.19,4.1825,0.0169488988771534,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",14,"M359339-01","home_delivery","2025-11-28",14,61.99,4.42785714285714,0.0156387122484159,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",15,"M378934-03","home_delivery","2026-01-20",9,64.09,7.12111111111111,-0.0153772586288542,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",11,"M340874-07","home_delivery","2025-10-09",12,45.99,3.8325,0.0186195237181051,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",12,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0173172524032478,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",13,"M366059-01","home_delivery","2025-12-17",12,50.19,4.1825,0.0169488988771535,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",14,"M359339-01","home_delivery","2025-11-28",14,61.99,4.42785714285714,0.0156387122484162,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",15,"M378934-03","home_delivery","2026-01-20",9,64.09,7.12111111111111,-0.0153772586288536,FALSE,NA
 "P2_mode_plus_average_volume","central7_3km_strict_record_primary",16,"Uke 52:3:M369271-02","ccny","2025-12-27",4,42.837,10.70925,0.0151976008759558,TRUE,"ccny_pattern_010"
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",17,"M343025-08","home_delivery","2025-10-15",14,61.44,4.38857142857143,0.0142012008452566,FALSE,NA
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",18,"Uke 17:4:M416983-02","ccny","2026-04-22",25,44.059,1.76236,-0.0128747103367712,TRUE,"ccny_pattern_007"
-"P2_mode_plus_average_volume","central7_3km_strict_record_primary",19,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.0123680702875126,TRUE,"ccny_pattern_004"
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",17,"M343025-08","home_delivery","2025-10-15",14,61.44,4.38857142857143,0.014201200845257,FALSE,NA
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",18,"Uke 17:4:M416983-02","ccny","2026-04-22",25,44.059,1.76236,-0.0128747103367711,TRUE,"ccny_pattern_007"
+"P2_mode_plus_average_volume","central7_3km_strict_record_primary",19,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.0123680702875125,TRUE,"ccny_pattern_004"
 "P2_mode_plus_average_volume","central7_3km_strict_record_primary",20,"M378062-01","home_delivery","2026-01-19",8,31.06,3.8825,0.0113921419894014,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0638381117800737,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",2,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0555174943208577,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",3,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0337493598269357,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",4,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0319574997492051,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",5,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0295372787175699,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",1,"M339876-09","home_delivery","2025-10-06",15,21.84,1.456,0.0638381117800742,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",2,"M394190-06","home_delivery","2026-02-25",9,125.15,13.9055555555556,-0.0555174943208579,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",3,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0337493598269362,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",4,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0319574997492053,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",5,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0295372787175701,FALSE,NA
 "P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",6,"M381268-02","home_delivery","2026-01-26",13,46.06,3.54307692307692,0.0252247809125701,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",7,"Uke 15:2:M411165-02","ccny","2026-04-08",26,44.059,1.69457692307692,-0.0239768619372762,TRUE,"ccny_pattern_007"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",8,"Uke 52:3:M369271-02","ccny","2025-12-27",4,42.837,10.70925,0.0218834246411768,TRUE,"ccny_pattern_010"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",9,"M419173-06","home_delivery","2026-04-28",10,86.69,8.669,-0.0214110170924567,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",7,"Uke 15:2:M411165-02","ccny","2026-04-08",26,44.059,1.69457692307692,-0.0239768619372763,TRUE,"ccny_pattern_007"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",8,"Uke 52:3:M369271-02","ccny","2025-12-27",4,42.837,10.70925,0.0218834246411767,TRUE,"ccny_pattern_010"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",9,"M419173-06","home_delivery","2026-04-28",10,86.69,8.669,-0.0214110170924568,FALSE,NA
 "P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",10,"M377336-02","home_delivery","2026-01-16",12,46.71,3.8925,0.0209924951466747,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",11,"Uke 52:2:M368544-04","ccny","2025-12-22",5,39.024,7.8048,0.0185080214407128,TRUE,"ccny_pattern_009"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",12,"M378934-03","home_delivery","2026-01-20",9,64.09,7.12111111111111,-0.0176169867126197,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",13,"Uke 42:13:M344349-04","ccny","2025-10-18",6,42.739,7.12316666666667,0.0175263000142552,TRUE,"ccny_pattern_006"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",14,"Uke 52:1:M368544-01","ccny","2025-12-22",3,34.543,11.5143333333333,0.01700337988228,TRUE,"ccny_pattern_002"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",15,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0163144861486501,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",16,"Uke 17:4:M416983-02","ccny","2026-04-22",25,44.059,1.76236,-0.014053345554931,TRUE,"ccny_pattern_007"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",17,"Uke 6:9:M386140-01","ccny","2026-02-07",10,42.837,4.2837,-0.013253243612111,TRUE,"ccny_pattern_010"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",18,"M340874-07","home_delivery","2025-10-09",12,45.99,3.8325,0.0129064397586183,FALSE,NA
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",19,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.0128411693019166,TRUE,"ccny_pattern_004"
-"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",20,"Uke 43:5:M345348-02","ccny","2025-10-21",1,30.581,30.581,0.0126631168163308,TRUE,"ccny_pattern_014"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",1,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0445315055980406,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",2,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0384918501456333,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",3,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.036049647277956,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",4,"M419173-06","home_delivery","2026-04-28",10,86.69,8.669,-0.0357142639225215,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",5,"Uke 42:13:M344349-04","ccny","2025-10-18",6,42.739,7.12316666666667,0.0325830400059724,TRUE,"ccny_pattern_006"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",6,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0307199369391769,TRUE,"ccny_pattern_004"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",7,"M381268-02","home_delivery","2026-01-26",13,46.06,3.54307692307692,0.0304693157392712,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",8,"M377336-02","home_delivery","2026-01-16",12,46.71,3.8925,0.0281990870496348,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",11,"Uke 52:2:M368544-04","ccny","2025-12-22",5,39.024,7.8048,0.0185080214407121,TRUE,"ccny_pattern_009"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",12,"M378934-03","home_delivery","2026-01-20",9,64.09,7.12111111111111,-0.0176169867126199,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",13,"Uke 42:13:M344349-04","ccny","2025-10-18",6,42.739,7.12316666666667,0.0175263000142545,TRUE,"ccny_pattern_006"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",14,"Uke 52:1:M368544-01","ccny","2025-12-22",3,34.543,11.5143333333333,0.0170033798822795,TRUE,"ccny_pattern_002"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",15,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0163144861486502,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",16,"Uke 17:4:M416983-02","ccny","2026-04-22",25,44.059,1.76236,-0.0140533455549306,TRUE,"ccny_pattern_007"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",17,"Uke 6:9:M386140-01","ccny","2026-02-07",10,42.837,4.2837,-0.0132532436121111,TRUE,"ccny_pattern_010"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",18,"M340874-07","home_delivery","2025-10-09",12,45.99,3.8325,0.0129064397586184,FALSE,NA
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",19,"Uke 16:3:M413547-02","ccny","2026-04-14",21,39.602,1.88580952380952,-0.0128411693019164,TRUE,"ccny_pattern_004"
+"P3_mode_plus_weight_volume_primary","central7_3km_strict_record_primary",20,"Uke 43:5:M345348-02","ccny","2025-10-21",1,30.581,30.581,0.012663116816331,TRUE,"ccny_pattern_014"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",1,"M349197-04","home_delivery","2025-10-31",15,68.9,4.59333333333333,0.0445315055980405,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",2,"M399668-04","home_delivery","2026-03-11",14,45.46,3.24714285714286,0.0384918501456332,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",3,"M380341-02","home_delivery","2026-01-23",14,37.25,2.66071428571429,0.0360496472779559,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",4,"M419173-06","home_delivery","2026-04-28",10,86.69,8.669,-0.0357142639225216,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",5,"Uke 42:13:M344349-04","ccny","2025-10-18",6,42.739,7.12316666666667,0.0325830400059731,TRUE,"ccny_pattern_006"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",6,"Uke 12:3:M402400-03","ccny","2026-03-17",24,39.602,1.65008333333333,-0.0307199369391766,TRUE,"ccny_pattern_004"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",7,"M381268-02","home_delivery","2026-01-26",13,46.06,3.54307692307692,0.030469315739271,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",8,"M377336-02","home_delivery","2026-01-16",12,46.71,3.8925,0.0281990870496346,FALSE,NA
 "P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",9,"M346260-02","home_delivery","2025-10-23",10,46.89,4.689,0.0276125168663818,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",10,"M359339-01","home_delivery","2025-11-28",14,61.99,4.42785714285714,0.0254607247396201,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",11,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.0248370372337715,TRUE,"ccny_pattern_004"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",12,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.0234548707472352,TRUE,"ccny_pattern_007"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",13,"Uke 51:9:M367564-02","ccny","2025-12-20",19,42.837,2.25457894736842,-0.022512296613887,TRUE,"ccny_pattern_010"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",14,"Uke 4:11:M380552-03","ccny","2026-01-24",21,42.837,2.03985714285714,-0.0217503318143071,TRUE,"ccny_pattern_010"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",15,"M346694-03","home_delivery","2025-10-24",11,56.88,5.17090909090909,0.0200383321431509,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",16,"Uke 12:4:M402893-02","ccny","2026-03-18",24,44.059,1.83579166666667,0.0180114944679701,TRUE,"ccny_pattern_007"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",17,"M378934-03","home_delivery","2026-01-20",9,64.09,7.12111111111111,-0.0176856583470193,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",10,"M359339-01","home_delivery","2025-11-28",14,61.99,4.42785714285714,0.0254607247396198,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",11,"Uke 18:3:M419364-01","ccny","2026-04-28",26,39.602,1.52315384615385,-0.0248370372337717,TRUE,"ccny_pattern_004"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",12,"Uke 18:4:M419926-02","ccny","2026-04-29",26,44.059,1.69457692307692,-0.0234548707472353,TRUE,"ccny_pattern_007"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",13,"Uke 51:9:M367564-02","ccny","2025-12-20",19,42.837,2.25457894736842,-0.0225122966138869,TRUE,"ccny_pattern_010"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",14,"Uke 4:11:M380552-03","ccny","2026-01-24",21,42.837,2.03985714285714,-0.0217503318143072,TRUE,"ccny_pattern_010"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",15,"M346694-03","home_delivery","2025-10-24",11,56.88,5.17090909090909,0.0200383321431508,FALSE,NA
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",16,"Uke 12:4:M402893-02","ccny","2026-03-18",24,44.059,1.83579166666667,0.0180114944679705,TRUE,"ccny_pattern_007"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",17,"M378934-03","home_delivery","2026-01-20",9,64.09,7.12111111111111,-0.0176856583470195,FALSE,NA
 "P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",18,"M408772-02","home_delivery","2026-04-07",3,35.62,11.8733333333333,-0.0169210911256157,FALSE,NA
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",19,"Uke 51:1:M365424-01","ccny","2025-12-15",4,34.543,8.63575,0.0163394380674305,TRUE,"ccny_pattern_002"
-"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",20,"Uke 15:2:M411165-02","ccny","2026-04-08",26,44.059,1.69457692307692,-0.0163211364518147,TRUE,"ccny_pattern_007"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",19,"Uke 51:1:M365424-01","ccny","2025-12-15",4,34.543,8.63575,0.0163394380674306,TRUE,"ccny_pattern_002"
+"P4_primary_plus_week_sensitivity","central7_3km_strict_record_primary",20,"Uke 15:2:M411165-02","ccny","2026-04-08",26,44.059,1.69457692307692,-0.0163211364518146,TRUE,"ccny_pattern_007"

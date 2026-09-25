@@ -13,7 +13,7 @@ This table puts the first-pass CCNY customer-pickup vehicle-km scenario onto the
 ## Evidence And Decision Sources
 
 - Pickup car share comes from `outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_review.csv`, row `pickup_any_car_share`.
-- The low pickup-car share is the driver-observed car share: 19.1%. The high pickup-car share is the survey any-car self-report share: 27.7%.
+- The low pickup-car share is the driver-observed car share: 18.9%. The high pickup-car share is the survey any-car self-report share: 19.1%.
 - The baseline pickup-car share is the midpoint between those two sources. This is a review baseline, not a claim that the true value is exactly halfway between survey and driver observations.
 - The survey and driver sources have different grains: survey is respondent-level self-report; driver observation is observed pickup/order behavior. The low/high range is used because those sources are broadly aligned but not identical.
 - Pickup car roundtrip distance comes from `outputs/07_analysis_ready/data/customer_behavior/customer_travel_assumption_decisions.csv`, row `d_pickup_car_roundtrip`, and is also recorded in `vds/assumptions.yml`.
@@ -23,9 +23,9 @@ This table puts the first-pass CCNY customer-pickup vehicle-km scenario onto the
 
 ## Low, Baseline, And High Assumptions
 
-- Low CCNY with customer pickup combines the lower pickup-car share, 19.1%, with the short pickup-distance assumption, 1 km roundtrip.
-- Baseline CCNY with customer pickup uses the survey/driver midpoint pickup-car share, 23.4%, and the baseline pickup-distance assumption, 3 km roundtrip.
-- High CCNY with customer pickup combines the higher pickup-car share, 27.7%, with the long pickup-distance assumption, 6 km roundtrip.
+- Low CCNY with customer pickup combines the lower pickup-car share, 18.9%, with the short pickup-distance assumption, 1 km roundtrip.
+- Baseline CCNY with customer pickup uses the survey/driver midpoint pickup-car share, 19%, and the baseline pickup-distance assumption, 3 km roundtrip.
+- High CCNY with customer pickup combines the higher pickup-car share, 19.1%, with the long pickup-distance assumption, 6 km roundtrip.
 - The lower pickup-car share comes from driver observations; the higher pickup-car share comes from survey any-car self-report. The midpoint remains a review baseline.
 - The distance range is the approved first-pass assumption for customer car roundtrip distance to/from CCNY pickup points; it is not yet distributed by pickup point or date.
 - All three scenarios use the same effective marginal-trip factor from the survey own-trip and combined-trip answers.
@@ -34,11 +34,11 @@ This table puts the first-pass CCNY customer-pickup vehicle-km scenario onto the
 
 - Home delivery route-only vehicle-km per order: 15.858625.
 - CCNY route-only vehicle-km per order: 4.364626.
-- CCNY with customer pickup, low scenario: 4.515087 vehicle-km per order.
-- CCNY with customer pickup, baseline scenario: 4.917627 vehicle-km per order.
-- CCNY with customer pickup, high scenario: 5.673867 vehicle-km per order.
-- Baseline CCNY with customer pickup is 0.310092 times the home-delivery route-only km per order.
-- High minus low CCNY with customer pickup span: 1.15878 vehicle-km per order and 2610.732 total vehicle-km.
+- CCNY with customer pickup, low scenario: 4.519008 vehicle-km per order.
+- CCNY with customer pickup, baseline scenario: 4.830221 vehicle-km per order.
+- CCNY with customer pickup, high scenario: 5.300716 vehicle-km per order.
+- Baseline CCNY with customer pickup is 0.30458 times the home-delivery route-only km per order.
+- High minus low CCNY with customer pickup span: 0.781708 vehicle-km per order and 1761.189 total vehicle-km.
 - The direct high-minus-low values are written to `outputs/08_exploratory_analysis/customer_behavior/tables/ccny_home_delivery_vehicle_km_per_order_sensitivity_span.csv`.
 
 ## Guardrails

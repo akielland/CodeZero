@@ -4,21 +4,21 @@
 
 This brief documents the complete arithmetic for the exploratory comparison between (a) the quantified current CCNY vehicle-km footprint and (b) the quantified vehicle-km associated with respondents' stated alternatives if CCNY had not been available. All reported distances are vehicle-km per original CCNY survey order-equivalent unless another unit is shown.
 
-- Full Oslo/pilot: current CCNY footprint **5.83** versus without-CCNY counterfactual **10.154**; arithmetic difference **+4.323**.
-- Central 7 / 3 km: current CCNY footprint **5.323** versus without-CCNY counterfactual **10.259**; arithmetic difference **+4.936**.
+- Full Oslo/pilot: current CCNY footprint **5.435** versus without-CCNY counterfactual **9.194**; arithmetic difference **+3.758**.
+- Central 7 / 3 km: current CCNY footprint **4.928** versus without-CCNY counterfactual **9.29**; arithmetic difference **+4.363**.
 - A positive counterfactual-minus-current value means that the quantified without-CCNY scenario is higher. It is not an estimated causal effect, avoided-emissions estimate, or final net-impact result.
 
 ## Populations, Units, And Denominators
 
 | Input | Population and denominator | Unit used here |
 |---|---:|---|
-| Without-CCNY choices | 141 survey respondents; all 141 checked at least one option | One respondent = one original CCNY order-equivalent |
-| Current CCNY customer travel | 141 survey records; 140 mode-eligible; 139 in the primary calculation | Marginal customer car-km per eligible order-equivalent |
+| Without-CCNY choices | 122 verified central-seven survey respondents; 122 checked at least one option | One respondent = one original CCNY order-equivalent |
+| Current CCNY customer travel | 122 verified central-seven survey records; 121 mode-eligible; 121 in the primary calculation | Marginal customer car-km per eligible order-equivalent |
 | Full Oslo/pilot Level 3 operations | 2262 CCNY deliveries and 4595 home deliveries | Observed route-km per completed delivery |
 | Central 7 / 3 km Level 3 operations | 2025 CCNY deliveries and 347 home deliveries | Observed route-km per completed delivery |
 | Driver/register observations | 374 rows | Kept separate and not used in this calculation |
 
-The survey respondents, operational deliveries, and driver/register observations are not linked records and must not be interpreted as the same people or orders. Treating one survey respondent as one original CCNY order-equivalent is an explicit scaling assumption.
+The linkage workbook is used to verify respondent pickup-point eligibility and provides an OrderId, but the survey, operational route, and driver/register tables remain different analytical grains. Treating one survey respondent as one original CCNY order-equivalent is an explicit scaling assumption, not an individual route-level merge.
 
 ## Step 1: Questionnaire Answers And Fractional Allocation
 
@@ -26,22 +26,22 @@ The survey respondents, operational deliveries, and driver/register observations
 
 Working translation: If Click and Collect Near You had not been an option, how would you otherwise have obtained the product(s)? The five alternatives were checkboxes, so respondents could select more than one.
 
-For respondent `i`, let `k_i` be the number of checked alternatives. Each checked alternative receives weight `1 / k_i`. Therefore every respondent contributes total weight 1, whether they selected one option or several. The option weights sum to 141 order-equivalents and 100%.
+For respondent `i`, let `k_i` be the number of checked alternatives. Each checked alternative receives weight `1 / k_i`. Therefore every respondent contributes total weight 1, whether they selected one option or several. The option weights sum to 122.000000 order-equivalents and 100%.
 
 | Alternative | Clean analysis column | Raw selectors | Raw checkbox share | Fractional order-equivalents | Fractional allocation |
 |---|---|---:|---:|---:|---:|
-| IKEA store trip | `counterfactual_ikea_store` | 72 | 51.1% | 60.833333 | 43.144208% |
-| Home delivery | `counterfactual_home_delivery` | 48 | 34.0% | 33.333333 | 23.640662% |
-| Post/parcel pickup | `counterfactual_post_or_parcel` | 31 | 22.0% | 17.500000 | 12.411348% |
-| No IKEA purchase | `counterfactual_no_ikea_purchase` | 32 | 22.7% | 22.833333 | 16.193853% |
-| Other | `counterfactual_other` | 7 | 5.0% | 6.500000 | 4.609929% |
-| **Total fractional allocation** |  |  |  | **141.000000** | **100.000000%** |
+| IKEA store trip | `counterfactual_ikea_store` | 62 | 50.8% | 52.500000 | 43.032787% |
+| Home delivery | `counterfactual_home_delivery` | 38 | 31.1% | 26.666667 | 21.857923% |
+| Post/parcel pickup | `counterfactual_post_or_parcel` | 27 | 22.1% | 15.833333 | 12.978142% |
+| No IKEA purchase | `counterfactual_no_ikea_purchase` | 30 | 24.6% | 21.500000 | 17.622951% |
+| Other | `counterfactual_other` | 6 | 4.9% | 5.500000 | 4.508197% |
+| **Total fractional allocation** |  |  |  | **122.000000** | **100.000000%** |
 
 Example: a respondent selecting two alternatives contributes 0.5 to each. Raw selector counts are shown for audit, but the vehicle-km calculation uses the fractional allocation.
 
 ## Step 2: Store-Trip Distance
 
-IKEA Billingstad and IKEA Furuset are the two source-owner-approved provisional store alternatives for Oslo respondents. Because respondent home locations and pickup-point linkage are unavailable, each of the ten public CCNY pickup points is used as an origin proxy. OpenRouteService driving-car roundtrips are averaged without site weighting.
+IKEA Billingstad and IKEA Furuset are the two source-owner-approved provisional store alternatives. Respondent pickup points are verified for eligibility, but home locations are unavailable. The publication-facing central scenario therefore keeps the pre-specified unweighted seven-site nearest-store proxy; the ten-site 50/50 proxy is retained only as historical/full-scope context.
 
 | Pickup-point origin proxy | Billingstad roundtrip | Furuset roundtrip | 50/50 store average |
 |---|---:|---:|---:|
@@ -67,11 +67,11 @@ These are routed proxy distances, not observed respondent trips. The primary cal
 
 The primary proxy uses the answer to *Har du tilgang til bil?* (Do you have access to a car?). Access includes own car, shared car, borrowing, or car share. Fractional option weights are retained when restricting to store selectors.
 
-- Primary car-access proxy: `38.000000 / 60.833333 = 62.466%`, reported as **62.5%**. In raw respondent counts this is 44 of 72 store selectors.
-- Lower current-pickup-car proxy: `24.833333 / 60.833333 = 40.822%`, reported as **40.8%**. This identifies car use on either observed CCNY pickup leg, not observed future store mode.
+- Primary car-access proxy: `29.666667 / 52.500000 = 56.508%`, reported as **56.5%**. In raw respondent counts this is 34 of 62 store selectors.
+- Lower current-pickup-car proxy: `16.500000 / 52.500000 = 31.429%`, reported as **31.4%**. This identifies car use on either observed CCNY pickup leg, not observed future store mode.
 - Upper sensitivity: **100%** of allocated store alternatives use a car.
 
-Primary vehicle-km per allocated store alternative = `31.46145 km × 0.625 = 19.663406 km`.
+Primary vehicle-km per allocated store alternative = `31.46145 km × 0.565 = 17.775719 km`.
 
 ## Step 4: Primary Without-CCNY Component Calculation
 
@@ -79,40 +79,40 @@ For each alternative:
 
 `weighted vehicle-km per original order-equivalent = fractional allocation share × physical distance × vehicle-activity factor`
 
-The vehicle-activity factor is 0.625 for the primary store component, 1 for home delivery, and 0 for alternatives whose vehicle activity is not quantified.
+The vehicle-activity factor is 0.565 for the primary store component, 1 for home delivery, and 0 for alternatives whose vehicle activity is not quantified.
 Calculations use the underlying unrounded values; tables display six decimals, so recomputing exclusively from displayed rounded inputs can differ in the final decimal place.
 
 ### Full Oslo/pilot Level 3
 
-| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 141 order-equivalents |
+| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 122 order-equivalents |
 |---|---:|---:|---:|---:|---:|---:|
-| IKEA store trip | 43.144208% | 31.461450 km | 0.625 | 19.663406 km | 8.483621 km/order-equivalent | 1196.190546 vehicle-km |
-| Home delivery | 23.640662% | 7.065262 km | 1.000 | 7.065262 km | 1.670275 km/order-equivalent | 235.508742 vehicle-km |
-| Post/parcel pickup | 12.411348% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
-| No IKEA purchase | 16.193853% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
-| Other | 4.609929% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
+| IKEA store trip | 43.032787% | 31.461450 km | 0.565 | 17.775719 km | 7.649387 km/order-equivalent | 933.225263 vehicle-km |
+| Home delivery | 21.857923% | 7.065262 km | 1.000 | 7.065262 km | 1.544320 km/order-equivalent | 188.406989 vehicle-km |
+| Post/parcel pickup | 12.978142% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
+| No IKEA purchase | 17.622951% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
+| Other | 4.508197% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
 
-- Store contribution: `0.431442 × 19.663406 = 8.483621`.
-- Home-delivery contribution: `0.236407 × 7.065262 = 1.670275`.
-- Total without CCNY: `8.483621 + 1.670275 + 0 + 0 + 0 = 10.153896`.
-- Survey-total check: `(1196.190546 store + 235.508742 home) / 141 = 10.153896 vehicle-km per order-equivalent`.
+- Store contribution: `0.430328 × 17.775719 = 7.649387`.
+- Home-delivery contribution: `0.218579 × 7.065262 = 1.544320`.
+- Total without CCNY: `7.649387 + 1.544320 + 0 + 0 + 0 = 9.193707`.
+- Survey-total check: `(933.225263 store + 188.406989 home) / 122 = 9.193707 vehicle-km per order-equivalent`.
 
 ### Central 7 / 3 km Level 3
 
 The survey and store terms are unchanged; only the scope-specific observed home-delivery route value changes.
 
-| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 141 order-equivalents |
+| Alternative | Allocation | Physical distance | Activity factor | Km per allocated alternative | Weighted contribution | Contribution across 122 order-equivalents |
 |---|---:|---:|---:|---:|---:|---:|
-| IKEA store trip | 43.144208% | 31.461450 km | 0.625 | 19.663406 km | 8.483621 km/order-equivalent | 1196.190546 vehicle-km |
-| Home delivery | 23.640662% | 7.507925 km | 1.000 | 7.507925 km | 1.774923 km/order-equivalent | 250.264170 vehicle-km |
-| Post/parcel pickup | 12.411348% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
-| No IKEA purchase | 16.193853% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
-| Other | 4.609929% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
+| IKEA store trip | 43.032787% | 31.461450 km | 0.565 | 17.775719 km | 7.649387 km/order-equivalent | 933.225263 vehicle-km |
+| Home delivery | 21.857923% | 7.507925 km | 1.000 | 7.507925 km | 1.641076 km/order-equivalent | 200.211331 vehicle-km |
+| Post/parcel pickup | 12.978142% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
+| No IKEA purchase | 17.622951% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
+| Other | 4.508197% | 0.000000 km | 0.000 | 0.000000 km | 0.000000 km/order-equivalent | 0.000000 vehicle-km |
 
-- Store contribution: `8.483621`.
-- Home-delivery contribution: `0.236407 × 7.507925 = 1.774923`.
-- Total without CCNY: `8.483621 + 1.774923 + 0 + 0 + 0 = 10.258544`.
-- Survey-total check: `(1196.190546 store + 250.264170 home) / 141 = 10.258544 vehicle-km per order-equivalent`.
+- Store contribution: `7.649387`.
+- Home-delivery contribution: `0.218579 × 7.507925 = 1.641076`.
+- Total without CCNY: `7.649387 + 1.641076 + 0 + 0 + 0 = 9.290464`.
+- Survey-total check: `(933.225263 store + 200.211331 home) / 122 = 9.290464 vehicle-km per order-equivalent`.
 
 ## Step 5: Current CCNY Comparator
 
@@ -127,28 +127,28 @@ The current-footprint calculation is separate from the without-CCNY allocation. 
 
 | Respondent contribution | Included respondents | Primary calculation rule | Total customer vehicle-km |
 |---|---:|---|---:|
-| No car on either pickup leg | 99 | 0 customer car-km | 0.000000 |
-| Dedicated CCNY car trip | 27 | one-way time midpoint × 20 km/h × observed car legs | 193.666667 |
-| Combined car trip: no extra time | 6 | 0 additional minutes | 0.000000 |
-| Combined car trip: <10 extra minutes, all-car | 3 | 5 minutes × 20 km/h | 5.000000 |
-| Combined car trip: <10 extra minutes, mixed car/non-car | 3 | 5 minutes × 20 km/h × 50% car attribution | 2.500000 |
+| No car on either pickup leg | 96 | 0 customer car-km | 0.000000 |
+| Dedicated CCNY car trip | 18 | one-way time midpoint × 20 km/h × observed car legs | 121.666667 |
+| Combined car trip: no extra time | 2 | 0 additional minutes | 0.000000 |
+| Combined car trip: <10 extra minutes, all-car | 2 | 5 minutes × 20 km/h | 3.333333 |
+| Combined car trip: <10 extra minutes, mixed car/non-car | 2 | 5 minutes × 20 km/h × 50% car attribution | 1.666667 |
 | Combined car trip: >10 extra minutes | 1 | 15 minutes × 20 km/h | 5.000000 |
-| **Total included** | **139** | Sum of respondent-level contributions | **206.166667** |
+| **Total included** | **121** | Sum of respondent-level contributions | **131.666667** |
 
-One additional mode-eligible car user had unknown dedicated/combined trip status and is excluded from the primary denominator. Thus, 99 non-car respondents plus 40 included car users give 139 eligible order-equivalents.
+0 additional mode-eligible car users had unknown dedicated/combined trip status and are excluded from the primary denominator. Thus, 96 non-car respondents plus 25 included car users give 121 eligible order-equivalents.
 
-- Survey marginal customer travel: `206.166667 total vehicle-km / 139 eligible order-equivalents = 1.483213 km/order-equivalent`.
-- Full Oslo/pilot current CCNY: `4.347260 observed route-km/delivery + 1.483213 customer km = 5.830473`.
-- Central 7 / 3 km current CCNY: `3.839602 observed route-km/delivery + 1.483213 customer km = 5.322815`.
+- Survey marginal customer travel: `131.666667 total vehicle-km / 121 eligible order-equivalents = 1.088154 km/order-equivalent`.
+- Full Oslo/pilot current CCNY: `4.347260 observed route-km/delivery + 1.088154 customer km = 5.435414`.
+- Central 7 / 3 km current CCNY: `3.839602 observed route-km/delivery + 1.088154 customer km = 4.927756`.
 
-The current calculation uses 139 eligible responses, whereas the without-CCNY allocation uses all 141 counterfactual respondents. The denominators are deliberately reported separately and are not pooled.
+The current calculation uses 121 eligible responses, whereas the without-CCNY allocation uses 122 counterfactual respondents. The denominators are deliberately reported separately and are not pooled.
 
 ## Step 6: Primary Comparison
 
 | Scope | Current CCNY | Without CCNY | Without minus current | Current/without ratio |
 |---|---:|---:|---:|---:|
-| Full Oslo/pilot | 5.830473 | 10.153896 | **+4.323423** | 0.574210 |
-| Central 7 / 3 km | 5.322815 | 10.258544 | **+4.935729** | 0.518867 |
+| Full Oslo/pilot | 5.435414 | 9.193707 | **+3.758293** | 0.591210 |
+| Central 7 / 3 km | 4.927756 | 9.290464 | **+4.362708** | 0.530410 |
 
 ## One-Factor Sensitivities
 
@@ -156,13 +156,13 @@ Only one store assumption changes at a time; the fractional questionnaire alloca
 
 | Scenario | Full without CCNY | Full minus current | Central without CCNY | Central minus current |
 |---|---:|---:|---:|---:|
-| Primary: 50/50 stores, 62.5% car | 10.153896 | +4.323423 | 10.258544 | +4.935729 |
-| 40.8% store-car participation | 7.208382 | +1.377909 | 7.313031 | +1.990216 |
-| 100% store-car participation | 15.244068 | +9.413595 | 15.348717 | +10.025902 |
-| All store allocation to Billingstad | 12.086392 | +6.255919 | 12.191041 | +6.868226 |
-| All store allocation to Furuset | 8.221399 | +2.390926 | 8.326048 | +3.003233 |
+| Primary: 50/50 stores, 56.5% car | 9.193707 | +3.758293 | 9.290464 | +4.362708 |
+| 31.4% store-car participation | 5.795484 | +0.360070 | 5.892240 | +0.964484 |
+| 100% store-car participation | 15.083058 | +9.647644 | 15.179815 | +10.252059 |
+| All store allocation to Billingstad | 10.936172 | +5.500758 | 11.032929 | +6.105173 |
+| All store allocation to Furuset | 7.451242 | +2.015828 | 7.547999 | +2.620243 |
 
-- Central-seven nearest-store lower-bound sensitivity: 7.228775 without-CCNY vehicle-km per order-equivalent; counterfactual minus current = +1.905960.
+- Central-seven nearest-store lower-bound sensitivity: 6.558626 without-CCNY vehicle-km per order-equivalent; counterfactual minus current = +1.630870.
 
 All approved sensitivities retain a positive without-minus-current arithmetic difference. This demonstrates direction within the tested scenario set, not statistical or causal robustness.
 
@@ -170,7 +170,7 @@ All approved sensitivities retain a positive without-minus-current arithmetic di
 
 - **Post/parcel pickup:** 0 quantified km. Parcel-carrier vehicle-km and possible customer collection travel are omitted; zero does not mean no transport.
 - **No IKEA purchase:** 0 quantified IKEA-related km. A substitute purchase or trip to another retailer is possible but unmeasured.
-- **Other:** 0 quantified km. Seven respondents checked other, five supplied text, and no formal privacy-safe qualitative coding supports a distance estimate.
+- **Other:** 0 quantified km. 6 central-seven respondents checked other, and no formal privacy-safe qualitative coding supports a distance estimate.
 - **Non-car store trips:** outside this vehicle-km calculation.
 
 When omitted activity would be non-negative, these zeros lower the quantified without-CCNY total. Other assumptions, including the full store roundtrip and origin proxies, should not be described as inherently conservative.
@@ -190,10 +190,10 @@ When omitted activity would be non-negative, these zeros lower the quantified wi
 
 ## Report-Writing Boundary
 
-A defensible chapter description is that, under the approved exploratory assumptions, quantified current CCNY vehicle-km are lower than quantified without-CCNY vehicle-km in both operational scopes and all listed one-factor sensitivities. The chapter must also state the unlinked survey/order scaling, proxy origins, provisional 50/50 store split, car-participation proxy, and zero-coded omissions.
+A defensible chapter description is that, under the approved exploratory assumptions, quantified current CCNY vehicle-km are lower than quantified without-CCNY vehicle-km in the central-seven publication scenario and the listed one-factor sensitivities. The chapter must also state the survey/order scaling, proxy origins, car-participation proxy, and zero-coded omissions.
 
-- Survey respondents are not linked to pickup points, orders, or the driver/register rows.
-- The same Oslo survey allocation is transferred to both operational scopes.
+- Survey respondents are linked to pickup point and OrderId for eligibility, but not merged to operational route rows, home origins, or driver/register observations.
+- The central-seven survey allocation is publication-facing; its application to the full Oslo/pilot operational scope is supporting destination-geography-mismatched context.
 - The Level 3 operational baseline and P3 are unchanged.
 - This remains exploratory and is not ready for an emissions, causal, or final net-impact claim.
 - The earlier Billingstad-only first-pass files remain historical and are not overwritten.

@@ -6,15 +6,15 @@ This exploratory analysis estimates marginal customer car vehicle-km per CCNY or
 
 ## Survey Denominators
 
-- Survey records: 141.
-- Records with both outward and return mode groups answered: 140.
-- Primary analysis denominator after excluding one car user with unknown trip type: 139.
-- Any car on either leg: 41; both car legs: 36; one car leg: 5.
-- Dedicated car trips: 27; combined car trips: 13; unknown trip type: 1.
+- Survey records: 122.
+- Records with both outward and return mode groups answered: 121.
+- Primary analysis denominator after applying the unknown-trip-type rule: 121; excluded mode-eligible car users with unknown trip type: 0.
+- Any car on either leg: 25; both car legs: 21; one car leg: 4.
+- Dedicated car trips: 18; combined car trips: 7; unknown trip type: 0.
 
 ## Primary Rules
 
-- One eligible survey pickup response is treated as one CCNY order-equivalent; there is no verified survey-order linkage.
+- One eligible survey pickup response is treated as one CCNY order-equivalent. The linkage workbook verifies pickup-point eligibility and OrderId, but the scaling calculation is not an individual-level merge to operational route records.
 - SPSS travel-time code 4 is analytically interpreted as 21-40 minutes with a 30.5-minute midpoint. The original raw code and source label remain unchanged; the literal 21-30 interpretation is retained as a sensitivity.
 - The travel-time question is treated as one-way time to the pickup point. Dedicated trips count the observed number of car legs.
 - Effective urban car speed is 20 km/h, with 15 and 25 km/h sensitivities.
@@ -31,10 +31,10 @@ This exploratory analysis estimates marginal customer car vehicle-km per CCNY or
 
 ## Primary Current-Footprint Scenario
 
-- Survey-derived marginal customer car travel: 1.483213 km per CCNY order-equivalent.
-- Full Oslo/pilot Level 3: route-only 4.347 plus customer 1.483 = 5.83 km per delivery; home route-only reference 7.065.
-- Central 7 / 3 km Level 3: route-only 3.84 plus customer 1.483 = 5.323 km per delivery; home route-only reference 7.508.
-- The central result transfers the overall survey average to the central-seven scope without respondent-pickup-point linkage and is therefore a scenario, not a directly matched estimate.
+- Survey-derived marginal customer car travel: 1.088154 km per CCNY order-equivalent.
+- Full Oslo/pilot Level 3: route-only 4.347 plus customer 1.088 = 5.435 km per delivery; home route-only reference 7.065.
+- Central 7 / 3 km Level 3: route-only 3.84 plus customer 1.088 = 4.928 km per delivery; home route-only reference 7.508.
+- The central result uses only respondents verified at the seven central pickup points. It remains a scenario because customer home origins and individual operational routes are not matched.
 
 ## Level 3 Guardrail
 

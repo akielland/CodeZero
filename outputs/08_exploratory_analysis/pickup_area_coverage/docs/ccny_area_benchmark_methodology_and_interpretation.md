@@ -101,27 +101,27 @@ This catchment-derived row assumes customers are roughly distributed inside the 
 | Scenario | Calculation meaning |
 |---|---|
 | `route_only` | Adds no customer pickup car-km. `customer_pickup_car_share_pct = 0`, `customer_pickup_car_roundtrip_km = 0`, and `total_vehicle_km = ikea_route_km`. |
-| `low` | Uses low customer-car assumptions: 19.1% pickup car share and 1.0 km roundtrip pickup distance. |
-| `baseline` | Uses the midpoint/default customer-car assumptions: 23.4% pickup car share and 3.0 km roundtrip pickup distance. |
+| `low` | Uses low customer-car assumptions: 18.9% pickup car share and 1.0 km roundtrip pickup distance. |
+| `baseline` | Uses the midpoint/default customer-car assumptions: 19.0% pickup car share and 3.0 km roundtrip pickup distance. |
 | `catchment_average_distance_sensitivity` | Uses the baseline customer-car share and marginal-trip factor, but derives roundtrip distance from the selected radius: 1.8 km for 1 km catchments and 5.4 km for 3 km catchments. |
-| `high` | Uses high customer-car assumptions: 27.7% pickup car share and 6.0 km roundtrip pickup distance. |
-| `above3_tail_sensitivity` | Uses survey car-mode rows classified as `above_3km`: 15 respondents, 10.714% of answered time-plus-mode rows, and 13.222 km roundtrip path-distance proxy. It is a tail sensitivity, not a new catchment radius. |
+| `high` | Uses high customer-car assumptions: 19.1% pickup car share and 6.0 km roundtrip pickup distance. |
+| `above3_tail_sensitivity` | Uses survey car-mode rows classified as `above_3km`: 9 respondents, 7.438% of answered time-plus-mode rows, and 14.407 km roundtrip path-distance proxy. It is a tail sensitivity, not a new catchment radius. |
 
 ## Worked Example: All 10 Pickup Points, 1 Km, Baseline
 
-- Inputs: 2,253 unique orders, 23.4% pickup car share, 3.0 km roundtrip, and effective marginal-trip factor 0.787750.
-- Customer pickup car trips: 2,253 * 23.4% = 527.202 car pickup trips.
-- Customer pickup car-km: 527.202 * 3.0 * 0.787750 = 1245.910 vehicle-km.
-- Total vehicle-km: 9833.503 IKEA route-km + 1245.910 customer pickup car-km = 11079.413 vehicle-km.
-- Per completed delivery: 11079.413 / 2,262 = 4.898 vehicle-km per completed delivery.
-- Per covered km2: 11079.413 / 26.226 = 422.459 vehicle-km per covered km2.
+- Inputs: 2,253 unique orders, 19.0% pickup car share, 3.0 km roundtrip, and effective marginal-trip factor 0.816832.
+- Customer pickup car trips: 2,253 * 19.0% = 428.070 car pickup trips.
+- Customer pickup car-km: 428.070 * 3.0 * 0.816832 = 1048.984 vehicle-km.
+- Total vehicle-km: 9833.503 IKEA route-km + 1048.984 customer pickup car-km = 10882.487 vehicle-km.
+- Per completed delivery: 10882.487 / 2,262 = 4.811 vehicle-km per completed delivery.
+- Per covered km2: 10882.487 / 26.226 = 414.950 vehicle-km per covered km2.
 
 - All 10, 1 km route-only: 4.347 vehicle km per completed delivery.
-- All 10, 1 km baseline customer-car sensitivity: 4.898 vehicle km per completed delivery.
-- All 10, 1 km `above3_tail_sensitivity`: 5.459 vehicle km per completed delivery.
+- All 10, 1 km baseline customer-car sensitivity: 4.811 vehicle km per completed delivery.
+- All 10, 1 km `above3_tail_sensitivity`: 5.219 vehicle km per completed delivery.
 - Central 7, 1 km route-only: 3.840 vehicle km per completed delivery.
-- Central 7, 1 km baseline customer-car sensitivity: 4.390 vehicle km per completed delivery.
-- Central 7, 1 km `above3_tail_sensitivity`: 4.951 vehicle km per completed delivery.
+- Central 7, 1 km baseline customer-car sensitivity: 4.303 vehicle km per completed delivery.
+- Central 7, 1 km `above3_tail_sensitivity`: 4.711 vehicle km per completed delivery.
 
 The `above3_tail_sensitivity` is deliberately not a new headline radius. It uses survey car-mode rows classified as `above_3km` after the time-plus-mode and circuity adjustment. In the current table, it is based on 15 car-mode above-3km respondents.
 

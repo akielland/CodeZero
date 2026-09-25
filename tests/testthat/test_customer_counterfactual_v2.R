@@ -125,15 +125,15 @@ test_that("counterfactual v2 uses audited store-car proxies and fractional alloc
     car_audit$store_car_use_share_pct[
       car_audit$car_share_scenario == "current_pickup_car_proxy"
     ],
-    40.8
+    31.4
   )
   expect_equal(
     car_audit$store_car_use_share_pct[
       car_audit$car_share_scenario == "car_access_proxy"
     ],
-    62.5
+    56.5
   )
-  expect_equal(car_audit$raw_store_selector_n, rep(72, 3))
+  expect_equal(car_audit$raw_store_selector_n, rep(62, 3))
 
   components <- read.csv(
     file.path(
@@ -172,10 +172,10 @@ test_that("counterfactual v2 uses audited store-car proxies and fractional alloc
   ]
 
   expect_equal(primary_total$fractional_allocation_pct, 100, tolerance = 1e-6)
-  expect_equal(primary_store$store_car_use_share_pct, 62.5)
+  expect_equal(primary_store$store_car_use_share_pct, 56.5)
   expect_equal(
     primary_store$vehicle_km_per_allocated_option,
-    primary_store$store_route_roundtrip_km * 0.625,
+    primary_store$store_route_roundtrip_km * 0.565,
     tolerance = 1e-6
   )
   expect_true(all(zero_rows$vehicle_km_per_allocated_option == 0))
@@ -203,14 +203,14 @@ test_that("counterfactual v2 comparison preserves Level 3 and current-footprint 
   ]
 
   expect_equal(nrow(primary), 2)
-  expect_equal(primary$n_survey_records, c(141, 141))
+  expect_equal(primary$n_survey_records, c(122, 122))
   expect_equal(primary$observed_ccny_km_per_delivery, c(4.34726038903625, 3.8396024691358))
   expect_equal(primary$observed_home_km_per_delivery, c(7.06526224156692, 7.50792507204611))
-  expect_equal(primary$current_ccny_footprint_km_per_delivery, c(5.830473, 5.322815))
+  expect_equal(primary$current_ccny_footprint_km_per_delivery, c(5.435414, 4.927756))
   expect_equal(primary$p3_ccny_home_ratio, c(0.904132756965976, 0.680533763145512))
   expect_equal(
     primary$counterfactual_vehicle_km_per_original_ccny_order,
-    c(10.153896, 10.258544)
+    c(9.193707, 9.290464)
   )
   expect_true(all(!primary$operational_level3_baseline_modified))
   expect_true(all(!primary$p3_modified_or_refit))
@@ -242,12 +242,12 @@ test_that("counterfactual v2 central-seven sensitivity is scoped and remains exp
   expect_equal(central$model_scope_id, "central7_3km_l3")
   expect_equal(
     central$counterfactual_vehicle_km_per_original_ccny_order,
-    7.228775,
+    6.558626,
     tolerance = 1e-6
   )
   expect_equal(
     central$exploratory_counterfactual_minus_current_km_per_order,
-    1.905960,
+    1.630870,
     tolerance = 1e-6
   )
   expect_true(central$exploratory_counterfactual_minus_current_km_per_order > 0)
@@ -295,14 +295,14 @@ test_that("counterfactual v2 formal outputs are present and versioned", {
     collapse = "\n"
   )
   expect_match(brief_text, "## Step 1: Questionnaire Answers And Fractional Allocation", fixed = TRUE)
-  expect_match(brief_text, "60.833333", fixed = TRUE)
+  expect_match(brief_text, "52.500000", fixed = TRUE)
   expect_match(brief_text, "31.46145 km", fixed = TRUE)
-  expect_match(brief_text, "10.153896", fixed = TRUE)
+  expect_match(brief_text, "9.193707", fixed = TRUE)
   expect_match(brief_text, "### How customer travel to the CCNY pickup point is calculated", fixed = TRUE)
-  expect_match(brief_text, "193.666667", fixed = TRUE)
-  expect_match(brief_text, "206.166667 total vehicle-km / 139", fixed = TRUE)
+  expect_match(brief_text, "121.666667", fixed = TRUE)
+  expect_match(brief_text, "131.666667 total vehicle-km / 121", fixed = TRUE)
   expect_match(brief_text, "Central-seven nearest-store lower-bound sensitivity", fixed = TRUE)
-  expect_match(brief_text, "7.228775", fixed = TRUE)
+  expect_match(brief_text, "6.558626", fixed = TRUE)
   expect_match(brief_text, "## Where Every Input Can Be Audited", fixed = TRUE)
 
   old_first_pass <- file.path(

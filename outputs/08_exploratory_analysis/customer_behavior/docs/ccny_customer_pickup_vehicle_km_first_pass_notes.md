@@ -19,9 +19,9 @@ This is the first test calculation of CCNY driving length after adding customer 
 
 ## Assumptions Used
 
-- Pickup car share uses the survey/driver midpoint baseline: 23.4%, with low/high 19.1-27.7%.
+- Pickup car share uses the survey/driver midpoint baseline: 19%, with low/high 18.9-19.1%.
 - Pickup car roundtrip distance uses the approved first-pass range 1/3/6 km.
-- Effective marginal-trip factor: 0.78775.
+- Effective marginal-trip factor: 0.816832.
 - The marginal factor counts own pickup trips as 1, combined trips with no extra time as 0, and combined trips with extra time as 0.5.
 - Known combined-trip extra-time answers are normalized within answered combined-trip categories before applying the combined-trip factor.
 - Public transport is excluded from first-pass customer vehicle-km.
@@ -29,10 +29,10 @@ This is the first test calculation of CCNY driving length after adding customer 
 
 ## First-Pass Result
 
-- Low scenario customer pickup car travel: 338.987 vehicle-km; total CCNY vehicle-km: 10172.49.
-- Baseline scenario customer pickup car travel: 1245.91 vehicle-km; total CCNY vehicle-km: 11079.413.
-- High scenario customer pickup car travel: 2949.719 vehicle-km; total CCNY vehicle-km: 12783.222.
-- Baseline customer pickup travel adds 11.245% of the first-pass total CCNY vehicle-km.
+- Low scenario customer pickup car travel: 347.821 vehicle-km; total CCNY vehicle-km: 10181.324.
+- Baseline scenario customer pickup car travel: 1048.984 vehicle-km; total CCNY vehicle-km: 10882.487.
+- High scenario customer pickup car travel: 2109.01 vehicle-km; total CCNY vehicle-km: 11942.513.
+- Baseline customer pickup travel adds 9.639% of the first-pass total CCNY vehicle-km.
 
 ## Guardrails
 

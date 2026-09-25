@@ -22,6 +22,10 @@ source("R/15_pickup_area_coverage.R")
 source("R/16_delivery_time_diagnostic.R")
 source("R/17_traffic_congestion.R")
 source("R/18_store_zone_access_sensitivity.R")
+source("R/19_survey_central7_reanalysis.R")
+source("R/20_weekly_orders_by_delivery_mode.R")
+source("R/21_customer_car_break_even.R")
+source("R/22_monthly_deliveries_by_delivery_mode.R")
 
 config <- codezero_config()
 
@@ -54,6 +58,26 @@ modeling_results <- run_modeling(
 )
 store_zone_access <- run_store_zone_access_sensitivity(
   analysis_tables,
+  modeling_results,
+  config
+)
+survey_central7_reanalysis <- run_survey_central7_reanalysis(
+  raw_data,
+  analysis_tables,
+  customer_behavior,
+  modeling_results,
+  config
+)
+weekly_orders_by_delivery_mode <- run_weekly_orders_by_delivery_mode(
+  modeling_results,
+  config
+)
+customer_car_break_even <- run_customer_car_break_even(
+  modeling_results,
+  store_zone_access,
+  config
+)
+monthly_deliveries_by_delivery_mode <- run_monthly_deliveries_by_delivery_mode(
   modeling_results,
   config
 )
@@ -115,6 +139,10 @@ cat("- traffic_congestion$delivery_vehicle_congestion_pressure_comparison\n\n")
 cat("- store_zone_access$summary\n")
 cat("- store_zone_access$comparison\n")
 cat("- store_zone_access$scope_reconciliation\n\n")
+cat("- survey_central7_reanalysis$descriptive_statistics\n")
+cat("- weekly_orders_by_delivery_mode$weekly_table\n")
+cat("- customer_car_break_even$scenario_table\n\n")
+cat("- monthly_deliveries_by_delivery_mode$monthly_table\n\n")
 cat("- visualizations$ccny_route_distance_validation\n\n")
 cat("- report_inputs$route_km_comparison\n")
 cat("- report_inputs$central7_kpis\n")

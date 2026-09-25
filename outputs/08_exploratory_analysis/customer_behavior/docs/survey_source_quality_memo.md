@@ -2,8 +2,8 @@
 
 ## Source Status
 
-- Survey responses: 141.
-- Complete responses: 141.
+- Survey responses: 122.
+- Complete responses: 122.
 - Survey columns: 106.
 - Checkbox columns: 58.
 

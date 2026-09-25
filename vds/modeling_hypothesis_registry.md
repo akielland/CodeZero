@@ -83,8 +83,10 @@ strength, limitations, and future study implication.
   required route groups across the three named comparison scopes and adds the
   270-route all-ten-site CCNY reference for historical context.
 - Survey behavior: `outputs/07_analysis_ready/data/customer_behavior/customer_survey_respondent_themes.csv`
-  has 141 complete respondents with transport, counterfactual choice,
+  has 122 complete respondents verified at the seven central pickup points, with transport, counterfactual choice,
   satisfaction, message recall, environmental belief, motives, and demographics.
+  The full 141-response source and the 19-record exclusion audit remain available
+  under `outputs/03_cleaned_data/`.
 - Driver observations: `outputs/03_cleaned_data/data/driver_observations_clean.csv`
   has 374 pickup-point/date rows with observed order counts and pickup modes.
 - Pickup context: `outputs/07_analysis_ready/data/customer_behavior/customer_behavior_pickup_point_comparison.csv`
@@ -249,10 +251,11 @@ strength, limitations, and future study implication.
 - Data source and unit: survey respondent table; one row per respondent.
 - Feasible method: small exploratory logistic association model.
 - Current claim strength: `exploratory-only`.
-- Main risks and confounders: survey is self-reported, unlinked to pickup point
-  and order, and has 141 respondents; car access may proxy household location
+- Main risks and confounders: survey is self-reported and has 122 central-seven
+  respondents; pickup point and OrderId are linked for eligibility, but records
+  are not merged to operational routes and car access may proxy household location
   or product size.
-- Missing data needed: respondent origin zone, actual pickup point, item size,
+- Missing data needed: respondent origin zone, item size,
   observed pickup mode, sampling frame and response weights.
 - Future pilot or city-planning implication: informs whether CCNY should target
   locations that reduce car dependence or segment communication by car access.
@@ -270,8 +273,8 @@ strength, limitations, and future study implication.
 - Current claim strength: `exploratory-only`.
 - Main risks and confounders: travel time is self-reported and categorical; mode
   choice and travel time may both be caused by location.
-- Missing data needed: respondent origin, routed travel time by mode, actual
-  pickup point, household constraints.
+- Missing data needed: respondent origin, routed travel time by mode, household
+  constraints.
 - Future pilot or city-planning implication: helps define catchment thresholds
   for walkable or low-car pickup-point placement.
 

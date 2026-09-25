@@ -27,6 +27,10 @@ source("R/15_pickup_area_coverage.R")
 source("R/16_delivery_time_diagnostic.R")
 source("R/17_traffic_congestion.R")
 source("R/18_store_zone_access_sensitivity.R")
+source("R/19_survey_central7_reanalysis.R")
+source("R/20_weekly_orders_by_delivery_mode.R")
+source("R/21_customer_car_break_even.R")
+source("R/22_monthly_deliveries_by_delivery_mode.R")
 
 tar_option_set(
   packages = c("dplyr", "ggplot2", "haven", "readr", "readxl", "stringr", "tidyr")
@@ -71,6 +75,28 @@ list(
   tar_target(
     store_zone_access,
     run_store_zone_access_sensitivity(analysis_tables, modeling_results, config)
+  ),
+  tar_target(
+    survey_central7_reanalysis,
+    run_survey_central7_reanalysis(
+      raw_data,
+      analysis_tables,
+      customer_behavior,
+      modeling_results,
+      config
+    )
+  ),
+  tar_target(
+    weekly_orders_by_delivery_mode,
+    run_weekly_orders_by_delivery_mode(modeling_results, config)
+  ),
+  tar_target(
+    customer_car_break_even,
+    run_customer_car_break_even(modeling_results, store_zone_access, config)
+  ),
+  tar_target(
+    monthly_deliveries_by_delivery_mode,
+    run_monthly_deliveries_by_delivery_mode(modeling_results, config)
   ),
   tar_target(figures, build_visualizations(analysis_tables, operational_efficiency, customer_behavior, config)),
   tar_target(

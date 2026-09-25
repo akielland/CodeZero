@@ -13,7 +13,7 @@
 2. Create shipment-level CCNY and home-delivery comparison tables using non-missing `ShipmentId` as the primary identifier.
 3. Join CCNY route distance from `route_orders` by `RouteSlug`, not by `OrderId`.
 4. Preserve missing-`ShipmentId` rows in audit/context outputs with `analysis_record_id`; do not impute source `ShipmentId` values.
-5. Keep survey analysis separate for now. The previously inspected `Rådatafil_270326_TME.xlsx` file is excluded until provenance is confirmed.
+5. Keep survey, operational-route, and driver-observation grains separate. `Rådatafil_270326_TME.xlsx` is now an active linkage/classification source: all 141 complete survey Response IDs and OrderIds match, and pickup point is used to restrict survey analysis to the central seven sites.
 
 ## Files Written
 

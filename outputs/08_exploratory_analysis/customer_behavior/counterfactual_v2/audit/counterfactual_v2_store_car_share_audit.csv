@@ -1,4 +1,4 @@
 "car_share_scenario","scenario_role","numerator_fractional_weight","denominator_fractional_store_weight","store_car_use_share_pct","raw_store_selector_n","raw_n_with_characteristic","evidence_basis","interpretation_status"
-"current_pickup_car_proxy","one_factor_sensitivity",24.8333333333333,60.8333333333333,40.8,72,27,"fractional store weight among respondents reporting car on either current CCNY pickup leg","exploratory_proxy_not_observed_counterfactual_store_mode"
-"car_access_proxy","primary",38,60.8333333333333,62.5,72,44,"fractional store weight among respondents reporting household car access","exploratory_proxy_not_observed_counterfactual_store_mode"
-"all_store_trips_by_car","one_factor_sensitivity",60.8333333333333,60.8333333333333,100,72,72,"upper scenario in which every allocated store alternative uses a car","exploratory_proxy_not_observed_counterfactual_store_mode"
+"current_pickup_car_proxy","one_factor_sensitivity",16.5,52.5,31.4,62,17,"fractional store weight among respondents reporting car on either current CCNY pickup leg","exploratory_proxy_not_observed_counterfactual_store_mode"
+"car_access_proxy","primary",29.6666666666667,52.5,56.5,62,34,"fractional store weight among respondents reporting household car access","exploratory_proxy_not_observed_counterfactual_store_mode"
+"all_store_trips_by_car","one_factor_sensitivity",52.5,52.5,100,62,62,"upper scenario in which every allocated store alternative uses a car","exploratory_proxy_not_observed_counterfactual_store_mode"

@@ -9,16 +9,13 @@ Expected active current files:
 - `Code Zero Ordre data (Okt 2025-April 2026).xlsx`
 - `RouteOrders_okt 2025-Jan 2026.xlsx`
 - `survey.sav`
+- `Rådatafil_270326_TME.xlsx` - survey Response ID/OrderId/pickup-point linkage used to define the central-seven survey eligibility scope; not the questionnaire-value authority.
 - `Pick up point context.csv`
 - `Sjåfør registrering av kunder CCNY Code Zero (Oct 2025- April 2026).xlsx`
 
 Expected active current directories:
 
 - `Hjemmelevering Okt 2025-April 2026/*.xlsx`
-
-Stored but excluded for now:
-
-- `Rådatafil_270326_TME.xlsx` - provenance is unclear, so it should not be used in the active loader or analysis until confirmed with the team.
 
 Generated metadata files:
 
